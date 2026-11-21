@@ -26,6 +26,7 @@ def _credentials():
     return token, channel
 
 def build_keyboard(post: dict) -> dict:
+    from urllib.parse import urlsplit
     ids = [c for c in [post.get("cta"), *post.get("extra_buttons", [])] if c]
     rows = []
     for cta_id in ids[:2]:
@@ -40,6 +41,12 @@ def build_keyboard(post: dict) -> dict:
                 source="telegram",
             )
         rows.append([{"text": label, "url": tracked_url}])
+    video_url = str(post.get("video_url") or "").strip()
+    if video_url and len(rows) < 2:
+        parsed = urlsplit(video_url)
+        if parsed.scheme == "https" and parsed.hostname in {"youtube.com", "www.youtube.com", "youtu.be"}:
+            v_label = str(post.get("video_button_label") or "Watch on YouTube").strip()[:48]
+            rows.append([{"text": v_label, "url": video_url}])
     return {"inline_keyboard": rows}
 
 def _call(token: str, method: str, fields: dict, file: tuple[str, Path] | None = None) -> dict:

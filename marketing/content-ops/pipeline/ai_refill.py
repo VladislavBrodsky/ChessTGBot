@@ -33,7 +33,8 @@ def settings() -> dict:
     return {**defaults, **queue.CONFIG.get("ai_writer", {})}
 
 
-def _repeat_refusal(entry: dict) -> bool:
+def repeat_refusal(entry: dict) -> bool:
+    """True when the CMO left this draft unapproved because it repeats something our followers already saw."""
     review = entry.get("cmo_review") or {}
     issues = " ".join(review.get("issues") or [])
     return review.get("approved") is False and any(marker in issues for marker in REPEAT_MARKERS)
@@ -53,7 +54,7 @@ def needs_refill(entry: dict, now: datetime) -> str | None:
         return "empty slot"
     if status == "rejected":
         return "draft failed QA"
-    if status == "draft" and _repeat_refusal(entry):
+    if status == "draft" and repeat_refusal(entry):
         return "CMO refused a recycled draft"
     return None
 

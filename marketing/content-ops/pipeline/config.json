@@ -5,46 +5,55 @@
     "site": "review",
     "x": "cmo"
   },
-  "note": "Telegram: two posts a day (an engine-checked puzzle, then an Academy lesson); `telegram.formats` names the post built for each slot in `slots_utc` and must have the same length. X is paused (`x.enabled: false`) while its API credits are depleted (402 since 2026-11-04); its six slots stay configured, set enabled to true to resume. In cmo mode the CMO agent approves each draft (agents/cmo.py release_review) and the dispatch gate re-checks it; articles stay in human review. Publication requires approved queue entries and a trusted runner.",
+  "note": "Telegram: three posts a day (an engine-checked puzzle, an Academy lesson, and a YouTube event breakdown); `telegram.formats` names the post built for each slot in `slots_utc` and must have the same length. X is paused (`x.enabled: false`) while its API credits are depleted (402 since 2026-11-04); its six slots stay configured, set enabled to true to resume. In cmo mode the CMO agent approves each draft (agents/cmo.py release_review) and the dispatch gate re-checks it; articles stay in human review. Publication requires approved queue entries and a trusted runner.",
   "telegram": {
     "channel_env": "W3_TG_CHANNEL",
     "token_env": "W3_TG_BOT_TOKEN",
     "slots_utc": [
       "09:30",
-      "15:30"
+      "15:30",
+      "19:30"
     ],
     "formats": [
       "tactics",
-      "academy_lesson"
+      "academy_lesson",
+      "youtube_event"
     ],
     "rotation": {
       "mon": [
         "Tactics",
-        "Academy"
+        "Academy",
+        "Chess News"
       ],
       "tue": [
         "Tactics",
-        "Academy"
+        "Academy",
+        "Chess News"
       ],
       "wed": [
         "Tactics",
-        "Academy"
+        "Academy",
+        "Chess News"
       ],
       "thu": [
         "Tactics",
-        "Academy"
+        "Academy",
+        "Chess News"
       ],
       "fri": [
         "Tactics",
-        "Academy"
+        "Academy",
+        "Chess News"
       ],
       "sat": [
         "Tactics",
-        "Academy"
+        "Academy",
+        "Chess News"
       ],
       "sun": [
         "Tactics",
-        "Academy"
+        "Academy",
+        "Chess News"
       ]
     },
     "creative_defaults": {

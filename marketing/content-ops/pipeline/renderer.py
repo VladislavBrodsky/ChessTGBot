@@ -24,6 +24,7 @@ SPEC_TEXT_FIELDS = ("headline", "subhead", "tag", "cta_label", "footer", "source
 STUDIO_CONTEXT = {
     "Academy": ("academy", ["graduation-cap", "strategy", "book-open-text"]),
     "Openings": ("academy", ["book-open-text", "strategy", "target"]),
+    "Chess News": ("clock", ["trophy", "strategy", "clock"]),
     "Chess Culture": ("clock", ["clock", "strategy", "users-three"]),
     "Product": ("sculpture", ["telegram-logo", "strategy", "target"]),
     "Engineering": ("fair-play", ["telegram-logo", "shield-check", "strategy"]),

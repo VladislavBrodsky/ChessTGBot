@@ -1,0 +1,96 @@
+{
+  "id": "2026-11-21-tg-1",
+  "kind": "telegram",
+  "date": "2026-11-21",
+  "category": "Tactics",
+  "format": "puzzle",
+  "hook": "Puzzle rating 1781: White to play and checkmate in 2",
+  "cta": "academy_app",
+  "text": "<b>Puzzle rating 1781: White to play and checkmate in 2</b>\n\nTaken from a real online game. It is White's turn at move 28.\nCalculate both moves before you vote: the first one has to work against every defence.\n\n❤ Re8   🔥 Rxc7   👏 Qe8\nPick with a reaction below. Solution in 6 hours.",
+  "status": "published",
+  "sources": [
+    {
+      "kind": "own",
+      "url": "https://web3chess.online/academy"
+    }
+  ],
+  "chess": {
+    "fen": "2k4r/1qb2pp1/1p1B3p/rQ1n4/3P4/P4P2/6PP/2R1R1K1 w - - 4 28",
+    "solution": [
+      "Re8+",
+      "Rxe8",
+      "Qxe8#"
+    ],
+    "claim": "mate_in_2",
+    "bank_id": "07dgL"
+  },
+  "creative": {
+    "template": "puzzle",
+    "size": "square",
+    "tag": "Puzzle · Mate in 2 · Rating 1781",
+    "headline": "White to play\n*Mate in 2*",
+    "subhead": "From a real online game",
+    "fen": "2k4r/1qb2pp1/1p1B3p/rQ1n4/3P4/P4P2/6PP/2R1R1K1 w - - 4 28",
+    "cta_label": "Solve in Academy",
+    "footer": "Answer in 6 hours. More puzzles in Web3Chess Academy."
+  },
+  "reveal": {
+    "after_hours": 6,
+    "text": "<b>Solution: 1.Re8+ Rxe8 2.Qxe8#</b>\n\nAfter Re8, every Black reply runs into mate next move. The main line ends with Qxe8#.\nThe other options do not force mate in two (Rxc7, Qe8).\n\nMore verified puzzles, sorted by difficulty, in the free Web3Chess Academy.",
+    "creative": {
+      "template": "puzzle",
+      "size": "square",
+      "reveal": true,
+      "moves": [
+        "Re8+",
+        "Rxe8",
+        "Qxe8#"
+      ],
+      "tag": "Solved",
+      "headline": "Decisive Strike.\n*The winning line.*",
+      "subhead": "Calculated to the end.",
+      "fen": "2k4r/1qb2pp1/1p1B3p/rQ1n4/3P4/P4P2/6PP/2R1R1K1 w - - 4 28",
+      "cta_label": "Solve More in Academy"
+    },
+    "sent": {
+      "at": "2026-11-21T16:13:47Z",
+      "claimed": true,
+      "message_id": 120
+    }
+  },
+  "scheduled_at": "2026-11-21T09:30:00Z",
+  "qa": {
+    "passed": true,
+    "issues": [],
+    "gate_summary": "Passed all deterministic Telegram gates",
+    "checked_at": "2026-11-20T00:01:02Z"
+  },
+  "render": {
+    "ok": true,
+    "skipped": false,
+    "engine": "board",
+    "canvas": "f6669c4fe618",
+    "images": 2
+  },
+  "cmo_review": {
+    "content": "34077048b342f800",
+    "canvas": "f6669c4fe618",
+    "approved": true,
+    "issues": [],
+    "viral_score": 100,
+    "at": "2026-11-20T23:59:41Z"
+  },
+  "approval": {
+    "by": "agent:cmo",
+    "at": "2026-11-20T23:59:41Z",
+    "content": "34077048b342f800",
+    "canvas": "f6669c4fe618"
+  },
+  "approved_by": "agent:cmo",
+  "updated_at": "2026-11-21T09:52:59Z",
+  "published": {
+    "message_id": 118,
+    "at": "2026-11-21T09:52:59Z"
+  },
+  "media_cleaned": true
+}

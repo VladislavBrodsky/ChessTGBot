@@ -70,6 +70,13 @@ def brief_for(entry: dict, patterns: list[dict] | None = None, ideas: list[dict]
                              "youtube_candidates": [{k: item.get(k) for k in ("title", "url", "published_at", "signal", "velocity_lift")}
                                                    for item in research.get("youtube", [])[:5]],
                              "verification_required": True}
+    try:
+        from . import rag_memory
+        brief["rag_context"] = rag_memory.get_rag_memory().build_cmo_article_brief(
+            entry["category"], category=entry["category"], language=entry.get("language", "en")
+        )
+    except Exception:
+        pass
     return brief
 
 DEFAULT_MODEL = "claude-opus-5-5"

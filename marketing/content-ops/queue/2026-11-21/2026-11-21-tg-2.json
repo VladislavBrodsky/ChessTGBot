@@ -1,0 +1,101 @@
+{
+  "id": "2026-11-21-tg-2",
+  "kind": "telegram",
+  "date": "2026-11-21",
+  "category": "Academy",
+  "format": "news",
+  "hook": "After 3.Bb5 d6 the knight on c6 cannot move at all. Here is why",
+  "cta": "academy",
+  "text": "<b>After 3.Bb5 d6 the knight on c6 cannot move at all. Here is why</b>\n\nIn 1.e4 e5 2.Nf3 Nc6 3.Bb5 d6, the bishop on b5, the knight on c6 and the king on e8 sit on one diagonal with d7 now empty. The knight is pinned to the king: moving it would expose the king, so the move is illegal.\n\nA pin to the king freezes a piece completely. A pin to the queen or a rook only makes moving it expensive.\n\nPinned pieces are poor defenders. Count them before you choose your next target.\n\nPractice pins move by move in the Web3Chess Academy.",
+  "status": "published",
+  "sources": [
+    {
+      "kind": "own",
+      "url": "https://web3chess.online/academy"
+    }
+  ],
+  "creative": {
+    "template": "tip",
+    "size": "square",
+    "tag": "Pro Tip: The Pin",
+    "headline": "THE PIN\n*MASTER PATTERN*",
+    "subhead": "A frozen piece is no defender",
+    "cta_label": "Open Academy",
+    "steps": [
+      "Spot pieces lined up with the king",
+      "Pin with a bishop, rook or queen",
+      "Attack the pinned piece again"
+    ],
+    "footer": "Free structured lessons inside Web3Chess Academy.",
+    "studio": {
+      "version": 1,
+      "name": "2026-11-21-tg-2",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "theme": "canvas",
+      "tag": "Pro Tip: The Pin",
+      "title": "THE PIN MASTER PATTERN",
+      "subtitle": "A frozen piece is no defender",
+      "proofs": [
+        "Spot pieces lined up with the king",
+        "Pin with a bishop, rook or queen",
+        "Attack the pinned piece again"
+      ],
+      "proofIcons": [
+        "graduation-cap",
+        "strategy",
+        "book-open-text"
+      ],
+      "cta": "Open Academy",
+      "urlLabel": "web3chess.online",
+      "note": "Free structured lessons inside Web3Chess Academy",
+      "layers": [
+        {
+          "id": "art-1",
+          "kind": "academy",
+          "x": 0.75,
+          "y": 0.56,
+          "size": 0.43,
+          "rotation": 0
+        }
+      ]
+    },
+    "studio_source": "pipeline-v1"
+  },
+  "scheduled_at": "2026-11-21T15:30:00Z",
+  "qa": {
+    "passed": true,
+    "issues": [],
+    "gate_summary": "Passed all deterministic Telegram gates",
+    "checked_at": "2026-11-20T00:01:04Z"
+  },
+  "render": {
+    "ok": true,
+    "skipped": false,
+    "engine": "studio",
+    "canvas": "f6669c4fe618",
+    "images": 1
+  },
+  "cmo_review": {
+    "content": "b6921515dc515c18",
+    "canvas": "f6669c4fe618",
+    "approved": true,
+    "issues": [],
+    "viral_score": 70,
+    "at": "2026-11-20T23:59:41Z"
+  },
+  "approval": {
+    "by": "agent:cmo",
+    "at": "2026-11-20T23:59:41Z",
+    "content": "b6921515dc515c18",
+    "canvas": "f6669c4fe618"
+  },
+  "approved_by": "agent:cmo",
+  "updated_at": "2026-11-21T15:43:50Z",
+  "published": {
+    "message_id": 119,
+    "at": "2026-11-21T15:43:50Z"
+  },
+  "media_cleaned": true
+}

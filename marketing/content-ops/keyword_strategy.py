@@ -9,12 +9,34 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 KEYWORDS = HERE / 'keywords-150.json'
 ARTICLES = HERE.parents[1] / 'website' / 'src' / 'content' / 'articles'
-STOPWORDS = {'a', 'an', 'and', 'at', 'for', 'from', 'how', 'in', 'is', 'of', 'on', 'the', 'to', 'vs', 'with', 'your'}
+STOPWORDS = {
+    # EN
+    'a', 'an', 'and', 'at', 'for', 'from', 'how', 'in', 'is', 'of', 'on', 'the', 'to', 'vs', 'with', 'your',
+    # RU
+    'без', 'в', 'во', 'для', 'за', 'и', 'из', 'как', 'на', 'от', 'по', 'при', 'про', 'с', 'со', 'у', 'чем', 'что', 'это',
+    # ES
+    'a', 'al', 'como', 'cómo', 'con', 'contra', 'de', 'del', 'el', 'en', 'es', 'la', 'las', 'los', 'más', 'para', 'por', 'que', 'qué', 'sin', 'tu', 'un', 'una', 'y',
+}
 
 
 def portfolio() -> list[dict]:
     groups = json.loads(KEYWORDS.read_text())['clusters']
-    rows = [dict(query=q, cluster=g['name'], intent=g['intent'], destination=g['destination'], market=g['market'], tier=g['tier']) for g in groups for q in g['queries']]
+    rows = [
+        dict(
+            query=q,
+            cluster=g['name'],
+            intent=g['intent'],
+            destination=g['destination'],
+            market=g['market'],
+            language=g.get('language', g['market'] if g['market'] in {'en', 'ru', 'es', 'pt'} else 'en'),
+            tier=g['tier'],
+            source_engines=g.get('source_engines', []),
+            viral_hook_angle=g.get('viral_hook_angle', ''),
+            article_topic=g.get('article_topic', ''),
+        )
+        for g in groups
+        for q in g['queries']
+    ]
     folded = [row['query'].casefold() for row in rows]
     if len(rows) != 150 or len(set(folded)) != 150:
         raise ValueError('Keyword portfolio must have exactly 150 unique queries')

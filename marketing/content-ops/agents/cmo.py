@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List
 
-from pipeline import brand, gate, hygiene, qa, queue, renderer
+from pipeline import brand, gate, hygiene, qa, queue, rag_memory, renderer
 
 REPEAT_DAYS = 45  # small audience: the same followers see every post, so a hook or body that ran in the last ~6 weeks is a repeat
 # (2026-11-12 audit: on a 7-day window one Telegram post shipped 5 times and two others 4 times within a month)
@@ -76,10 +76,57 @@ class StrategicDirective:
 
 
 class CmoAgent:
-    """The CMO Agent governs marketing strategy, brand authority, and campaign validation."""
+    """The CMO Agent governs marketing strategy, brand authority, RAG keyword memory, and campaign validation."""
 
     def __init__(self, directive: StrategicDirective | None = None):
         self.directive = directive or StrategicDirective()
+        self._rag: rag_memory.KnowledgeBaseRAG | None = None
+
+    @property
+    def rag(self) -> rag_memory.KnowledgeBaseRAG:
+        if self._rag is None:
+            self._rag = rag_memory.get_rag_memory()
+        return self._rag
+
+    def get_rag_article_brief(
+        self,
+        topic: str,
+        category: str = "Chess News",
+        language: str = "en",
+    ) -> Dict[str, Any]:
+        """Retrieves organic keywords (EN/RU/ES), project canon, and chess industry intelligence from RAG memory."""
+        return self.rag.build_cmo_article_brief(topic, category=category, language=language)
+
+    def audit_keyword_coverage(self, language: str | None = None) -> Dict[str, Any]:
+        """Audits the 150 organic keywords in RAG memory across EN, RU, and ES."""
+        import keyword_strategy
+        rows = keyword_strategy.article_candidates(keyword_strategy.prioritize())
+        if language:
+            rows = [r for r in rows if r.get("language") == language]
+        covered = [r for r in rows if r.get("editorial_status") == "review_existing_page"]
+        gaps = [r for r in rows if r.get("editorial_status") == "research_gap"]
+        return {
+            "total_keywords": len(rows),
+            "by_language": {
+                lang: sum(1 for r in rows if r.get("language") == lang)
+                for lang in ("en", "ru", "es")
+                if not language or language == lang
+            },
+            "existing_page_matches": len(covered),
+            "editorial_gaps": len(gaps),
+            "top_gap_opportunities": [
+                {
+                    "query": r["query"],
+                    "language": r.get("language", "en"),
+                    "cluster": r["cluster"],
+                    "destination": r["destination"],
+                    "article_topic": r.get("article_topic", ""),
+                    "viral_hook_angle": r.get("viral_hook_angle", ""),
+                }
+                for r in gaps[:15]
+            ],
+            "rag_stats": self.rag.stats(),
+        }
 
     def get_strategy_brief(self) -> Dict[str, Any]:
         """Provides high-level direction for all downstream agents."""
@@ -90,6 +137,11 @@ class CmoAgent:
             "bot_app": self.directive.bot_app,
             "target_kpis": self.directive.target_kpis,
             "viral_hook_formulas": self.directive.viral_hooks,
+            "rag_knowledge_base": {
+                "keywords_total": 150,
+                "languages": ["en", "ru", "es"],
+                "sources": ["Google Keyword Planner", "Yandex Wordstat", "Web3Chess Canon"],
+            },
             "golden_rules": [
                 "Hook in the first 90 characters: No fluff, immediate tension or mystery.",
                 "Hook Punctuation Law: NEVER end hooks or headlines with a period ('.'); keep them open, punchy, or end with '?' to preserve curiosity momentum.",
@@ -99,6 +151,7 @@ class CmoAgent:
                 "Compliance non-negotiable: 18+ wager disclosures whenever stakes are mentioned.",
                 "X Docked Link Law: keep outbound links in Reply #1 or the final thread CTA so the root post stays readable.",
                 "X Format Hygiene: 0-3 relevant hashtags, max 2 emojis, clean double-spacing between thoughts.",
+                "RAG Keyword Grounding: Every blog article and flagship campaign must draw target organic keywords (EN/RU/ES) and verified project/industry claims from KnowledgeBaseRAG.",
             ],
         }
 
@@ -205,6 +258,10 @@ class CmoAgent:
         previous = entry.get("cmo_review") or {}
         if previous.get("approved") is False and {k: previous.get(k) for k in key} == key:
             return {"id": entry["id"], "decision": "held", "reasons": previous.get("issues", [])}
+        if (not dry_run and entry.get("status") == "approved" and previous.get("approved") is True
+                and {k: previous.get(k) for k in key} == key and not gate.approval_blockers(entry)
+                and not gate.content_blockers(entry)):
+            return {"id": entry["id"], "decision": "skipped", "reasons": []}
         reasons = gate.content_blockers(entry)
         verdict = self.review_for_release(entry, now) if not reasons else {"approved": False, "issues": reasons, "viral_score": None}
         if dry_run:
@@ -249,5 +306,26 @@ class CmoAgent:
             status = e.get("status", "")
             time_utc = e.get("scheduled_at", "")[11:16]
             report.append(f"- `[{time_utc} UTC]` **{eid}** ({kind.upper()}) | Category: *{cat}* | Status: `{status}`")
+
+        try:
+            kw_audit = self.audit_keyword_coverage()
+            total_kw = kw_audit.get("total_keywords", 150)
+            covered = kw_audit.get("existing_page_matches", 0)
+            gaps = kw_audit.get("editorial_gaps", 0)
+            pct = round(100.0 * covered / total_kw, 1) if total_kw else 0.0
+            rag_stats = kw_audit.get("rag_stats", {})
+            total_chunks = rag_stats.get("total_chunks", 0)
+
+            report.append("\n## Organic Keyword RAG Coverage")
+            report.append(f"- **Total Audited Keywords:** `{total_kw}` (50 RU / 50 ES / 50 ENG)")
+            report.append(f"- **Target Route Page Coverage:** `{covered}/{total_kw}` (`{pct}%`) | Uncovered Gaps: `{gaps}`")
+            report.append(f"- **RAG Indexed Chunks:** `{total_chunks}` across keywords, canon, articles, and video events")
+            lang_stats = " · ".join(f"{l.upper()}: {c}" for l, c in kw_audit.get("by_language", {}).items())
+            report.append(f"- **Language Balance:** {lang_stats}")
+            if kw_audit.get("top_gap_opportunities"):
+                top_clusters = list(dict.fromkeys(r["cluster"] for r in kw_audit["top_gap_opportunities"]))[:3]
+                report.append(f"- **Priority Content Opportunities:** {', '.join(f'`{c}`' for c in top_clusters)}")
+        except Exception as e:
+            report.append(f"\n## Organic Keyword RAG Coverage\n- *RAG sync status:* `{e}`")
 
         return "\n".join(report)

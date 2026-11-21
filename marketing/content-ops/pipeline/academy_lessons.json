@@ -1,0 +1,610 @@
+{
+ "note": "Hand-written Academy lessons for the Telegram academy_lesson slot. Each runs once; a lesson can come back only after the CMO repeat window. Keep facts checkable and name concrete moves and squares.",
+ "lessons": [
+  {
+   "topic": "Knight Forks",
+   "hook": "A knight on c7 hits a8 and e8 at the same time. That is the royal fork",
+   "body": "Knight attacks cannot be blocked, so a knight fork usually wins material.\n\nThe classic landing squares are c7 and f7 (c2 and f2 against White). A knight on c7 with the king on e8 and a rook on a8 checks the king and hits the rook: after Nc7+ the king moves and Nxa8 follows.\n\nBefore each move, look for a square where your knight would attack two loose or more valuable pieces at once.\n\nDrill knight forks in the free Web3Chess Academy.",
+   "subhead": "Two targets, one jump",
+   "steps": [
+    "Find two loose pieces",
+    "Find the knight square hitting both",
+    "Start with check if you can"
+   ]
+  },
+  {
+   "topic": "The Pin",
+   "hook": "After 3.Bb5 d6 the knight on c6 cannot move at all. Here is why",
+   "body": "In 1.e4 e5 2.Nf3 Nc6 3.Bb5 d6, the bishop on b5, the knight on c6 and the king on e8 sit on one diagonal with d7 now empty. The knight is pinned to the king: moving it would expose the king, so the move is illegal.\n\nA pin to the king freezes a piece completely. A pin to the queen or a rook only makes moving it expensive.\n\nPinned pieces are poor defenders. Count them before you choose your next target.\n\nPractice pins move by move in the Web3Chess Academy.",
+   "subhead": "A frozen piece is no defender",
+   "steps": [
+    "Spot pieces lined up with the king",
+    "Pin with a bishop, rook or queen",
+    "Attack the pinned piece again"
+   ]
+  },
+  {
+   "topic": "Endgame Stalemate",
+   "hook": "Queen on g6, king on h8: one careless move turns a won game into a draw",
+   "body": "A queen up, it is easy to rush. With Black's king on h8 and no other Black moves, a white queen on g6 covers g8, g7 and h7 without giving check. That is stalemate, and the game is drawn.\n\nBefore every move in a winning endgame, ask one question: after this, does my opponent still have a legal move? If only the king can move, leave it a square or give check.\n\nPractice converting won endgames in the free Web3Chess Academy.",
+   "subhead": "Win it, do not draw it",
+   "steps": [
+    "Count the enemy's legal moves",
+    "Leave the king one square",
+    "Bring your own king closer"
+   ]
+  },
+  {
+   "topic": "Back-Rank Mate",
+   "hook": "Three pawns on f7, g7 and h7 guard the king until a rook lands on e8",
+   "body": "A king on g8 behind unmoved pawns on f7, g7 and h7 has no flight square. If a rook or queen reaches the back rank with check and nothing can block or capture it, that is mate.\n\nThe cure is cheap: one pawn move such as ...h6 (h3 for White) gives the king a square. Players call it luft.\n\nIn blitz, check your own back rank every time the heavy pieces start trading. It costs one move to fix.\n\nDrill back-rank patterns in the free Web3Chess Academy.",
+   "subhead": "Give your king one square",
+   "steps": [
+    "Check your back rank",
+    "Make luft with h3 or ...h6",
+    "Keep a rook guarding the rank"
+   ]
+  },
+  {
+   "topic": "Square of the Pawn",
+   "hook": "Can the king catch a pawn on a5? Draw a box from a5 to d8 and you know in a second",
+   "body": "To see whether a king catches a passed pawn without counting moves, draw the square: from the pawn to its promotion square, then the same distance sideways.\n\nFor a white pawn on a5 the square is a5-a8-d8-d5. If Black's king stands inside it with Black to move, it catches the pawn. With White to move, picture the pawn one rank further first.\n\nA pawn on its starting rank can move two squares, so count from the square it can reach.\n\nTrain pawn races in the free Web3Chess Academy.",
+   "subhead": "Count without counting",
+   "steps": [
+    "Draw the pawn's square",
+    "Check who is to move",
+    "Step the king inside"
+   ]
+  },
+  {
+   "topic": "Smothered Mate",
+   "hook": "King on h8, rook on g8, pawns on g7 and h7. One knight check on f7 ends the game",
+   "body": "In a smothered mate the king is boxed in by its own pieces, and the knight's check cannot be blocked.\n\nThe classic finish is Qg8+ Rxg8 Nf7#: the queen sacrifice forces the rook onto g8, and the knight mates on f7.\n\nWhenever the enemy king sits in the corner next to its own rook, look at every knight check near it, including the ones that start with a queen sacrifice.\n\nPractice smothered mates in the Web3Chess Academy.",
+   "subhead": "The king's own pieces trap it",
+   "steps": [
+    "Spot a cornered king",
+    "Force a piece onto its last square",
+    "Finish with the knight check"
+   ]
+  },
+  {
+   "topic": "Candidate Moves",
+   "hook": "Checks, captures, threats: the 3-step scan that stops one-move blunders",
+   "body": "Before you move, list the forcing moves for both sides: every check, every capture and every direct threat.\n\nStart with your opponent's replies to the move you want to play. Many blunders are a check or capture the player never looked at.\n\nIt sounds slow, but with practice the scan takes a few seconds, even in blitz.\n\nTry it on your next ten moves, then train it in the free Web3Chess Academy.",
+   "subhead": "Forcing moves first",
+   "steps": [
+    "List every check",
+    "List every capture",
+    "List every threat"
+   ]
+  },
+  {
+   "topic": "Opposition",
+   "hook": "Kings on e4 and e6, Black to move: White has the opposition, and that matters",
+   "body": "In king and pawn endgames, kings standing face to face with one square between them are in opposition. The side that does not have to move holds it.\n\nWith kings on e4 and e6 and Black to move, Black's king must give way, and White's king steps forward to a better square.\n\nOpposition is the first tool in these endgames: with it, your king gets in front of the pawn; without it, you are pushed back.\n\nPractice king and pawn endgames in the Web3Chess Academy.",
+   "subhead": "Make the other king give way",
+   "steps": [
+    "Face the enemy king",
+    "Leave one square between",
+    "Make them move first"
+   ]
+  },
+  {
+   "topic": "Discovered Attacks",
+   "hook": "Move one piece, attack with another. Why discovered attacks win so much material",
+   "body": "A discovered attack happens when a piece moves out of the way and unmasks an attack from the piece behind it, usually a bishop, rook or queen.\n\nThe moving piece is free to make its own threat. If it captures something or gives check while the hidden piece also attacks, your opponent cannot answer both.\n\nLook for your own pieces standing in front of your long-range pieces. Every move of the front piece is a candidate.\n\nPractice discovered attacks in the Web3Chess Academy.",
+   "subhead": "Two threats from one move",
+   "steps": [
+    "Find a piece blocking your line",
+    "Move it with its own threat",
+    "Let the hidden piece strike"
+   ]
+  },
+  {
+   "topic": "The f7 Square",
+   "hook": "Why f7 is the weakest square in Black's camp at the start of the game",
+   "body": "At the start, f7 is defended only by the king. That is why early attacks with Bc4 and Qh5 or Ng5 aim straight at it.\n\nAfter 1.e4 e5 2.Bc4 Nc6 3.Qh5 the threat is Qxf7#. Moves like 3...g6 or 3...Qe7 defend; 3...Nf6?? loses at once to 4.Qxf7#.\n\nThe same weakness exists on f2 for White. Keep it in mind until you have castled and brought pieces over.\n\nLearn opening traps and defences in the Web3Chess Academy.",
+   "subhead": "Defend it before you attack",
+   "steps": [
+    "Watch the c4-f7 diagonal",
+    "Meet Qh5 with ...g6 or ...Qe7",
+    "Castle to cover it"
+   ]
+  },
+  {
+   "topic": "Lucena Position",
+   "hook": "Build a bridge: the rook endgame method every improving player should know",
+   "body": "In the Lucena position, the attacking king stands on the promotion square in front of its own pawn on the seventh rank, and the defending king is cut off by a file.\n\nThe winning method: bring your rook to the fourth rank, step the king out, and when the checks come, block them with the rook. That is the bridge.\n\nIt turns a rook ending that looks drawn into a clean win, which makes it one of the most useful endgames to learn.\n\nLearn rook endgames step by step in the Web3Chess Academy.",
+   "subhead": "Block the checks with your rook",
+   "steps": [
+    "Cut off the enemy king",
+    "Rook to the fourth rank",
+    "Step out and build the bridge"
+   ]
+  },
+  {
+   "topic": "The Skewer",
+   "hook": "A pin with the big piece in front: the skewer wins whatever stands behind it",
+   "body": "A skewer attacks a valuable piece that has to move and exposes the piece behind it.\n\nExample: Black's king on h6, Black's queen on h8 and h7 empty. If Black cannot block on the h-file, Rh1+ forces the king to step aside and Rxh8 takes the queen.\n\nSkewers show up most in endgames, where kings and queens stand on open lines. Whenever the enemy king shares a line with another piece, check whether a check along it wins the back piece.\n\nTrain skewer patterns in the free Web3Chess Academy.",
+   "subhead": "Hit the front piece, win the back one",
+   "steps": [
+    "Find two pieces on one line",
+    "Attack the more valuable one",
+    "Collect the piece behind"
+   ]
+  },
+  {
+   "topic": "Clock Management",
+   "hook": "Spend your time where the game is decided, not on opening moves you already know",
+   "body": "In blitz the clock is part of the position. Play known opening moves quickly and save time for the moments that matter: when material changes hands, when the position opens, or when you must choose a plan.\n\nA useful habit is to check your clock at fixed points, for example every ten moves, and compare it with your opponent's.\n\nShort of time, choose safe, simple moves and keep your pieces defended. Complications cost seconds.\n\nPractice faster decisions with puzzles in the Web3Chess Academy.",
+   "subhead": "Time is part of the position",
+   "steps": [
+    "Play known moves fast",
+    "Think at the turning points",
+    "Simplify when short of time"
+   ]
+  },
+  {
+   "topic": "Deflection",
+   "hook": "One defender, two jobs. Deflection pulls it away from the square that matters",
+   "body": "Deflection forces a defender to leave its post, usually with a capture or check it cannot ignore.\n\nTypical case: Black's queen is the only piece guarding e8 against Re8#. White attacks or offers something the queen must deal with elsewhere. If it leaves, Re8# lands; if it stays, White wins the other target.\n\nWhen a position feels stuck, list what each enemy piece is defending. A piece with two duties is your target.\n\nPractice deflection tactics in the Web3Chess Academy.",
+   "subhead": "Overload the defender",
+   "steps": [
+    "List each defender's duties",
+    "Attack the piece with two jobs",
+    "Strike the square it leaves"
+   ]
+  },
+  {
+   "topic": "Fight for the Center",
+   "hook": "Why 1.e4 and 1.d4 are the most common first moves, explained on one board",
+   "body": "Pawns on e4 and d4 control d5, e5, c5 and f5, exactly the squares where enemy pieces want to settle. They also open lines for your bishops and queen.\n\nYou do not have to occupy the center with pawns; you have to control it. Knights on c3 and f3 and a fianchettoed bishop do the same job from a distance.\n\nIn your next game, check after each opening move: how many central squares does it control?\n\nLearn opening principles in the free Web3Chess Academy.",
+   "subhead": "Control beats occupation",
+   "steps": [
+    "Count central squares controlled",
+    "Develop knights toward the center",
+    "Open lines for the bishops"
+   ]
+  },
+  {
+   "topic": "Rooks Behind Passed Pawns",
+   "hook": "Rooks belong behind passed pawns, yours or your opponent's. Here is why",
+   "body": "A rook behind a passed pawn gains scope every time the pawn advances, while a rook in front of it gets more passive with each step.\n\nBehind your own passer, the rook supports the march. Behind an enemy passer, it keeps attacking the pawn and ties down the other rook.\n\nThe rule is usually credited to Siegbert Tarrasch, and it holds in most rook endgames.\n\nPractice rook endgames in the Web3Chess Academy.",
+   "subhead": "Push from behind, chase from behind",
+   "steps": [
+    "Find the passed pawn",
+    "Put the rook behind it",
+    "Let the pawn do the work"
+   ]
+  },
+  {
+   "topic": "Loose Pieces",
+   "hook": "Loose pieces drop off: the 2-second check that saves material in blitz",
+   "body": "A loose piece is one nobody defends. It is the first target of forks, double attacks and discovered attacks.\n\nThe saying comes from grandmaster John Nunn, and the habit is simple: after each move, glance at which of your pieces are undefended, and which of your opponent's are.\n\nTwo loose pieces close together are the setup for a fork. Defend one before your opponent sees it.\n\nPractice spotting tactics in the free Web3Chess Academy.",
+   "subhead": "Undefended means vulnerable",
+   "steps": [
+    "Scan for undefended pieces",
+    "Check both sides",
+    "Fix one before it drops"
+   ]
+  },
+  {
+   "topic": "Double Check",
+   "hook": "In a double check the only legal answer is a king move. Use that",
+   "body": "When two pieces give check at once, the opponent cannot block both lines or capture both checkers. The king has to move.\n\nNear a cramped king that is deadly: if the king has no square, a double check is mate even when each checking piece could be captured on its own.\n\nA famous finish: Réti against Tartakower, Vienna 1910. After 9.Qd8+ Kxd8, the double check 10.Bg5+ drove the king to c7, and 11.Bd8# followed.\n\nTrain double-check patterns in the free Web3Chess Academy.",
+   "subhead": "Only the king can answer",
+   "steps": [
+    "Find a piece masking another",
+    "Move it with check",
+    "Make the king run"
+   ]
+  },
+  {
+   "topic": "Premoves",
+   "hook": "Premoves save seconds and lose games. When they are safe and when they are not",
+   "body": "A premove is entered before your opponent moves, so it plays instantly. It is safe only when your move is right whatever they play: a forced recapture, or a pawn push in a simple ending.\n\nNever premove when one of your pieces is hanging, when your opponent has a check, or when a capture could change the material balance.\n\nIn time trouble, premove only the moves you would play against every reply.\n\nLearn practical blitz skills in the Web3Chess Academy.",
+   "subhead": "Fast is not the same as safe",
+   "steps": [
+    "Premove forced moves only",
+    "Never premove into a check",
+    "Look before every capture"
+   ]
+  },
+  {
+   "topic": "Key Squares",
+   "hook": "In king and pawn endgames the squares in front of the pawn matter more than the pawn",
+   "body": "For a white pawn on e4, the key squares are d6, e6 and f6: if White's king reaches any of them, the pawn promotes whoever is to move.\n\nFor a pawn on the fifth rank, the key squares are the three squares one rank ahead of it and the three squares two ranks ahead. Rook pawns are the exception.\n\nSo in a king and pawn ending, race your king to the key squares first and push the pawn later.\n\nLearn the key-square method in the free Web3Chess Academy.",
+   "subhead": "King first, pawn second",
+   "steps": [
+    "Find the key squares",
+    "Race the king there",
+    "Push the pawn afterwards"
+   ]
+  },
+  {
+   "topic": "Removing the Defender",
+   "hook": "Capture the piece that holds everything together and the position collapses",
+   "body": "Many tactics start by capturing or trading off the one piece that defends a key square.\n\nSay a black knight on f6 is the only piece covering h7, and your queen and bishop both aim at h7. Taking the knight first can leave h7 undefended for the mate.\n\nBefore you attack a target, ask which enemy piece defends it. Removing that piece often matters more than adding another attacker.\n\nPractice it in the Web3Chess Academy.",
+   "subhead": "Take away the guard",
+   "steps": [
+    "Find the defended target",
+    "Identify its only defender",
+    "Remove the defender first"
+   ]
+  },
+  {
+   "topic": "Develop First",
+   "hook": "Moving the same piece twice in the opening usually costs a tempo. Usually",
+   "body": "Every opening move should bring a new piece into play or prepare castling. A knight that moves twice hands your opponent an extra developing move.\n\nThe exceptions are concrete: winning material, answering a direct threat, or a move that improves a piece a lot.\n\nA quick test: around move 10, count your developed minor pieces and check whether you have castled. If your opponent is clearly ahead, catch up before you attack.\n\nLearn opening principles step by step in the Web3Chess Academy.",
+   "subhead": "New piece, every move",
+   "steps": [
+    "Develop knights and bishops",
+    "Castle early",
+    "Move a piece twice only for a reason"
+   ]
+  },
+  {
+   "topic": "Philidor Defence",
+   "hook": "A pawn down in a rook endgame? Hold your rook on the sixth rank until the pawn moves",
+   "body": "In the Philidor position the defending king stands in front of the enemy pawn, and the defending rook holds the attacker's sixth rank so the attacking king cannot come forward.\n\nThe moment the pawn steps onto that rank, the rook drops to the far side of the board and checks from behind. With the pawn advanced, the attacking king has no shelter.\n\nIt is the simplest drawing method in rook endgames.\n\nLearn rook endgame defence in the free Web3Chess Academy.",
+   "subhead": "The simplest rook endgame draw",
+   "steps": [
+    "King in front of the pawn",
+    "Rook on the sixth rank",
+    "Check from behind when it advances"
+   ]
+  },
+  {
+   "topic": "Zwischenzug",
+   "hook": "Before you recapture, look for an in-between move. It can change the whole trade",
+   "body": "A zwischenzug, or in-between move, is a forcing move played instead of the expected recapture.\n\nIf your opponent captures and you can first give check, attack the queen or threaten mate, the recapture is usually still there next move, and you gained something on the way.\n\nIt works in defence too: your opponent's natural recapture may not be forced either. Look for intermediate checks before assuming a trade.\n\nTrain calculation habits in the Web3Chess Academy.",
+   "subhead": "Recapture later, check first",
+   "steps": [
+    "Pause before recapturing",
+    "Look for a check or threat",
+    "Then take back"
+   ]
+  },
+  {
+   "topic": "Knight Outposts",
+   "hook": "A knight on d5 that no pawn can ever chase away: the power of an outpost",
+   "body": "An outpost is a square in or near the enemy half that no enemy pawn can attack, ideally supported by one of your own pawns.\n\nA knight there, say on d5 with a pawn on e4 behind it, controls key squares and cannot be driven off. Often the opponent has to give up a bishop to remove it.\n\nLook for holes in the enemy pawn structure. Once Black has played both ...e5 and ...c5, no black pawn can ever cover d5 again.\n\nStudy positional chess in the free Web3Chess Academy.",
+   "subhead": "A square no pawn can attack",
+   "steps": [
+    "Find a hole in their pawns",
+    "Support it with a pawn",
+    "Plant a knight there"
+   ]
+  },
+  {
+   "topic": "The Wrong Bishop",
+   "hook": "Bishop and h-pawn against a lone king can be a draw. It depends on one square",
+   "body": "With an h-pawn and a bishop that does not control h8 (a light-squared bishop for White), the defending king simply sits on h8 and cannot be driven out. The game is drawn.\n\nThe same holds for an a-pawn and a bishop that does not cover a8.\n\nSo before trading into this ending, check the color of the promotion square. With the right bishop it usually wins; with the wrong one, it is only a draw.\n\nLearn practical endgames in the Web3Chess Academy.",
+   "subhead": "Check the promotion square's color",
+   "steps": [
+    "Find the promotion square",
+    "Compare it with your bishop",
+    "Keep the enemy king out of the corner"
+   ]
+  },
+  {
+   "topic": "Tilt Control",
+   "hook": "Lost two in a row? The quickest way to lose a third is to start a new game right away",
+   "body": "Tilt is playing worse because of emotion after a loss. It shows up as faster, riskier moves.\n\nA simple rule helps: after two losses in a row, stop for a few minutes. Walk around, solve a few puzzles, or review the last game for one lesson before you play again.\n\nStrong players protect their decisions, not just their rating.\n\nUse Web3Chess Academy puzzles as a reset between games.",
+   "subhead": "Reset before the next game",
+   "steps": [
+    "Pause after two losses",
+    "Find one lesson in the last game",
+    "Warm up with puzzles"
+   ]
+  },
+  {
+   "topic": "The Decoy",
+   "hook": "Sometimes the best sacrifice invites the king forward onto a square where it gets mated",
+   "body": "A decoy, or attraction, sacrifice drags a piece, often the king, onto a square where it runs into a fork, a skewer or mate.\n\nWhen you see a mate or fork that only needs the enemy king on one particular square, ask whether a check or capture can bring it there. Giving up material is fine if the follow-up is forced.\n\nCount the forcing moves after the sacrifice before you make it.\n\nStudy decoy sacrifices in the free Web3Chess Academy.",
+   "subhead": "Lure it to the wrong square",
+   "steps": [
+    "Find the mating square",
+    "Look for a check that lures the king",
+    "Calculate the forced follow-up"
+   ]
+  },
+  {
+   "topic": "Outside Passed Pawn",
+   "hook": "An extra pawn far from the kings is a decoy that wins the endgame",
+   "body": "An outside passed pawn is a passer far from the other pawns, often on the a- or h-file.\n\nIn king and pawn endings it works as a decoy: push it, the enemy king has to run over to stop it, and your king walks into the pawns it left behind.\n\nWhen you trade into an endgame, check which side would get the outside passer. It often matters more than an extra pawn in the center.\n\nStudy pawn endgames in the free Web3Chess Academy.",
+   "subhead": "Pull the king away",
+   "steps": [
+    "Create the far passer",
+    "Push it to draw the king",
+    "Take the pawns left behind"
+   ]
+  },
+  {
+   "topic": "Castling Rules",
+   "hook": "You cannot castle out of check, through check or into check. The full rule",
+   "body": "Castling is legal only if the king and that rook have never moved, the squares between them are empty, and the king is not in check, does not cross an attacked square and does not land on one.\n\nThe rook may be attacked, and on the queenside it may cross an attacked square (b1 or b8). Only the king's path matters.\n\nKnowing this helps you see when a bishop or rook aimed at f1, d1, f8 or d8 stops castling for now.\n\nLearn every rule in the free Web3Chess Academy.",
+   "subhead": "Only the king's path matters",
+   "steps": [
+    "King and rook unmoved",
+    "No check on the king's path",
+    "The rook may be attacked"
+   ]
+  },
+  {
+   "topic": "Trapped Pieces",
+   "hook": "A bishop that grabs an edge pawn can be trapped by one pawn move. It happened to Fischer",
+   "body": "Pieces get trapped when every square they could reach is attacked or blocked.\n\nIn game 1 of the 1972 World Championship, Bobby Fischer took a pawn with 29...Bxh2, and after 30.g3 the bishop had no way back out.\n\nBefore grabbing a pawn on the edge of the board, count your piece's retreat squares. If one pawn move can take them all away, think again.\n\nLearn to spot trapped pieces in the Web3Chess Academy.",
+   "subhead": "Count the way back first",
+   "steps": [
+    "Count retreat squares",
+    "Look for the trapping pawn move",
+    "Grab only if it can escape"
+   ]
+  },
+  {
+   "topic": "Rooks on Open Files",
+   "hook": "A rook on a closed file does nothing. Put it where the pawns are gone",
+   "body": "Rooks need open files, with no pawns on them, to reach the enemy position. A half-open file, with only an enemy pawn on it, is next best: the rook presses that pawn.\n\nWhen a file opens, the first rook to arrive usually controls it, and doubling rooks there makes that control hard to challenge.\n\nThe goal is often the seventh rank, where a rook attacks pawns from the side.\n\nStudy rook play in the free Web3Chess Academy.",
+   "subhead": "Rooks need open lines",
+   "steps": [
+    "Find the open file",
+    "Occupy it first",
+    "Double rooks, then invade"
+   ]
+  },
+  {
+   "topic": "After a Blunder",
+   "hook": "You just blundered. The next three moves decide whether the game is really lost",
+   "body": "Right after a mistake, many players rush, play on autopilot or resign too soon. Instead, take a breath: the position is new, so evaluate it fresh.\n\nAsk what practical chances remain: active pieces, an attack, a passed pawn, or simply a messy position where your opponent can still go wrong.\n\nIn blitz, games swing. A calm defender saves positions that look lost.\n\nTrain resilience with daily puzzles in the Web3Chess Academy.",
+   "subhead": "Reset, then fight",
+   "steps": [
+    "Stop and breathe",
+    "Re-evaluate from scratch",
+    "Make the position complicated"
+   ]
+  },
+  {
+   "topic": "Good and Bad Bishops",
+   "hook": "If your pawns stand on light squares, your light-squared bishop may be your worst piece",
+   "body": "A bishop is called bad when its own pawns are fixed on its color and block its diagonals. It defends those pawns but rarely attacks anything.\n\nThe fixes: put your pawns on the other color, trade the bad bishop, or get it outside the pawn chain before the structure locks.\n\nIn the French Defence, Black's c8 bishop behind pawns on e6 and d5 is the textbook case, which is why Black sometimes plays ...b6 and ...Ba6 to trade it.\n\nLearn piece evaluation in the Web3Chess Academy.",
+   "subhead": "Pawns and bishop on one color",
+   "steps": [
+    "Check your pawns' color",
+    "Get the bishop outside the chain",
+    "Or trade it off"
+   ]
+  },
+  {
+   "topic": "Early Queen Moves",
+   "hook": "An early queen move feels active. Here is how it costs you time",
+   "body": "Bring your queen out too early and your opponent develops with tempo by attacking it. Each attack is a free developing move for them while your queen retreats.\n\nA typical case: 1.e4 d5 2.exd5 Qxd5 3.Nc3, where the knight develops and hits the queen at once, so Black spends another move on it.\n\nThat line is playable, but the lesson holds: in the opening, develop knights and bishops first and keep the queen flexible.\n\nPractice opening principles in the free Web3Chess Academy.",
+   "subhead": "Minor pieces first",
+   "steps": [
+    "Develop knights and bishops",
+    "Keep the queen flexible",
+    "Do not feed tempi"
+   ]
+  },
+  {
+   "topic": "Triangulation",
+   "hook": "Lose a move on purpose: how triangulation wins king and pawn endgames",
+   "body": "Sometimes the position you want is exactly the one on the board, only with the other side to move. Triangulation fixes that.\n\nYour king walks three squares in a triangle and returns to where it started, while the enemy king, short of room, cannot copy the maneuver. The same position appears, now with your opponent to move.\n\nIt works when your king has more room than theirs. Look for it whenever both kings guard key squares.\n\nStudy king and pawn endgames in the Web3Chess Academy.",
+   "subhead": "Pass the move to your opponent",
+   "steps": [
+    "Find the position you want",
+    "Walk the king in a triangle",
+    "Return with them to move"
+   ]
+  },
+  {
+   "topic": "Pawn Breaks",
+   "hook": "When the position is locked, one pawn break decides where the game is played",
+   "body": "In closed positions, pieces can do little until a pawn break opens a file or diagonal.\n\nA pawn break challenges the enemy pawn chain: ...c5 or ...f6 against White's chain on d4 and e5 in the French Defence, or c4 against Black's pawn on d5.\n\nAsk two questions in every closed position: which break opens lines for my pieces, and which break does my opponent want? Prepare yours and prevent theirs.\n\nLearn strategic planning in the Web3Chess Academy.",
+   "subhead": "One pawn move opens the game",
+   "steps": [
+    "Find your pawn break",
+    "Find your opponent's",
+    "Prepare yours, stop theirs"
+   ]
+  },
+  {
+   "topic": "The Bishop Pair",
+   "hook": "Two bishops cover both colors. Open the position and they start to dominate",
+   "body": "With both bishops, every square on the board can be attacked by one of them. In open positions they often outplay bishop and knight or two knights.\n\nThe side with the bishop pair wants to open the position with pawn exchanges. The side without it wants locked pawns and strong squares for the knights.\n\nWhen you must choose which minor piece to give up, keeping the bishop pair is a sensible default.\n\nStudy piece evaluation in the free Web3Chess Academy.",
+   "subhead": "Open lines for two bishops",
+   "steps": [
+    "Keep both bishops",
+    "Trade pawns to open lines",
+    "Avoid locked structures"
+   ]
+  },
+  {
+   "topic": "Increment Games",
+   "hook": "Three minutes plus two seconds a move plays very differently from three minutes flat",
+   "body": "With an increment, each move adds time back to your clock. A long endgame played with quick, safe moves need not end with a flag fall.\n\nIn 3+0 the clock only goes down, so time decides more games. In 3+2 you can afford to stop and think in the critical position, then win the time back with simple moves.\n\nKnow which you are playing before move one, and pace yourself for it.\n\nPractice time-control habits with the free Web3Chess Academy.",
+   "subhead": "Bank time with simple moves",
+   "steps": [
+    "Know the time control",
+    "Think in critical positions",
+    "Play simple moves fast"
+   ]
+  },
+  {
+   "topic": "Passed Pawns",
+   "hook": "Passed pawns must be pushed: why the old saying still wins games",
+   "body": "A passed pawn has no enemy pawns in front of it or on the neighbouring files, so only pieces can stop it.\n\nEach step forward makes the opponent commit more to stopping it, which frees your other pieces to attack elsewhere.\n\nPush it when it is supported, and keep a rook behind it. A passer blockaded early is much less dangerous than one on the sixth rank.\n\nStudy passed pawns in the free Web3Chess Academy.",
+   "subhead": "Every step costs them more",
+   "steps": [
+    "Create the passer",
+    "Support it with pieces",
+    "Push when it is safe"
+   ]
+  },
+  {
+   "topic": "Active King",
+   "hook": "In the endgame the king stops hiding and becomes a fighting piece",
+   "body": "Once the queens and most pieces are off, there is little danger of mate, and the king becomes a strong piece. A centralized king attacks pawns and escorts its own.\n\nIn many endgames the first moves should bring the king toward the center, for example Kf1-e2-d3, before any pawn moves.\n\nWith similar material on both sides, the more active king often decides the game.\n\nPractice endgame technique in the free Web3Chess Academy.",
+   "subhead": "Centralize the king",
+   "steps": [
+    "Trade queens, then wake the king",
+    "March it to the center",
+    "Attack pawns with it"
+   ]
+  },
+  {
+   "topic": "Prophylaxis",
+   "hook": "The strongest move is sometimes the one that stops your opponent's best idea",
+   "body": "Prophylaxis means preventing your opponent's plan before it starts. Before choosing your move, ask: if I could pass, what would my opponent play?\n\nIf their best idea is a knight jump to e4 or a pawn break such as ...b5, a quiet move that takes that square or file away can beat any attack.\n\nAron Nimzowitsch made this a cornerstone of positional play, and it works in blitz too.\n\nTrain positional thinking in the free Web3Chess Academy.",
+   "subhead": "Stop their plan first",
+   "steps": [
+    "Ask what they want",
+    "Take that square or file away",
+    "Then make your own plan"
+   ]
+  },
+  {
+   "topic": "Exchange Sacrifice",
+   "hook": "Giving a rook for a minor piece can be the strongest move on the board",
+   "body": "An exchange sacrifice gives a rook for a bishop or knight. On paper it loses material; in practice it can wreck a pawn structure, remove a key defender or give a minor piece a dominant square.\n\nTigran Petrosian was famous for exchange sacrifices that looked quiet and left his opponents with nothing to attack.\n\nAsk which enemy piece does the most work. If only a rook can remove it, the trade may be worth it.\n\nStudy advanced ideas in the Web3Chess Academy.",
+   "subhead": "Material is not everything",
+   "steps": [
+    "Find their best piece",
+    "Ask if a rook can remove it",
+    "Check the position after the trade"
+   ]
+  },
+  {
+   "topic": "En Passant",
+   "hook": "The pawn capture that surprises newer players: en passant explained",
+   "body": "If a pawn moves two squares from its starting square and lands beside an enemy pawn on that pawn's fifth rank, the enemy pawn may capture it as if it had moved only one square.\n\nExample: a white pawn on e5, Black plays ...d7-d5, and White may answer exd6, removing the pawn on d5.\n\nThe capture is allowed only on the very next move. Wait one move and the chance is gone.\n\nLearn every rule step by step in the free Web3Chess Academy.",
+   "subhead": "Capture it as it passes",
+   "steps": [
+    "Pawn moves two squares",
+    "Lands beside your pawn",
+    "Capture on the next move only"
+   ]
+  },
+  {
+   "topic": "Clearance",
+   "hook": "Your own piece is in the way. A clearance sacrifice moves it with tempo",
+   "body": "A clearance moves a piece off a square or line so that another piece can use it. Usually the moving piece goes with check or a capture so the opponent has no time to react.\n\nExample idea: your knight on e5 blocks your rook's path to e8. Moving the knight with a check opens the file, and the rook follows.\n\nWhen a plan fails only because your own piece is in the way, look for a forcing way to move it.\n\nPractice clearance tactics in the free Web3Chess Academy.",
+   "subhead": "Get out of your own way",
+   "steps": [
+    "Find the blocking piece",
+    "Move it with a threat",
+    "Use the opened line"
+   ]
+  },
+  {
+   "topic": "Draw Rules",
+   "hook": "Threefold repetition and the 50-move rule: how to claim a draw or avoid one",
+   "body": "A game is drawn when the same position, with the same side to move and the same castling and en passant rights, occurs three times. The repetitions do not need to be consecutive.\n\nThe 50-move rule draws a game after 50 moves by each side with no capture and no pawn move.\n\nWhen winning, vary your moves so positions do not repeat, and make progress before the count runs out. When worse, repetition is a resource.\n\nLearn the rules in the Web3Chess Academy.",
+   "subhead": "Know when the game ends",
+   "steps": [
+    "Track repeated positions",
+    "Watch the 50-move count",
+    "Use repetition when worse"
+   ]
+  },
+  {
+   "topic": "King Safety",
+   "hook": "Castling does two jobs at once: it hides the king and wakes up a rook",
+   "body": "Castling moves the king away from the center, where files tend to open, and brings a rook toward the middle in a single move.\n\nAfter castling, think twice before pushing the pawns in front of your king. Each move such as g4 or h3 can open a line or give the attacker a hook.\n\nIn blitz, a king left on e1 while the e-file opens is one of the quickest ways to lose.\n\nTrain king safety ideas in the free Web3Chess Academy.",
+   "subhead": "Hide the king, wake the rook",
+   "steps": [
+    "Castle early",
+    "Keep the shelter pawns still",
+    "Watch the open e-file"
+   ]
+  },
+  {
+   "topic": "Interference",
+   "hook": "Cut the line between a defender and the square it guards. That is interference",
+   "body": "Interference puts a piece on the line between an enemy piece and what it defends, breaking the connection.\n\nIf a black rook guards your promotion square along a file, putting a piece on that file, even as a sacrifice, can cut it off for one move, which may be all you need to promote.\n\nLook for long-range defenders such as rooks and bishops, and ask which square on their line you could occupy.\n\nLearn interference tactics in the Web3Chess Academy.",
+   "subhead": "Block the defender's line",
+   "steps": [
+    "Find a long-range defender",
+    "Find a square on its line",
+    "Occupy it with tempo"
+   ]
+  },
+  {
+   "topic": "The Seventh Rank",
+   "hook": "A rook on the seventh rank hits pawns from the side and pins the king to the back rank",
+   "body": "Once a rook reaches the opponent's second rank, your seventh, it attacks pawns that are hard to defend from the side and keeps the enemy king on the back rank.\n\nTwo rooks on the seventh are stronger still: they can mate on the back rank or collect pawns one after another.\n\nIn endgames a rook on the seventh is often worth a pawn, so getting there can justify giving one up.\n\nPractice rook endgames in the Web3Chess Academy.",
+   "subhead": "Attack from the side",
+   "steps": [
+    "Open a file",
+    "Invade the seventh rank",
+    "Double rooks there if you can"
+   ]
+  },
+  {
+   "topic": "Desperado",
+   "hook": "If a piece is lost anyway, make it take something on the way out",
+   "body": "A desperado is a piece that will be captured whatever happens, so it grabs as much material as it can first.\n\nIt appears when both sides have pieces hanging at the same time. Before recapturing, ask whether your attacked piece can take something first, ideally with check.\n\nIt works the other way too: when you trap an enemy piece, expect it to bite before it goes.\n\nPractice tactical exchanges in the free Web3Chess Academy.",
+   "subhead": "Take something first",
+   "steps": [
+    "Spot pieces hanging on both sides",
+    "Grab material with the doomed piece",
+    "Then recapture"
+   ]
+  },
+  {
+   "topic": "The Isolated Pawn",
+   "hook": "An isolated pawn on d4 is a weakness in the endgame and a weapon in the middlegame",
+   "body": "An isolated queen's pawn has no friendly pawns on the neighbouring files, so no pawn can defend it.\n\nIn the middlegame it gives open lines and the outposts e5 and c5 for your pieces, which makes attacks on the king easier.\n\nIn the endgame it becomes a target, and the square in front of it, d5, is a perfect blockade square for an enemy knight.\n\nSo the side with the isolated pawn wants to attack; the other side wants to trade pieces.\n\nStudy pawn structures in the free Web3Chess Academy.",
+   "subhead": "Attack with it or trade against it",
+   "steps": [
+    "Use the e5 and c5 outposts",
+    "Attack before the endgame",
+    "Or blockade d5 and trade"
+   ]
+  },
+  {
+   "topic": "Trade When Ahead",
+   "hook": "Up material? Trade pieces, not pawns. The simple conversion rule",
+   "body": "When you are ahead in material, each piece trade makes your extra material count for more and leaves your opponent fewer chances to attack.\n\nThe usual advice is to trade pieces but keep pawns: a lone extra knight with no pawns left cannot win, but with pawns on the board the extra piece usually decides.\n\nWhen you are behind, do the opposite: keep pieces on and look for complications.\n\nPractice converting advantages in the Web3Chess Academy.",
+   "subhead": "Simplify into a won ending",
+   "steps": [
+    "Trade pieces",
+    "Keep your pawns",
+    "Avoid complications"
+   ]
+  },
+  {
+   "topic": "Piece Activity",
+   "hook": "Count active pieces, not just points: a quick way to judge who stands better",
+   "body": "Material is only part of an evaluation. A piece that hits many squares and works with the others is worth more than the same piece stuck behind its own pawns.\n\nQuick count: for each side, how many pieces are actively placed and how many are passive? A pawn down with every piece active, you may have enough compensation.\n\nWhen you have no clear plan, improve your worst-placed piece.\n\nLearn evaluation step by step in the Web3Chess Academy.",
+   "subhead": "Improve your worst piece",
+   "steps": [
+    "Count active pieces",
+    "Find your worst piece",
+    "Give it a better square"
+   ]
+  },
+  {
+   "topic": "X-Ray",
+   "hook": "A piece can attack or defend straight through another one. The x-ray idea",
+   "body": "An x-ray is an attack or defence that passes through another piece on the same line.\n\nWhen pieces trade on a square, a rook or bishop standing behind the front piece on the same line joins in, so the square was defended more times than a quick count suggests.\n\nWhen you count attackers and defenders of a square, include the pieces lined up behind others on that line.\n\nTrain calculation in the free Web3Chess Academy.",
+   "subhead": "Count the hidden pieces too",
+   "steps": [
+    "Count attackers and defenders",
+    "Include pieces behind pieces",
+    "Then decide the trade"
+   ]
+  },
+  {
+   "topic": "Underpromotion",
+   "hook": "Promote to a knight? Sometimes a new queen is the wrong choice",
+   "body": "Promoting to a queen is right almost every time, but not always. A new queen can stalemate the enemy king, and a knight can give a check the queen cannot.\n\nThe classic case is a knight promotion with check that also forks, such as e8=N+ hitting the king and a queen on d6 or f6.\n\nBefore promoting in a tense position, compare queen and knight for one second: does either give stalemate, and does the knight give check?\n\nPractice tricky endgames in the Web3Chess Academy.",
+   "subhead": "Check stalemate, then choose",
+   "steps": [
+    "Look for stalemate",
+    "Look for a knight check",
+    "Then pick the piece"
+   ]
+  }
+ ]
+}

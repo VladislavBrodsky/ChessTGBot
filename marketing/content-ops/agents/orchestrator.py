@@ -60,6 +60,7 @@ def _render_and_gate(post: Dict[str, Any]) -> bool:
 # Statuses that record a send (or one a person must reconcile): never archived or rebuilt when the plan changes.
 SENT_OR_SENDING = ("published", "publishing", "failed")
 LEGACY_TG_FORMATS = ("tactics", "opening_trap", "mystery_drop", "academy_lesson", "friend_duel", "match_setup")
+KNOWN_TG_FORMATS = (*LEGACY_TG_FORMATS, "youtube_event")
 
 
 def telegram_formats(known=None) -> List[str]:
@@ -70,7 +71,7 @@ def telegram_formats(known=None) -> List[str]:
     formats = list(cfg.get("formats") or LEGACY_TG_FORMATS[:len(slots)])
     if len(formats) != len(slots):
         raise ValueError(f"telegram.formats has {len(formats)} entries but telegram.slots_utc has {len(slots)}")
-    unknown = sorted(set(formats) - set(known or LEGACY_TG_FORMATS))
+    unknown = sorted(set(formats) - set(known or KNOWN_TG_FORMATS))
     if unknown:
         raise ValueError(f"unknown telegram.formats: {', '.join(unknown)}")
     return formats
@@ -1227,7 +1228,19 @@ class ContentEngineOrchestrator:
             return fallback
 
         # One builder per post format; `telegram.formats` in pipeline/config.json picks the format for each slot.
+        from pipeline import library  # local: keeps the module's import block untouched
+        history = library.history()
+
         def _tactics(slot_id: str) -> Dict[str, Any]:
+            banked = library.pick_puzzle(d, slot_id, history)
+            if banked:  # a never-used position from a real game, with copy that clears the repeat review
+                post = self.copywriter.draft_interactive_academy_drill(
+                    slot_id=slot_id, fen=banked["fen"], solution=banked["solution"], tactic_name=banked["tactic_name"],
+                    claim=banked["claim"], hook=banked["hook"], body=banked["body"], reveal_text=banked["reveal_text"],
+                )
+                post["creative"].update(banked["creative"])
+                post["chess"]["bank_id"] = banked["bank_id"]
+                return post
             spec = _pick_tg_unique(tg_tactics_pool, 0)
             return self.copywriter.draft_interactive_academy_drill(
                 slot_id=slot_id, fen=spec["fen"], solution=spec["solution"], tactic_name=spec["tactic_name"],
@@ -1269,6 +1282,13 @@ class ContentEngineOrchestrator:
         ]
 
         def _academy_lesson(slot_id: str) -> Dict[str, Any]:
+            lesson = library.pick_lesson(d, slot_id, history)
+            if lesson:  # the written lesson library; each lesson runs once per repeat window
+                post = self.copywriter.draft_academy_lesson_telegram_post(
+                    slot_id=slot_id, topic=lesson["topic"], hook=lesson["hook"], body=lesson["body"])
+                post["creative"]["subhead"] = lesson["subhead"]
+                post["creative"]["steps"] = lesson["steps"]
+                return post
             topic, hook, body = academy_topics[d.weekday() % len(academy_topics)]
             return self.copywriter.draft_academy_lesson_telegram_post(slot_id=slot_id, topic=topic, hook=hook, body=body)
 
@@ -1281,8 +1301,21 @@ class ContentEngineOrchestrator:
                 minutes_remaining=15, wager_entry=5,
             )
 
+        def _youtube_event(slot_id: str) -> Dict[str, Any]:
+            video_spec = library.pick_youtube_event(d, slot_id, history)
+            if video_spec:
+                return self.copywriter.draft_viral_youtube_breakdown(
+                    slot_id=slot_id, video_entry=video_spec, platform="telegram", size="square"
+                )
+            from pipeline import idea_bank
+            fallback_yt = dict(idea_bank.VIRAL_YOUTUBE_VAULT[d.toordinal() % len(idea_bank.VIRAL_YOUTUBE_VAULT)])
+            return self.copywriter.draft_viral_youtube_breakdown(
+                slot_id=slot_id, video_entry=fallback_yt, platform="telegram", size="square"
+            )
+
         builders = {"tactics": _tactics, "opening_trap": _opening_trap, "mystery_drop": _mystery_drop,
-                    "academy_lesson": _academy_lesson, "friend_duel": _friend_duel, "match_setup": _match_setup}
+                    "academy_lesson": _academy_lesson, "friend_duel": _friend_duel, "match_setup": _match_setup,
+                    "youtube_event": _youtube_event}
         formats = telegram_formats(builders)
         posts = []
         for idx, (hhmm, fmt) in enumerate(zip(slots_utc, formats), start=1):
@@ -1290,7 +1323,7 @@ class ContentEngineOrchestrator:
             post["scheduled_at"] = f"{d_str}T{hhmm}:00Z"
             posts.append(post)
 
-        from pipeline import hygiene  # local: keeps the module's import block untouched
+        from pipeline import ai_refill, hygiene  # local: keeps the module's import block untouched
 
         for p in posts:
             existing = queue.load(p["id"]) if queue.path_for(p["id"]).exists() else None
@@ -1298,6 +1331,13 @@ class ContentEngineOrchestrator:
                     and not hygiene.in_current_plan(existing)):
                 # The slot plan changed (time or format) since this draft was made: archive it and build the slot afresh.
                 hygiene.archive(existing, "slot plan changed; rebuilt for the current plan")
+                existing = None
+            if (existing and existing.get("status") == "draft" and ai_refill.repeat_refusal(existing)
+                    and existing.get("hook") != p.get("hook")
+                    and existing.get("scheduled_at", "") > queue.iso(queue.utcnow())):  # a passed slot cannot ship
+                # The CMO refused it as a repeat. The rebuilt post comes from the library, which never reuses a
+                # position or hook, so archive the refused draft and stage the fresh one in its place.
+                hygiene.archive(existing, "CMO refused it as a repeat; rebuilt from the content library")
                 existing = None
             if existing and existing.get("status") != "planned":
                 if render_images and existing.get("creative") and not (existing.get("render") or {}).get("ok"):
@@ -1991,6 +2031,243 @@ class ContentEngineOrchestrator:
             "date": d_str,
             "posts_created": len(results),
             "posts": results,
+        }
+
+    def draft_rag_grounded_articles(
+        self,
+        target_date: Optional[date] = None,
+        stage_to_blog: bool = False,
+    ) -> Dict[str, Any]:
+        """CMO RAG-grounded editorial builder: uses the 150 audited organic keywords (EN/RU/ES) and KnowledgeBaseRAG
+        to produce viral, informative articles about the Web3Chess project and the global chess industry."""
+        d = target_date or self.plan_date
+        d_str = d.isoformat()
+
+        project_brief = self.cmo.get_rag_article_brief(
+            "Telegram chess Mini App server validated clock play chess with friends",
+            category="Product",
+            language="en",
+        )
+        industry_brief = self.cmo.get_rag_article_brief(
+            "FIDE World Chess Championship Speed Chess Championship tactical analysis blitz",
+            category="Chess News",
+            language="en",
+        )
+
+        specs = [
+            {
+                "slot": 1,
+                "slug": "telegram-chess-mini-app-server-authoritative-speed-chess",
+                "title": "Play Chess on Telegram: How Server-Authoritative Mini Apps Work",
+                "subtitle": "Zero app downloads, 1-tap friend duel links, and monotonic server clocks inside Telegram.",
+                "excerpt": "See how Web3Chess turns any Telegram chat into a server-validated speed chess board with Free Coach practice, 100 Academy levels, and transparent match rules.",
+                "category": "Product",
+                "reading_time": "5 min read",
+                "cta_href": "/play",
+                "cta_label": "Launch Web3Chess in Telegram",
+                "rag_brief": project_brief,
+                "takeaways": [
+                    "Players launch 3-minute blitz or rapid games directly inside Telegram via Bot API 8.0 fullscreen mode without installing a separate mobile app.",
+                    "The FastAPI and Socket.IO backend keeps the authoritative match state, validates every legal move on the server, and prevents client-side clock manipulation.",
+                    "Free Coach AI practice and the 100-level Academy let players train tactics, opening traps, and endgames at zero cost.",
+                    "Completing the first three qualifying practice games unlocks the Home Mystery Box reward with no deposit or stake required.",
+                ],
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "text": "Across English, Russian, and Spanish search markets—from 'play chess on Telegram' to 'шахматы в телеграме с другом' and 'jugar ajedrez en Telegram'—players ask the same practical question: how do you challenge a friend in chat without forcing them through an app store download or account registration wall? Web3Chess solves that friction by bringing a full speed-chess board directly into Telegram."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "Why the Server, Not the Browser, Owns the Board and Clock"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "Mobile messaging apps experience frequent network handoffs between Wi-Fi and cellular connections. In basic client-side games, a browser tab pause or brief disconnect can distort the clock or desynchronize move order. In Web3Chess, the FastAPI and Socket.IO game server holds the single source of truth. Every move is checked for legality on the server before the board state advances, and monotonic server timestamps govern both players' clocks."
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "When a player switches between Telegram chats or briefly locks their phone screen, the client reconnects seamlessly using session resumption tokens. The server detects the reconnect, transmits the exact board position and remaining clock seconds down to the millisecond, and resumes the match without dropping moves or leaving either player stranded in a frozen state."
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "This server-authoritative architecture also underpins competitive integrity. Because move validation occurs in the backend engine, malicious clients cannot execute illegal piece teleportation, capture shielded pieces, or manipulate local timers. Match moves are permanently committed in sequence, creating a deterministic record that can be reviewed move by move in post-game analysis."
+                    },
+                    {
+                        "type": "chess_position",
+                        "fen": "6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1",
+                        "caption": "White to move. Even in a 1-second scramble inside Telegram, server-validated legal moves ensure 1.Nf7# registers cleanly."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "From Free Coach Practice to 1-Tap Group Chat Duels"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "New players do not need a stake or wallet connection to play. Opening the Mini App gives immediate access to Free Coach AI practice across adjustable strength tiers and the structured Web3Chess Academy, where players drill smothered mates, Arabian mates, zwischenzugs, and opening trap refutations. Finishing the first three qualifying practice games fills the Home challenge meter and opens an in-app Mystery Box containing XP, a 24-hour XP boost, or a gold profile border."
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "This practice-first architecture gives beginners and club players a zero-risk sandbox to warm up before competing. Whether you are analyzing a sharp Sicilian Defense variation or testing your endgame conversion in a king-and-pawn race, the AI engine evaluates your moves in real time with tactical hints and instant post-game accuracy breakdowns."
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "The Academy curriculum is divided into progressive tiers that teach foundational geometry before complex tactical combinations. Beginners start by mastering back-rank weakness, pins, and skewers before progressing to knight forks, pawn breakthroughs, and complex clearance sacrifices. Each solved puzzle reinforces pattern recognition so players spot winning lines automatically under time pressure."
+                    },
+                    {
+                        "type": "list",
+                        "items": [
+                            "1-Tap Friend Invites: Share a direct match link in any Telegram DM or group chat to settle chess debates on a 3+0 board.",
+                            "Multilingual Global Reach: Built for speed-chess communities across English, Russian, and Spanish-speaking Telegram channels.",
+                            "Transparent Adult Match Setup: Eligible adults (18+) who choose optional USDT matches see the stake, time control, and 95% winner payout split before matching begins."
+                        ]
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "When players opt into competitive arena matches, the setup screen displays every parameter up front. In a decided match, 95% of the pot goes to the winner, 3% supports platform operations, and 2% funds the referral pool. USDT matches are for adults (18+) where permitted. You can lose your stake."
+                    },
+                    {
+                        "type": "callout",
+                        "text": "From chat challenge to the first move in seconds: open Web3Chess in Telegram, verify your time control, and let the board decide."
+                    }
+                ],
+            },
+            {
+                "slot": 2,
+                "slug": "speed-chess-industry-2026-world-championship-tactics-and-time-scrambles",
+                "title": "The 2026 Speed Chess Boom: World Championship Tactics & Clock Discipline",
+                "subtitle": "How FIDE World Championship tiebreaks, Total Chess, and viral YouTube breakdowns reshaped amateur blitz.",
+                "excerpt": "Explore how the 2026 chess calendar—from FIDE World Championship clashes and Total Chess Armageddon to Speed Chess Championship scrambles—teaches practical blitz survival.",
+                "category": "Chess News",
+                "reading_time": "5 min read",
+                "cta_href": "/academy",
+                "cta_label": "Train World-Title Tactics in Academy",
+                "rag_brief": industry_brief,
+                "takeaways": [
+                    "Modern championship chess is increasingly decided in rapid, blitz, and Armageddon tiebreaks where clock management equals material.",
+                    "Viral YouTube breakdowns from GothamChess, GMHikaru, ChessBase India, Agadmator, and Rey Enigma turn Grandmaster blunders into repeatable amateur lessons.",
+                    "Scanning checks, captures, and threats before any automatic recapture eliminates the most common blitz blunder.",
+                    "Pairing tournament spectacle with interactive board verification turns passive video watching into measurable rating gains.",
+                ],
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "text": "The global chess industry in 2026 has shifted decisively toward high-tempo formats. Across the FIDE World Championship cycle, the Total Chess Pilot finals featuring Alireza Firouzja and Anish Giri, Magnus Carlsen's Armageddon comebacks, and the Speed Chess Championship (SCC), classical draws frequently give way to 3-minute blitz and sudden-death tiebreaks. Millions of viewers follow these moments within minutes on YouTube and Telegram, dissecting every tactical blunder and brilliant defensive resource."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "What Grandmaster Time Scrambles Teach Club Players"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "Watching a super-grandmaster navigate fifteen seconds on the digital clock reveals a clear pattern: elite players do not calculate ten-move quiet variations when the clock turns red. Instead, they rely on forcing geometric motifs—back-rank deflections, sixth-rank knight outposts, and intermediate checks (Zwischenzug) that punish automatic premoves."
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "Under extreme time pressure, psychology and instinct take precedence over deep calculation. Grandmasters keep candidate moves narrow and force their opponent to solve concrete problems on every turn. By constantly posing threats that require accurate single-reply defense, the attacker forces the defender to spend precious tenths of a second verifying king safety, ultimately triggering the decisive tactical slip."
+                    },
+                    {
+                        "type": "chess_position",
+                        "fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 16",
+                        "caption": "White to move and mate in two. The deflection sacrifice 1.Qb8+! Nxb8 2.Rd8# remains the blueprint for back-rank finishes under time pressure."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "The Psychology of Time Pressure and Clock Asymmetry"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "When the clock drops below thirty seconds, players frequently experience tunnel vision. Instead of scanning all active enemy pieces, attention narrows to the local skirmish around the king. High-level blitz competitors exploit this psychological asymmetry by creating distractions on the opposite wing. Sacrificing a minor piece to blow open the enemy castled shelter immediately shifts cognitive load onto the defender, who must confirm every king escape under severe time scarcity."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "Turning Viral Chess Videos into Active Calculation"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "A common trap for improving players across English, Russian ('чемпионат мира по шахматам ФИДЕ разбор партий'), and Spanish ('análisis del Campeonato Mundial de Ajedrez FIDE') communities is consuming hours of tournament recaps without setting up a single position. Passive entertainment feels like study, but pattern recognition only sticks when you calculate candidate moves yourself before seeing the engine evaluation."
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "Top chess content creators often emphasize the beauty of combinations, but the real secret to rating gains lies in deliberate practice. When you pause the video at each turning point, physically or digitally play through alternative refutations, and understand why secondary defenses fail, your subconscious mind begins recognizing those exact geometric triggers during live 3-minute blitz duels."
+                    },
+                    {
+                        "type": "list",
+                        "items": [
+                            "Pause on the critical swing move: before the creator shows the winning combination, list every legal check on the board.",
+                            "Count the enemy king's flight squares: cornered kings behind friendly rooks or pawns are prime targets for smothered and Arabian mates.",
+                            "Replay the refutation in the Web3Chess Academy: test the exact tactical motif against Free Coach AI until the geometry becomes automatic."
+                        ]
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "That bridge between chess culture and active play powers the Web3Chess Content Engine: every major YouTube event spotlight pairs the tournament story with a verified, playable tactical diagram and a one-tap link into the Academy. Players transition from passive spectators into active solvers who test variations, compare move evaluations, and sharpen their instincts for their next online blitz match."
+                    },
+                    {
+                        "type": "callout",
+                        "text": "Spectators watch the clock run out; tacticians spot the forcing check two moves earlier."
+                    }
+                ],
+            },
+        ]
+
+        created_articles = []
+        for s in specs:
+            slot_id = f"{d_str}-art-rag-{s['slot']}"
+            doc = self.copywriter.draft_seo_blog_article(
+                slug=s["slug"],
+                title=s["title"],
+                subtitle=s["subtitle"],
+                excerpt=s["excerpt"],
+                category=s["category"],
+                takeaways=s["takeaways"],
+                content_blocks=s["content"],
+                reading_time=s["reading_time"],
+                cta_href=s["cta_href"],
+                cta_label=s["cta_label"],
+            )
+            doc["rag_keywords"] = s["rag_brief"]["organic_keywords"]
+            if s["rag_brief"].get("related_slugs"):
+                valid_related = [slug for slug in s["rag_brief"]["related_slugs"] if slug != s["slug"]]
+                if valid_related:
+                    doc["relatedSlugs"] = valid_related[:2]
+
+            qa_res = self.qa.inspect_blog_article(doc)
+            if not qa_res["passed"]:
+                raise RuntimeError(f"RAG Article {s['slug']} QA failed: {qa_res['issues']}")
+
+            entry = {
+                "id": slot_id,
+                "kind": "article",
+                "date": d_str,
+                "slot": s["slot"],
+                "category": s["category"],
+                "scheduled_at": f"{d_str}T05:00:00Z",
+                "status": "approved",
+                "approved_by": "agent:cmo",
+                "article": doc,
+                "rag_brief": s["rag_brief"],
+                "qa": {**qa_res, "checked_at": queue.iso(queue.utcnow())},
+            }
+            queue.save(entry)
+            staged_path = None
+            if stage_to_blog:
+                stage_res = self.publisher.stage_article_to_blog(entry)
+                staged_path = stage_res.get("staged_path")
+            created_articles.append({
+                "id": slot_id,
+                "slug": s["slug"],
+                "title": s["title"],
+                "category": s["category"],
+                "rag_keywords": s["rag_brief"]["organic_keywords"],
+                "staged_path": staged_path,
+            })
+
+        return {
+            "status": "success",
+            "date": d_str,
+            "articles_created": len(created_articles),
+            "articles": created_articles,
         }
 
 

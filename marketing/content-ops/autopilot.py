@@ -183,6 +183,40 @@ def ensure_x_queue_replenished(now: datetime, render_images: bool = True, lookah
     return created_total
 
 
+def _refused_repeat_with_fresh_content(entry: dict, now: Optional[datetime] = None) -> bool:
+    """A draft the CMO refused as a repeat, for a slot that is still ahead and whose format the content library can
+    refill. The batch archives it and stages a fresh post; slots the library cannot fill stay with the AI writer
+    (pipeline/ai_refill.py). A slot whose time has passed is left alone: a rebuild could never ship."""
+    now = now or queue.utcnow()
+    return (entry.get("status") == "draft" and ai_refill.repeat_refusal(entry)
+            and entry.get("format") in {"puzzle", "news", "trap"}
+            and entry.get("category") in {"Tactics", "Academy", "Chess News", "Openings"}
+            and entry.get("scheduled_at", "") > queue.iso(now))
+
+
+def ensure_discovery_fresh(now: datetime, max_age_hours: int = 6) -> bool:
+    """Refreshes state/latest-discovery.json (YouTube event videos, RSS feeds, keyword priorities) when older than max_age_hours."""
+    disc_file = HERE / "state" / "latest-discovery.json"
+    if disc_file.exists():
+        try:
+            data = json.loads(disc_file.read_text())
+            captured = datetime.fromisoformat(data["captured_at"].replace("Z", "+00:00"))
+            if (now - captured) < timedelta(hours=max_age_hours) and data.get("youtube"):
+                return False
+        except Exception:
+            pass
+    try:
+        import discovery
+        report = discovery.build_report(include_network=True)
+        disc_file.parent.mkdir(parents=True, exist_ok=True)
+        disc_file.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+        logger.info(f"Refreshed discovery report: {len(report.get('youtube', []))} YouTube videos, {len(report.get('news', []))} news items.")
+        return True
+    except Exception as e:
+        logger.warning(f"Discovery refresh warning: {e}")
+        return False
+
+
 def ensure_tg_queue_replenished(now: datetime, render_images: bool = True, lookahead_days: int = 1) -> int:
     """Prepare missing Telegram drafts while preserving reviewed or published entries."""
     created_total = 0
@@ -194,7 +228,8 @@ def ensure_tg_queue_replenished(now: datetime, render_images: bool = True, looka
         day_entries = [e for e in queue.all_entries(day=target_day_str) if e.get("kind") == "telegram"]
         # Drafts left at another plan's slot times do not fill today's plan (the CMO skips them as legacy), so count
         # only sends and in-plan slots; the batch archives and rebuilds the stale ones.
-        current = [e for e in day_entries if e.get("status") in ("published", "publishing", "failed") or hygiene.in_current_plan(e)]
+        current = [e for e in day_entries if e.get("status") in ("published", "publishing", "failed")
+                   or (hygiene.in_current_plan(e) and not _refused_repeat_with_fresh_content(e, now))]
 
         if len(current) < len(queue.CONFIG["telegram"]["slots_utc"]) or any(e.get("status") == "planned" for e in day_entries):
             try:
@@ -351,8 +386,16 @@ def run_tick(
     token, channel = telegram_publisher._credentials()
     if token and channel:
         if should_replenish:
+            if not dry_run:
+                ensure_discovery_fresh(now)
             try:
                 results["tg_replenished"] = ensure_tg_queue_replenished(now, render_images=True)
+                if results["tg_replenished"] > 0 and queue.CONFIG["mode"]["telegram"] == "cmo":
+                    new_decisions = CmoAgent().release_day(now, dry_run=dry_run)
+                    results["cmo_review"].extend(new_decisions)
+                    for decision in new_decisions:
+                        if decision["decision"] in ("approved", "refused"):
+                            logger.info(f"CMO {decision['decision']} {decision['id']}" + (f": {'; '.join(decision['reasons'])}" if decision["reasons"] else ""))
             except Exception as e:
                 logger.error(f"Telegram queue auto-replenish error: {e}", exc_info=True)
 

@@ -1,0 +1,78 @@
+{
+  "id": "2026-11-22-tg-3",
+  "kind": "telegram",
+  "date": "2026-11-22",
+  "category": "Chess News",
+  "format": "puzzle",
+  "hook": "FIDE Event Highlight: How Alireza Firouzja clinched the Total Chess Pilot crown",
+  "cta": "academy_app",
+  "video_url": "https://www.youtube.com/watch?v=bJDoDRBjCBI",
+  "video_button_label": "Watch on YouTube (FIDE Chess)",
+  "text": "<b>FIDE Event Highlight: How Alireza Firouzja clinched the Total Chess Pilot crown</b>\n\n<b>FIDE Total Chess Pilot Championship: Alireza Firouzja Becomes the Total Chess Pilot Winner (@fide_chess)</b>\n\nKey tactical lesson from FIDE Chess at [02:30]:\nIn fast multi-format championships, forcing sacrifices that cage the enemy king leave zero time for counterplay.\n\n<a href=\"https://www.youtube.com/watch?v=bJDoDRBjCBI\">Watch the full event video on YouTube (FIDE Chess)</a>\n\nSpot the winning move on the board below:\n❤ Qg8   🔥 Qd7   👏 Kf1",
+  "status": "approved",
+  "sources": [
+    {
+      "kind": "primary",
+      "url": "https://www.youtube.com/watch?v=bJDoDRBjCBI"
+    },
+    {
+      "kind": "own",
+      "url": "https://web3chess.online/academy"
+    }
+  ],
+  "chess": {
+    "fen": "5r1k/4N1pp/8/6N1/8/1Q6/8/6K1 w - - 0 1",
+    "solution": [
+      "Qg8+",
+      "Rxg8",
+      "Nf7#"
+    ],
+    "claim": "mate_in_2"
+  },
+  "creative": {
+    "template": "puzzle",
+    "size": "square",
+    "tag": "YouTube Event · FIDE Chess",
+    "headline": "FIDE CHESS\n*EVENT BREAKDOWN*",
+    "subhead": "FIDE Total Chess Pilot Championship · Clip at 02:30",
+    "fen": "5r1k/4N1pp/8/6N1/8/1Q6/8/6K1 w - - 0 1",
+    "moves": [
+      "Qg8+",
+      "Rxg8",
+      "Nf7#"
+    ],
+    "cta_label": "Solve in Academy",
+    "footer": "Video breakdown: @fide_chess · Web3Chess Academy"
+  },
+  "scheduled_at": "2026-11-22T19:30:00Z",
+  "qa": {
+    "passed": true,
+    "issues": [],
+    "gate_summary": "Passed all deterministic Telegram gates",
+    "checked_at": "2026-11-21T17:59:59Z"
+  },
+  "image": "marketing/content-ops/queue/2026-11-22/2026-11-22-tg-3.png",
+  "render": {
+    "ok": true,
+    "skipped": false,
+    "engine": "board",
+    "canvas": "d5f5932706f5",
+    "images": 1
+  },
+  "cmo_review": {
+    "content": "6dbf43da6e566fd4",
+    "canvas": "d5f5932706f5",
+    "approved": true,
+    "issues": [],
+    "viral_score": 85,
+    "at": "2026-11-21T18:01:02Z"
+  },
+  "approval": {
+    "by": "agent:cmo",
+    "at": "2026-11-21T18:01:02Z",
+    "content": "6dbf43da6e566fd4",
+    "canvas": "d5f5932706f5"
+  },
+  "approved_by": "agent:cmo",
+  "updated_at": "2026-11-21T18:01:02Z"
+}

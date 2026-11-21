@@ -1063,44 +1063,66 @@ class SmmCopywriterAgent:
         platform: str = "telegram",
         size: str = "square",
     ) -> Dict[str, Any]:
-        """Crafts a high-value breakdown of a trending viral YouTube chess clip for Telegram or X."""
+        """Crafts a high-value breakdown of a trending viral YouTube chess clip or event for Telegram or X."""
+        import html as _html
         canvas_size = size if size in ("square", "wide") else "square"
-        creator = video_entry.get("creator", "Grandmaster")
-        creator_handle = video_entry.get("creator_handle", "@Chess")
-        title = video_entry.get("title", "Viral Speed Chess Moment")
-        yt_url = video_entry.get("youtube_url", "https://www.youtube.com")
-        timestamp = video_entry.get("timestamp", "02:00")
-        hook = video_entry.get("hook", f"Viral Breakdown: How {creator} punished an opening trap")
-        takeaway = video_entry.get("takeaway", "Calculation collapses when players premove without looking.")
-        category = video_entry.get("category", "Openings")
+        creator = str(video_entry.get("creator", "Grandmaster")).strip()
+        creator_handle = str(video_entry.get("creator_handle", "@Chess")).strip()
+        event_name = str(video_entry.get("event_name") or "Chess Event Spotlight").strip()
+        title = str(video_entry.get("title", "Viral Speed Chess Moment")).strip()
+        yt_url = str(video_entry.get("youtube_url") or video_entry.get("url") or "https://www.youtube.com").strip()
+        timestamp = str(video_entry.get("timestamp", "02:00")).strip()
+        hook = str(video_entry.get("hook") or f"Event Breakdown: How {creator} analyzed {title[:55]}").strip()
+        takeaway = str(video_entry.get("takeaway") or "Under clock pressure, forcing checks and candidate discipline decide the game.").strip()
+        category = video_entry.get("category") if video_entry.get("category") in brand.CATEGORIES else "Chess News"
         fen = video_entry.get("fen")
-        solution = video_entry.get("solution", [])
-        claim = video_entry.get("claim", "line_legal")
+        solution = list(video_entry.get("solution") or [])
+        claim = video_entry.get("claim", "line_legal" if fen else None)
 
-        clean_hook = hook.rstrip(".")
+        clean_hook = hook.rstrip(".")[:110].rstrip(".")
+        safe_title = _html.escape(title)
+        safe_creator = _html.escape(creator)
+        safe_handle = _html.escape(creator_handle)
+        safe_event = _html.escape(event_name)
+        safe_takeaway = _html.escape(takeaway)
+        safe_url = _html.escape(yt_url, quote=True)
 
         if platform == "telegram":
-            body = (
-                f"🎬 <b>Breakdown: {title} ({creator_handle})</b>\n\n"
-                f"In this viral clip, the game swings at [{timestamp}]:\n"
-                f"{takeaway}\n\n"
-                f"Watch the original moment:\n"
-                f"{yt_url}\n\n"
-                f"Can you spot the master refutation on the board below?"
-            )
-            post = {
+            if fen and solution:
+                first_san = solution[0].rstrip("+#")
+                alt_1 = "Qd7" if first_san != "Qd7" else "Rc8"
+                alt_2 = "Kf1" if first_san != "Kf1" else "h6"
+                body = (
+                    f"<b>{safe_event}: {safe_title} ({safe_handle})</b>\n\n"
+                    f"Key tactical lesson from {safe_creator} at [{_html.escape(timestamp)}]:\n"
+                    f"{safe_takeaway}\n\n"
+                    f"<a href=\"{safe_url}\">Watch the full event video on YouTube ({safe_creator})</a>\n\n"
+                    f"Spot the winning move on the board below:\n"
+                    f"❤ {first_san}   🔥 {alt_1}   👏 {alt_2}"
+                )
+            else:
+                body = (
+                    f"<b>{safe_event}: {safe_title} ({safe_handle})</b>\n\n"
+                    f"Key takeaway from {safe_creator}:\n"
+                    f"{safe_takeaway}\n\n"
+                    f"<a href=\"{safe_url}\">Watch the full event video on YouTube ({safe_creator})</a>\n\n"
+                    f"Practise tactical patterns and time-scramble discipline inside Web3Chess."
+                )
+            post: Dict[str, Any] = {
                 "id": slot_id,
                 "kind": "telegram",
                 "date": slot_id[:10],
                 "category": category,
-                "format": "trap" if fen else "news",
-                "hook": clean_hook[:110],
-                "cta": "academy_app",
-                "text": f"<b>{clean_hook}</b>\n\n{body.strip()}",
+                "format": "puzzle" if (fen and claim in ("mate_in_1", "mate_in_2")) else ("trap" if fen else "news"),
+                "hook": clean_hook,
+                "cta": "academy_app" if fen else "play",
+                "video_url": yt_url,
+                "video_button_label": f"Watch on YouTube ({creator[:22]})",
+                "text": f"<b>{_html.escape(clean_hook)}</b>\n\n{body.strip()}",
                 "status": "draft",
                 "sources": [
-                    {"kind": "competitor", "url": yt_url, "excerpt": f"{creator} viral analysis"},
-                    {"kind": "own", "url": f"https://{self.primary_domain}/academy"}
+                    {"kind": "primary", "url": yt_url},
+                    {"kind": "own", "url": f"https://{self.primary_domain}/academy"},
                 ],
             }
             if fen:
@@ -1112,28 +1134,33 @@ class SmmCopywriterAgent:
                 post["creative"] = {
                     "template": "trap" if claim == "line_legal" else "puzzle",
                     "size": canvas_size,
-                    "tag": f"YouTube Breakdown · {creator}",
-                    "headline": f"{creator.upper()}\n*VIRAL MASTERCLASS*",
-                    "subhead": f"Clip at {timestamp} · {takeaway[:60]}",
+                    "tag": f"YouTube Event · {creator[:24]}",
+                    "headline": f"{creator[:18].upper()}\n*EVENT BREAKDOWN*",
+                    "subhead": f"{event_name[:42]} · Clip at {timestamp}",
                     "fen": fen,
                     "moves": solution if len(solution) >= 2 else ["e4", "e5", "Nf3"],
                     "cta_label": "Solve in Academy",
-                    "footer": f"Breakdown inspired by {creator_handle} · Web3Chess Academy",
+                    "footer": f"Video breakdown: {creator_handle} · Web3Chess Academy",
                 }
             else:
                 post["creative"] = {
                     "template": "news",
                     "size": canvas_size,
-                    "tag": f"YouTube Breakdown · {creator}",
-                    "headline": f"{creator.upper()}\n*VIRAL ANALYSIS*",
-                    "subhead": f"Key lesson at {timestamp}",
-                    "summary": takeaway[:120],
-                    "cta_label": "Open Academy",
-                    "footer": "Study speed chess mastery on Web3Chess",
+                    "tag": f"YouTube Event · {creator[:24]}",
+                    "headline": f"{creator[:18].upper()}\n*EVENT SPOTLIGHT*",
+                    "subhead": f"{event_name[:52]}",
+                    "source": f"{creator} ({creator_handle})",
+                    "steps": [
+                        f"Event: {event_name[:48]}",
+                        f"Creator: {creator[:48]}",
+                        "Practise the tactical lesson in Academy",
+                    ],
+                    "cta_label": "Play in Telegram",
+                    "footer": f"Source: {creator_handle} on YouTube · Web3Chess",
                 }
             return post
 
-        # Platform: X (links docked in reply to maintain maximum algorithmic reach)
+        # Platform: X (links docked in reply to maintain maximum algorithmic reach; 1:1 square canvas)
         tags = video_entry.get("hashtags", ["#Chess", "#SpeedChess", "#ChessTactics"])
         tags_str = " ".join(tags[:3])
         x_body = (
@@ -1141,19 +1168,19 @@ class SmmCopywriterAgent:
             f"{tags_str}"
         )
         docked = (
-            f"Watch the breakdown from {creator_handle} ({timestamp}):\n{yt_url}\n\n"
+            f"Watch the event breakdown from {creator_handle} ({timestamp}):\n{yt_url}\n\n"
             f"Practice this interactive board:\n{brand.TG_ACADEMY}"
         )
         return self.draft_x_single_post(
             slot_id=slot_id,
             category=category,
-            hook=clean_hook[:90],
+            hook=clean_hook[:90].rstrip("."),
             body=x_body,
             docked_reply_text=docked,
             fen=fen,
             solution=solution,
             claim=claim,
-            size="wide",
+            size="square",
         )
 
 

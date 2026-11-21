@@ -73,12 +73,47 @@ class DiscoveryTests(unittest.TestCase):
             self.assertIn(cfg['mode'][channel], ('review', 'cmo'))  # never 'auto': an approval record is always required
 
     def test_current_cadence_is_two_telegram_posts_and_x_paused(self):
-        # 2026-11-12 audit: 61 subscribers saw 10-16 views/post at 1-2 posts/day and 4-6 at 6/day; X API credits ran out.
         cfg = json.loads((Path(__file__).parent / 'pipeline/config.json').read_text())
-        self.assertEqual(cfg['telegram']['formats'], ['tactics', 'academy_lesson'])
-        self.assertEqual(len(cfg['telegram']['slots_utc']), 2)
+        self.assertEqual(cfg['telegram']['formats'], ['tactics', 'academy_lesson', 'youtube_event'])
+        self.assertEqual(len(cfg['telegram']['slots_utc']), 3)
         self.assertIs(cfg['x']['enabled'], False)
         self.assertEqual(len(cfg['x']['slots_utc']), 6)  # kept, so resuming X is one flag
+
+    def test_portfolio_covers_50_en_50_ru_50_es_and_populates_rag_memory(self):
+        from pipeline import rag_memory
+        from agents.cmo import CmoAgent
+        rows = keyword_strategy.prioritize()
+        self.assertEqual(len(rows), 150)
+        by_lang = {lang: [r for r in rows if r.get('language') == lang] for lang in ('en', 'ru', 'es')}
+        self.assertEqual({k: len(v) for k, v in by_lang.items()}, {'en': 50, 'ru': 50, 'es': 50})
+        with tempfile.TemporaryDirectory() as directory:
+            rag = rag_memory.KnowledgeBaseRAG(db_path=Path(directory) / 'rag.sqlite3')
+            stats = rag.stats()
+            self.assertEqual(stats['keywords_by_language'], {'en': 50, 'ru': 50, 'es': 50})
+            ru_hits = rag.retrieve_keywords('шахматы в телеграме с другом', language='ru', top_k=3)
+            self.assertTrue(any('телеграм' in h['query'].lower() for h in ru_hits))
+            es_hits = rag.retrieve_keywords('jugar ajedrez en Telegram con amigos', language='es', top_k=3)
+            self.assertTrue(any('telegram' in h['query'].lower() for h in es_hits))
+            cmo = CmoAgent()
+            brief = cmo.get_rag_article_brief('Telegram chess Mini App blitz', category='Product', language='en')
+            self.assertEqual(set(brief['organic_keywords'].keys()), {'en', 'ru', 'es'})
+            self.assertTrue(len(brief['canon_context']) >= 1)
+
+    def test_youtube_event_classifier_filters_off_topic_and_boosts_world_events(self):
+        self.assertFalse(discovery.classify_youtube_event('GTA 6 LORE')['is_chess_relevant'])
+        ev = discovery.classify_youtube_event('NEW CHESS WORLD CHAMPION!!!!!! FIDE Final')
+        self.assertTrue(ev['is_chess_relevant'])
+        self.assertTrue(ev['is_important_event'])
+        self.assertGreaterEqual(ev['event_score'], 25)
+
+    def test_rag_grounded_articles_pass_qa(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(queue, 'QUEUE', Path(directory)):
+            orch = ContentEngineOrchestrator(plan_date=date(2099, 5, 1))
+            res = orch.draft_rag_grounded_articles(stage_to_blog=False)
+            self.assertEqual(res['status'], 'success')
+            self.assertEqual(res['articles_created'], 2)
+            for art in res['articles']:
+                self.assertEqual(set(art['rag_keywords'].keys()), {'en', 'ru', 'es'})
 
     def test_x_batch_fills_planned_slots_without_rewriting_reviewed_post(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(queue, 'QUEUE', Path(directory)):
