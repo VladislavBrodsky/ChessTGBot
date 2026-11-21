@@ -9,7 +9,7 @@
   "video_url": "https://www.youtube.com/watch?v=Ta4ncYgb5-U",
   "video_button_label": "Watch on YouTube (GothamChess)",
   "text": "<b>GothamChess breaks down the World Championship finale: spot the 2-move deflection mate</b>\n\n<b>World Chess Championship &amp; Total Chess Final: NEW CHESS WORLD CHAMPION! (@GothamChess)</b>\n\nKey tactical lesson from GothamChess at [04:12]:\nAt world-title speed, deflecting the sole defender of the back rank turns a tense middlegame into an instant finish.\n\n<a href=\"https://www.youtube.com/watch?v=Ta4ncYgb5-U\">Watch the full event video on YouTube (GothamChess)</a>\n\nSpot the winning move on the board below:\n❤ Bb4   🔥 Qd7   👏 Kf1",
-  "status": "approved",
+  "status": "published",
   "sources": [
     {
       "kind": "primary",
@@ -51,7 +51,6 @@
     "gate_summary": "Passed all deterministic Telegram gates",
     "checked_at": "2026-11-21T17:59:58Z"
   },
-  "image": "marketing/content-ops/queue/2026-11-21/2026-11-21-tg-3.png",
   "render": {
     "ok": true,
     "skipped": false,
@@ -74,5 +73,10 @@
     "canvas": "d5f5932706f5"
   },
   "approved_by": "agent:cmo",
-  "updated_at": "2026-11-21T18:01:02Z"
+  "updated_at": "2026-11-21T19:41:01Z",
+  "published": {
+    "message_id": 121,
+    "at": "2026-11-21T19:41:01Z"
+  },
+  "media_cleaned": true
 }
