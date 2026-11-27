@@ -1,8 +1,8 @@
 {
   "slug": "tap-to-earn-is-dead-the-rise-of-skill-based-gaming",
   "title": "Tap-to-Earn Is Dead: Why Skill-Based Web3 Chess Wins",
-  "subtitle": "Why speculative clicker tokenomics collapsed and why 1,500-year-old competitive chess is redefining Telegram Web3 gaming.",
-  "excerpt": "Why clicker tokens collapsed, why players demand genuine skill, and how Telegram chess tournaments created real sustainable rewards.",
+  "subtitle": "Why speculative clicker tokenomics faded and why a game of skill like chess holds players without a token.",
+  "excerpt": "Why clicker tokens lost players, why skill games keep them, and what an equal-stake chess match actually pays.",
   "metaDescription": "Why Telegram tap-to-earn clicker games failed and how skill-based competitive chess with transparent USDT pot settlements is leading Web3 gaming in 2026.",
   "category": "Chess News",
   "author": {
@@ -12,18 +12,18 @@
     "kind": "Organization"
   },
   "publishedAt": "2026-10-12",
-  "updatedAt": "2026-10-29",
+  "updatedAt": "2026-11-27",
   "readingTime": "4 min read",
   "takeaways": [
-    "Hyper-inflationary tap-to-earn clickers collapsed because they lacked genuine gameplay utility.",
-    "Chess has a 1,500-year history of global competitive demand that requires zero artificial incentives.",
-    "Locked match stakes replace speculative token farming with real peer-to-peer payouts.",
-    "Telegram Bot API 8.0 enables fullscreen client gameplay inside the chat app."
+    "Tap-to-earn clickers lost players once airdrop expectations faded, because the tapping itself was not a game.",
+    "Chess has centuries of competitive demand and needs no token to keep players interested.",
+    "In a Web3Chess USDT match both players stake the same amount; in a decided match the winner receives 95% of the pot, and 5% goes to the platform and referral pool.",
+    "Telegram Bot API 8.0 enables fullscreen Mini App gameplay inside the chat app."
   ],
   "content": [
     {
       "type": "paragraph",
-      "text": "The tap-to-earn craze of 2024 brought hundreds of millions of users into Telegram bots. But within months, token listings plummeted 90% as players realized clicking a screen for hyper-inflated tokens created zero economic value. Speculative clickers died. Real skill games survived."
+      "text": "The tap-to-earn wave of 2024 brought very large numbers of people into Telegram bots. Many of those tokens fell sharply after listing, and players drifted away once they saw that tapping a screen produced nothing of lasting value on its own. Speculative clickers faded; games people play for the game itself did not."
     },
     {
       "type": "heading",
@@ -31,7 +31,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Tap-to-earn projects operated on a Ponzi-style attention loop: promise future airdrops to generate clicks, dilute supply across millions of bots, and crash upon market listing. Without an engaging core game, player retention evaporated overnight."
+      "text": "Many tap-to-earn projects ran on the same loop: promise a future airdrop to generate taps, spread the supply across millions of accounts, then list. Without a game worth playing, there was little reason to stay once the airdrop was paid."
     },
     {
       "type": "subheading",
@@ -39,7 +39,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Chess does not need to invent artificial mechanics. More than 600 million people actively play chess worldwide because outsmarting another human mind is inherently exhilarating. By introducing peer-to-peer USDT stakes with zero house edge, chess transforms from casual gaming into skill competition."
+      "text": "Chess does not need invented mechanics. Hundreds of millions of people play it because outsmarting another person is rewarding in itself. Web3Chess adds an optional equal-stake USDT match on top of free practice. The fees are published: in a decided match the winner receives 95% of the combined pot, 3% goes to the platform and 2% to the referral pool. USDT matches are for adults (18+) where permitted, and you can lose your stake."
     },
     {
       "type": "quote",
@@ -47,7 +47,12 @@
     },
     {
       "type": "heading",
-      "text": "Why Telegram is the Ultimate Chess Platform"
+      "text": "Why Telegram is the Ultimate Chess Platform",
+      "items": [
+        "No install: open the Mini App from a Telegram chat and the board loads inside Telegram.",
+        "Withdrawals to your own wallet: winnings credit your platform balance, and a withdrawal goes out after you confirm it in the bot chat.",
+        "Server-kept clocks: moves and time are validated on the server, not on your device."
+      ]
     },
     {
       "type": "list",

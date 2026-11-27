@@ -213,7 +213,7 @@ export default function FairPlayPage() {
         </section>
         <RelatedGuides
           heading="More on fair play"
-          slugs={["fair-play-in-web3-chess", "chess-cheating-scandals-and-stockfish-telemetry", "synchronous-arena-matchmaking-vs-stale-queues"]}
+          slugs={["fair-play-in-web3-chess", "chess-cheating-scandals-and-stockfish-telemetry", "elo-xp-progression-guide"]}
         />
       </main>
       <Footer />

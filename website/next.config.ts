@@ -48,6 +48,12 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        // Retired 2026-11-27: described the Daily Arena (paused) with formats it never had.
+        source: "/blog/synchronous-arena-matchmaking-vs-stale-queues",
+        destination: "/how-it-works",
+        permanent: true,
+      },
+      {
         source: "/creatives",
         destination: "/canvas",
         permanent: true,

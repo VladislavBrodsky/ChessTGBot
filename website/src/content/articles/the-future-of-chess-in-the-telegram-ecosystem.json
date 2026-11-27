@@ -12,7 +12,7 @@
     "kind": "Organization"
   },
   "publishedAt": "2026-10-12",
-  "updatedAt": "2026-10-29",
+  "updatedAt": "2026-11-27",
   "readingTime": "4 min read",
   "takeaways": [
     "Telegram passed one billion monthly users in March 2025, which makes it a large distribution channel for games that run inside the app.",
@@ -52,8 +52,8 @@
     {
       "type": "list",
       "items": [
-        "Scheduled Synchronous Arenas: Live daily drops where thousands of players compete for major prize pools.",
-        "Global Guild Tournaments: Telegram communities battling for territorial leaderboard dominance.",
+        "Scheduled Arenas: timed events where players who join at the same time get paired quickly. The Daily Arena is paused for now.",
+        "Community Tournaments: Telegram groups competing on shared leaderboards.",
         "Telegram-Confirmed Cashouts: Winnings credit a platform balance, and a withdrawal goes to your personal wallet after you confirm it in the bot chat."
       ]
     }
@@ -61,7 +61,7 @@
   "relatedSlugs": [
     "tap-to-earn-is-dead-the-rise-of-skill-based-gaming",
     "why-telegram-mini-apps-for-chess",
-    "synchronous-arena-matchmaking-vs-stale-queues"
+    "the-death-of-tap-to-earn-skill-based-web3-chess"
   ],
   "sources": [
     {
