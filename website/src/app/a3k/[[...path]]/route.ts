@@ -112,23 +112,11 @@ async function forward(request: NextRequest): Promise<Response> {
     headers.append("set-cookie", cookie);
   }
 
-  // fetch() decoded Google's compressed gtag.js (~570 KB raw) and Next.js
-  // does not compress route handler streams, so re-gzip text bodies.
-  let body = upstream.body;
-  const contentType = headers.get("content-type") ?? "";
-  if (
-    body &&
-    /\bgzip\b/.test(request.headers.get("accept-encoding") ?? "") &&
-    /javascript|json|^text\//.test(contentType)
-  ) {
-    body = body.pipeThrough(new CompressionStream("gzip"));
-    headers.set("content-encoding", "gzip");
-    if (!/accept-encoding/i.test(headers.get("vary") ?? "")) {
-      headers.append("vary", "Accept-Encoding");
-    }
-  }
-
-  return new Response(body, {
+  // fetch() decoded Google's compressed gtag.js (~570 KB raw). Never gzip it
+  // here: Next.js (16.4.6+) strips content-encoding from route handler
+  // responses and its `compress` middleware gzips the stream itself, so a
+  // manual gzip reached browsers double-encoded and gtag.js failed to parse.
+  return new Response(upstream.body, {
     status: upstream.status,
     statusText: upstream.statusText,
     headers,
