@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/Badge";
 import Image from "next/image";
 import Link from "next/link";
 import type { BlogPost } from "@/content/blog";
+import { LANGUAGE_META } from "@/content/blog-i18n";
 import { Icon, type IconName } from "@/icons";
 import { articleArt, chessArt } from "@/lib/chess-art";
 
@@ -15,6 +16,7 @@ export type BlogSummary = Pick<
   | "author"
   | "readingTime"
   | "publishedAt"
+  | "lang"
 >;
 const categoryIcons: Record<BlogPost["category"], IconName> = {
   Tactics: "target",
@@ -32,8 +34,11 @@ export function BlogCard({
   post: BlogSummary;
   featured?: boolean;
 }) {
+  // A Russian or Spanish guide in an English list says so before the reader opens it.
+  const foreign = post.lang && post.lang !== "en" ? LANGUAGE_META[post.lang] : undefined;
   return (
     <article
+      lang={foreign?.tag}
       className={`site-card journal-card group min-w-0 bg-surface relative overflow-hidden ${featured ? "journal-featured" : ""}`}
     >
       <div className={`flex flex-col ${featured ? "" : "h-full"}`}>
@@ -42,6 +47,7 @@ export function BlogCard({
           <span className="flex items-center gap-1 text-caption text-fg-muted">
             <Icon name="clock" size={16} />
             {post.readingTime}
+            {foreign && <span className="font-semibold text-fg"> · {foreign.name}</span>}
           </span>
         </div>
         {featured ? (

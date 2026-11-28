@@ -1,9 +1,14 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { BlogCategory } from "./blog-taxonomy";
+import type { ArticleLanguage } from "./blog-i18n";
 
 export interface BlogPost {
   slug: string;
+  /** Language the article is written in. Omitted means English. */
+  lang?: ArticleLanguage;
+  /** Slugs of the same article in other languages; each must point back (checked by content:check). */
+  translations?: Partial<Record<ArticleLanguage, string>>;
   title: string;
   subtitle: string;
   excerpt: string;
@@ -75,9 +80,40 @@ export function getBlogPostBySlug(slug: string): BlogPost | undefined {
   return getPublishedPosts().find((post) => post.slug === slug);
 }
 
+export function articleLanguage(post: Pick<BlogPost, "lang">): ArticleLanguage {
+  return post.lang ?? "en";
+}
+
+/**
+ * hreflang alternates for an article that has other-language versions: itself plus every
+ * published translation, with the English version as x-default. Undefined when there are none,
+ * so single-language articles keep their head unchanged.
+ */
+export function languageAlternates(post: BlogPost, siteUrl: string): Record<string, string> | undefined {
+  if (!post.translations) return undefined;
+  const published = new Set(getPublishedPosts().map((p) => p.slug));
+  const versions: Partial<Record<ArticleLanguage, string>> = { [articleLanguage(post)]: post.slug };
+  for (const [lang, slug] of Object.entries(post.translations) as [ArticleLanguage, string][]) {
+    if (published.has(slug)) versions[lang] = slug;
+  }
+  if (Object.keys(versions).length < 2) return undefined;
+  const languages: Record<string, string> = {};
+  for (const [lang, slug] of Object.entries(versions)) languages[lang] = `${siteUrl}/blog/${slug}`;
+  if (versions.en) languages["x-default"] = `${siteUrl}/blog/${versions.en}`;
+  return languages;
+}
+
 export function getRelatedBlogPosts(slug: string): BlogPost[] {
   const published = getPublishedPosts();
   const current = published.find((post) => post.slug === slug);
   const selected = published.filter((post) => post.slug !== slug && current?.relatedSlugs?.includes(post.slug));
-  return selected.length ? selected.slice(0, 3) : published.filter((post) => post.slug !== slug).slice(0, 3);
+  // The fallback stays English so a Russian or Spanish guide never fills an English article's related row.
+  return selected.length
+    ? selected.slice(0, 3)
+    : published.filter((post) => post.slug !== slug && articleLanguage(post) === "en").slice(0, 3);
+}
+
+/** English articles only: the homepage and the blog's featured slot are English pages. */
+export function getPublishedEnglishPosts(now: Date = new Date()): BlogPost[] {
+  return getPublishedPosts(now).filter((post) => articleLanguage(post) === "en");
 }

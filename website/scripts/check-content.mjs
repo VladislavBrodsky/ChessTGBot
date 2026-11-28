@@ -43,4 +43,17 @@ for(const p of posts){
   }
 }
 for(const p of posts)for(const slug of p.relatedSlugs||[])if(!slugs.has(slug)||slug===p.slug)errors.push(`${p.file}: broken related article ${slug}`);
-if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log(`Verified ${posts.length} articles: slugs, metadata, dates, categories, sources, CTA links, chess positions and related links.`);
+// Languages: `lang` is optional (English). Each translation must exist, be in that language and link back.
+const languages=['en','ru','es'],bySlug=new Map(posts.map(p=>[p.slug,p]));
+for(const p of posts){
+  const lang=p.lang??'en';
+  if(p.lang!==undefined&&!languages.includes(p.lang))errors.push(`${p.file}: unsupported lang ${p.lang}`);
+  for(const [other,slug] of Object.entries(p.translations||{})){
+    const target=bySlug.get(slug);
+    if(!languages.includes(other)||other===lang)errors.push(`${p.file}: invalid translation language ${other}`);
+    else if(!target)errors.push(`${p.file}: missing ${other} translation ${slug}`);
+    else if((target.lang??'en')!==other)errors.push(`${p.file}: ${slug} is not written in ${other}`);
+    else if(target.translations?.[lang]!==p.slug)errors.push(`${p.file}: ${slug} does not link back to it`);
+  }
+}
+if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log(`Verified ${posts.length} articles: slugs, metadata, dates, categories, sources, CTA links, chess positions, related links and translations.`);

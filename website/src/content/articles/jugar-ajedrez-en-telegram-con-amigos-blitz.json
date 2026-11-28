@@ -1,0 +1,115 @@
+{
+  "slug": "jugar-ajedrez-en-telegram-con-amigos-blitz",
+  "lang": "es",
+  "translations": {
+    "en": "why-telegram-mini-apps-for-chess",
+    "ru": "shakhmaty-v-telegrame-s-drugom-onlayn-blits"
+  },
+  "title": "Jugar ajedrez en Telegram con amigos, sin descargas",
+  "subtitle": "Cómo retar a un amigo a una partida rápida desde el chat: sin instalar una app, sin billetera y sin crear otra cuenta.",
+  "excerpt": "Guía paso a paso: crea una partida gratis en Web3Chess, elige el ritmo y envía el enlace a tu amigo por Telegram. Y qué hace el servidor si se corta la conexión.",
+  "metaDescription": "Cómo jugar ajedrez con un amigo en Telegram: partida gratis por enlace, ritmos de 1 a 60 minutos, reloj controlado por el servidor y práctica con Free Coach.",
+  "category": "Product",
+  "author": {
+    "name": "Redacción de Web3Chess",
+    "role": "Equipo de producto de Web3Chess",
+    "avatar": "",
+    "kind": "Organization"
+  },
+  "publishedAt": "2026-11-28",
+  "readingTime": "3 min de lectura",
+  "takeaways": [
+    "Una partida gratis con un amigo se crea en unos toques: elige el tiempo, pulsa «Crear partida gratis» y comparte el enlace en cualquier chat.",
+    "Los ritmos disponibles son 1, 3, 5, 10, 15, 30 o 60 minutos por jugador, sin incremento por jugada.",
+    "El servidor lleva las jugadas y los relojes: si se corta la conexión, la partida y tu tiempo siguen corriendo, y al volver ves la misma posición.",
+    "Si se te acaba el tiempo y tu rival no tiene material para dar mate, la partida es tablas, como manda el artículo 6.9 de la FIDE."
+  ],
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "¿Quieres jugar con un amigo sin convencerlo de instalar una app ni de inventar otra contraseña? Web3Chess se abre dentro de Telegram como mini app (y en el navegador, en app.web3chess.online). Tu cuenta es tu Telegram, así que entre la invitación y la primera jugada solo hay un enlace."
+    },
+    {
+      "type": "heading",
+      "text": "Cómo invitar a un amigo"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Abre Web3Chess en Telegram y elige la partida con un amigo.",
+        "Elige el ritmo: 1, 3, 5, 10, 15, 30 o 60 minutos por jugador.",
+        "Pulsa «Crear partida gratis». No necesitas billetera.",
+        "Envía el enlace por mensaje privado o en un grupo. Tu amigo lo abre en Telegram y entra en la misma partida.",
+        "Al terminar, puedes proponer una revancha gratis al momento."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Qué ritmo elegir"
+    },
+    {
+      "type": "paragraph",
+      "text": "Tres minutos es el blitz clásico para una pausa. Un minuto es bala: cuentan los reflejos y los esquemas que ya conoces. Diez o quince minutos sirven si quieres calcular con calma. No hay incremento por jugada, así que en las partidas cortas guarda tiempo para el final: las últimas jugadas suelen decidir más que la apertura."
+    },
+    {
+      "type": "heading",
+      "text": "Quién controla las jugadas y el reloj"
+    },
+    {
+      "type": "paragraph",
+      "text": "La partida la lleva el servidor, no el teléfono. Comprueba que cada jugada sea legal y cuenta él mismo el tiempo de los dos jugadores. Si se corta internet o minimizas Telegram, la partida sigue en el servidor y tu reloj corre. Al volver verás la misma posición y el tiempo real que te queda: minimizar la app no detiene el reloj, ni el tuyo ni el de tu rival."
+    },
+    {
+      "type": "paragraph",
+      "text": "El servidor aplica también el artículo 6.9 de las Leyes del Ajedrez de la FIDE. Si se te acaba el tiempo, pero tu rival no tiene material con el que pueda dar mate de ninguna forma, la partida termina en tablas y no en derrota."
+    },
+    {
+      "type": "chess_position",
+      "fen": "8/8/4k3/8/8/2QK4/8/8 w - - 0 1",
+      "caption": "A las blancas se les cae la bandera, pero las negras solo tienen el rey: no pueden dar mate. Por el artículo 6.9, son tablas."
+    },
+    {
+      "type": "heading",
+      "text": "Si tu amigo no está conectado"
+    },
+    {
+      "type": "paragraph",
+      "text": "Puedes calentar con Free Coach, un rival de computadora con tres niveles de dificultad: fácil, medio y difícil. Es gratis y sin apuestas. La Academia tiene 100 niveles de problemas, trampas de apertura y finales, desde la regla del cuadrado y la oposición hasta las posiciones de Philidor y Lucena. Los primeros niveles están abiertos desde el inicio, los siguientes se desbloquean con experiencia (XP) y los más difíciles requieren Premium."
+    },
+    {
+      "type": "paragraph",
+      "text": "Tus tres primeras partidas de práctica válidas llenan el medidor de la pantalla principal y abren un Mystery Box gratis. Contiene XP, un impulso de experiencia de 24 horas o un marco dorado para tu perfil."
+    },
+    {
+      "type": "paragraph",
+      "text": "Después de jugar, abre la «Revisión de partida»: cada jugada recibe una calificación, desde «Teoría» y «Excelente» hasta «Imprecisión», «Error» y «Error grave». La interfaz está disponible en 10 idiomas, incluido el español."
+    },
+    {
+      "type": "callout",
+      "text": "Un enlace, un ritmo y la primera jugada. Lo demás se decide en el tablero."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Leyes del Ajedrez de la FIDE, artículo 6.9 (FIDE Handbook, en inglés)",
+      "url": "https://handbook.fide.com/chapter/E012023"
+    },
+    {
+      "title": "Telegram Mini Apps: documentación para desarrolladores (en inglés)",
+      "url": "https://core.telegram.org/bots/webapps"
+    },
+    {
+      "title": "Cómo funciona Web3Chess",
+      "url": "https://web3chess.online/how-it-works"
+    }
+  ],
+  "cta": {
+    "label": "Jugar con un amigo",
+    "href": "/play"
+  },
+  "relatedSlugs": [
+    "why-telegram-mini-apps-for-chess",
+    "fair-play-in-web3-chess",
+    "free-ai-chess-practice-three-game-threat-drill"
+  ]
+}

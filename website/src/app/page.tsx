@@ -36,7 +36,7 @@ const GlobeShowcase = dynamic(
   { loading: () => <ShowcaseSkeleton kind="globe" /> },
 );
 import { home } from "@/content/home";
-import { getPublishedPosts } from "@/content/blog";
+import { getPublishedEnglishPosts, getPublishedPosts } from "@/content/blog";
 import { BOT_USERNAME, SITE, SETTLEMENT, winnerReceives } from "@/lib/config";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 
@@ -527,7 +527,7 @@ export default function HomePage() {
             </ButtonLink>
           </div>
           <div className="home-story-grid grid gap-4">
-            {getPublishedPosts().slice(0, 3).map((post) => (
+            {getPublishedEnglishPosts().slice(0, 3).map((post) => (
               <BlogCard key={post.slug} post={post} />
             ))}
           </div>

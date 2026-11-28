@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 export type TocItem = { id: string; text: string };
 
 /** "On this page" rail. The current section follows scroll via one IntersectionObserver. */
-export function ArticleToc({ items }: { items: TocItem[] }) {
+export function ArticleToc({ items, label = "On this page" }: { items: TocItem[]; label?: string }) {
   const [active, setActive] = useState(items[0]?.id ?? "");
 
   useEffect(() => {
@@ -32,8 +32,8 @@ export function ArticleToc({ items }: { items: TocItem[] }) {
   }, [items]);
 
   return (
-    <nav aria-label="On this page">
-      <p className="mb-3 text-caption font-semibold">On this page</p>
+    <nav aria-label={label}>
+      <p className="mb-3 text-caption font-semibold">{label}</p>
       <ol className="article-toc">
         {items.map((item) => (
           <li key={item.id}>

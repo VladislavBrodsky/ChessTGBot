@@ -5,10 +5,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
+  articleLanguage,
   getPublishedPosts,
   getBlogPostBySlug,
   getRelatedBlogPosts,
+  languageAlternates,
 } from "@/content/blog";
+import { ARTICLE_LABELS, LANGUAGE_META, formatArticleDate } from "@/content/blog-i18n";
 import { BlogCard } from "@/components/BlogCard";
 import { ShareButtons } from "@/components/ShareButtons";
 import { ChessPositionCard } from "@/components/ChessPositionCard";
@@ -21,7 +24,7 @@ import { fitTitle, jsonLd } from "@/lib/seo";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ArticleToc } from "@/components/ArticleToc";
-import { formatDate, headingId } from "@/lib/format";
+import { headingId } from "@/lib/format";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -95,16 +98,14 @@ export async function generateMetadata({
   }
 
   const url = `${SITE.url}/blog/${post.slug}`;
+  const lang = articleLanguage(post);
+  const languages = languageAlternates(post, SITE.url);
   // Single slug words ("can", "you", "if") are not keywords; listing them only
-  // reads as stuffing to engines that still look at meta keywords.
-  const keywords = [
-    post.title,
-    post.category,
-    "chess tactics",
-    "speed chess",
-    "chess strategy",
-    "play chess online",
-  ];
+  // reads as stuffing to engines that still look at meta keywords. The generic
+  // English terms only fit English articles.
+  const keywords = lang === "en"
+    ? [post.title, post.category, "chess tactics", "speed chess", "chess strategy", "play chess online"]
+    : [post.title, ARTICLE_LABELS[lang].categories[post.category]];
 
   return {
     title: fitTitle(post.title),
@@ -117,6 +118,7 @@ export async function generateMetadata({
       url,
       siteName: "Web3Chess Chronicles",
       type: "article",
+      locale: LANGUAGE_META[lang].openGraph,
       publishedTime: new Date(post.publishedAt).toISOString(),
       modifiedTime: new Date(post.updatedAt ?? post.publishedAt).toISOString(),
       authors: [post.author.name],
@@ -139,6 +141,7 @@ export async function generateMetadata({
     },
     alternates: {
       canonical: url,
+      ...(languages ? { languages } : {}),
     },
     robots: {
       index: true,
@@ -162,6 +165,8 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   const relatedPosts = getRelatedBlogPosts(post.slug);
   const articleUrl = `${SITE.url}/blog/${post.slug}`;
+  const lang = articleLanguage(post);
+  const labels = ARTICLE_LABELS[lang];
 
   // Stable, unique ids for every section heading: deep links, "On this page" rail, scroll-spy.
   const takenIds = new Set<string>();
@@ -187,7 +192,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         description: post.excerpt,
         articleSection: post.category,
         keywords: [post.title, post.category, ...post.takeaways].join(", "),
-        inLanguage: "en-US",
+        inLanguage: LANGUAGE_META[lang].tag,
         author: {
           "@type": post.author.kind ?? "Person",
           name: post.author.name,
@@ -220,13 +225,13 @@ export default async function BlogPostPage({ params }: PageProps) {
           {
             "@type": "ListItem",
             position: 1,
-            name: "Home",
+            name: labels.home,
             item: SITE.url,
           },
           {
             "@type": "ListItem",
             position: 2,
-            name: "Blog",
+            name: labels.blog,
             item: `${SITE.url}/blog`,
           },
           {
@@ -251,6 +256,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
       <main
         id="main"
+        lang={lang === "en" ? undefined : LANGUAGE_META[lang].tag}
         className="reading-page shell-wide space-y-8 py-6 md:space-y-12 md:py-10"
       >
         {/* Breadcrumb Navigation */}
@@ -259,14 +265,14 @@ export default async function BlogPostPage({ params }: PageProps) {
           className="flex flex-wrap items-center gap-2 text-caption text-fg-muted [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center"
         >
           <Link href="/" className="transition-colors hover:text-fg">
-            Home
+            {labels.home}
           </Link>
           <Icon name="caret-right" size={12} />
           <Link href="/blog" className="transition-colors hover:text-fg">
-            Blog
+            {labels.blog}
           </Link>
           <Icon name="caret-right" size={12} />
-          <span className="text-fg font-semibold">{post.category}</span>
+          <span className="text-fg font-semibold">{labels.categories[post.category]}</span>
         </nav>
 
         {/* Article Header Container */}
@@ -287,15 +293,15 @@ export default async function BlogPostPage({ params }: PageProps) {
 
           {/* Metadata Pill Row */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <Badge>{post.category}</Badge>
+            <Badge>{labels.categories[post.category]}</Badge>
             <span className="inline-flex items-center gap-1 text-caption text-fg-muted">
               <Icon name="clock" size={14} />
               {post.readingTime}
             </span>
             <span className="text-caption text-fg-muted">
-              <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+              <time dateTime={post.publishedAt}>{formatArticleDate(post.publishedAt, lang)}</time>
               {post.updatedAt && post.updatedAt !== post.publishedAt && (
-                <> · Updated <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time></>
+                <> · {labels.updated} <time dateTime={post.updatedAt}>{formatArticleDate(post.updatedAt, lang)}</time></>
               )}
             </span>
           </div>
@@ -330,7 +336,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         {post.takeaways && post.takeaways.length > 0 && (
           <section className="site-card bg-surface">
             <div className="flex items-center gap-2.5 mb-6">
-              <Eyebrow>Key takeaways</Eyebrow>
+              <Eyebrow>{labels.takeaways}</Eyebrow>
             </div>
             <ul className="grid gap-4 sm:grid-cols-2">
               {post.takeaways.map((takeaway, idx) => (
@@ -436,27 +442,27 @@ export default async function BlogPostPage({ params }: PageProps) {
 
           {/* Share Section */}
           <div className="pt-8 border-t border-line">
-            <ShareButtons title={post.title} url={articleUrl} />
+            <ShareButtons title={post.title} url={articleUrl} labels={lang === "en" ? undefined : labels.share} />
           </div>
         </article>
 
         {post.sources?.length ? (
           <Card className="max-w-3xl">
-            <h2 className="text-heading-sm font-semibold">Sources and further reading</h2>
+            <h2 className="text-heading-sm font-semibold">{labels.sources}</h2>
             <ul className="mt-4 space-y-3 text-body">
               {post.sources.map((source) => <li key={source.url}><a href={source.url} className="link-inline" rel="noopener noreferrer">{source.title}</a></li>)}
             </ul>
           </Card>
         ) : null}
         <Card className="max-w-3xl">
-          <h2 className="text-heading-sm font-semibold">Put the idea into practice</h2>
-          <p className="mt-3 text-body text-fg-muted">Build your next chess decision around what you learned.</p>
+          <h2 className="text-heading-sm font-semibold">{labels.practiceTitle}</h2>
+          <p className="mt-3 text-body text-fg-muted">{labels.practiceBody}</p>
           <ButtonLink href={post.cta?.href ?? "/play"} className="mt-4">{post.cta?.label ?? "Practise free with Free Coach, a computer opponent"}<Icon name="arrow-up-right" size={18} /></ButtonLink>
         </Card>
         </div>
         {toc.length > 1 && (
           <aside className="article-rail" aria-label="Article navigation">
-            <ArticleToc items={toc} />
+            <ArticleToc items={toc} label={labels.onThisPage} />
           </aside>
         )}
         </div>
@@ -472,13 +478,13 @@ export default async function BlogPostPage({ params }: PageProps) {
                 id="related-heading"
                 className="eyebrow"
               >
-                Related Articles
+                {labels.related}
               </h2>
               <Link
                 href="/blog"
                 className="link-inline inline-flex min-h-11 items-center gap-1.5 text-caption font-semibold"
               >
-                View all articles
+                {labels.viewAll}
                 <Icon name="arrow-right" size={14} />
               </Link>
             </div>

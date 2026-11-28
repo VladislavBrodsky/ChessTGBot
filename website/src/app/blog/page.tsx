@@ -1,6 +1,6 @@
 import { QrDock } from "@/components/QrDock";
 import { Eyebrow } from "@/components/ui/Badge";
-import { getPublishedPosts } from "@/content/blog";
+import { articleLanguage, getPublishedPosts } from "@/content/blog";
 import { BlogCard } from "@/components/BlogCard";
 import { BlogFeed } from "@/components/BlogFeed";
 import { Nav } from "@/components/Nav";
@@ -35,7 +35,9 @@ export const revalidate = 60;
 
 export default function BlogHubPage() {
   const BLOG_POSTS = getPublishedPosts();
-  const featured = BLOG_POSTS.find((p) => p.featured) || BLOG_POSTS[0];
+  // The featured slot heads an English page, so it is always an English article.
+  const englishPosts = BLOG_POSTS.filter((p) => articleLanguage(p) === "en");
+  const featured = englishPosts.find((p) => p.featured) || englishPosts[0];
   const summaries = BLOG_POSTS.map(
     ({
       slug,
@@ -46,7 +48,9 @@ export default function BlogHubPage() {
       author,
       readingTime,
       publishedAt,
+      lang,
     }) => ({
+      lang,
       slug,
       title,
       subtitle,

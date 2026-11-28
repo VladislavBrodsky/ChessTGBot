@@ -1,5 +1,9 @@
 {
   "slug": "why-telegram-mini-apps-for-chess",
+  "translations": {
+    "ru": "shakhmaty-v-telegrame-s-drugom-onlayn-blits",
+    "es": "jugar-ajedrez-en-telegram-con-amigos-blitz"
+  },
   "title": "How to play chess in Telegram with Web3Chess",
   "subtitle": "Open the Mini App, choose a practice session, and understand player matches before committing a stake.",
   "excerpt": "Start chess inside Telegram: explore Free Coach practice, the Academy, opponent notifications, and the rules for USDT player matches.",

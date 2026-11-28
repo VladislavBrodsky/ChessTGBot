@@ -6,14 +6,26 @@ import { trackShareClick } from "@/lib/analytics";
 import { Button, buttonClass } from "./ui/Button";
 import { Input } from "./ui/Input";
 
+export interface ShareLabels {
+  heading: string;
+  copy: string;
+  copied: string;
+  copyFallback: string;
+  shareOnX: string;
+  link: string;
+}
+
 export function ShareButtons({
   title,
   url,
   compact = false,
+  labels,
 }: {
   title: string;
   url: string;
   compact?: boolean;
+  /** Article-language labels for a non-English article; English copy is used when omitted. */
+  labels?: ShareLabels;
 }) {
   const [status, setStatus] = useState("");
   const [showLink, setShowLink] = useState(false);
@@ -38,19 +50,19 @@ export function ShareButtons({
     try {
       await navigator.clipboard.writeText(url);
       trackShareClick("copy_link", compact ? "challenge" : "article", url);
-      setStatus("Link copied. Your friend is up next.");
+      setStatus(labels?.copied ?? "Link copied. Your friend is up next.");
       setShowLink(false);
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setStatus(""), 4000);
     } catch {
       setShowLink(true);
-      setStatus("Select and copy the link below.");
+      setStatus(labels?.copyFallback ?? "Select and copy the link below.");
     }
   }
   return (
     <div className="border-t border-line pt-4">
       <p className="mb-3 text-caption font-medium text-fg-muted">
-        {compact ? "Make it a friendly rivalry" : "Share this story"}
+        {compact ? "Make it a friendly rivalry" : labels?.heading ?? "Share this story"}
       </p>
       <div className="flex flex-wrap gap-2">
         <a
@@ -71,7 +83,7 @@ export function ShareButtons({
           size="sm"
         >
           <Icon name="copy" size={16} />
-          Copy link
+          {labels?.copy ?? "Copy link"}
         </Button>
         {!compact && (
           <a
@@ -81,7 +93,7 @@ export function ShareButtons({
             onClick={() => trackShareClick("x", "article", url)}
             className={buttonClass("secondary", "", "sm")}
           >
-            Share on X
+            {labels?.shareOnX ?? "Share on X"}
           </a>
         )}
       </div>
@@ -92,7 +104,7 @@ export function ShareButtons({
       )}
       {showLink && (
         <label className="mt-3 block text-caption">
-          Challenge link
+          {labels?.link ?? "Challenge link"}
           <Input
             readOnly
             value={url}

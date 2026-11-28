@@ -1,17 +1,21 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/config";
-import { getPublishedPosts } from "@/content/blog";
+import { getPublishedPosts, languageAlternates } from "@/content/blog";
 
 // Scheduled articles join the sitemap as soon as they go live.
 export const revalidate = 600;
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const posts = getPublishedPosts().map((post) => ({
-    url: `${SITE.url}/blog/${post.slug}`,
-    lastModified: new Date(post.updatedAt ?? post.publishedAt),
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-  }));
+  const posts = getPublishedPosts().map((post) => {
+    const languages = languageAlternates(post, SITE.url);
+    return {
+      url: `${SITE.url}/blog/${post.slug}`,
+      lastModified: new Date(post.updatedAt ?? post.publishedAt),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+      ...(languages ? { alternates: { languages } } : {}),
+    };
+  });
 
   // Only article dates are known from editorial data. A build or sitemap fetch
   // does not mean the main content of a static route changed.
