@@ -924,6 +924,7 @@ function BroadcastsTab() {
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState('');
   const [audience, setAudience] = useState('all');
+  const [buttonText, setButtonText] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -938,7 +939,9 @@ function BroadcastsTab() {
     setSuccessMsg('');
     const res = await apiFetch('/api/v1/admin/broadcasts', {
       method: 'POST',
-      body: JSON.stringify({ message, audience }),
+      body: JSON.stringify(buttonText.trim()
+        ? { message, audience, button_text: buttonText.trim(), button_start_param: 'home' }
+        : { message, audience }),
     });
     if (res.ok) {
       const respData = await res.json();
@@ -1025,6 +1028,19 @@ function BroadcastsTab() {
           </div>
         </div>
 
+        <div>
+          <label htmlFor="broadcast-button-text" className="text-caption text-brand-muted block mb-2 normal-case tracking-normal">
+            Mini App button <span className="font-normal">(optional, opens the app on Home)</span>
+          </label>
+          <input
+            id="broadcast-button-text"
+            value={buttonText}
+            onChange={e => setButtonText(e.target.value.slice(0, 64))}
+            placeholder="e.g. ♟️ Play now"
+            className="w-full bg-brand-elevated border border-brand-border rounded-xl px-4 py-2.5 text-brand-primary text-sm outline-none focus:border-brand-primary transition-colors"
+          />
+        </div>
+
         {/* Live Message Preview Bubble */}
         {message && (
           <div className="p-4 rounded-xl bg-brand-elevated border border-brand-border space-y-2">
@@ -1033,6 +1049,9 @@ function BroadcastsTab() {
               className="max-w-md p-3.5 rounded-2xl rounded-tl-sm bg-[#182533] border border-[#243447] text-white text-sm leading-relaxed whitespace-pre-wrap break-words shadow-md"
               dangerouslySetInnerHTML={{ __html: sanitizeTelegramHtml(message) }}
             />
+            {buttonText.trim() && (
+              <div className="max-w-md rounded-xl bg-[#2b5278] text-white text-sm font-semibold text-center py-2">{buttonText.trim()}</div>
+            )}
           </div>
         )}
 
