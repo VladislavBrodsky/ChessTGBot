@@ -1,0 +1,83 @@
+{
+ "_about": "Evergreen fallback for pipeline/videos.py, used only when discovery has nothing eligible. Title and channel are copied from YouTube oEmbed on verified_on; never add invented timestamps, positions or claims about the video's content. To add one: python3 -c \"from pipeline import videos; print(videos.verify('<url>'))\" and copy the title and channel it returns. Time-sensitive videos (a specific World Championship game, a handshake before a match) do not belong here.",
+ "videos": [
+  {
+   "video_id": "Q_vTdDGCh7A",
+   "title": "Stafford Gambit leads to CRAZY Endgame",
+   "channel": "Eric Rosen",
+   "language": "en",
+   "verified_on": "2026-11-27",
+   "views": 86561,
+   "captured_at": "2026-11-27T21:53:31.000295+00:00"
+  },
+  {
+   "video_id": "1xETnbNKR4s",
+   "title": "Hikaru Finds the GTA 6 Chess Position and Immediately Roasts It",
+   "channel": "GMHikaru",
+   "language": "en",
+   "verified_on": "2026-11-27"
+  },
+  {
+   "video_id": "s7SrosmwvNs",
+   "title": "Magnus skips the Classical, comes back and wins the Armageddon | Artemiev vs Carlsen",
+   "channel": "ChessBase India",
+   "language": "en",
+   "verified_on": "2026-11-27"
+  },
+  {
+   "video_id": "bJDoDRBjCBI",
+   "title": "🇫🇷 Alireza Firouzja becomes the Total Chess Pilot winner!",
+   "channel": "FIDE chess",
+   "language": "en",
+   "verified_on": "2026-11-27"
+  },
+  {
+   "video_id": "r4mUhl5_oRQ",
+   "title": "SCC Is Here!! Last Year's Semifinalist Denis Lazavik vs Dmitry Andreikin! Round Of 16",
+   "channel": "Chess.com",
+   "language": "en",
+   "verified_on": "2026-11-27"
+  },
+  {
+   "video_id": "zOr0iz50b5I",
+   "title": "La APERTURA más AGRESIVA con BLANCAS 🔥 SISTEMA JOBAVA por GM Pepe Cuenca",
+   "channel": "Rey Enigma",
+   "language": "es",
+   "verified_on": "2026-11-27"
+  },
+  {
+   "video_id": "qXqu19FiJFw",
+   "title": "Дубов проиграл деду и потерял 10000$!",
+   "channel": "ChessMaster",
+   "language": "ru",
+   "verified_on": "2026-11-27"
+  },
+  {
+   "video_id": "UktRGt8k0s0",
+   "title": "Why CHESS?",
+   "channel": "FIDE chess",
+   "language": "en",
+   "verified_on": "2026-11-27",
+   "views": 26768,
+   "captured_at": "2026-11-27T21:53:31.000295+00:00"
+  },
+  {
+   "video_id": "NMCTiVrvOMI",
+   "title": "Magnus Carlsen spilled water",
+   "channel": "GothamChess",
+   "language": "en",
+   "verified_on": "2026-11-27",
+   "views": 4274760,
+   "captured_at": "2026-11-27T21:53:31.000295+00:00"
+  },
+  {
+   "video_id": "j9cOgQuY6tA",
+   "title": "Bro forgot he was streaming 😂",
+   "channel": "GMHikaru",
+   "language": "en",
+   "verified_on": "2026-11-27",
+   "views": 64062,
+   "captured_at": "2026-11-27T21:53:31.000295+00:00"
+  }
+ ]
+}

@@ -154,3 +154,21 @@ Inspect the approved golden standard renders in the repository:
 - **Square (1:1 / 1080×1080)**: [`marketing/content-ops/queue/2026-10-14/web3_speed_chess_announcement_canvas.png`](file:///Users/grandmaestro/Developer/ChessTGBot/marketing/content-ops/queue/2026-10-14/web3_speed_chess_announcement_canvas.png)
 - **Portrait (4:5 / 1080×1350)**: [`marketing/content-ops/queue/2026-10-14/web3_speed_chess_announcement_portrait.png`](file:///Users/grandmaestro/Developer/ChessTGBot/marketing/content-ops/queue/2026-10-14/web3_speed_chess_announcement_portrait.png)
 - **Wide (16:9 / 1920×1080)**: [`marketing/content-ops/queue/2026-10-14/web3_speed_chess_announcement_wide.png`](file:///Users/grandmaestro/Developer/ChessTGBot/marketing/content-ops/queue/2026-10-14/web3_speed_chess_announcement_wide.png)
+
+---
+
+## 9. Studio layouts (2026-11-27)
+
+Studio projects carry a `layout` field. Projects saved before it existed open as `classic`, so old JSON keeps rendering exactly as before.
+
+| Layout | Composition | Pipeline trigger |
+|---|---|---|
+| `classic` | Wordmark and tag, headline, three proof rows, 3D art, action bar | Default |
+| `stat` | Label chip top-left, one giant figure (`stat`, at most 12 characters) with its label (`statLabel`), headline, wordmark bottom-left, pill action | `creative.stat` is set |
+| `spotlight` | Headline, glass proof cards, the Mini App on a phone (screen art from `screenArt`), pill action | Category `Product` or `Engineering` |
+
+- Headlines accept `*accent*` markup in every layout: mint on ink, a mint marker on canvas and paper.
+- `stat` and `spotlight` default to the ink theme; `classic` keeps canvas.
+- The stat figure must match the reviewed `creative.stat`, and it must be a fact from `knowledge/project_and_industry_canon.json`.
+- The phone screen shows an illustration and two 3:00 clocks, never a chess position.
+- Positioning and the reference mapping: [../content-ops/POSITIONING.md](../content-ops/POSITIONING.md).

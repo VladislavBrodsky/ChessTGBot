@@ -18,8 +18,12 @@ TEMPLATES = {"puzzle", "trap", "poll", "news", "culture", "tip", "rules", "produ
 FEN_TEMPLATES = {"puzzle", "poll"}  # the position is the point of these templates
 STUDIO_FORMATS = {"square": (1080, 1080), "portrait": (1080, 1350), "story": (1080, 1920), "wide": (1920, 1080)}
 STUDIO_ART = {"sculpture", "academy", "clock", "stakes", "fair-play", "castling"}
+STUDIO_LAYOUTS = {"classic", "stat", "spotlight"}  # website/src/components/creatives/model.ts LAYOUTS
+# Posts about the product itself get the phone spotlight (the Mini App on a phone); a creative that carries a true
+# figure in creative.stat gets the big-number card; everything else keeps the classic layout.
+SPOTLIGHT_CATEGORIES = {"Product", "Engineering"}
 STUDIO_ICONS = {"target", "strategy", "book-open-text", "graduation-cap", "lightning", "clock", "coins", "telegram-logo", "shield-check", "trophy", "users-three"}
-SPEC_TEXT_FIELDS = ("headline", "subhead", "tag", "cta_label", "footer", "source", "reward_note", "tracker", "category", "score", "title", "blueprint", "command", "telemetry")
+SPEC_TEXT_FIELDS = ("headline", "subhead", "tag", "cta_label", "footer", "source", "reward_note", "tracker", "category", "score", "title", "blueprint", "command", "telemetry", "stat", "stat_label")
 
 STUDIO_CONTEXT = {
     "Academy": ("academy", ["graduation-cap", "strategy", "book-open-text"]),
@@ -79,6 +83,18 @@ def _clean_ui(value: object, limit: int) -> str:
     return text.rstrip(". ")[:limit].rstrip(". ")
 
 
+def _studio_title(value: object, limit: int) -> str:
+    """Studio headline copy. Like _clean_ui, but keeps line breaks and balanced `*accent*` runs, which the Studio
+    renderer draws in mint (on ink) or on a mint marker (on light surfaces), as the board templates do."""
+    raw = re.sub(r"[_`{}]", "", str(value or "")).replace("\\n", "\n")
+    lines = [re.sub(r"[ \t]+", " ", line).strip() for line in raw.split("\n")]
+    text = "\n".join(line for line in lines if line).rstrip(". ")[:limit].rstrip(". ")
+    return text if text.count("*") % 2 == 0 else _clean_ui(value, limit)
+
+
+STUDIO_HOSTS = {"web3chess.online", "app.web3chess.online", "t.me"}
+
+
 def _destination(post: dict) -> tuple[str, str]:
     cta_id = post.get("cta")
     if cta_id in brand.CTAS:
@@ -86,10 +102,11 @@ def _destination(post: dict) -> tuple[str, str]:
         return url, urlsplit(url).hostname or "web3chess.online"
     docked = post.get("docked_reply")
     docked_text = docked.get("text", "") if isinstance(docked, dict) else str(docked or "")
-    match = re.search(r"https://[^\s<]+", docked_text)
-    if match:
+    for match in re.finditer(r"https://[^\s<]+", docked_text):
         url = match.group(0).rstrip(".,)")
-        return url, urlsplit(url).hostname or "web3chess.online"
+        host = urlsplit(url).hostname or ""
+        if host in STUDIO_HOSTS:  # the image's URL pill names our own destination, never a third-party link
+            return url, host
     return brand.SITE, "web3chess.online"
 
 
@@ -135,7 +152,18 @@ def prepare(post: dict) -> dict:
     art = spec.get("art") if spec.get("art") in STUDIO_ART else art
     _, host = _destination(post)
     proofs = _proofs(spec, category)
-    title = _clean_ui(spec.get("headline") or post.get("hook") or category, 140)
+    title = _studio_title(spec.get("headline") or post.get("hook") or category, 140)
+    stat = _clean_ui(spec.get("stat"), 12)
+    layout = spec.get("layout") if spec.get("layout") in STUDIO_LAYOUTS else (
+        "stat" if stat else "spotlight" if category in SPOTLIGHT_CATEGORIES else "classic")
+    if layout == "spotlight":
+        layers = []  # the artwork is on the phone screen
+    elif layout == "stat":
+        layers = [{"id": "art-1", "kind": art, "x": 0.8, "y": 0.67, "size": 0.3, "rotation": 0}]
+    else:
+        layers = [{"id": "art-1", "kind": art, "x": 0.75, "y": 0.56, "size": 0.43, "rotation": 0}]
+    theme = spec.get("theme") if spec.get("theme") in {"canvas", "paper", "ink"} else (
+        "canvas" if layout == "classic" else "ink")
     subtitle = _clean_ui(spec.get("subhead") or post.get("hook") or "One clear move at a time", 180)
     note = _clean_ui(spec.get("footer") or "Web3Chess editorial", 140)
     project = {
@@ -144,7 +172,7 @@ def prepare(post: dict) -> dict:
         "format": "square",
         "width": 1080,
         "height": 1080,
-        "theme": "canvas",
+        "theme": theme,
         "tag": _clean_ui(spec.get("tag") or category, 50),
         "title": title,
         "subtitle": subtitle,
@@ -153,7 +181,11 @@ def prepare(post: dict) -> dict:
         "cta": _clean_ui(spec.get("cta_label") or "Explore Web3Chess", 70),
         "urlLabel": host,
         "note": note,
-        "layers": [{"id": "art-1", "kind": art, "x": 0.75, "y": 0.56, "size": 0.43, "rotation": 0}],
+        "layers": layers,
+        "layout": layout,
+        "stat": stat if layout == "stat" else "",
+        "statLabel": _clean_ui(spec.get("stat_label"), 80) if layout == "stat" else "",
+        "screenArt": art,
     }
     spec["studio"] = project
     spec["studio_source"] = "pipeline-v1"
@@ -239,7 +271,21 @@ def _check_studio(post: dict, spec: dict, project: object) -> list[str]:
     layers = project.get("layers")
     if not isinstance(layers, list) or len(layers) > 8 or any(not isinstance(layer, dict) or not isinstance(layer.get("kind"), str) or layer.get("kind") not in STUDIO_ART for layer in layers):
         issues.append("creative.studio layers must use the approved 3D art library")
-    if project.get("urlLabel") not in {"web3chess.online", "app.web3chess.online", "t.me"}:
+    layout = project.get("layout", "classic")
+    if layout not in STUDIO_LAYOUTS:
+        issues.append(f"creative.studio.layout must be one of {sorted(STUDIO_LAYOUTS)}")
+    if project.get("screenArt", "sculpture") not in STUDIO_ART:
+        issues.append("creative.studio.screenArt must use the approved 3D art library")
+    for field, limit in (("stat", 12), ("statLabel", 80)):
+        if not isinstance(project.get(field, ""), str) or len(project.get(field, "")) > limit:
+            issues.append(f"creative.studio.{field} must be text of at most {limit} characters")
+    if layout == "stat":
+        figure = project.get("stat") if isinstance(project.get("stat"), str) else ""
+        if not figure.strip():
+            issues.append("creative.studio stat layout needs the figure in creative.studio.stat")
+        elif _clean_ui(figure, 12) != _clean_ui(spec.get("stat"), 12):
+            issues.append("creative.studio.stat must match the reviewed creative.stat figure")
+    if project.get("urlLabel") not in STUDIO_HOSTS:
         issues.append("creative.studio URL pill must name an approved destination")
     bindings = {
         "title": spec.get("headline"),
@@ -257,7 +303,7 @@ def _check_studio(post: dict, spec: dict, project: object) -> list[str]:
     expected_proofs = _proofs(spec, post.get("category") or spec.get("category") or "Product")
     if any(spec.get(field) for field in ("steps", "panels", "metrics")) and proofs != expected_proofs:
         issues.append("creative.studio proof rows must match the reviewed post context")
-    studio_text = " ".join(str(project.get(field, "")) for field in ("title", "subtitle", "cta", "tag", "urlLabel", "note"))
+    studio_text = " ".join(str(project.get(field, "")) for field in ("title", "subtitle", "cta", "tag", "urlLabel", "note", "stat", "statLabel"))
     if isinstance(proofs, list):
         studio_text += " " + " ".join(str(p) for p in proofs)
     low = studio_text.lower()

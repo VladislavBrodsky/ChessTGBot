@@ -6,6 +6,7 @@ and Publisher agents into a high-performance content engine for Web3Chess (web3c
 from __future__ import annotations
 
 import json
+import logging
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -19,6 +20,8 @@ from .smm_copywriter import SmmCopywriterAgent
 from .qa_compliance import QaComplianceAgent
 from .publisher import PublisherAgent
 from pipeline import queue, brand, renderer
+
+logger = logging.getLogger(__name__)
 
 
 def _settle(entry: Dict[str, Any], channel: str) -> Dict[str, Any]:
@@ -60,18 +63,33 @@ def _render_and_gate(post: Dict[str, Any]) -> bool:
 # Statuses that record a send (or one a person must reconcile): never archived or rebuilt when the plan changes.
 SENT_OR_SENDING = ("published", "publishing", "failed")
 LEGACY_TG_FORMATS = ("tactics", "opening_trap", "mystery_drop", "academy_lesson", "friend_duel", "match_setup")
-KNOWN_TG_FORMATS = (*LEGACY_TG_FORMATS, "youtube_event")
+KNOWN_TG_FORMATS = (*LEGACY_TG_FORMATS, "youtube_event", "brand_spotlight")
+WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 
 
-def telegram_formats(known=None) -> List[str]:
+def telegram_formats(known=None, day: Optional[date] = None) -> List[str]:
     """The post format for each configured Telegram slot. Fails loudly when the two lists drift apart, so a config
-    edit can never silently drop or invent a slot."""
+    edit can never silently drop or invent a slot. With `day`, `telegram.format_overrides` ({"sun": {"3": fmt}})
+    swaps a slot's format on that weekday."""
     cfg = queue.CONFIG["telegram"]
     slots = cfg["slots_utc"]
     formats = list(cfg.get("formats") or LEGACY_TG_FORMATS[:len(slots)])
     if len(formats) != len(slots):
         raise ValueError(f"telegram.formats has {len(formats)} entries but telegram.slots_utc has {len(slots)}")
-    unknown = sorted(set(formats) - set(known or KNOWN_TG_FORMATS))
+    overrides: Dict[str, Dict[str, str]] = {}
+    for weekday, slot_formats in (cfg.get("format_overrides") or {}).items():
+        if weekday not in WEEKDAYS:
+            continue
+        for slot, fmt in slot_formats.items():
+            if str(slot).isdigit() and 1 <= int(slot) <= len(slots):
+                overrides.setdefault(weekday, {})[str(slot)] = fmt
+            else:  # the plan shrank under the override: skip it rather than stop every batch
+                logger.warning("telegram.format_overrides.%s names slot %s, outside 1..%d; ignored", weekday, slot, len(slots))
+    if day is not None:
+        for slot, fmt in overrides.get(WEEKDAYS[day.weekday()], {}).items():
+            formats[int(slot) - 1] = fmt
+    used = set(formats) | {fmt for slot_formats in overrides.values() for fmt in slot_formats.values()}
+    unknown = sorted(used - set(known or KNOWN_TG_FORMATS))
     if unknown:
         raise ValueError(f"unknown telegram.formats: {', '.join(unknown)}")
     return formats
@@ -1240,6 +1258,7 @@ class ContentEngineOrchestrator:
                 )
                 post["creative"].update(banked["creative"])
                 post["chess"]["bank_id"] = banked["bank_id"]
+                post["quiz"] = banked["quiz"]  # sent as a native Telegram quiz right after the puzzle image
                 return post
             spec = _pick_tg_unique(tg_tactics_pool, 0)
             return self.copywriter.draft_interactive_academy_drill(
@@ -1288,6 +1307,7 @@ class ContentEngineOrchestrator:
                     slot_id=slot_id, topic=lesson["topic"], hook=lesson["hook"], body=lesson["body"])
                 post["creative"]["subhead"] = lesson["subhead"]
                 post["creative"]["steps"] = lesson["steps"]
+                history.append(post)  # a video slot that falls back to a lesson later today must not repeat this one
                 return post
             topic, hook, body = academy_topics[d.weekday() % len(academy_topics)]
             return self.copywriter.draft_academy_lesson_telegram_post(slot_id=slot_id, topic=topic, hook=hook, body=body)
@@ -1302,21 +1322,31 @@ class ContentEngineOrchestrator:
             )
 
         def _youtube_event(slot_id: str) -> Dict[str, Any]:
-            video_spec = library.pick_youtube_event(d, slot_id, history)
-            if video_spec:
-                return self.copywriter.draft_viral_youtube_breakdown(
-                    slot_id=slot_id, video_entry=video_spec, platform="telegram", size="square"
-                )
-            from pipeline import idea_bank
-            fallback_yt = dict(idea_bank.VIRAL_YOUTUBE_VAULT[d.toordinal() % len(idea_bank.VIRAL_YOUTUBE_VAULT)])
-            return self.copywriter.draft_viral_youtube_breakdown(
-                slot_id=slot_id, video_entry=fallback_yt, platform="telegram", size="square"
-            )
+            # A real, currently viral chess video posted with Telegram's inline player (pipeline/videos.py). Every
+            # fact comes from discovery or oEmbed; no invented timestamps, positions or lessons (2026-11-27).
+            from pipeline import videos
+            post = videos.draft(d, slot_id, history)
+            if post:
+                history.append(post)  # so the day's second video slot never picks the same video or game
+                return post
+            # Nothing verifiable right now (YouTube unreachable, or every candidate already posted): an Academy
+            # lesson keeps the slot honest instead of a video post we cannot stand behind.
+            return _academy_lesson(slot_id)
+
+        def _brand_spotlight(slot_id: str) -> Dict[str, Any]:
+            # One true product fact a week (pipeline/spotlight.py), drawn with the Studio's big-number or phone layout.
+            from pipeline import spotlight
+            fact = spotlight.pick(d, slot_id, history)
+            if not fact:  # every fact ran inside the repeat window: a lesson keeps the slot useful
+                return _academy_lesson(slot_id)
+            post = spotlight.build_post(slot_id, fact)
+            history.append(post)
+            return post
 
         builders = {"tactics": _tactics, "opening_trap": _opening_trap, "mystery_drop": _mystery_drop,
                     "academy_lesson": _academy_lesson, "friend_duel": _friend_duel, "match_setup": _match_setup,
-                    "youtube_event": _youtube_event}
-        formats = telegram_formats(builders)
+                    "youtube_event": _youtube_event, "brand_spotlight": _brand_spotlight}
+        formats = telegram_formats(builders, day=d)
         posts = []
         for idx, (hhmm, fmt) in enumerate(zip(slots_utc, formats), start=1):
             post = builders[fmt](f"{d_str}-tg-{idx}")

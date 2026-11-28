@@ -448,17 +448,18 @@ class TestAgents(unittest.TestCase):
                 telegram_formats()
 
     def test_viral_youtube_breakdowns(self):
-        from pipeline.idea_bank import VIRAL_YOUTUBE_VAULT
+        from pipeline import videos
         cw = self.orchestrator.copywriter
         qa = self.orchestrator.qa
-        for i, entry in enumerate(VIRAL_YOUTUBE_VAULT):
+        for i, entry in enumerate(videos.vault()):
             tg_post = cw.draft_viral_youtube_breakdown(f"2099-01-01-tg-yt-{i}", entry, platform="telegram")
             res_tg = qa.inspect_telegram_post(tg_post)
-            self.assertTrue(res_tg["passed"], f"TG {entry['id']} issues: {res_tg['issues']}")
+            self.assertTrue(res_tg["passed"], f"TG {entry['video_id']} issues: {res_tg['issues']}")
+            self.assertIn(entry["channel"], tg_post["text"])
 
             x_post = cw.draft_viral_youtube_breakdown(f"2099-01-01-x-yt-{i}", entry, platform="x")
             res_x = qa.inspect_x_post(x_post)
-            self.assertTrue(res_x["passed"], f"X {entry['id']} issues: {res_x['issues']}")
+            self.assertTrue(res_x["passed"], f"X {entry['video_id']} issues: {res_x['issues']}")
 
 
 if __name__ == "__main__":

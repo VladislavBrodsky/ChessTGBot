@@ -72,10 +72,10 @@ class DiscoveryTests(unittest.TestCase):
             self.assertTrue(all(len(rotation) == len(times) for rotation in cfg[channel]['rotation'].values()))
             self.assertIn(cfg['mode'][channel], ('review', 'cmo'))  # never 'auto': an approval record is always required
 
-    def test_current_cadence_is_two_telegram_posts_and_x_paused(self):
+    def test_current_cadence_is_four_telegram_posts_and_x_paused(self):
         cfg = json.loads((Path(__file__).parent / 'pipeline/config.json').read_text())
-        self.assertEqual(cfg['telegram']['formats'], ['tactics', 'academy_lesson', 'youtube_event'])
-        self.assertEqual(len(cfg['telegram']['slots_utc']), 3)
+        self.assertEqual(cfg['telegram']['formats'], ['tactics', 'youtube_event', 'academy_lesson', 'youtube_event'])
+        self.assertEqual(len(cfg['telegram']['slots_utc']), 4)
         self.assertIs(cfg['x']['enabled'], False)
         self.assertEqual(len(cfg['x']['slots_utc']), 6)  # kept, so resuming X is one flag
 

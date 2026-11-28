@@ -110,21 +110,22 @@ class TestLibraryPicks(unittest.TestCase):
             self.assertEqual(library.pick_lesson(later, f"{later}-tg-2", [ran])["hook"], first["hook"])
 
     def test_youtube_event_post_passes_qa_and_includes_watch_button_without_repeating(self):
-        from pipeline import telegram_publisher
-        qa_agent, writer = QaComplianceAgent(), SmmCopywriterAgent()
-        entries, seen_urls = [], set()
-        for offset in range(6):
+        from pipeline import telegram_publisher, videos
+        qa_agent = QaComplianceAgent()
+        live = lambda url: {"ok": True, "title": "t", "channel": "Real Channel", "checked_at": "2099-03-01T00:00:00Z"}
+        entries, seen = [], set()
+        for offset in range(5):  # no discovery report: the verified vault alone carries five days without a repeat
             day = date(2099, 3, 1) + timedelta(days=offset)
-            spec = library.pick_youtube_event(day, f"{day}-tg-3", entries)
-            self.assertIsNotNone(spec)
-            self.assertNotIn(spec["youtube_url"], seen_urls)
-            seen_urls.add(spec["youtube_url"])
-            post = writer.draft_viral_youtube_breakdown(slot_id=f"{day}-tg-3", video_entry=spec, platform="telegram")
+            post = videos.draft(day, f"{day}-tg-2", entries, report={"youtube": []},
+                                now=datetime(2099, 3, 1, tzinfo=timezone.utc), check=live)
+            self.assertIsNotNone(post)
+            self.assertNotIn(post["video"]["id"], seen)
+            seen.add(post["video"]["id"])
             result = qa_agent.inspect_telegram_post(post)
             self.assertTrue(result["passed"], result["issues"])
             kb = telegram_publisher.build_keyboard(post)
             self.assertEqual(len(kb["inline_keyboard"]), 2)
-            self.assertIn("youtube.com", kb["inline_keyboard"][1][0]["url"])
+            self.assertIn("youtube.com", kb["inline_keyboard"][0][0]["url"])  # the video leads; the Mini App follows
             entries.append({**post, "status": "published"})
 
 

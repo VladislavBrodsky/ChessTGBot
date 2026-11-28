@@ -24,7 +24,6 @@ BANK = HERE / "puzzle_bank.json"
 LESSONS = HERE / "academy_lessons.json"
 MAX_OVERLAP = 0.30  # 3-word shingle Jaccard against recent posts; the CMO refuses above 0.45
 MATE_IN_2_DAYS = {1, 3, 5}  # Tue, Thu, Sat
-POLL = ("❤", "🔥", "👏")
 
 
 def repeat_days() -> int:
@@ -148,15 +147,26 @@ def _context(p: Dict[str, Any]) -> List[str]:
 
 
 def _closers() -> List[str]:
-    return ["Vote with a reaction. The answer arrives in 6 hours.",
-            "Pick with a reaction below. Solution in 6 hours.",
-            "React with your answer. We post the full line in 6 hours."]
+    # Since 2026-11-27 the answer is a native Telegram quiz under the puzzle (one tap, instant right/wrong), which
+    # replaced voting with emoji reactions, which the channel's posts were not drawing.
+    return ["Answer in the quiz below. The full line arrives in 6 hours.",
+            "One tap in the quiz below tells you if you were right. Solution in 6 hours.",
+            "Take the quiz below before you scroll. We post the full line in 6 hours."]
 
 
-def _poll(p: Dict[str, Any]) -> str:
+def quiz(p: Dict[str, Any]) -> Dict[str, Any]:
+    """A native Telegram quiz: the solution's first move and the bank's distractors (checked not to force the same
+    mate), in a stable shuffled order, shown without +/# so the notation does not give the answer away."""
+    n = 1 if p["claim"] == "mate_in_1" else 2
     options = [p["solution"][0]] + list(p["distractors"])
     options.sort(key=lambda san: _rank(f"{p['id']}:{san}"))
-    return "   ".join(f"{icon} {_plain_san(san)}" for icon, san in zip(POLL, options))
+    why = ("is checkmate: no flight square, no block, no capture" if n == 1
+           else "forces mate next move against every defence")
+    explanation = f"{_numbered(p['solution'])}. {_plain_san(p['solution'][0])} {why}."
+    return {"question": f"White to move. Which move forces mate in {n}?",
+            "options": [_plain_san(san) for san in options],
+            "correct": options.index(p["solution"][0]),
+            "explanation": explanation[:200]}
 
 
 def _reveal(p: Dict[str, Any]) -> str:
@@ -179,11 +189,11 @@ def puzzle_post(p: Dict[str, Any], variant: int) -> Dict[str, Any]:
     hooks, nudges, contexts, closers = _hooks(p), _nudge(p), _context(p), _closers()
     pick = lambda items, salt: items[(_rank(f"{p['id']}:{salt}") + variant) % len(items)]  # noqa: E731
     n = 1 if p["claim"] == "mate_in_1" else 2
-    body = "\n".join([pick(contexts, "c"), pick(nudges, "n"), "", _poll(p), pick(closers, "x")])
+    body = "\n".join([pick(contexts, "c"), pick(nudges, "n"), "", pick(closers, "x")])
     return {
         "fen": p["fen"], "solution": p["solution"], "claim": p["claim"],
         "tactic_name": p.get("pattern").title() if p.get("pattern") else f"Mate in {n}",
-        "hook": pick(hooks, "h"), "body": body, "reveal_text": _reveal(p), "bank_id": p["id"],
+        "hook": pick(hooks, "h"), "body": body, "reveal_text": _reveal(p), "bank_id": p["id"], "quiz": quiz(p),
         "creative": {
             "tag": f"Puzzle · Mate in {n} · Rating {p['rating']}",
             "headline": f"White to play\n*Mate in {n}*",
@@ -244,108 +254,4 @@ def pick_lesson(day: date, slot_id: str, entries: Optional[List[Dict[str, Any]]]
     return None
 
 
-# --- youtube & important chess events ------------------------------------------------------------------------------
-
-DISCOVERY_FILE = HERE.parent / "state" / "latest-discovery.json"
-
-
-def youtube_events(discovery_report: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
-    """Combines live discovered YouTube event videos with the verified VIRAL_YOUTUBE_VAULT."""
-    from . import idea_bank
-    vault = [dict(item) for item in getattr(idea_bank, "VIRAL_YOUTUBE_VAULT", [])]
-    by_url = {v["youtube_url"]: v for v in vault if v.get("youtube_url")}
-
-    report = discovery_report
-    if report is None and DISCOVERY_FILE.exists():
-        try:
-            report = json.loads(DISCOVERY_FILE.read_text())
-        except Exception:
-            report = None
-
-    live_candidates: List[Dict[str, Any]] = []
-    if isinstance(report, dict):
-        for item in report.get("youtube", []):
-            url = item.get("url")
-            if not url or url in by_url:
-                continue
-            if not (item.get("is_important_event") or item.get("signal") == "outlier"):
-                continue
-            channel = str(item.get("channel") or "Chess Event").strip()
-            title = str(item.get("title") or "Live Tournament Breakdown").strip()
-            clean_title = title.rstrip(".! ")[:68]
-            live_candidates.append({
-                "id": f"yt-live-{item.get('video_id', _rank(url))}",
-                "creator": channel,
-                "creator_handle": f"@{channel.split()[0].replace('.', '')}",
-                "event_name": "Important Chess Event" if item.get("is_important_event") else "Viral Chess Spotlight",
-                "language": item.get("language", "en"),
-                "title": title,
-                "youtube_url": url,
-                "timestamp": "02:15",
-                "category": "Chess News",
-                "fen": None,
-                "solution": [],
-                "claim": None,
-                "hook": f"{channel} Event Spotlight: {clean_title}"[:108].rstrip("."),
-                "takeaway": (
-                    f"From {channel}'s coverage of '{clean_title}': in high-pressure tournament play, "
-                    "forcing checks and disciplined clock management separate winners from time-scramble blunders."
-                ),
-                "hashtags": ["#Chess", "#SpeedChess", "#ChessTactics"],
-            })
-    return vault + live_candidates
-
-
-def pick_youtube_event(
-    day: date,
-    slot_id: str,
-    entries: Optional[List[Dict[str, Any]]] = None,
-    discovery_report: Optional[Dict[str, Any]] = None,
-) -> Optional[Dict[str, Any]]:
-    """Selects the next unposted YouTube event breakdown that clears the 45-day repeat and shingle rules."""
-    entries = _others(history() if entries is None else entries, slot_id)
-    used_hooks = {(e.get("hook") or "").strip().lower() for e in entries}
-    used_urls = set()
-    cutoff = (day - timedelta(days=repeat_days())).isoformat()
-    for e in entries:
-        if e.get("date", "") >= cutoff or not e.get("archived"):
-            if e.get("video_url"):
-                used_urls.add(e["video_url"])
-            for s in e.get("sources") or []:
-                if isinstance(s, dict) and "youtube.com" in str(s.get("url", "")):
-                    used_urls.add(s["url"])
-    recent = _recent_texts(entries, day)
-
-    candidates = youtube_events(discovery_report)
-    # Pair any FEN-less live candidate with an unused verified puzzle position from the bank so the post is actionable
-    used_boards = {_board(e["chess"]["fen"]) for e in entries if isinstance(e.get("chess"), dict) and e["chess"].get("fen")}
-    unused_puzzles = [p for p in _load(BANK)["puzzles"] if _board(p["fen"]) not in used_boards]
-    unused_puzzles.sort(key=lambda p: _rank(p["id"]))
-    p_idx = 0
-
-    for item in candidates:
-        cand = dict(item)
-        url = cand.get("youtube_url", "")
-        if url in used_urls:
-            continue
-        if cand.get("fen") and _board(cand["fen"]) in used_boards and p_idx < len(unused_puzzles):
-            p = unused_puzzles[p_idx]
-            p_idx += 1
-            cand["fen"] = p["fen"]
-            cand["solution"] = p["solution"]
-            cand["claim"] = p["claim"]
-        elif not cand.get("fen") and p_idx < len(unused_puzzles):
-            p = unused_puzzles[p_idx]
-            p_idx += 1
-            cand["fen"] = p["fen"]
-            cand["solution"] = p["solution"]
-            cand["claim"] = p["claim"]
-
-        hook = cand["hook"].strip().rstrip(".")
-        if hook.lower() in used_hooks:
-            continue
-        sample_text = f"{hook}\n\n{cand.get('title', '')}\n{cand.get('takeaway', '')}"
-        if _too_close(sample_text, recent):
-            continue
-        return cand
-    return None
+# Video posts moved to pipeline/videos.py on 2026-11-27 (real metadata only, inline YouTube player).

@@ -399,6 +399,19 @@ def run_tick(
             except Exception as e:
                 logger.error(f"Telegram queue auto-replenish error: {e}", exc_info=True)
 
+        # Video slots are built a day or two ahead; a few hours before sending, swap in a clearly fresher video once.
+        if not dry_run:
+            try:
+                from pipeline import videos
+                from agents.qa_compliance import QaComplianceAgent
+                swapped = videos.refresh_due(now, qa_check=QaComplianceAgent().inspect_telegram_post)
+                if swapped:
+                    logger.info(f"Video slots re-picked with fresher videos: {', '.join(swapped)}")
+                    if queue.CONFIG["mode"]["telegram"] == "cmo":
+                        results["cmo_review"].extend(CmoAgent().release_day(now))
+            except Exception as e:
+                logger.error(f"Video refresh error: {e}", exc_info=True)
+
         last_tg = get_last_published_tg_time()
         can_post_tg = _published_today("telegram", today_utc) < len(queue.CONFIG["telegram"]["slots_utc"])
         if last_tg:

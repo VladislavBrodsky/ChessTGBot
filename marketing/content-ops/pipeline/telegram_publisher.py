@@ -29,7 +29,15 @@ def build_keyboard(post: dict) -> dict:
     from urllib.parse import urlsplit
     ids = [c for c in [post.get("cta"), *post.get("extra_buttons", [])] if c]
     rows = []
-    for cta_id in ids[:2]:
+    video_url = str(post.get("video_url") or "").strip()
+    parsed = urlsplit(video_url) if video_url else None
+    video_row = None
+    if parsed and parsed.scheme == "https" and parsed.hostname in {"youtube.com", "www.youtube.com", "youtu.be"}:
+        v_label = str(post.get("video_button_label") or "Watch on YouTube").strip()[:48]
+        video_row = [{"text": v_label, "url": video_url}]
+    if video_row and post.get("format") == "video":
+        rows.append(video_row)  # a video post leads with the video; the Mini App button follows
+    for cta_id in ids[:2 - len(rows)]:
         label, url, _ = brand.CTAS[cta_id]
         if "t.me" in url:
             tracked_url = brand.with_startapp(url, "tg", post["id"])
@@ -41,12 +49,8 @@ def build_keyboard(post: dict) -> dict:
                 source="telegram",
             )
         rows.append([{"text": label, "url": tracked_url}])
-    video_url = str(post.get("video_url") or "").strip()
-    if video_url and len(rows) < 2:
-        parsed = urlsplit(video_url)
-        if parsed.scheme == "https" and parsed.hostname in {"youtube.com", "www.youtube.com", "youtu.be"}:
-            v_label = str(post.get("video_button_label") or "Watch on YouTube").strip()[:48]
-            rows.append([{"text": v_label, "url": video_url}])
+    if video_row and video_row not in rows and len(rows) < 2:
+        rows.append(video_row)
     return {"inline_keyboard": rows}
 
 def _call(token: str, method: str, fields: dict, file: tuple[str, Path] | None = None) -> dict:
@@ -78,7 +82,20 @@ def _call(token: str, method: str, fields: dict, file: tuple[str, Path] | None =
             raise RuntimeError(f"Telegram {method} outcome unknown: {type(exc.reason).__name__}") from None
     raise RuntimeError("unreachable")
 
-def _deliver(token: str, channel: str, text: str, image: Path | None, markup: dict, reply_to: int | None = None) -> int:
+def link_preview_options(post: dict) -> dict:
+    """Telegram link preview settings. Video posts show the YouTube player large, above the text, so people watch
+    inside Telegram; every other text post keeps previews off."""
+    preview = post.get("link_preview")
+    if isinstance(preview, dict) and preview.get("url"):
+        from urllib.parse import urlsplit
+        host = urlsplit(str(preview["url"])).hostname or ""
+        if host in brand.ALLOWED_LINK_HOSTS:
+            return {"url": preview["url"], "prefer_large_media": bool(preview.get("prefer_large_media", True)),
+                    "show_above_text": bool(preview.get("show_above_text", True))}
+    return {"is_disabled": True}
+
+def _deliver(token: str, channel: str, text: str, image: Path | None, markup: dict, reply_to: int | None = None,
+             preview: dict | None = None) -> int:
     """Send one message (photo+caption when an image exists, otherwise text) and return its message_id."""
     reply = {"reply_parameters": {"message_id": reply_to, "allow_sending_without_reply": True}} if reply_to else {}
     if image and image.exists():
@@ -86,7 +103,44 @@ def _deliver(token: str, channel: str, text: str, image: Path | None, markup: di
         if reply_to: fields["reply_parameters"] = json.dumps(reply["reply_parameters"])
         return _call(token, "sendPhoto", fields, ("photo", image))["result"]["message_id"]
     return _call(token, "sendMessage", {"chat_id": channel, "parse_mode": "HTML", "text": text, "reply_markup": markup,
-                                        "link_preview_options": {"is_disabled": True}, **reply})["result"]["message_id"]
+                                        "link_preview_options": preview or {"is_disabled": True}, **reply})["result"]["message_id"]
+
+def quiz_fields(post: dict, channel: str) -> dict | None:
+    """sendPoll fields for a puzzle's native quiz, or None. Telegram limits: question 1-300, options 2-10 of 1-100
+    characters, explanation up to 200 characters; channel polls must be anonymous."""
+    quiz = post.get("quiz")
+    if not isinstance(quiz, dict):
+        return None
+    options = [str(o).strip() for o in quiz.get("options") or []]
+    correct = quiz.get("correct")
+    if not (2 <= len(options) <= 10 and all(1 <= len(o) <= 100 for o in options) and isinstance(correct, int)
+            and 0 <= correct < len(options) and 1 <= len(str(quiz.get("question", ""))) <= 300):
+        return None
+    fields = {"chat_id": channel, "question": str(quiz["question"]), "options": [{"text": o} for o in options],
+              "type": "quiz", "correct_option_id": correct, "is_anonymous": True}
+    if quiz.get("explanation"):
+        fields["explanation"] = str(quiz["explanation"])[:200]
+    return fields
+
+def _send_quiz(token: str, channel: str, post: dict) -> None:
+    """Best effort, after the puzzle went out: a failed poll is logged on the entry, never retried as a resend."""
+    fields = quiz_fields(post, channel)
+    if not fields:
+        return
+    try:
+        message_id = _call(token, "sendPoll", fields)["result"]["message_id"]
+        post["quiz_sent"] = {"message_id": message_id, "at": queue.iso(queue.utcnow())}
+    except Exception as exc:  # the puzzle is already public; never fail or repeat the main send over the poll
+        post["quiz_sent"] = {"error": str(exc)[:200], "at": queue.iso(queue.utcnow())}
+
+def _check_video(post: dict) -> None:
+    """Refuse to send a video post whose video was removed or made private since it was drafted."""
+    if post.get("format") != "video" or not post.get("video_url"):
+        return
+    from . import videos
+    state = videos.verify(post["video_url"])
+    if state.get("ok") is False:
+        raise RuntimeError(f"video is no longer available on YouTube ({state.get('error')}); not sending")
 
 def publish(post: dict, dry_run: bool | None = None) -> dict:
     token, channel = _credentials()
@@ -110,11 +164,16 @@ def publish(post: dict, dry_run: bool | None = None) -> dict:
 
     if post.get("creative") and not (image and image.exists()):
         raise RuntimeError("creative image missing: run `daily.py render` (never falling back to a text-only post)")
+    preview = None if image else link_preview_options(post)
     if not live:
-        return {"dry_run": True, "would_send": "photo" if image else "message", "chars": len(post["text"]), "buttons": markup}
+        return {"dry_run": True, "would_send": "photo" if image else "message", "chars": len(post["text"]), "buttons": markup,
+                "link_preview": preview, "quiz": bool(quiz_fields(post, channel or "@dry_run"))}
     from .engagement import assert_live_offer
     assert_live_offer(post)
-    return {"dry_run": False, "message_id": _deliver(token, channel, post["text"], image, markup)}
+    _check_video(post)
+    message_id = _deliver(token, channel, post["text"], image, markup, preview=preview)
+    _send_quiz(token, channel, post)
+    return {"dry_run": False, "message_id": message_id}
 
 def publish_post_by_id(post_id: str, dry_run: bool | None = None) -> dict:
     post = queue.load(post_id)

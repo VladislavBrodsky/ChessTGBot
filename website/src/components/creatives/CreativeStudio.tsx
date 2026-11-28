@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Icon } from "@/icons";
 import {
-  ART_LIBRARY, FORMATS, PRESETS, PROOF_ICONS, copyProject, parseProject,
+  ART_LIBRARY, FORMATS, LAYOUTS, PRESETS, PROOF_ICONS, copyProject, parseProject,
   type ArtKind, type ArtLayer, type CreativeFormat, type CreativeProject, type CreativeTheme,
 } from "./model";
 import { artBounds, downloadBlob, downloadPng, fileStem, renderProject } from "./render";
@@ -383,17 +383,41 @@ export function CreativeStudio() {
           <section id="studio-copy" aria-labelledby="copy-heading" className="scroll-mt-24 rounded-panel border border-line bg-surface p-5">
             <p className="eyebrow">02 / Message</p>
             <h3 id="copy-heading" className="mt-1 text-title font-medium">Edit the words</h3>
-            <label className="mt-4 grid gap-1.5 text-caption font-semibold">Starting layout
+            <label className="mt-4 grid gap-1.5 text-caption font-semibold">Start from
               <select className="site-input site-select" value={presetId} onChange={(event) => choosePreset(event.target.value)}>
                 <option value="custom" disabled>Custom project</option>
                 {PRESETS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
               </select>
             </label>
+            <fieldset className="mt-4 grid gap-1.5">
+              <legend className="text-caption font-semibold">Layout</legend>
+              <div className="grid grid-cols-3 gap-2">
+                {LAYOUTS.map((item) => <button key={item.id} type="button" aria-pressed={project.layout === item.id}
+                  onClick={() => update({ layout: item.id })} title={item.detail}
+                  className={`min-h-12 rounded-control border px-2 text-caption font-semibold ${project.layout === item.id ? "border-black bg-mint" : "border-line hover:bg-wash"}`}>
+                  {item.label}
+                </button>)}
+              </div>
+              <p className="text-caption text-fg-muted">{LAYOUTS.find((item) => item.id === project.layout)?.detail}</p>
+            </fieldset>
             <div className="mt-4 grid gap-4">
               <Field label="Project name" value={project.name} maxLength={80} onChange={(name) => update({ name })} />
               <Field label="Small label" value={project.tag} maxLength={50} onChange={(tag) => update({ tag })} />
+              {project.layout === "stat" && <div className="grid gap-4 rounded-control border border-line p-3">
+                <Field label="Big number" value={project.stat} maxLength={12}
+                  hint="One true figure, such as 0, 95% or 3+0. Never a projection or an income claim."
+                  onChange={(stat) => update({ stat })} />
+                <Field label="What the number means" value={project.statLabel} maxLength={80}
+                  onChange={(statLabel) => update({ statLabel })} />
+              </div>}
+              {project.layout === "spotlight" && <label className="grid gap-1.5 text-caption font-semibold">Phone screen art
+                <select className="site-input site-select" value={project.screenArt}
+                  onChange={(event) => update({ screenArt: event.target.value as ArtKind })}>
+                  {ART_LIBRARY.map((item) => <option key={item.kind} value={item.kind}>{item.label}</option>)}
+                </select>
+              </label>}
               <Field label="Title" value={project.title} maxLength={140} multiline
-                hint="Use a line break to control the headline. Short copy reads best on phones."
+                hint="Use a line break to control the headline. Wrap words in *stars* to highlight them. Short copy reads best on phones."
                 onChange={(title) => update({ title })} />
               <Field label="Subtitle" value={project.subtitle} maxLength={180} onChange={(subtitle) => update({ subtitle })} />
               {[0, 1, 2].map((index) => <div key={index} className="grid gap-2 rounded-control border border-line p-3">

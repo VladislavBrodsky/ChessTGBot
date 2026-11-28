@@ -123,8 +123,32 @@ class Creative(unittest.TestCase):
         self.assertEqual(studio["urlLabel"], "t.me")
         self.assertEqual(studio["title"], "PLAY IN TELEGRAM")
         self.assertEqual(studio["proofs"], post["creative"]["steps"])
-        self.assertEqual(studio["layers"][0]["kind"], "sculpture")
+        self.assertEqual((studio["layout"], studio["screenArt"], studio["layers"]), ("spotlight", "sculpture", []))
         self.assertEqual(renderer.check(post), [])
+
+    def test_studio_layouts_follow_the_creative_and_keep_accent_markup(self):
+        lesson = {"id": "2099-01-01-tg-3", "kind": "telegram", "category": "Academy", "cta": "academy",
+                  "creative": {"template": "tip", "headline": "PROPHYLAXIS\n*MASTER PATTERN*", "subhead": "Ask what they want",
+                               "tag": "Pro Tip", "cta_label": "Open Academy", "steps": ["Scan checks", "List captures", "Find threats"]}}
+        renderer.prepare(lesson)
+        studio = lesson["creative"]["studio"]
+        self.assertEqual((studio["layout"], studio["theme"]), ("classic", "canvas"))
+        self.assertEqual(studio["title"], "PROPHYLAXIS\n*MASTER PATTERN*")
+        self.assertEqual(renderer.check(lesson), [])
+        figure = {"id": "2099-01-01-tg-9", "kind": "telegram", "category": "Product", "cta": "play",
+                  "creative": {"template": "product", "headline": "OPEN THE CHAT\n*MAKE YOUR MOVE*", "subhead": "No install",
+                               "tag": "Play in Telegram", "cta_label": "Play a free game",
+                               "stat": "0", "stat_label": "app store downloads to start a game"}}
+        renderer.prepare(figure)
+        studio = figure["creative"]["studio"]
+        self.assertEqual((studio["layout"], studio["stat"], studio["theme"]), ("stat", "0", "ink"))
+        self.assertEqual(renderer.check(figure), [])
+        figure["creative"]["studio"]["stat"] = "100%"
+        self.assertTrue(any("creative.stat figure" in i for i in renderer.check(figure)))
+        figure["creative"]["studio"].update(stat="0", statLabel="guaranteed profit every game")
+        self.assertTrue(any("banned claim" in i for i in renderer.check(figure)))
+        unbalanced = renderer._studio_title("ONE *ACCENT", 140)
+        self.assertNotIn("*", unbalanced)
 
     def test_exact_position_posts_never_receive_studio_art(self):
         post = {**self.post, "id": "2099-01-01-tg-board", "kind": "telegram", "category": "Tactics"}

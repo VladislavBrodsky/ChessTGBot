@@ -4,7 +4,7 @@ Provides multi-lingual (EN / RU / ES) semantic + lexical retrieval over:
   1. 150 Audited Viral Organic Keywords (Google Keyword Planner / Yandex Wordstat).
   2. Web3Chess Project Canon & Chess Industry Intelligence (`knowledge/project_and_industry_canon.json`).
   3. Published Website Articles (`website/src/content/articles/*.json`) for deduplication and internal linking.
-  4. Verified YouTube Event Breakdowns (`VIRAL_YOUTUBE_VAULT` & `state/latest-discovery.json`).
+  4. Verified evergreen YouTube videos (`pipeline/video_vault.json`, title and channel from oEmbed).
 
 Persists indexed chunks and deterministic embeddings into `state/knowledge_rag.sqlite3`
 so the CMO Agent, Copywriter Agent, and AI Writer always ground articles and social posts
@@ -285,25 +285,22 @@ class KnowledgeBaseRAG:
                     except Exception:
                         continue
 
-            # 4. Index Verified YouTube Event Vault & Live Discovery
-            from . import idea_bank
-            for yt in getattr(idea_bank, "VIRAL_YOUTUBE_VAULT", []):
-                yid = yt["id"]
+            # 4. Index the verified evergreen video vault (title and channel from YouTube oEmbed; no invented content)
+            from . import videos
+            for yt in videos.vault():
+                yid = f"yt-{yt['video_id']}"
                 lang = yt.get("language", "en")
-                content = (
-                    f"YouTube Event Breakdown: {yt['title']} by {yt['creator']} ({yt['creator_handle']}). "
-                    f"Event: {yt.get('event_name', 'Top Chess Event')}. Hook: {yt['hook']}. "
-                    f"Takeaway: {yt['takeaway']} URL: {yt['youtube_url']}"
-                )
+                url = videos.watch_url(yt["video_id"])
+                content = f"YouTube video: {yt['title']} by {yt['channel']}. URL: {url}"
                 self._upsert_chunk(
                     conn,
                     chunk_id=f"chk_{yid}",
                     entity_id=yid,
                     entity_type="youtube_event",
                     language=lang,
-                    title=f"{yt['creator']}: {yt['title']}",
+                    title=f"{yt['channel']}: {yt['title']}",
                     content=content,
-                    metadata=yt,
+                    metadata={**yt, "youtube_url": url},
                     now_iso=now_iso,
                 )
                 counts["youtube_events"] += 1
@@ -505,8 +502,7 @@ class KnowledgeBaseRAG:
                     "id": y.entity_id,
                     "title": y.title,
                     "youtube_url": y.metadata.get("youtube_url"),
-                    "hook": y.metadata.get("hook"),
-                    "takeaway": y.metadata.get("takeaway"),
+                    "channel": y.metadata.get("channel"),
                 }
                 for y in youtube_hits
             ],
