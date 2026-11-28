@@ -31,6 +31,21 @@ Facts on this page match the public website as of 2026-11-11. The pages linked b
 - [Chess articles](https://web3chess.online/blog): openings, tactics, endgames and blitz time management. Full list in the [RSS feed](https://web3chess.online/feed.xml).
 - [Terms of Service](https://web3chess.online/terms) and [Privacy Policy](https://web3chess.online/privacy).
 
+## Chess guides
+
+- [What is blitz chess?](https://web3chess.online/blog/what-is-blitz-chess-time-controls-and-rules): blitz time controls, how 3+2 works, blitz vs rapid vs bullet, and the rules on running out of time.
+- [Can you castle if your rook is attacked?](https://web3chess.online/blog/can-you-castle-if-rook-is-attacked): the castling rules tested on three positions.
+- [Top 5 opening traps beginners fall into](https://web3chess.online/blog/top-5-opening-traps-every-beginner-falls-into): Scholar's Mate, the Légal Trap, the Fishing Pole, the Noah's Ark Trap and early queen attacks.
+- [Fried Liver Attack](https://web3chess.online/blog/the-fried-liver-attack-punish-weak-f7-pawns): the 4.Ng5 and 5.Nxf7 knight sacrifice against the Two Knights Defense.
+- [Smith-Morra Gambit](https://web3chess.online/blog/smith-morra-gambit-crush-the-sicilian-defense): 1.e4 c5 2.d4 cxd4 3.c3 against the Sicilian Defense.
+- [The zwischenzug (in-between move)](https://web3chess.online/blog/the-art-of-the-in-between-move-zwischenzug): intermediate moves and forcing checks instead of automatic recaptures.
+- [The Arabian mate](https://web3chess.online/blog/arabian-mate-rook-and-knight-coordination): how a rook and knight checkmate a cornered king.
+- [Calculating candidate moves](https://web3chess.online/blog/how-to-calculate-candidate-moves-in-30-seconds): Kotov's calculation-tree method for checks, captures and threats.
+- [Pawn endgame rules](https://web3chess.online/blog/the-5-second-pawn-endgame-rules-every-player-needs): the rule of the square, key squares and opposition.
+- [Can you make money playing chess?](https://web3chess.online/blog/can-you-make-money-on-chess-com): Chess.com prizes compared with equal-stake skill matches.
+- [How a USDT match is settled](https://web3chess.online/blog/bankroll-management-for-competitive-chess-wagers): pot, fees and net result, and why a payout is not profit.
+- Every published article: [sitemap](https://web3chess.online/sitemap.xml) and [RSS feed](https://web3chess.online/feed.xml).
+
 ## Community
 
 - Telegram channel: https://t.me/chess_hub

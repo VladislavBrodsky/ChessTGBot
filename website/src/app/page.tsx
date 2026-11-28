@@ -131,6 +131,8 @@ export default function HomePage() {
         "@type": "Organization",
         "@id": `${SITE.url}/#organization`,
         name: SITE.name,
+        // People search for the brand as two words ("web3 chess").
+        alternateName: "Web3 Chess",
         url: SITE.url,
         logo: `${SITE.url}/brand/w3chess-avatar.png`,
         description: SITE.description,
@@ -140,6 +142,7 @@ export default function HomePage() {
         "@type": "WebSite",
         "@id": `${SITE.url}/#website`,
         name: SITE.name,
+        alternateName: "Web3 Chess",
         url: SITE.url,
         description: SITE.description,
         inLanguage: "en",
