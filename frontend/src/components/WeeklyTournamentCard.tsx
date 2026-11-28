@@ -48,15 +48,33 @@ export default function WeeklyTournamentCard() {
   const t = useTranslations('WeeklyTournament');
   const locale = useLocale();
   const router = useRouter();
-  const { stats } = useUser();
+  const { stats, loadingStats } = useUser();
   const { data, error } = useSWR(stats ? PATH : null, readWeekly, { refreshInterval: 60_000, errorRetryCount: 1 });
   const [rules, setRules] = useState(false);
 
-  if (!stats || error || data === null || data?.enabled === false) return null;
-  if (!data) {
-    return <Card variant="solid" className="p-4 space-y-3" aria-busy="true">
-      <Skeleton variant="rectangular" height={44} width="100%" />
-      <Skeleton variant="rectangular" height={72} width="100%" />
+  if ((!stats && !loadingStats) || error || data === null || data?.enabled === false) return null;
+  if (!stats || !data) {
+    // Mirrors the loaded card (header, stats panel, 5 rows, button) so the swap does not shift the page.
+    return <Card variant="solid" className="p-4 space-y-3 border-amber-400/40" aria-busy="true" aria-label={t('title')}>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="ui-icon-tile ui-icon-tile--gold"><FaTrophy size={19} aria-hidden="true" /></span>
+          <div className="min-w-0"><h2 className="t-title-3 truncate">{t('title')}</h2><Skeleton textRole="caption" width="16ch" /></div>
+        </div>
+        <Button variant="secondary" size="sm" className="shrink-0 rounded-full text-xs" disabled>{t('rules_button')}</Button>
+      </div>
+      <div className="rounded-2xl border border-brand-border/60 bg-brand-elevated/40 p-3 space-y-2">
+        <Skeleton textRole="caption" width="14ch" className="mx-auto" />
+        <dl className="grid grid-cols-3 gap-2 text-center">
+          {[t('my_rank'), t('points'), t('games')].map(label => (
+            <div key={label}><dt className="ui-stat__label">{label}</dt><dd className="t-numeric"><Skeleton textRole="numeric" width="3ch" className="mx-auto" /></dd></div>
+          ))}
+        </dl>
+      </div>
+      <ol className="space-y-1.5" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map(i => <li key={i} className="ui-list-row"><Skeleton textRole="body" width="40%" /></li>)}
+      </ol>
+      <Button variant="primary" className="w-full font-bold" disabled>{t('play')}</Button>
     </Card>;
   }
 

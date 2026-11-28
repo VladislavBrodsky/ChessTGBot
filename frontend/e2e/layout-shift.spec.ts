@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { availableQuest } from './fixtures';
+import { availableQuest, weeklyTournament } from './fixtures';
 
 /**
  * Skeletons must occupy the same box as the content they replace. Every API response is delayed so the
@@ -39,6 +39,7 @@ async function prepare(page: Page) {
     const path = new URL(route.request().url()).pathname;
     const data = path.endsWith('/users/sync') ? user
       : path.endsWith('/gamification/engagement/status') ? availableQuest
+      : path.endsWith('/arena/weekly') ? weeklyTournament
       : path.endsWith('/wallet/balance') ? { balance: 1250, wallet_address: 'EQPreviewConnectedTONWallet0000' }
       : path.endsWith('/wallet/transactions') ? [{ id: 1, type: 'deposit', amount: 1250, fee: 65, status: 'completed', reference_id: 'p', created_at: '2026-10-07T12:00:00Z' }]
       : path.endsWith('/gamification/tasks') ? tasks

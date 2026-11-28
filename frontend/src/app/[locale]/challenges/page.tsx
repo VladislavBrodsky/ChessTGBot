@@ -499,7 +499,7 @@ export default function ChallengesPage() {
         </section>
 
         {/* Grand Mystery Box Engagement Quest */}
-        <div className="w-full empty:hidden">
+        <div className="w-full space-y-3 empty:hidden">
           <WeeklyTournamentCard />
           <EngagementQuest />
         </div>
