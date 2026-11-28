@@ -14,6 +14,8 @@ from app.models.user import User
 
 logger = logging.getLogger(__name__)
 NANO_GRAM = 1_000_000_000
+TOURNAMENT_PRIZE_KIND = "tournament_prize"
+TOURNAMENT_PRIZE_MAX_NANO = 300 * NANO_GRAM
 
 TASK_REWARDS = {
     "daily_login": 100_000_000,
@@ -67,7 +69,11 @@ async def credit_reward(db, user, amount_nano, source_key, source_kind, text):
     The immutable ledger is the balance source, so stale ORM objects cannot
     overwrite another credit. Savepoint failure never partially credits money.
     """
-    if not 100_000_000 <= amount_nano <= NANO_GRAM:
+    if source_kind == TOURNAMENT_PRIZE_KIND:
+        # Weekly tournament prizes only, released by an admin approval.
+        if not NANO_GRAM <= amount_nano <= TOURNAMENT_PRIZE_MAX_NANO:
+            raise ValueError("Tournament prize outside the configured 1–300 GRAM range")
+    elif not 100_000_000 <= amount_nano <= NANO_GRAM:
         raise ValueError("GRAM reward outside the configured 0.1–1 range")
     # SQLite legacy transaction mode does not BEGIN on SELECT. Start its
     # outer transaction explicitly so a released savepoint cannot mint a

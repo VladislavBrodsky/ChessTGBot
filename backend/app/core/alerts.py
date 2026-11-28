@@ -49,6 +49,7 @@ _LOGGER_SYSTEM_PREFIXES = [
     ("app.api.v1.endpoints.wallet", "treasury"),
     ("app.services.gamification_service", "treasury"),
     ("app.services.gram_rewards", "treasury"),
+    ("app.services.weekly_tournament", "treasury"),
     ("app.services.referral_commission_service", "treasury"),
     ("app.core.security", "security"),
     ("app.services.sybil_guard", "security"),

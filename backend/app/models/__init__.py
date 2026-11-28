@@ -8,6 +8,7 @@ from app.models.arena import Arena, ArenaPlayer
 from app.models.telemetry import TelemetryDailyRollup, TelemetryLog
 from app.models.money_operation import MoneyOperationClaim
 from app.models.gram_reward import GramReward
+from app.models.weekly_tournament import WeeklyTournament
 
 __all__ = [
     "User",
@@ -24,6 +25,7 @@ __all__ = [
     "TelemetryDailyRollup",
     "MoneyOperationClaim",
     "GramReward",
+    "WeeklyTournament",
     "SolvedPuzzle",
     "UnlockedPuzzle",
     "Achievement",

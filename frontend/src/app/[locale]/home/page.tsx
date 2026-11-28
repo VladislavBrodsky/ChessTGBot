@@ -24,6 +24,7 @@ import { InvitationInboxCard } from '@/components/FriendInvitations';
 import NotificationModal from '@/components/NotificationModal';
 import DailyGoalsBento from '@/components/DailyGoalsBento';
 import EngagementQuest from '@/components/EngagementQuest';
+import WeeklyTournamentCard from '@/components/WeeklyTournamentCard';
 import { GramVaultPreview } from '@/components/GramVaultPreview';
 import { telegramHaptic } from '@/lib/telegram';
 
@@ -107,6 +108,7 @@ export default function Home() {
             </ActionLink>
           </div>
           <InvitationInboxCard />
+          <WeeklyTournamentCard />
           <EngagementQuest />
           <GramVaultPreview />
           <div className="ui-quick-grid">

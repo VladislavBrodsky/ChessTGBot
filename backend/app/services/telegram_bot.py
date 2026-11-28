@@ -774,6 +774,7 @@ class TelegramService:
             cls.application.add_handler(CommandHandler("language", cls.language_command))
             cls.application.add_handler(CallbackQueryHandler(cls.language_callback, pattern="^lang_"))
             cls.application.add_handler(CallbackQueryHandler(cls.withdrawal_callback, pattern="^wd[cx]:"))
+            cls.application.add_handler(CallbackQueryHandler(cls.weekly_tournament_callback, pattern="^wt[pr]:"))
             cls.application.add_handler(ChatMemberHandler(cls.on_my_chat_member, ChatMemberHandler.MY_CHAT_MEMBER))
             cls.application.add_error_handler(cls.on_error)
             
@@ -1093,6 +1094,40 @@ class TelegramService:
             # Editing can fail (message too old / unchanged); the outcome is
             # already committed, so just log it.
             logger.warning(f"Could not edit withdrawal confirmation message for tx {tx_id}: {edit_err}")
+
+    @staticmethod
+    async def weekly_tournament_callback(update: Update, context):
+        """Approve / Reject a settled weekly GRAM tournament (admins only)."""
+        from app.core.database import AsyncSessionLocal
+        from app.services import weekly_tournament as wt
+
+        query = update.callback_query
+        try:
+            action, tid_str, nonce = (query.data or "").split(":", 2)
+            tournament_id = int(tid_str)
+        except (ValueError, AttributeError):
+            await query.answer("Invalid request.")
+            return
+        admin_id = query.from_user.id
+        if not wt.verify_approval(tournament_id, admin_id, nonce):
+            await query.answer("Not allowed.")
+            return
+        await query.answer()
+        try:
+            async with AsyncSessionLocal() as db:
+                if action == wt.APPROVE_ACTION:
+                    message, done = await wt.approve(db, tournament_id, admin_id)
+                else:
+                    message, done = await wt.reject(db, tournament_id, admin_id), True
+        except Exception:
+            logging.getLogger("app.bot.errors").exception("Weekly tournament callback failed for %s", tournament_id)
+            return
+        try:
+            body = (query.message.text_html if query.message else "") + "\n\n" + message
+            await query.edit_message_text(body, parse_mode="HTML",
+                                          reply_markup=None if done else query.message.reply_markup)
+        except Exception as edit_err:
+            logger.warning(f"Could not edit weekly tournament message {tournament_id}: {edit_err}")
 
     @classmethod
     async def send_notification(cls, telegram_id: int, text: str):

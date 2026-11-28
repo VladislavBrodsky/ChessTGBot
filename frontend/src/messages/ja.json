@@ -1496,5 +1496,31 @@
     "stage_pending": "未達成",
     "stage_qualified": "条件達成",
     "issued_title": "付与回数"
+  },
+  "WeeklyTournament": {
+    "title": "週間トーナメント",
+    "pool": "賞金総額 {amount} GRAM",
+    "rules_button": "ルール",
+    "rules_title": "トーナメントのルール",
+    "ends_in": "終了まで {d}日 {h}時間 {m}分",
+    "starts_in": "開始まで {d}日 {h}時間 {m}分",
+    "my_rank": "自分の順位",
+    "points": "ポイント",
+    "games": "対局",
+    "to_place": "ランキング入りまであと {count} 局",
+    "standings": "ランキング",
+    "you": "あなた",
+    "pts": "{count} pt",
+    "gram": "{amount} GRAM",
+    "empty": "まだ誰もランキング入りしていません。最初の5局でトップを狙えます。",
+    "prizes_line": "1位 {first}・2位 {second}・3位 {third} GRAM、上位10名に賞金",
+    "play": "今すぐ対局",
+    "warm_up": "今すぐウォームアップ",
+    "rule_window": "毎週 月曜 00:00 から日曜 23:59(UTC)まで。",
+    "rule_score": "実際のプレイヤーとのオンライン対局:勝ち {win}、引き分け {draw}、負け {loss} ポイント。",
+    "rule_games": "{plies}手以上の対局が対象。同じ相手とは週 {opp} 局まで、1日 {day} 局までカウントされます。",
+    "rule_place": "ランキング入りには {count} 局以上が必要です。アカウント作成から {days} 日以上経過している必要があります。",
+    "rule_payout": "上位10名はフェアプレー審査の後、GRAM が報酬残高に加算されます。",
+    "close": "閉じる"
   }
 }

@@ -1496,5 +1496,31 @@
     "stage_pending": "Ausstehend",
     "stage_qualified": "Qualifiziert",
     "issued_title": "Anzahl der Gutschriften"
+  },
+  "WeeklyTournament": {
+    "title": "Wochenturnier",
+    "pool": "{amount} GRAM Preispool",
+    "rules_button": "Regeln",
+    "rules_title": "Turnierregeln",
+    "ends_in": "Endet in {d}T {h}h {m}m",
+    "starts_in": "Startet in {d}T {h}h {m}m",
+    "my_rank": "Mein Rang",
+    "points": "Punkte",
+    "games": "Partien",
+    "to_place": "Spiele noch {count, plural, one {# Partie} other {# Partien}}, um in die Wertung zu kommen",
+    "standings": "Rangliste",
+    "you": "du",
+    "pts": "{count} Pkt.",
+    "gram": "{amount} GRAM",
+    "empty": "Noch niemand in der Wertung. Deine ersten 5 Partien können dich an die Spitze bringen.",
+    "prizes_line": "1. {first} · 2. {second} · 3. {third} GRAM, Top 10 gewinnen",
+    "play": "Jetzt spielen",
+    "warm_up": "Jetzt aufwärmen",
+    "rule_window": "Jede Woche von Montag 00:00 bis Sonntag 23:59 UTC.",
+    "rule_score": "Online-Partien gegen echte Spieler: Sieg {win}, Remis {draw}, Niederlage {loss} Punkte.",
+    "rule_games": "Partien brauchen {plies}+ Züge. Es zählen bis zu {opp} Partien pro Gegner und Woche und {day} pro Tag.",
+    "rule_place": "Mindestens {count} gewertete Partien für die Rangliste. Konten müssen {days}+ Tage alt sein.",
+    "rule_payout": "Die Top 10 werden auf Fair Play geprüft, dann werden die GRAM deinem Belohnungsguthaben gutgeschrieben.",
+    "close": "Schließen"
   }
 }

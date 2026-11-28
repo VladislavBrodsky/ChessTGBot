@@ -1496,5 +1496,31 @@
     "stage_pending": "En attente",
     "stage_qualified": "Qualifiés",
     "issued_title": "Nombre de crédits effectués"
+  },
+  "WeeklyTournament": {
+    "title": "Tournoi hebdomadaire",
+    "pool": "Cagnotte de {amount} GRAM",
+    "rules_button": "Règles",
+    "rules_title": "Règles du tournoi",
+    "ends_in": "Fin dans {d}j {h}h {m}min",
+    "starts_in": "Début dans {d}j {h}h {m}min",
+    "my_rank": "Mon rang",
+    "points": "Points",
+    "games": "Parties",
+    "to_place": "Jouez encore {count, plural, one {# partie} other {# parties}} pour entrer au classement",
+    "standings": "Classement",
+    "you": "vous",
+    "pts": "{count} pts",
+    "gram": "{amount} GRAM",
+    "empty": "Personne n'est encore classé. Vos 5 premières parties peuvent vous mettre en tête.",
+    "prizes_line": "1er {first} · 2e {second} · 3e {third} GRAM, top 10 récompensé",
+    "play": "Jouer",
+    "warm_up": "S'échauffer",
+    "rule_window": "Chaque semaine, du lundi 00:00 au dimanche 23:59 UTC.",
+    "rule_score": "Parties en ligne contre de vrais joueurs : victoire {win}, nulle {draw}, défaite {loss} points.",
+    "rule_games": "Une partie doit compter {plies}+ coups. Jusqu'à {opp} parties par adversaire et par semaine et {day} par jour comptent.",
+    "rule_place": "Jouez au moins {count} parties validées pour être classé. Le compte doit avoir {days}+ jours.",
+    "rule_payout": "Le top 10 est vérifié pour le fair-play, puis les GRAM sont ajoutés à votre solde de récompenses.",
+    "close": "Fermer"
   }
 }

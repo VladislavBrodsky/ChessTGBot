@@ -49,6 +49,9 @@ def _cents_to_dollars(cents: int) -> float:
 class BroadcastCreate(BaseModel):
     message: str
     audience: str = "all"   # all | premium | standard | joined_24h | joined_7d | joined_30d
+    # Optional inline button that opens the Mini App (t.me/<bot>?startapp=<param>).
+    button_text: str | None = None
+    button_start_param: str = "home"
 
 
 # ---------------------------------------------------------------------------
@@ -962,6 +965,19 @@ async def create_broadcast(
     if not payload.message.strip():
         raise HTTPException(status_code=400, detail="Message cannot be empty")
 
+    reply_markup = None
+    if payload.button_text is not None:
+        from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+        from app.services.mini_app_links import app_link
+        label = payload.button_text.strip()
+        if not label or len(label) > 64:
+            raise HTTPException(status_code=400, detail="Button text must be 1-64 characters")
+        try:
+            url = app_link(payload.button_start_param)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid button start parameter")
+        reply_markup = InlineKeyboardMarkup([[InlineKeyboardButton(label, url=url)]])
+
     # Fetch target audience IDs
     user_ids = await _resolve_audience(db, payload.audience)
     if not user_ids:
@@ -982,7 +998,7 @@ async def create_broadcast(
 
     # Launch background task
     asyncio.create_task(
-        _run_broadcast(broadcast.id, user_ids, payload.message),
+        _run_broadcast(broadcast.id, user_ids, payload.message, reply_markup),
         name=f"broadcast-{broadcast.id}",
     )
 
@@ -1039,6 +1055,39 @@ async def cancel_broadcast(
     broadcast.status = "cancelled"
     await db.commit()
     return {"id": broadcast_id, "status": "cancelled"}
+
+
+@router.get("/weekly-tournaments")
+async def list_weekly_tournaments(
+    db: AsyncSession = Depends(get_db),
+    _admin: User = Depends(get_admin_user),
+):
+    """Settled weekly GRAM tournaments, newest first (approval fallback for the bot DM)."""
+    import json as _json
+    from app.models.weekly_tournament import WeeklyTournament
+    rows = (await db.execute(select(WeeklyTournament).order_by(desc(WeeklyTournament.week_start)).limit(20))).scalars().all()
+    return [{"id": r.id, "week_start": r.week_start.isoformat(), "status": r.status,
+             "winners": _json.loads(r.winners_json), "decided_by": r.decided_by,
+             "decided_at": r.decided_at.isoformat() if r.decided_at else None} for r in rows]
+
+
+@router.post("/weekly-tournaments/{tournament_id}/{decision}")
+async def decide_weekly_tournament(
+    tournament_id: int,
+    decision: str,
+    db: AsyncSession = Depends(get_db),
+    admin: User = Depends(get_admin_user),
+):
+    from app.services import weekly_tournament as wt
+    if decision == "approve":
+        message, done = await wt.approve(db, tournament_id, admin.telegram_id)
+        if not done:
+            raise HTTPException(status_code=500, detail=message)
+    elif decision == "reject":
+        message = await wt.reject(db, tournament_id, admin.telegram_id)
+    else:
+        raise HTTPException(status_code=404, detail="Unknown decision")
+    return {"id": tournament_id, "message": message}
 
 
 def _broadcast_summary(b: Broadcast) -> dict:
@@ -1108,7 +1157,7 @@ def _extract_id(value) -> int | None:
 
 
 
-async def _run_broadcast(broadcast_id: int, user_ids: list[int], message: str) -> None:
+async def _run_broadcast(broadcast_id: int, user_ids: list[int], message: str, reply_markup=None) -> None:
     """
     Background coroutine: sends the message to every user in the list,
     rate-limited to ~25 messages/sec (40 ms delay) to stay comfortably under
@@ -1163,13 +1212,13 @@ async def _run_broadcast(broadcast_id: int, user_ids: list[int], message: str) -
                 await db.commit()
 
             try:
-                await bot.send_message(chat_id=telegram_id, text=message, parse_mode="HTML")
+                await bot.send_message(chat_id=telegram_id, text=message, parse_mode="HTML", reply_markup=reply_markup)
                 sent += 1
             except RetryAfter as ra:
                 logger.warning(f"[Broadcast {broadcast_id}] Rate-limited on {telegram_id}. Waiting {ra.retry_after}s.")
                 await asyncio.sleep(ra.retry_after + 1)
                 try:
-                    await bot.send_message(chat_id=telegram_id, text=message, parse_mode="HTML")
+                    await bot.send_message(chat_id=telegram_id, text=message, parse_mode="HTML", reply_markup=reply_markup)
                     sent += 1
                 except Exception as retry_err:
                     logger.warning(f"[Broadcast {broadcast_id}] Retry failed for {telegram_id}: {retry_err}")
@@ -1182,7 +1231,7 @@ async def _run_broadcast(broadcast_id: int, user_ids: list[int], message: str) -
                 msg = str(bre).lower()
                 if "can't parse entities" in msg:
                     try:
-                        await bot.send_message(chat_id=telegram_id, text=message, parse_mode=None)
+                        await bot.send_message(chat_id=telegram_id, text=message, parse_mode=None, reply_markup=reply_markup)
                         sent += 1
                     except Exception:
                         failed += 1

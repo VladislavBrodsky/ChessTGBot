@@ -1496,5 +1496,31 @@
     "stage_pending": "Pendentes",
     "stage_qualified": "Qualificados",
     "issued_title": "Número de créditos emitidos"
+  },
+  "WeeklyTournament": {
+    "title": "Torneio semanal",
+    "pool": "Prêmio de {amount} GRAM",
+    "rules_button": "Regras",
+    "rules_title": "Regras do torneio",
+    "ends_in": "Termina em {d}d {h}h {m}m",
+    "starts_in": "Começa em {d}d {h}h {m}m",
+    "my_rank": "Minha posição",
+    "points": "Pontos",
+    "games": "Partidas",
+    "to_place": "Jogue mais {count, plural, one {# partida} other {# partidas}} para entrar na classificação",
+    "standings": "Classificação",
+    "you": "você",
+    "pts": "{count} pts",
+    "gram": "{amount} GRAM",
+    "empty": "Ninguém se classificou ainda. Suas 5 primeiras partidas podem te levar ao topo.",
+    "prizes_line": "1º {first} · 2º {second} · 3º {third} GRAM, top 10 premiado",
+    "play": "Jogar agora",
+    "warm_up": "Aquecer agora",
+    "rule_window": "Toda semana, de segunda 00:00 a domingo 23:59 UTC.",
+    "rule_score": "Partidas online contra jogadores reais: vitória {win}, empate {draw}, derrota {loss} pontos.",
+    "rule_games": "As partidas precisam de {plies}+ lances. Contam até {opp} partidas por adversário por semana e {day} por dia.",
+    "rule_place": "Jogue pelo menos {count} partidas válidas para se classificar. A conta precisa ter {days}+ dias.",
+    "rule_payout": "O top 10 passa por revisão de jogo limpo e então os GRAM são creditados no seu saldo de recompensas.",
+    "close": "Fechar"
   }
 }

@@ -1496,5 +1496,31 @@
     "stage_pending": "待达标",
     "stage_qualified": "已达标",
     "issued_title": "奖励入账次数"
+  },
+  "WeeklyTournament": {
+    "title": "每周锦标赛",
+    "pool": "{amount} GRAM 奖池",
+    "rules_button": "规则",
+    "rules_title": "锦标赛规则",
+    "ends_in": "{d}天 {h}小时 {m}分后结束",
+    "starts_in": "{d}天 {h}小时 {m}分后开始",
+    "my_rank": "我的排名",
+    "points": "积分",
+    "games": "对局",
+    "to_place": "再下 {count} 局即可进入排行榜",
+    "standings": "排行榜",
+    "you": "你",
+    "pts": "{count} 分",
+    "gram": "{amount} GRAM",
+    "empty": "还没有人上榜。你的前 5 局就可能让你登顶。",
+    "prizes_line": "第1名 {first} · 第2名 {second} · 第3名 {third} GRAM,前10名有奖",
+    "play": "立即对局",
+    "warm_up": "立即热身",
+    "rule_window": "每周一 00:00 至周日 23:59(UTC)。",
+    "rule_score": "与真人玩家的在线对局:胜 {win} 分,和 {draw} 分,负 {loss} 分。",
+    "rule_games": "对局需达到 {plies}+ 步。每周与同一对手最多计 {opp} 局,每天最多计 {day} 局。",
+    "rule_place": "至少完成 {count} 局有效对局才能上榜。账号注册需满 {days} 天。",
+    "rule_payout": "前 10 名经公平竞赛审核后,GRAM 将计入你的奖励余额。",
+    "close": "关闭"
   }
 }

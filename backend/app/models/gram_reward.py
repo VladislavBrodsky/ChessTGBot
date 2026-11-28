@@ -10,7 +10,12 @@ from app.core.database import Base
 class GramReward(Base):
     __tablename__ = "gram_rewards"
     __table_args__ = (
-        CheckConstraint("amount_nano >= 100000000 AND amount_nano <= 1000000000", name="ck_gram_reward_amount"),
+        # Ordinary credits are 0.1-1 GRAM; only weekly tournament prizes may be 1-300.
+        CheckConstraint(
+            "(source_kind <> 'tournament_prize' AND amount_nano >= 100000000 AND amount_nano <= 1000000000)"
+            " OR (source_kind = 'tournament_prize' AND amount_nano >= 1000000000 AND amount_nano <= 300000000000)",
+            name="ck_gram_reward_amount",
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

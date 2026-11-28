@@ -40,6 +40,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Tabs, type TabOption } from '@/components/ui/Tabs';
 import { getXPProgress } from '@/lib/xpProgress';
 import EngagementQuest from '@/components/EngagementQuest';
+import WeeklyTournamentCard from '@/components/WeeklyTournamentCard';
 import { mainMiniAppLink, shareInvitation } from '@/lib/invitations';
 import { getTaskTitle, getTaskDescription } from '@/lib/taskTranslations';
 
@@ -499,6 +500,7 @@ export default function ChallengesPage() {
 
         {/* Grand Mystery Box Engagement Quest */}
         <div className="w-full empty:hidden">
+          <WeeklyTournamentCard />
           <EngagementQuest />
         </div>
 

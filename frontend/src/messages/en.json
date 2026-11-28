@@ -1496,5 +1496,31 @@
     "stage_pending": "Pending",
     "stage_qualified": "Qualified",
     "issued_title": "Number of credits issued"
+  },
+  "WeeklyTournament": {
+    "title": "Weekly Tournament",
+    "pool": "{amount} GRAM prize pool",
+    "rules_button": "Rules",
+    "rules_title": "Tournament rules",
+    "ends_in": "Ends in {d}d {h}h {m}m",
+    "starts_in": "Starts in {d}d {h}h {m}m",
+    "my_rank": "My rank",
+    "points": "Points",
+    "games": "Games",
+    "to_place": "Play {count, plural, one {# more game} other {# more games}} to enter the standings",
+    "standings": "Standings",
+    "you": "you",
+    "pts": "{count} pts",
+    "gram": "{amount} GRAM",
+    "empty": "No one has placed yet. Your first 5 games could put you on top.",
+    "prizes_line": "1st {first} · 2nd {second} · 3rd {third} GRAM, top 10 paid",
+    "play": "Play now",
+    "warm_up": "Warm up now",
+    "rule_window": "Runs Monday 00:00 to Sunday 23:59 UTC, every week.",
+    "rule_score": "Online games against real players: win {win}, draw {draw}, loss {loss} points.",
+    "rule_games": "Games need {plies}+ moves. Up to {opp} games per opponent per week and {day} games per day count.",
+    "rule_place": "Play at least {count} counted games to place. Accounts must be {days}+ days old.",
+    "rule_payout": "Top 10 are reviewed for fair play, then GRAM is added to your rewards balance.",
+    "close": "Close"
   }
 }

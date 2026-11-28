@@ -96,6 +96,20 @@ async function route(path, method, requestBody = {}) {
   ] : [] };
   if (/\/game\/history\/[\w-]+$/.test(path)) return review;
   if (path.includes('/referrals/stats')) return { qualifying_min_moves: 10, gram_rewards_nano: '1000000000', gram_rewarded_referrals: 1, total_referrals: 3, active_referrals: 2, total_earnings_usdt: 1.25, earnings_chart: [] };
+  if (path.endsWith('/arena/weekly')) return {
+    enabled: true, started: true, seconds_to_start: 0, seconds_left: 3 * 86400 + 5 * 3600 + 12 * 60,
+    prize_pool_gram: 1000, prizes_gram: [300, 200, 150, 100, 80, 34, 34, 34, 34, 34],
+    rules: { score: { win: 3, draw: 1, loss: 0 }, min_plies: 20, max_games_per_opponent: 3, max_games_per_day: 15, min_games_to_place: 5, min_account_age_days: 3 },
+    players: 42,
+    standings: [
+      { rank: 1, name: 'Magnus', score: 27, wins: 9, games: 11, prize_gram: 300, is_me: false },
+      { rank: 2, name: 'Hikaru', score: 22, wins: 7, games: 10, prize_gram: 200, is_me: false },
+      { rank: 3, name: 'Tester', score: 18, wins: 6, games: 8, prize_gram: 150, is_me: true },
+      { rank: 4, name: 'Alireza', score: 15, wins: 5, games: 9, prize_gram: 100, is_me: false },
+      { rank: 5, name: 'Ding', score: 12, wins: 4, games: 7, prize_gram: 80, is_me: false },
+    ],
+    me: { rank: 3, score: 18, games: 8, wins: 6, games_to_place: 0 },
+  };
   if (path.endsWith('/arena/status')) return {
     status: 'scheduled', starts_at: new Date(now + 3600e3).toISOString(), ends_at: new Date(now + 7200e3).toISOString(), server_now: new Date(now).toISOString(),
     prizes_xp: [500, 300, 100], participation_xp: 25, participants: 0, standings: [], me: null, in_pool: false,

@@ -70,6 +70,10 @@ class Settings(BaseSettings):
     # First Three is live after both services were deployed and verified.
     # Set false to pause new entries; existing entrants retain claim rights.
     ENGAGEMENT_CAMPAIGN_ENABLED: bool = True
+    # Weekly 1000 GRAM tournament. Weeks before the first Monday never settle,
+    # so deploying it can never pay out a week nobody was told about.
+    WEEKLY_TOURNAMENT_ENABLED: bool = True
+    WEEKLY_TOURNAMENT_FIRST_WEEK: str = "2026-11-30"
     SEND_RELEASE_BROADCAST: bool = False
     ADMIN_TELEGRAM_IDS: str | None = None
     ADMIN_TELEGRAM_ID: int = int(os.getenv("ADMIN_TELEGRAM_ID") or "0")

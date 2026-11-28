@@ -9,6 +9,16 @@ from app.models.user import User
 router = APIRouter()
 
 
+@router.get("/weekly")
+async def weekly_tournament_status(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Weekly 1000 GRAM tournament: window, prizes, rules, top 20 and my standing."""
+    from app.services import weekly_tournament
+    return await weekly_tournament.status_for(db, current_user)
+
+
 @router.get("/status")
 async def arena_status(
     current_user: User = Depends(get_current_user),
