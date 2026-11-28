@@ -3,6 +3,9 @@ import type { IconName } from "@/icons/generated";
 export type CreativeFormat = "square" | "portrait" | "story" | "wide" | "custom";
 export type CreativeTheme = "canvas" | "paper" | "ink";
 export type ArtKind = "sculpture" | "academy" | "clock" | "stakes" | "fair-play" | "castling";
+/** classic: headline, three proof rows and art. stat: one true figure shown huge (label chip top-left, mark
+ * bottom-left). spotlight: the Mini App on a phone beside the headline, glass proof cards and a pill action. */
+export type CreativeLayout = "classic" | "stat" | "spotlight";
 
 export interface ArtLayer {
   id: string;
@@ -30,7 +33,19 @@ export interface CreativeProject {
   proofs: [string, string, string];
   proofIcons: [IconName, IconName, IconName];
   layers: ArtLayer[];
+  layout: CreativeLayout;
+  /** The figure for the stat layout ("95%", "0", "3+0"). It must be a fact the post can stand behind. */
+  stat: string;
+  statLabel: string;
+  /** The artwork shown on the phone screen in the spotlight layout. */
+  screenArt: ArtKind;
 }
+
+export const LAYOUTS: { id: CreativeLayout; label: string; detail: string }[] = [
+  { id: "classic", label: "Classic", detail: "Headline, proof rows and art" },
+  { id: "stat", label: "Big number", detail: "One true figure, shown huge" },
+  { id: "spotlight", label: "Phone spotlight", detail: "The Mini App on a phone" },
+];
 
 export const PROOF_ICONS: { id: IconName; label: string }[] = [
   { id: "target", label: "Target" },
@@ -78,6 +93,10 @@ const base: CreativeProject = {
   proofs: ["Name the threat", "Test two replies", "Review one move"],
   proofIcons: ["target", "strategy", "book-open-text"],
   layers: [{ id: "art-1", kind: "academy", x: 0.75, y: 0.56, size: 0.43, rotation: 0 }],
+  layout: "classic",
+  stat: "",
+  statLabel: "",
+  screenArt: "sculpture",
 };
 
 export const PRESETS: { id: string; label: string; project: CreativeProject }[] = [
@@ -114,6 +133,47 @@ export const PRESETS: { id: string; label: string; project: CreativeProject }[] 
       layers: [{ id: "art-1", kind: "sculpture", x: 0.75, y: 0.56, size: 0.43, rotation: 0 }],
     },
   },
+  {
+    id: "spotlight",
+    label: "Phone spotlight",
+    project: {
+      ...base,
+      name: "Mini App spotlight",
+      layout: "spotlight",
+      theme: "ink",
+      tag: "Telegram Mini App",
+      title: "YOUR CHAT\n*YOUR CHESS*",
+      subtitle: "Open the board without leaving Telegram",
+      cta: "Play a free game",
+      urlLabel: "t.me",
+      note: "No app store download · Free Coach practice",
+      proofs: ["Open it from any chat", "Challenge a friend in one tap", "Server-checked moves and clocks"],
+      proofIcons: ["telegram-logo", "users-three", "shield-check"],
+      layers: [],
+      screenArt: "sculpture",
+    },
+  },
+  {
+    id: "stat",
+    label: "Big number",
+    project: {
+      ...base,
+      name: "Zero downloads",
+      layout: "stat",
+      theme: "ink",
+      tag: "Play in Telegram",
+      stat: "0",
+      statLabel: "app store downloads to start a game",
+      title: "OPEN THE CHAT\n*MAKE YOUR MOVE*",
+      subtitle: "Web3Chess runs inside Telegram and on the web",
+      cta: "Play a free game",
+      urlLabel: "t.me",
+      note: "Free Coach practice · No stake needed",
+      proofs: ["Open the Mini App", "Choose how to play", "Make your first move"],
+      proofIcons: ["telegram-logo", "strategy", "lightning"],
+      layers: [{ id: "art-1", kind: "clock", x: 0.8, y: 0.67, size: 0.3, rotation: 0 }],
+    },
+  },
 ];
 
 export function copyProject(project: CreativeProject): CreativeProject {
@@ -123,6 +183,11 @@ export function copyProject(project: CreativeProject): CreativeProject {
     proofIcons: [...project.proofIcons] as CreativeProject["proofIcons"],
     layers: project.layers.map((layer) => ({ ...layer })),
   };
+}
+
+/** Headline text without the `*accent*` markers, for length checks and file names. */
+export function plainText(value: string): string {
+  return value.replace(/\*/g, "");
 }
 
 export function parseProject(value: unknown): CreativeProject | null {
@@ -163,6 +228,15 @@ export function parseProject(value: unknown): CreativeProject | null {
   const subtitle = field("subtitle", 180), cta = field("cta", 70);
   const urlLabel = field("urlLabel", 60), note = field("note", 140);
   if ([name, tag, title, subtitle, cta, urlLabel, note].some((item) => item === null)) return null;
+  // Layout fields arrived after version 1 shipped; projects saved without them open as the classic layout.
+  const layouts = LAYOUTS.map((item) => item.id);
+  const layout = raw.layout === undefined ? "classic" : raw.layout;
+  if (!layouts.includes(layout as CreativeLayout)) return null;
+  const stat = raw.stat === undefined ? "" : field("stat", 12);
+  const statLabel = raw.statLabel === undefined ? "" : field("statLabel", 80);
+  if (stat === null || statLabel === null) return null;
+  const screenArt = raw.screenArt === undefined ? "sculpture" : raw.screenArt;
+  if (!kinds.includes(screenArt as ArtKind)) return null;
   return {
     version: 1,
     name: name!, format: raw.format as CreativeFormat, width, height,
@@ -171,5 +245,6 @@ export function parseProject(value: unknown): CreativeProject | null {
     proofs: raw.proofs.map((item: string) => item.slice(0, 80)) as CreativeProject["proofs"],
     proofIcons: proofIcons as CreativeProject["proofIcons"],
     layers,
+    layout: layout as CreativeLayout, stat, statLabel, screenArt: screenArt as ArtKind,
   };
 }
