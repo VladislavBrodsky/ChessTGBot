@@ -1,6 +1,7 @@
 import {
   PREVIEW_PROFILES,
   PREVIEW_PORTRAIT_IDS,
+  PREVIEW_PHOTO_IDS,
   PREVIEW_FRAMES_PER_DAY,
   PREVIEW_FRAME_INTERVAL_MS,
   PREVIEW_EPOCH_MS,
@@ -78,17 +79,30 @@ describe('fictional leaderboard simulation', () => {
     }
   });
 
-  it('ships every original portrait as a small local WebP asset', () => {
+  it('ships a small local WebP avatar for every profile', () => {
     const directory = path.join(__dirname, '../../public/images/leaderboard-preview');
     let totalBytes = 0;
-    expect(PREVIEW_PORTRAIT_IDS.size).toBe(10);
-    for (const profile of PREVIEW_PROFILES.filter(profile => PREVIEW_PORTRAIT_IDS.has(profile.id))) {
+    expect(PREVIEW_PORTRAIT_IDS.size).toBe(50);
+    expect(PREVIEW_PHOTO_IDS.size).toBe(10);
+    for (const profile of PREVIEW_PROFILES) {
+      expect(PREVIEW_PORTRAIT_IDS.has(profile.id)).toBe(true);
       const image = fs.readFileSync(path.join(directory, `${profile.id}.webp`));
       expect(image.subarray(0, 4).toString()).toBe('RIFF');
       expect(image.subarray(8, 12).toString()).toBe('WEBP');
       totalBytes += image.length;
     }
-    expect(totalBytes).toBeLessThan(100_000);
+    expect(totalBytes).toBeLessThan(400_000);
+  });
+
+  it('keeps a full-size vector master for every illustrated avatar', () => {
+    const directory = path.join(__dirname, '../../public/images/leaderboard-preview/illustrated');
+    const illustrated = PREVIEW_PROFILES.filter(profile => !PREVIEW_PHOTO_IDS.has(profile.id));
+    expect(illustrated).toHaveLength(40);
+    for (const profile of illustrated) {
+      const svg = fs.readFileSync(path.join(directory, `${profile.id}.svg`), 'utf8');
+      expect(svg).toMatch(/^<svg [^>]*viewBox=/);
+    }
+    expect(fs.readdirSync(directory).filter(file => file.endsWith('.svg'))).toHaveLength(40);
   });
 
   it('calculates preview frame from real-world timestamps accurately', () => {

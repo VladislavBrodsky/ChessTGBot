@@ -56,7 +56,10 @@ export const PREVIEW_PROFILES = [
   { id: 'lucas', name: 'Lucas Pereira', country: 'brazil', gram: 240, xp: 1_985 },
 ] as const;
 
-export const PREVIEW_PORTRAIT_IDS = new Set(PREVIEW_PROFILES.slice(0, 10).map(profile => profile.id));
+/** The first ten profiles use the original photo portraits; the rest use illustrated avatars
+ * drawn by scripts/leaderboard-avatars.mjs. Every profile ships `/images/leaderboard-preview/<id>.webp`. */
+export const PREVIEW_PHOTO_IDS = new Set(PREVIEW_PROFILES.slice(0, 10).map(profile => profile.id));
+export const PREVIEW_PORTRAIT_IDS = new Set(PREVIEW_PROFILES.map(profile => profile.id));
 
 type PreviewProfile = (typeof PREVIEW_PROFILES)[number];
 export interface PreviewStanding {

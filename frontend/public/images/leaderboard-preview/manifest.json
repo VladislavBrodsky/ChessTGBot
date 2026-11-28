@@ -67,5 +67,263 @@
     "retrieved": "2026-10-13",
     "sha256": "60ed129e1cbae430b7fcf9ea1a5c7997df5e5ad8c551ee8ab5c6ad470c3816f3",
     "note": "Official Gram Diamond Mark. Only a viewBox was added for responsive sizing; shape and colors are unchanged."
+  },
+  "illustrated": {
+    "generation": "Vector illustrations drawn by frontend/scripts/leaderboard-avatars.mjs from the looks below; fictional adults, no real person depicted.",
+    "usage": "Avatars for the fictional leaderboard profiles that have no photo portrait.",
+    "format": {
+      "avatar": {
+        "width": 256,
+        "height": 256,
+        "encoding": "WebP",
+        "quality": 86
+      },
+      "master": {
+        "encoding": "SVG",
+        "viewBox": "46 40 420 420"
+      }
+    },
+    "avatars": [
+      {
+        "id": "nour",
+        "asset": "nour.webp",
+        "master": "illustrated/nour.svg",
+        "look": "woman, 27; skin s5; darkbrown long hair; hoop earrings; crew #c7922f; dune backdrop, key light left"
+      },
+      {
+        "id": "sora",
+        "asset": "sora.webp",
+        "master": "illustrated/sora.svg",
+        "look": "man, 24; skin s3; black sidepart hair; hoodie #55687e; cobalt backdrop, key light right"
+      },
+      {
+        "id": "dmitri",
+        "asset": "dmitri.webp",
+        "master": "illustrated/dmitri.svg",
+        "look": "man, 41; skin s1; darkbrown short hair; full beard; turtleneck #1d1f24; steel backdrop, key light left"
+      },
+      {
+        "id": "isabella",
+        "asset": "isabella.webp",
+        "master": "illustrated/isabella.svg",
+        "look": "woman, 29; skin s2; auburn long hair; vneck #e8dcc8; ember backdrop, key light right"
+      },
+      {
+        "id": "youssef",
+        "asset": "youssef.webp",
+        "master": "illustrated/youssef.svg",
+        "look": "man, 34; skin s5; black curly hair; short beard; shirt #5d6b3a; jade backdrop, key light left"
+      },
+      {
+        "id": "akira",
+        "asset": "akira.webp",
+        "master": "illustrated/akira.svg",
+        "look": "man, 55; skin s3; saltpepper receding hair; rect glasses; blazer #2d3138; steel backdrop, key light right"
+      },
+      {
+        "id": "sofia",
+        "asset": "sofia.webp",
+        "master": "illustrated/sofia.svg",
+        "look": "woman, 31; skin s1; blonde bun hair; stud earrings; turtleneck #7a2f45; dusk backdrop, key light left"
+      },
+      {
+        "id": "khalid",
+        "asset": "khalid.webp",
+        "master": "illustrated/khalid.svg",
+        "look": "man, 38; skin s5; black quiff hair; short beard; blazer #3a2c22; amber backdrop, key light right"
+      },
+      {
+        "id": "arjun",
+        "asset": "arjun.webp",
+        "master": "illustrated/arjun.svg",
+        "look": "man, 28; skin s6; black sidepart hair; stubble beard; crew #2e3340; ember backdrop, key light left"
+      },
+      {
+        "id": "beatriz",
+        "asset": "beatriz.webp",
+        "master": "illustrated/beatriz.svg",
+        "look": "woman, 26; skin s7; darkbrown afro hair; hoop earrings; crew #e0664f; neon backdrop, key light right"
+      },
+      {
+        "id": "salma",
+        "asset": "salma.webp",
+        "master": "illustrated/salma.svg",
+        "look": "woman, 33; skin s4; hijab; crew #e9dfd2; plum backdrop, key light left"
+      },
+      {
+        "id": "aoi",
+        "asset": "aoi.webp",
+        "master": "illustrated/aoi.svg",
+        "look": "woman, 23; skin s3; softblack bobBangs hair; stud earrings; crew #a99ad6; ice backdrop, key light right"
+      },
+      {
+        "id": "nikita",
+        "asset": "nikita.webp",
+        "master": "illustrated/nikita.svg",
+        "look": "man, 25; skin s1; sandy messy hair; hoodie #26272b; garnet backdrop, key light left"
+      },
+      {
+        "id": "ethan",
+        "asset": "ethan.webp",
+        "master": "illustrated/ethan.svg",
+        "look": "man, 32; skin s2; brown quiff hair; stubble beard; crew #26406b; ember backdrop, key light right"
+      },
+      {
+        "id": "mariam",
+        "asset": "mariam.webp",
+        "master": "illustrated/mariam.svg",
+        "look": "woman, 36; skin s4; hijab; crew #f1e8d8; amber backdrop, key light right"
+      },
+      {
+        "id": "ren",
+        "asset": "ren.webp",
+        "master": "illustrated/ren.svg",
+        "look": "man, 27; skin s3; softblack fringe hair; shirt #17181c; neon backdrop, key light left"
+      },
+      {
+        "id": "jonas",
+        "asset": "jonas.webp",
+        "master": "illustrated/jonas.svg",
+        "look": "man, 35; skin s1; sandy sidepart hair; short beard; shirt #4c6f99; moss backdrop, key light left"
+      },
+      {
+        "id": "fatima",
+        "asset": "fatima.webp",
+        "master": "illustrated/fatima.svg",
+        "look": "woman, 30; skin s5; hijab; crew #17161a; dune backdrop, key light right"
+      },
+      {
+        "id": "priya",
+        "asset": "priya.webp",
+        "master": "illustrated/priya.svg",
+        "look": "woman, 30; skin s6; black long hair; drop earrings; vneck #1f8c8c; plum backdrop, key light left"
+      },
+      {
+        "id": "rafael",
+        "asset": "rafael.webp",
+        "master": "illustrated/rafael.svg",
+        "look": "man, 29; skin s5; darkbrown curly hair; stubble beard; shirt #f2efe8; jade backdrop, key light right"
+      },
+      {
+        "id": "hassan",
+        "asset": "hassan.webp",
+        "master": "illustrated/hassan.svg",
+        "look": "man, 47; skin s5; saltpepper receding hair; short beard; blazer #5a4030; dune backdrop, key light left"
+      },
+      {
+        "id": "yui",
+        "asset": "yui.webp",
+        "master": "illustrated/yui.svg",
+        "look": "woman, 25; skin s2; black longBangs hair; crew #f3ede2; dusk backdrop, key light right"
+      },
+      {
+        "id": "irina",
+        "asset": "irina.webp",
+        "master": "illustrated/irina.svg",
+        "look": "woman, 38; skin s1; platinum long hair; stud earrings; blazer #16171b; ice backdrop, key light left"
+      },
+      {
+        "id": "olivia",
+        "asset": "olivia.webp",
+        "master": "illustrated/olivia.svg",
+        "look": "woman, 34; skin s8; black puff hair; hoop earrings; turtleneck #d8a33a; jade backdrop, key light right"
+      },
+      {
+        "id": "mehdi",
+        "asset": "mehdi.webp",
+        "master": "illustrated/mehdi.svg",
+        "look": "man, 30; skin s4; black buzz hair; short beard; hoodie #5b6342; garnet backdrop, key light right"
+      },
+      {
+        "id": "daichi",
+        "asset": "daichi.webp",
+        "master": "illustrated/daichi.svg",
+        "look": "man, 33; skin s3; black short hair; round glasses; sweater #8a3f3a; ember backdrop, key light left"
+      },
+      {
+        "id": "lena",
+        "asset": "lena.webp",
+        "master": "illustrated/lena.svg",
+        "look": "woman, 27; skin s1; ginger long hair; crew #2f5c45; amber backdrop, key light left"
+      },
+      {
+        "id": "rashid",
+        "asset": "rashid.webp",
+        "master": "illustrated/rashid.svg",
+        "look": "man, 44; skin s5; ghutra and agal; full beard; kandura #f4f2ec; dusk backdrop, key light right"
+      },
+      {
+        "id": "rohan",
+        "asset": "rohan.webp",
+        "master": "illustrated/rohan.svg",
+        "look": "man, 36; skin s7; black short hair; full beard; kurta #c9822c; cobalt backdrop, key light left"
+      },
+      {
+        "id": "camila",
+        "asset": "camila.webp",
+        "master": "illustrated/camila.svg",
+        "look": "woman, 28; skin s4; chestnut long hair; hoop earrings; vneck #b8283a; ember backdrop, key light right"
+      },
+      {
+        "id": "dalia",
+        "asset": "dalia.webp",
+        "master": "illustrated/dalia.svg",
+        "look": "woman, 41; skin s4; black bob hair; pearl earrings; blazer #d9c6a6; jade backdrop, key light left"
+      },
+      {
+        "id": "kaito",
+        "asset": "kaito.webp",
+        "master": "illustrated/kaito.svg",
+        "look": "man, 22; skin s3; caramel messy hair; hoodie #e2742f; neon backdrop, key light right"
+      },
+      {
+        "id": "sergei",
+        "asset": "sergei.webp",
+        "master": "illustrated/sergei.svg",
+        "look": "man, 52; skin s1; grey receding hair; mustache beard; sweater #2f3f5c; steel backdrop, key light left"
+      },
+      {
+        "id": "noah",
+        "asset": "noah.webp",
+        "master": "illustrated/noah.svg",
+        "look": "man, 30; skin s8; black fade hair; short beard; crew #4d5a3a; cobalt backdrop, key light right"
+      },
+      {
+        "id": "hind",
+        "asset": "hind.webp",
+        "master": "illustrated/hind.svg",
+        "look": "woman, 29; skin s5; darkbrown curlyLong hair; hoop earrings; crew #b45a37; garnet backdrop, key light left"
+      },
+      {
+        "id": "misaki",
+        "asset": "misaki.webp",
+        "master": "illustrated/misaki.svg",
+        "look": "woman, 30; skin s2; darkbrown ponytail hair; stud earrings; vneck #6e8fb5; dusk backdrop, key light left"
+      },
+      {
+        "id": "felix",
+        "asset": "felix.webp",
+        "master": "illustrated/felix.svg",
+        "look": "man, 45; skin s2; ash sidepart hair; rect glasses; turtleneck #28453a; moss backdrop, key light right"
+      },
+      {
+        "id": "shamsa",
+        "asset": "shamsa.webp",
+        "master": "illustrated/shamsa.svg",
+        "look": "woman, 27; skin s5; hijab; crew #f0e6d6; neon backdrop, key light left"
+      },
+      {
+        "id": "ananya",
+        "asset": "ananya.webp",
+        "master": "illustrated/ananya.svg",
+        "look": "woman, 24; skin s6; softblack long hair; drop earrings; crew #e0a325; cobalt backdrop, key light right"
+      },
+      {
+        "id": "lucas",
+        "asset": "lucas.webp",
+        "master": "illustrated/lucas.svg",
+        "look": "man, 26; skin s2; brown wavy hair; stubble beard; crew #f1f0ec; moss backdrop, key light left"
+      }
+    ]
   }
 }

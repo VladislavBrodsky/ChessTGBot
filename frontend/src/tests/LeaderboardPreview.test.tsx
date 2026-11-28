@@ -68,7 +68,7 @@ describe('LeaderboardPreview presentation and timing', () => {
     expect(new Set(entries.map(entry => entry.getAttribute('data-preview-profile'))).size).toBe(50);
     expect(within(dialog).queryByText('Demo')).not.toBeInTheDocument();
     expect(within(dialog).queryByText('Generated profiles and GRAM/XP figures.')).not.toBeInTheDocument();
-    expect(dialog.querySelectorAll('img[src$=".webp"]')).toHaveLength(10);
+    expect(dialog.querySelectorAll('img[src$=".webp"]')).toHaveLength(50);
     expect(within(dialog).getByText('Lucas Pereira')).toBeVisible();
     fireEvent.click(within(dialog).getByRole('tab', { name: 'Scholars · XP' }));
     expect(entries.every(entry => entry.textContent?.includes('XP'))).toBe(true);
