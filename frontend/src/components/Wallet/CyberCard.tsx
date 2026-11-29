@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { GramBalances } from '@/components/Wallet/GramBalances';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { copyToClipboard } from '@/lib/clipboard';
 import { telegramHaptic } from '@/lib/telegram';
 
 interface CyberCardProps {
@@ -34,10 +35,12 @@ export default function CyberCard({
 
   const handleCopyWallet = () => {
     if (!walletAddress) return;
-    void navigator.clipboard.writeText(walletAddress);
-    telegramHaptic('selection');
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    void copyToClipboard(walletAddress).then((ok) => {
+      if (!ok) return;
+      telegramHaptic('selection');
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
   };
 
   return (
@@ -58,7 +61,7 @@ export default function CyberCard({
         </div>
       ) : (
         <p className="flex min-h-11 flex-wrap items-baseline gap-2">
-          <span className="t-numeric-xl">${(balance / 100).toFixed(2)}</span>
+          <span className="t-numeric-xl tabular-nums"><bdi>${(balance / 100).toFixed(2)}</bdi></span>
           <span className="text-sm font-medium text-brand-muted">USDT</span>
         </p>
       )}
@@ -68,57 +71,64 @@ export default function CyberCard({
       <div className="border-t border-brand-border pt-3">
         {loading ? (
           <div className="flex items-center gap-3 p-2.5 sm:p-3 rounded-xl bg-brand-surface border border-brand-border">
-            <Skeleton variant="rectangular" width={32} height={44} className="rounded-lg shrink-0" />
+            <Skeleton variant="rectangular" width={36} height={36} className="rounded-lg shrink-0" />
             <div className="space-y-1.5 flex-1">
               <Skeleton textRole="caption" width="14ch" />
               <Skeleton textRole="caption" width="20ch" />
             </div>
           </div>
         ) : walletAddress ? (
-          <div className="flex items-center justify-between gap-3 p-2.5 sm:p-3 rounded-xl bg-brand-surface border border-brand-border hover:border-brand-primary/30 transition-colors">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 sm:p-3 rounded-xl bg-brand-surface border border-brand-border">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="relative flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shrink-0">
+              <div className="relative flex items-center justify-center w-9 h-9 rounded-lg bg-brand-emerald-opacity-10 border border-brand-emerald-opacity-20 text-brand-success shrink-0">
                 <FiLink size={15} aria-hidden="true" />
-                <span className="absolute -top-0.5 -right-0.5 flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                </span>
+                <span className="absolute -top-0.5 -end-0.5 inline-flex rounded-full h-2 w-2 bg-brand-success" aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <p className="text-caption font-semibold text-brand-primary leading-tight">
                   {tw('connected_status')}
                 </p>
                 <p className="font-mono text-caption text-brand-muted select-all truncate pt-0.5" dir="ltr">
-                  {walletAddress.slice(0, 6)}…{walletAddress.slice(-4)}
+                  <bdi>{walletAddress.slice(0, 6)}…{walletAddress.slice(-4)}</bdi>
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={handleCopyWallet}
-                aria-label={copied ? tc('copied') : tc('copy')}
-                className="ui-tap-target flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-elevated border border-brand-border text-caption font-semibold text-brand-primary hover:border-emerald-500/40 hover:text-emerald-400 active:scale-95 transition-all cursor-pointer"
+                aria-label={copied ? tc('copied') : tw('copy_address')}
+                className="ui-tap-target min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl bg-brand-elevated border border-brand-border text-caption font-semibold text-brand-primary hover:border-brand-border-opacity-30 transition-colors cursor-pointer"
               >
                 {copied ? (
                   <>
-                    <FaCheck className="text-emerald-400 animate-pulse" size={10} aria-hidden="true" />
-                    <span className="text-emerald-400 font-bold text-caption">{tc('copied')}</span>
+                    <FaCheck className="text-brand-success" size={11} aria-hidden="true" />
+                    <span className="text-brand-success font-bold text-caption">{tc('copied')}</span>
                   </>
                 ) : (
                   <>
-                    <FaCopy className="text-brand-muted" size={10} aria-hidden="true" />
+                    <FaCopy className="text-brand-muted" size={11} aria-hidden="true" />
                     <span className="text-caption">{tc('copy')}</span>
                   </>
                 )}
               </button>
+              {onConnect && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onConnect}
+                  className="shrink-0 text-caption font-semibold px-2.5"
+                >
+                  {tw('link_ton')}
+                </Button>
+              )}
             </div>
           </div>
         ) : (
           <div className="flex items-center justify-between gap-3 p-2.5 sm:p-3 rounded-xl bg-brand-surface border border-brand-border">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-brand-elevated border border-brand-border text-brand-muted shrink-0">
+              <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-brand-elevated border border-brand-border text-brand-muted shrink-0">
                 <FiLink size={15} aria-hidden="true" />
               </div>
               <div className="min-w-0">

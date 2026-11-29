@@ -18,7 +18,7 @@ export function GramBalances() {
         ) : balanceError || !quote ? (
           <span className="min-w-28 text-end t-caption text-brand-muted">{t('rate_unavailable')}</span>
         ) : (
-          <GramAmount estimate={(walletBalance / 100) * Number(quote.gram_per_usdt)} className="t-label font-semibold text-white" />
+          <GramAmount estimate={(walletBalance / 100) * Number(quote.gram_per_usdt)} className="t-label font-semibold text-brand-primary" />
         )}
       </div>
       <div className="ui-stat ui-stat--accent p-3.5 rounded-2xl">
