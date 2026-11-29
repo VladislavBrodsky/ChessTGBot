@@ -198,7 +198,20 @@ export default function QuickMatchModal({ isOpen, onClose, initialWagerCents = 5
           <div className="flex flex-wrap justify-between gap-2 text-sm"><span>{t('payout')}</span><bdi className="numeric-body font-semibold text-brand-success">{money(winnerCents(wagerCents))}</bdi></div>
           <MetaLine className="text-caption text-brand-muted"><span>{tg('includes_stake')}</span><span>{tg('lobby_payout_note')}</span></MetaLine>
         </Card>
-        {insufficient && <p className="text-sm text-brand-muted">{t('shortfall', { amount: money(wagerCents - walletBalance) })}</p>}
+        {insufficient && (
+          <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-brand-surface border border-brand-border text-sm">
+            <span className="text-brand-muted text-caption sm:text-sm">
+              {t('shortfall', { amount: money(wagerCents - walletBalance) })}
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowDeposit(true)}
+              className="ui-tap-target shrink-0 text-caption font-bold text-brand-success hover:underline cursor-pointer"
+            >
+              {tw('top_up')} →
+            </button>
+          </div>
+        )}
         {balanceError && <p role="alert" className="text-sm text-brand-danger">{tw('balance_unavailable')}</p>}
         {error && <p role="alert" className="text-sm text-brand-danger">{error}</p>}
       </> : <Card variant="solid" className="p-4 space-y-3 text-center">

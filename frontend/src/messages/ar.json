@@ -948,7 +948,10 @@
     "using_connected_wallet": "يتم استخدام محفظة TON المتصلة",
     "custom_destination": "عنوان استلام مخصص",
     "clear_address": "مسح",
-    "ton_network_hint": "تأكد أن العنوان على شبكة TON (USDT Jetton)."
+    "ton_network_hint": "تأكد أن العنوان على شبكة TON (USDT Jetton).",
+    "qr_scan_prompt": "مسح بواسطة محفظة TON",
+    "qr_hide": "إخفاء رمز QR",
+    "open_wallet_app": "فتح Tonkeeper / المحفظة"
   },
   "Membership": {
     "title": "اشتراك CHESS PREMIUM",

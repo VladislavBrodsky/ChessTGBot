@@ -948,7 +948,10 @@
     "using_connected_wallet": "Выбран подключённый TON-кошелёк",
     "custom_destination": "Свой адрес получателя",
     "clear_address": "Очистить",
-    "ton_network_hint": "Убедитесь, что адрес относится к сети TON (USDT Jetton)."
+    "ton_network_hint": "Убедитесь, что адрес относится к сети TON (USDT Jetton).",
+    "qr_scan_prompt": "Сканировать через TON-кошелек",
+    "qr_hide": "Скрыть QR",
+    "open_wallet_app": "Открыть Tonkeeper / Кошелек"
   },
   "Membership": {
     "title": "ПОДПИСКА CHESS PREMIUM",

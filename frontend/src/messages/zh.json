@@ -948,7 +948,10 @@
     "using_connected_wallet": "正在使用已连接的 TON 钱包",
     "custom_destination": "自定义收款地址",
     "clear_address": "清除",
-    "ton_network_hint": "请确保地址位于 TON 网络（USDT Jetton）。"
+    "ton_network_hint": "请确保地址位于 TON 网络（USDT Jetton）。",
+    "qr_scan_prompt": "使用 TON 钱包扫码",
+    "qr_hide": "隐藏二维码",
+    "open_wallet_app": "打开 Tonkeeper / 钱包"
   },
   "Membership": {
     "title": "CHESS PREMIUM",

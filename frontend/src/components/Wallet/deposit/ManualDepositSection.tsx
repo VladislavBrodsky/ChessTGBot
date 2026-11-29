@@ -4,7 +4,8 @@ import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { FaCopy, FaCheck } from 'react-icons/fa';
+import { QrCode } from '@/components/ui/QrCode';
+import { FaCopy, FaCheck, FaQrcode, FaExternalLinkAlt } from 'react-icons/fa';
 import { FiAlertTriangle, FiChevronDown, FiClock } from 'react-icons/fi';
 
 export interface ManualDepositSectionProps {
@@ -46,9 +47,15 @@ export function ManualDepositSection({
   const tw = useTranslations('Wallet');
   const tc = useTranslations('Common');
   const [showManualVerify, setShowManualVerify] = useState(Boolean(manualTxHash.trim()));
+  const [showQr, setShowQr] = useState(false);
 
   const parsedAmount = parseFloat(depositAmount);
   const formattedSendAmount = !isNaN(parsedAmount) && parsedAmount > 0 ? parsedAmount.toFixed(2) : null;
+
+  // Standard TON transfer URI with prefilled destination address and memo
+  const tonTransferUri = masterWallet
+    ? `ton://transfer/${masterWallet}?text=${encodeURIComponent(memoComment)}`
+    : '';
 
   return (
     <div className="space-y-3">
@@ -155,6 +162,41 @@ export function ManualDepositSection({
             <span>{tw('memo_description')}</span>
           </p>
         </div>
+
+        {/* TON Transfer QR Code & Deep Link */}
+        {tonTransferUri && (
+          <div className="pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setShowQr(!showQr)}
+                className="ui-tap-target min-h-11 inline-flex items-center gap-2 px-3 rounded-xl bg-brand-surface border border-brand-border text-caption font-semibold text-brand-primary hover:border-brand-border-opacity-30 transition-colors cursor-pointer"
+                aria-expanded={showQr}
+              >
+                <FaQrcode size={13} aria-hidden="true" className="text-brand-muted" />
+                <span>{showQr ? tw('qr_hide') : tw('qr_scan_prompt')}</span>
+              </button>
+
+              <a
+                href={tonTransferUri}
+                className="ui-tap-target min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl bg-brand-surface border border-brand-border text-caption font-semibold text-brand-primary hover:border-brand-border-opacity-30 transition-colors"
+                rel="noopener noreferrer"
+              >
+                <span>{tw('open_wallet_app')}</span>
+                <FaExternalLinkAlt size={10} aria-hidden="true" className="text-brand-muted" />
+              </a>
+            </div>
+
+            {showQr && (
+              <div className="mt-3 p-4 rounded-xl bg-white border border-brand-border flex flex-col items-center justify-center space-y-2">
+                <QrCode value={tonTransferUri} size={180} fgColor="currentColor" bgColor="transparent" className="text-black" alt="TON Transfer QR Code" />
+                <p className="text-caption text-brand-secondary font-mono text-center max-w-[200px] truncate" dir="ltr">
+                  {memoComment}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Auto-credit reassurance */}
         <div className="flex items-center gap-2 pt-2 border-t border-brand-border text-caption text-brand-muted">

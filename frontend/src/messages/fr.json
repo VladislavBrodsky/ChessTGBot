@@ -948,7 +948,10 @@
     "using_connected_wallet": "Portefeuille TON connecté sélectionné",
     "custom_destination": "Adresse de destination personnalisée",
     "clear_address": "Effacer",
-    "ton_network_hint": "Vérifiez que l’adresse est sur le réseau TON (USDT Jetton)."
+    "ton_network_hint": "Vérifiez que l’adresse est sur le réseau TON (USDT Jetton).",
+    "qr_scan_prompt": "Scanner avec un portefeuille TON",
+    "qr_hide": "Masquer le QR",
+    "open_wallet_app": "Ouvrir Tonkeeper / Portefeuille"
   },
   "Membership": {
     "title": "CHESS PREMIUM",

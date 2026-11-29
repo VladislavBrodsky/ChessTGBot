@@ -948,7 +948,10 @@
     "using_connected_wallet": "कनेक्टेड TON वॉलेट उपयोग में है",
     "custom_destination": "कस्टम प्राप्तकर्ता पता",
     "clear_address": "हटाएँ",
-    "ton_network_hint": "सुनिश्चित करें कि पता TON नेटवर्क (USDT Jetton) पर है।"
+    "ton_network_hint": "सुनिश्चित करें कि पता TON नेटवर्क (USDT Jetton) पर है।",
+    "qr_scan_prompt": "TON वॉलेट से स्कैन करें",
+    "qr_hide": "QR छुपाएं",
+    "open_wallet_app": "Tonkeeper / वॉलेट खोलें"
   },
   "Membership": {
     "title": "चेस प्रीमियम (CHESS PREMIUM)",

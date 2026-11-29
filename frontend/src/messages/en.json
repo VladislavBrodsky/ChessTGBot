@@ -948,7 +948,10 @@
     "using_connected_wallet": "Using connected TON wallet",
     "custom_destination": "Custom destination address",
     "clear_address": "Clear",
-    "ton_network_hint": "Ensure the address is on the TON network (USDT Jetton)."
+    "ton_network_hint": "Ensure the address is on the TON network (USDT Jetton).",
+    "qr_scan_prompt": "Scan with TON Wallet",
+    "qr_hide": "Hide QR",
+    "open_wallet_app": "Open Tonkeeper / Wallet"
   },
   "Membership": {
     "title": "Chess Premium",

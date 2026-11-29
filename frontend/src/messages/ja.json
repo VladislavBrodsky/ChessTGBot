@@ -948,7 +948,10 @@
     "using_connected_wallet": "接続中のTONウォレットを使用中",
     "custom_destination": "カスタム送金先アドレス",
     "clear_address": "クリア",
-    "ton_network_hint": "アドレスがTONネットワーク（USDT Jetton）であることを確認してください。"
+    "ton_network_hint": "アドレスがTONネットワーク（USDT Jetton）であることを確認してください。",
+    "qr_scan_prompt": "TONウォレットでスキャン",
+    "qr_hide": "QRを非表示",
+    "open_wallet_app": "Tonkeeper / ウォレットを開く"
   },
   "Membership": {
     "title": "CHESS PREMIUM 会員",
