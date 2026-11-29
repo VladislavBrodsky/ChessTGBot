@@ -32,6 +32,41 @@ class DepositFeedbackError extends Error {}
 
 type DepositTab = 'crypto' | 'direct';
 
+// Card checkout happens outside the Mini App (Telegram opens Stripe in its
+// browser), so the player returns to a modal that knows nothing about the
+// payment. Remember the session, and keep asking the server about it, so the
+// balance and a success screen appear without the player doing anything.
+// verify-session asks Stripe and credits through the idempotent server path.
+const PENDING_STRIPE_KEY = 'deposit_pending_stripe';
+const PENDING_STRIPE_MAX_AGE_MS = 30 * 60 * 1000;
+
+type PendingStripe = { sessionId: string; startedAt: number };
+
+function readPendingStripe(): PendingStripe | null {
+  try {
+    const raw = typeof window !== 'undefined' ? window.sessionStorage.getItem(PENDING_STRIPE_KEY) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (typeof parsed?.sessionId !== 'string' || typeof parsed?.startedAt !== 'number') return null;
+    if (Date.now() - parsed.startedAt > PENDING_STRIPE_MAX_AGE_MS) {
+      window.sessionStorage.removeItem(PENDING_STRIPE_KEY);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writePendingStripe(pending: PendingStripe | null) {
+  try {
+    if (pending) window.sessionStorage.setItem(PENDING_STRIPE_KEY, JSON.stringify(pending));
+    else window.sessionStorage.removeItem(PENDING_STRIPE_KEY);
+  } catch {
+    // Storage can be unavailable in some WebViews; polling still works in memory.
+  }
+}
+
 export interface DepositModalProps {
   onClose: () => void;
   onSuccess: () => void;
@@ -468,67 +503,74 @@ function DepositModalContent({
     }
   }, []);
 
+  const twRef = useRef(tw);
+  twRef.current = tw;
+  const onSuccessRef = useRef(onSuccess);
+  onSuccessRef.current = onSuccess;
+  const stripeFinishedRef = useRef<boolean>(false);
+
+  const finishStripeDeposit = useCallback((creditedCents: number) => {
+    if (stripeFinishedRef.current) return;
+    stripeFinishedRef.current = true;
+    writePendingStripe(null);
+    trackDepositCompleted('stripe', creditedCents);
+    setVerificationSuccess(true);
+    setSuccessMessage(twRef.current('deposit_credited', { amount: `$${(creditedCents / 100).toFixed(2)}` }));
+    setShowConfetti(true);
+    telegramHaptic('success');
+    onSuccessRef.current();
+
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('status') || url.searchParams.has('session_id')) {
+        url.searchParams.delete('status');
+        url.searchParams.delete('session_id');
+        window.history.replaceState({}, '', url.pathname + url.search);
+      }
+    }
+  }, []);
+
   // Poll server to verify Stripe Checkout completion
   const verifyStripeSession = useCallback(async (sessionId: string) => {
     setProcessing(true);
     setErrorMessage("");
     setSuccessMessage("");
     try {
-      const res = await apiFetch(`/api/v1/wallet/stripe/verify-session?session_id=${sessionId}`);
+      const res = await apiFetch(`/api/v1/wallet/stripe/verify-session?session_id=${encodeURIComponent(sessionId)}`);
       if (res.ok) {
         const data = await res.json();
         if (data.status === "completed") {
-          trackDepositCompleted('stripe', data.credited_amount);
-          setVerificationSuccess(true);
-          setSuccessMessage(tw('deposit_credited', { amount: `$${(data.credited_amount / 100).toFixed(2)}` }));
-          setShowConfetti(true);
-          telegramHaptic('success');
-          onSuccess();
-
-          const url = new URL(window.location.href);
-          url.searchParams.delete('status');
-          url.searchParams.delete('session_id');
-          window.history.replaceState({}, '', url.pathname + url.search);
+          finishStripeDeposit(data.credited_amount);
         } else {
           let verified = false;
           for (let i = 0; i < 5; i++) {
             await new Promise(r => setTimeout(r, 2000));
-            const retryRes = await apiFetch(`/api/v1/wallet/stripe/verify-session?session_id=${sessionId}`);
+            const retryRes = await apiFetch(`/api/v1/wallet/stripe/verify-session?session_id=${encodeURIComponent(sessionId)}`);
             if (retryRes.ok) {
               const retryData = await retryRes.json();
               if (retryData.status === "completed") {
-                trackDepositCompleted('stripe', retryData.credited_amount);
-                setVerificationSuccess(true);
-                setSuccessMessage(tw('deposit_credited', { amount: `$${(retryData.credited_amount / 100).toFixed(2)}` }));
-                setShowConfetti(true);
-                telegramHaptic('success');
-                onSuccess();
+                finishStripeDeposit(retryData.credited_amount);
                 verified = true;
-
-                const url = new URL(window.location.href);
-                url.searchParams.delete('status');
-                url.searchParams.delete('session_id');
-                window.history.replaceState({}, '', url.pathname + url.search);
                 break;
               }
             }
           }
           if (!verified) {
-            setErrorMessage(tw('pending_transaction'));
+            setErrorMessage(twRef.current('pending_transaction'));
           }
         }
       } else {
-        setErrorMessage(tw('verification_failed'));
+        setErrorMessage(twRef.current('verification_failed'));
       }
     } catch (err: any) {
       console.error(err);
-      setErrorMessage(tw('verification_failed'));
+      setErrorMessage(twRef.current('verification_failed'));
     } finally {
       setProcessing(false);
     }
-  }, [onSuccess, tw]);
+  }, [finishStripeDeposit]);
 
-  // Check URL parameters for Stripe checkout redirections on mount
+  // Check URL parameters for Stripe checkout redirections or historical sessions on mount
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -536,6 +578,15 @@ function DepositModalContent({
       const sessionId = params.get('session_id');
       if (status === 'success' && sessionId) {
         verifyStripeSession(sessionId);
+        return;
+      }
+
+      // Check for saved pending Stripe checkout session
+      const saved = readPendingStripe();
+      if (saved) {
+        verifyStripeSession(saved.sessionId).then(() => {
+          writePendingStripe(null);
+        }).catch(() => {});
       }
     }
   }, [verifyStripeSession]);
