@@ -3,6 +3,7 @@
 import React from "react";
 import { FaArrowDown, FaArrowUp, FaChessKnight, FaGamepad, FaHistory } from "react-icons/fa";
 import { useTranslations, useLocale } from "next-intl";
+import { Badge } from "@/components/ui/Badge";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -64,41 +65,47 @@ export default function TransactionLedger({
             const formattedFee = tx.fee > 0 ? tw('tx_fee', { amount: new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(tx.fee / 100) }) : "";
 
             return (
-              <li 
+              <li
                 key={tx.id}
                 className="ui-list-row list-item-contain"
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <span className={`ui-icon-tile ${
                     tx.type === 'game_against_ai' || tx.type === 'game_free_pvp' || isZero
-                      ? '' :
-                    isPositive
-                      ? 'ui-icon-tile--success' :
-                    tx.type === 'deposit'
-                      ? 'ui-icon-tile--info' :
-                    'ui-icon-tile--danger'
+                      ? ''
+                      : tx.type === 'deposit'
+                      ? 'ui-icon-tile--info'
+                      : isPositive
+                      ? 'ui-icon-tile--success'
+                      : 'ui-icon-tile--danger'
                   }`}>
                     {tx.type === 'game_against_ai' ? <FaChessKnight className="text-sm" aria-hidden="true" /> :
                      tx.type === 'game_free_pvp' ? <FaGamepad className="text-sm" aria-hidden="true" /> :
                      isPositive ? <FaArrowDown className="text-sm" aria-hidden="true" /> : <FaArrowUp className="text-sm" aria-hidden="true" />}
                   </span>
 
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-sm font-medium text-brand-primary">
-                      {tx.type === 'deposit' ? tw('tx_deposit') :
-                      tx.type === 'withdrawal' ? tw('tx_withdrawal') :
-                      tx.type === 'game_against_ai' ? tw('tx_game_against_ai') :
-                      tx.type === 'game_free_pvp' ? tw('tx_game_free_pvp') :
-                      (tx.type === 'game_wager' || tx.type === 'game_win' || tx.type === 'game_refund' || tx.type === 'refund') ? tw('tx_game_paid') :
-                      tx.type === 'referral_commission' ? tw('tx_referral') :
-                      tx.type === 'subscription_commission' ? tw('tx_subscription') :
-                      tx.type === 'game_rake' ? tw('tx_rake') : 
-                      tx.type}
-                    </span>
+                  <div className="flex flex-col min-w-0 gap-0.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-medium text-brand-primary">
+                        {tx.type === 'deposit' ? tw('tx_deposit') :
+                        tx.type === 'withdrawal' ? tw('tx_withdrawal') :
+                        tx.type === 'game_against_ai' ? tw('tx_game_against_ai') :
+                        tx.type === 'game_free_pvp' ? tw('tx_game_free_pvp') :
+                        (tx.type === 'game_wager' || tx.type === 'game_win' || tx.type === 'game_refund' || tx.type === 'refund') ? tw('tx_game_paid') :
+                        tx.type === 'referral_commission' ? tw('tx_referral') :
+                        tx.type === 'subscription_commission' ? tw('tx_subscription') :
+                        tx.type === 'game_rake' ? tw('tx_rake') :
+                        tx.type}
+                      </span>
+                      {tx.status !== 'completed' && (
+                        <Badge variant={tx.status === 'failed' ? 'rose' : 'amber'}>
+                          {tw(tx.status === 'failed' ? 'tx_failed' : 'tx_pending')}
+                        </Badge>
+                      )}
+                    </div>
                     <span className="text-caption text-brand-muted">
                       <time dateTime={tx.created_at}>{new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(tx.created_at))}</time>
                     </span>
-                    {tx.status !== 'completed' && <span className="text-caption text-brand-muted">{tw(tx.status === 'failed' ? 'tx_failed' : 'tx_pending')}</span>}
                   </div>
                 </div>
 
@@ -108,7 +115,7 @@ export default function TransactionLedger({
                     isPositive ? 'text-brand-success' :
                     'text-brand-danger'
                   }`}>
-                    {isZero ? '$0.00' : `${isPositive ? '+' : '-'}${formattedAmt}`}
+                    <bdi>{isZero ? '$0.00' : `${isPositive ? '+' : '-'}${formattedAmt}`}</bdi>
                   </span>
                   {formattedFee && (
                     <span className="text-caption text-brand-muted">

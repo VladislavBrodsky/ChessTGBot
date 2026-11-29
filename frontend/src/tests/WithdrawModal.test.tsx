@@ -62,7 +62,7 @@ describe('WithdrawModal UX enhancements', () => {
       />
     );
 
-    const maxBtn = screen.getByRole('button', { name: /set maximum withdrawal amount/i });
+    const maxBtn = screen.getByRole('button', { name: 'set_max_amount' });
     expect(maxBtn).toBeInTheDocument();
 
     fireEvent.click(maxBtn);
@@ -87,7 +87,7 @@ describe('WithdrawModal UX enhancements', () => {
     );
 
     // Use connected wallet
-    const useConnectedBtn = screen.getByText('Use Connected Wallet');
+    const useConnectedBtn = screen.getByText('use_connected_wallet');
     fireEvent.click(useConnectedBtn);
 
     // Check both safety checkboxes

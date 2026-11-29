@@ -7,7 +7,7 @@ import { apiFetch } from "@/lib/api";
 import { Drawer } from "@/components/ui/Drawer";
 import { Button } from "@/components/ui/Button";
 import { telegramHaptic } from "@/lib/telegram";
-import { FiLink } from "react-icons/fi";
+import { FiAlertCircle, FiCheckCircle, FiLink } from "react-icons/fi";
 
 interface WithdrawModalProps {
   onClose: () => void;
@@ -49,7 +49,6 @@ export default function WithdrawModal({
   const isInvalidAddressFormat = hasEnteredAddress && !isValidTonAddress(withdrawAddress);
   const isFormValid = !isInsufficient && !isInvalidAddressFormat && hasEnteredAddress && isAmountValid && checked1 && checked2;
 
-  // Withdrawal Submission
   const handleWithdrawSubmit = async () => {
     if (isNaN(amt) || amt < 10) {
       telegramHaptic('warning');
@@ -131,11 +130,19 @@ export default function WithdrawModal({
       isOpen={true}
       onClose={onClose}
       title={tw('withdraw_title')}
-      description={<>{tw('available_balance')}: <bdi>${(balance / 100).toFixed(2)} USDT</bdi></>}
+      description={<>{tw('available_balance')}: <bdi className="font-semibold text-brand-primary tabular-nums">${(balance / 100).toFixed(2)} USDT</bdi></>}
     >
-      <div className="space-y-4">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void handleWithdrawSubmit();
+        }}
+        className="space-y-4"
+      >
         <Input
+          name="withdraw_amount"
           type="number"
+          inputMode="decimal"
           label={tw('withdraw_amount')}
           value={withdrawAmount}
           onChange={(event) => {
@@ -156,26 +163,31 @@ export default function WithdrawModal({
                   setWithdrawAmount((balance / 100).toFixed(2));
                   telegramHaptic('selection');
                 }}
-                className="ui-tap-target px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-surface border border-brand-border text-brand-primary hover:text-emerald-400 hover:border-emerald-500/40 active:scale-95 transition-all cursor-pointer"
-                aria-label="Set maximum withdrawal amount"
+                className="ui-tap-target px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-surface border border-brand-border text-brand-primary hover:text-brand-success hover:border-brand-emerald-opacity-20 transition-colors cursor-pointer"
+                aria-label={tw('set_max_amount')}
               >
                 MAX
               </button>
             ) : undefined
           }
         />
+
         <div>
           <Input
+            name="withdraw_address"
             type="text"
             label={tw('target_address')}
             value={withdrawAddress}
             dir="ltr"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
             onChange={(event) => {
               setWithdrawAddress(event.target.value);
               if (errorMessage) setErrorMessage('');
             }}
             error={isInvalidAddressFormat ? tw('invalid_address') : undefined}
-            placeholder="Paste TON wallet address (EQ... or UQ...)"
+            placeholder={tw('target_placeholder')}
           />
           {initialWithdrawAddress ? (
             !withdrawAddress ? (
@@ -186,24 +198,24 @@ export default function WithdrawModal({
                     setWithdrawAddress(initialWithdrawAddress);
                     telegramHaptic('selection');
                   }}
-                  className="ui-tap-target w-full flex items-center justify-between p-2.5 rounded-xl bg-brand-surface border border-brand-border hover:border-emerald-500/40 hover:bg-emerald-500/5 active:scale-[0.99] transition-all cursor-pointer group text-start"
+                  className="ui-tap-target min-h-11 w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-brand-surface border border-brand-border hover:border-brand-emerald-opacity-20 hover:bg-brand-elevated transition-colors cursor-pointer group text-start"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <FiLink className="text-emerald-400 shrink-0" size={14} aria-hidden="true" />
-                    <span className="text-caption font-semibold text-brand-primary group-hover:text-emerald-400 transition-colors">
-                      Use Connected Wallet
+                    <FiLink className="text-brand-success shrink-0" size={14} aria-hidden="true" />
+                    <span className="text-caption font-semibold text-brand-primary group-hover:text-brand-success transition-colors truncate">
+                      {tw('use_connected_wallet')}
                     </span>
                   </div>
                   <span className="font-mono text-caption text-brand-muted select-none shrink-0" dir="ltr">
-                    {initialWithdrawAddress.slice(0, 6)}…{initialWithdrawAddress.slice(-4)}
+                    <bdi>{initialWithdrawAddress.slice(0, 6)}…{initialWithdrawAddress.slice(-4)}</bdi>
                   </span>
                 </button>
               </div>
             ) : withdrawAddress === initialWithdrawAddress ? (
-              <div className="pt-1.5 flex items-center justify-between px-1 text-caption">
+              <div className="pt-1.5 flex items-center justify-between gap-2 px-1 text-caption">
                 <span className="flex items-center gap-1.5 text-brand-muted truncate">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
-                  <span>Using connected TON wallet</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand-success shrink-0" aria-hidden="true" />
+                  <span className="truncate">{tw('using_connected_wallet')}</span>
                 </span>
                 <button
                   type="button"
@@ -211,78 +223,82 @@ export default function WithdrawModal({
                     setWithdrawAddress('');
                     telegramHaptic('light');
                   }}
-                  className="text-brand-muted hover:text-brand-primary font-semibold text-caption shrink-0 transition-colors cursor-pointer"
+                  className="ui-tap-target text-brand-muted hover:text-brand-primary font-semibold text-caption shrink-0 transition-colors cursor-pointer"
                 >
-                  Clear
+                  {tw('clear_address')}
                 </button>
               </div>
             ) : (
-              <div className="pt-1.5 flex items-center justify-between px-1 text-caption">
-                <span className="text-brand-muted truncate">Custom destination address</span>
+              <div className="pt-1.5 flex items-center justify-between gap-2 px-1 text-caption">
+                <span className="text-brand-muted truncate">{tw('custom_destination')}</span>
                 <button
                   type="button"
                   onClick={() => {
                     setWithdrawAddress(initialWithdrawAddress);
                     telegramHaptic('selection');
                   }}
-                  className="text-emerald-400 hover:text-emerald-300 font-semibold text-caption shrink-0 flex items-center gap-1 transition-colors cursor-pointer"
+                  className="ui-tap-target text-brand-success font-semibold text-caption shrink-0 inline-flex items-center gap-1 transition-colors cursor-pointer"
                 >
-                  <span>Use connected wallet</span>
+                  <span>{tw('use_connected_wallet')}</span>
                 </button>
               </div>
             )
           ) : (
             <p className="pt-1.5 px-0.5 text-caption text-brand-muted">
-              Ensure the address is on the TON network (Jetton USDT).
+              {tw('ton_network_hint')}
             </p>
           )}
         </div>
 
         {/* Fee Breakdown Display */}
-        {!isNaN(parseFloat(withdrawAmount)) && parseFloat(withdrawAmount) > 0 && (
-          <div className="p-3.5 rounded-xl bg-brand-elevated border border-brand-border space-y-1.5 text-sm font-medium text-brand-muted">
-            <div className="flex justify-between">
-              <span>{tw('requested_amount')}</span>
-              <span className="font-mono font-bold text-brand-primary">${parseFloat(withdrawAmount).toFixed(2)}</span>
+        {!isNaN(amt) && amt > 0 && (
+          <dl className="p-3.5 rounded-2xl bg-brand-elevated border border-brand-border space-y-1.5 text-sm font-medium text-brand-muted">
+            <div className="flex justify-between gap-2">
+              <dt>{tw('requested_amount')}</dt>
+              <dd className="font-mono font-bold text-brand-primary tabular-nums"><bdi>${amt.toFixed(2)}</bdi></dd>
             </div>
-            <div className="flex justify-between text-rose-400">
-              <span>{tw('withdraw_fee')}</span>
-              <span className="font-mono font-bold">-$1.50</span>
+            <div className="flex justify-between gap-2 text-brand-danger">
+              <dt>{tw('withdraw_fee')}</dt>
+              <dd className="font-mono font-bold tabular-nums"><bdi>-$1.50</bdi></dd>
             </div>
-            <div className="flex justify-between border-t border-brand-border pt-2 mt-1 font-bold text-brand-primary">
-              <span>{tw('you_receive')}</span>
-              <span className="font-mono text-emerald-400">
-                ${Math.max(0, parseFloat(withdrawAmount) - 1.50).toFixed(2)}
-              </span>
+            <div className="flex justify-between gap-2 border-t border-brand-border pt-2 mt-1 font-bold text-brand-primary">
+              <dt>{tw('you_receive')}</dt>
+              <dd className="font-mono text-brand-success tabular-nums">
+                <bdi>${Math.max(0, amt - 1.50).toFixed(2)} USDT</bdi>
+              </dd>
             </div>
-          </div>
+          </dl>
         )}
 
         {/* Safety Checklist */}
-        <div className="space-y-2 pt-1 text-start">
-          <label className="flex items-center space-x-2 text-caption font-medium text-brand-muted cursor-pointer">
-            <input 
-              type="checkbox" 
-              className="accent-brand-primary w-4 h-4 rounded cursor-pointer" 
+        <fieldset className="space-y-1 pt-0.5 text-start">
+          <legend className="sr-only">{tw('withdraw_title')}</legend>
+          <label className="ui-tap-target min-h-11 flex items-center gap-3 text-caption font-medium text-brand-muted cursor-pointer">
+            <input
+              type="checkbox"
+              className="accent-brand-primary w-4 h-4 shrink-0 rounded cursor-pointer"
               checked={checked1}
               onChange={(e) => setChecked1(e.target.checked)}
             />
-            <span>{tw('check1')}</span>
+            <span className="leading-snug">{tw('check1')}</span>
           </label>
-          <label className="flex items-center space-x-2 text-caption font-medium text-brand-muted cursor-pointer">
-            <input 
-              type="checkbox" 
-              className="accent-brand-primary w-4 h-4 rounded cursor-pointer" 
+          <label className="ui-tap-target min-h-11 flex items-center gap-3 text-caption font-medium text-brand-muted cursor-pointer">
+            <input
+              type="checkbox"
+              className="accent-brand-primary w-4 h-4 shrink-0 rounded cursor-pointer"
               checked={checked2}
               onChange={(e) => setChecked2(e.target.checked)}
             />
-            <span>{tw('check2')}</span>
+            <span className="leading-snug">{tw('check2')}</span>
           </label>
-        </div>
+        </fieldset>
 
         {pendingConfirmation && (
-          <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-center space-y-1.5 shadow-sm">
-            <div className="text-emerald-400 text-sm font-semibold normal-case tracking-normal">{tw('confirmation_sent')}</div>
+          <div role="status" aria-live="polite" className="p-3.5 bg-brand-emerald-opacity-10 border border-brand-emerald-opacity-20 rounded-2xl text-center space-y-1.5">
+            <div className="text-brand-success text-sm font-semibold flex items-center justify-center gap-1.5">
+              <FiCheckCircle size={15} aria-hidden="true" />
+              <span>{tw('confirmation_sent')}</span>
+            </div>
             <p className="text-caption text-brand-muted leading-relaxed">
               {tw('confirm_in_bot')}
             </p>
@@ -290,24 +306,26 @@ export default function WithdrawModal({
         )}
 
         {successMessage && (
-          <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400 text-sm font-bold text-center">
-            {successMessage}
+          <div role="status" aria-live="polite" className="p-3 bg-brand-emerald-opacity-10 border border-brand-emerald-opacity-20 rounded-xl text-brand-success text-sm font-semibold flex items-center justify-center gap-2 text-center">
+            <FiCheckCircle size={15} className="shrink-0" aria-hidden="true" />
+            <span>{successMessage}</span>
           </div>
         )}
 
         {errorMessage && (
-          <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-400 text-sm font-bold text-center">
-            {errorMessage}
+          <div role="alert" className="p-3 bg-brand-rose-opacity-10 border border-brand-rose-opacity-20 rounded-xl text-brand-danger text-sm font-semibold flex items-center justify-center gap-2 text-center">
+            <FiAlertCircle size={15} className="shrink-0" aria-hidden="true" />
+            <span>{errorMessage}</span>
           </div>
         )}
 
         <Button
+          type="submit"
           variant="primary"
           size="lg"
           isLoading={processing}
           disabled={processing || pendingConfirmation || !isFormValid}
-          onClick={handleWithdrawSubmit}
-          className="w-full normal-case font-semibold tracking-normal"
+          className="w-full"
         >
           {processing
             ? tw('signing_tx')
@@ -317,7 +335,7 @@ export default function WithdrawModal({
             ? tw('invalid_address')
             : tw('request_withdraw')}
         </Button>
-      </div>
+      </form>
     </Drawer>
   );
 }

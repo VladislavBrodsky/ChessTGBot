@@ -6,10 +6,17 @@ interface TelemetryEvent {
 }
 
 let eventBuffer: TelemetryEvent[] = [];
-let flushTimeout: any = null;
+let flushTimeout: ReturnType<typeof setTimeout> | null = null;
+let flushInFlight: Promise<void> | null = null;
 
 const FLUSH_INTERVAL_MS = 10000; // Flush every 10 seconds
 const MAX_BUFFER_SIZE = 10;
+const MAX_PENDING_EVENTS = 100;
+
+function scheduleFlush() {
+  if (flushTimeout) return;
+  flushTimeout = setTimeout(() => { void flushTelemetry(); }, FLUSH_INTERVAL_MS);
+}
 
 export const logTelemetryEvent = (eventType: string, eventData?: any) => {
   const event: TelemetryEvent = {
@@ -18,20 +25,19 @@ export const logTelemetryEvent = (eventType: string, eventData?: any) => {
   };
 
   eventBuffer.push(event);
+  if (eventBuffer.length > MAX_PENDING_EVENTS) eventBuffer.shift();
 
-  if (eventBuffer.length >= MAX_BUFFER_SIZE) {
-    flushTelemetry();
+  // Deposit steps are sparse and often followed by leaving the Mini App.
+  if (eventType.startsWith('deposit_') || eventBuffer.length >= MAX_BUFFER_SIZE) {
+    void flushTelemetry();
     return;
   }
 
-  if (!flushTimeout) {
-    flushTimeout = setTimeout(() => {
-      flushTelemetry();
-    }, FLUSH_INTERVAL_MS);
-  }
+  scheduleFlush();
 };
 
 export const flushTelemetry = async () => {
+  if (flushInFlight) return flushInFlight;
   if (flushTimeout) {
     clearTimeout(flushTimeout);
     flushTimeout = null;
@@ -41,24 +47,32 @@ export const flushTelemetry = async () => {
     return;
   }
 
-  const payload = { events: [...eventBuffer] };
-  eventBuffer = []; // Clear buffer
-
-  try {
-    await apiFetch("/api/v1/telemetry/log", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-  } catch (err) {
-    // Fail silently in client to prevent infinite telemetry error loops
-    console.error("Failed to flush telemetry logs to server:", err);
-  }
+  const events = eventBuffer.splice(0, MAX_BUFFER_SIZE);
+  flushInFlight = (async () => {
+    try {
+      const response = await apiFetch("/api/v1/telemetry/log", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ events }),
+        keepalive: true,
+      });
+      if (!response.ok) throw new Error(`Telemetry rejected: ${response.status}`);
+    } catch (err) {
+      // Preserve the batch for a later attempt. Telemetry must never block play.
+      eventBuffer = [...events, ...eventBuffer].slice(-MAX_PENDING_EVENTS);
+      console.error("Failed to flush telemetry logs to server:", err);
+    } finally {
+      flushInFlight = null;
+      if (eventBuffer.length) scheduleFlush();
+    }
+  })();
+  return flushInFlight;
 };
 
-// Auto flush on page unload
+// Send queued events when the Mini App is backgrounded or closed.
 if (typeof window !== "undefined") {
-  window.addEventListener("beforeunload", () => {
-    flushTelemetry();
+  window.addEventListener("pagehide", () => { void flushTelemetry(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === 'hidden') void flushTelemetry();
   });
 }
