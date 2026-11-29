@@ -936,7 +936,19 @@
     "verification_failed": "भुगतान सत्यापित नहीं हो सका। ट्रांज़ैक्शन जाँचें और फिर प्रयास करें।",
     "deposit_credited": "आपके बैलेंस में {amount} USDT जमा हुए।",
     "gas_fee_needed": "नेटवर्क शुल्क के लिए वॉलेट में TON चाहिए। फिर प्रयास करने से पहले TON जोड़ें।",
-    "deposit_not_confirmed": "जमा की पुष्टि नहीं हुई। यदि ट्रांसफ़र मंज़ूर किया है, तो दोबारा भेजने से पहले उसकी जाँच करें।"
+    "deposit_not_confirmed": "जमा की पुष्टि नहीं हुई। यदि ट्रांसफ़र मंज़ूर किया है, तो दोबारा भेजने से पहले उसकी जाँच करें।",
+    "send_exact_amount": "भेजने की राशि",
+    "copy_amount": "जमा राशि कॉपी करें",
+    "auto_credit_hint": "पुष्टि के लगभग 1 मिनट के भीतर स्वतः क्रेडिट हो जाता है।",
+    "tx_hash_placeholder": "ट्रांज़ैक्शन हैश पेस्ट करें…",
+    "disconnect_wallet": "वॉलेट डिस्कनेक्ट करें",
+    "powered_by_ton_connect": "TON Connect द्वारा संचालित",
+    "set_max_amount": "अधिकतम निकासी राशि चुनें",
+    "use_connected_wallet": "कनेक्टेड वॉलेट का उपयोग करें",
+    "using_connected_wallet": "कनेक्टेड TON वॉलेट उपयोग में है",
+    "custom_destination": "कस्टम प्राप्तकर्ता पता",
+    "clear_address": "हटाएँ",
+    "ton_network_hint": "सुनिश्चित करें कि पता TON नेटवर्क (USDT Jetton) पर है।"
   },
   "Membership": {
     "title": "चेस प्रीमियम (CHESS PREMIUM)",

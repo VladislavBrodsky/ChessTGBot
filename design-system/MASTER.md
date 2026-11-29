@@ -69,7 +69,7 @@ During an active game, the player's labelled clock stays in a sticky status bar 
 
 Admin → Marketing uses `PlayerTrackingPanel`: shared Cards, Input, SegmentedControl and Buttons for measured player counts, mature retention denominators, acquisition sources and community-link creation. Unknown coverage is an em dash with explanatory text; zero is shown only after measurement begins. Retain the last confirmed response if refresh fails and display a status message. Do not reintroduce sample reach, funnel percentages or fabricated social proof.
 
-For balance-funded play, upgrades, and deposits, disable the action or offer a retry while the balance or account identity is unverified. A deposit memo must use the account ID returned by the authenticated API; never manufacture a fallback ID or display a transfer destination before that identity is available.
+For balance-funded play, upgrades, and deposits, disable the action or offer a retry while the balance or account identity is unverified. A deposit memo must use the account ID returned by the authenticated API; never manufacture a fallback ID or display a transfer destination before that identity is available. `DepositModal` shares one quick-amount and 5%-fee net-credit calculator across Crypto Wallet and Direct Transfer, shows connected-wallet state and repeats the exact USD amount on the primary button, and keeps manual tx-hash verification behind a progressive disclosure with 16px input text.
 
 1. **Safe Area Insets**:
    - Fixed bottom UI **must** use `var(--app-safe-bottom)` (the maximum of Telegram content, Telegram safe, and CSS environment bottom insets).

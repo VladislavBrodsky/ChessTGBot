@@ -43,3 +43,11 @@ it('reports failure without confirming that the account wallet was saved', async
   await waitFor(() => expect(showError).toHaveBeenCalledWith('action_failed'));
   expect(connected).not.toHaveBeenCalled();
 });
+it('surfaces a direct Deposit CTA when connected and onDeposit is provided', async () => {
+  const onDeposit = jest.fn();
+  const { getByRole, fireEvent: fire } = await import('@testing-library/react');
+  render(<WalletSelectorModal tw={t} onClose={() => {}} onDeposit={onDeposit} />);
+  await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(1));
+  fire.click(getByRole(document.body, 'button', { name: 'deposit_invoice' }));
+  expect(onDeposit).toHaveBeenCalledTimes(1);
+});

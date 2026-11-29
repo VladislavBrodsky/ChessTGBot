@@ -936,7 +936,19 @@
     "verification_failed": "Impossible de vérifier ce paiement. Vérifiez la transaction et réessayez.",
     "deposit_credited": "{amount} USDT crédités à votre solde.",
     "gas_fee_needed": "Votre portefeuille a besoin de TON pour les frais réseau. Ajoutez des TON avant de réessayer.",
-    "deposit_not_confirmed": "Dépôt non confirmé. Si vous avez approuvé un transfert, vérifiez-le avant d'en envoyer un autre."
+    "deposit_not_confirmed": "Dépôt non confirmé. Si vous avez approuvé un transfert, vérifiez-le avant d'en envoyer un autre.",
+    "send_exact_amount": "Montant à envoyer",
+    "copy_amount": "Copier le montant du dépôt",
+    "auto_credit_hint": "Crédité automatiquement en ~1 minute après confirmation.",
+    "tx_hash_placeholder": "Coller le hash de transaction…",
+    "disconnect_wallet": "Déconnecter le portefeuille",
+    "powered_by_ton_connect": "Propulsé par TON Connect",
+    "set_max_amount": "Définir le montant maximum de retrait",
+    "use_connected_wallet": "Utiliser le portefeuille connecté",
+    "using_connected_wallet": "Portefeuille TON connecté sélectionné",
+    "custom_destination": "Adresse de destination personnalisée",
+    "clear_address": "Effacer",
+    "ton_network_hint": "Vérifiez que l’adresse est sur le réseau TON (USDT Jetton)."
   },
   "Membership": {
     "title": "CHESS PREMIUM",

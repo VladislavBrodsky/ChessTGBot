@@ -345,7 +345,7 @@ function DashboardTab({ stats }: { stats: Stats }) {
         <KpiCard label="Active 7d" value={fmt(stats.active_7d)} icon={<FaCalendarWeek />} accent="blue" />
         <KpiCard label="Active 30d" value={fmt(stats.active_30d)} icon={<FaCalendarDays />} accent="cyan" />
         <KpiCard label="Total Games" value={fmt(stats.total_games)} sub={`${fmt(stats.games_today)} today`} icon={<FaChessKnight />} accent="violet" />
-        <KpiCard label="Deposits" value={cents(stats.total_deposits_cents)} icon={<FaArrowDown />} accent="emerald" />
+        <KpiCard label="Deposits credited" value={cents(stats.total_deposits_cents)} icon={<FaArrowDown />} accent="emerald" />
         <KpiCard label="Withdrawals" value={cents(stats.total_withdrawals_cents)} icon={<FaArrowUp />} accent="orange" />
         <KpiCard label="Net Revenue" value={cents(stats.net_revenue_cents)} sub={`${cents(stats.total_fees_cents)} fees + ${cents(stats.platform_rake_cents)} rake`} icon={<FaChartLine />} accent="violet" />
         <KpiCard label="Referrals" value={fmt(stats.total_referrals)} sub={`${fmt(stats.referral_levels.level_1)} referrers`} icon={<FaLink />} accent="violet" />
@@ -1180,6 +1180,11 @@ function SystemTab() {
   const { data, isLoading: loading, mutate: fetchStatus } = useSWRFetch('/api/v1/admin/system/status', {
     refreshInterval: 60000 
   });
+  const { data: reserve, error: reserveError, mutate: fetchReserve } = useSWRFetch<{
+    onchain_usdt_cents: number | null;
+    platform_revenue_cents: number;
+    total_liabilities_cents: number;
+  }>('/api/v1/admin/solvency', { refreshInterval: 300000 });
   const [benchmarking, setBenchmarking] = useState(false);
   const [benchmarkResult, setBenchmarkResult] = useState<string | null>(null);
   const sys = data?.systems;
@@ -1223,7 +1228,7 @@ function SystemTab() {
             <span>{benchmarking ? 'Testing…' : 'Run Benchmark'}</span>
           </button>
           <button type="button"
-            onClick={() => fetchStatus()}
+            onClick={() => { void fetchStatus(); void fetchReserve(); }}
             disabled={loading}
             className="ui-tap-target flex items-center gap-2 px-4 py-2 rounded-xl text-caption font-semibold bg-brand-primary text-black hover:opacity-90 transition-all disabled:opacity-50 cursor-pointer"
           >
@@ -1315,8 +1320,15 @@ function SystemTab() {
                   <span className="flex items-center gap-1 text-rose-400 justify-end"><FaCircleXmark className="text-xs" /> {sys.web3?.payout_unavailable_reason ?? 'Unavailable'}</span>
                 ),
               },
-              { label: 'Deposit Pool Balance', value: sys.web3?.master_wallet_balance_ton != null ? `${sys.web3.master_wallet_balance_ton} TON` : 'N/A' },
-              { label: 'Master Wallet', value: sys.web3?.master_wallet_address ? `${sys.web3.master_wallet_address.slice(0, 12)}…` : '—' },
+              { label: 'Master wallet USDT', value: reserve?.onchain_usdt_cents != null ? `${(reserve.onchain_usdt_cents / 100).toFixed(2)} USDT` : reserve || reserveError ? 'Unavailable' : 'Checking…' },
+              { label: 'User balances owed', value: reserve ? `$${(reserve.total_liabilities_cents / 100).toFixed(2)}` : '—' },
+              { label: 'Revenue recorded (all time)', value: reserve ? `$${(reserve.platform_revenue_cents / 100).toFixed(2)}` : '—' },
+              { label: 'TON for network fees', value: sys.web3?.master_wallet_balance_ton != null ? `${sys.web3.master_wallet_balance_ton} TON` : 'N/A' },
+              { label: 'Master Wallet', value: sys.web3?.master_wallet_address ? (
+                <a href={`https://tonviewer.com/${encodeURIComponent(sys.web3.master_wallet_address)}`} target="_blank" rel="noopener noreferrer" className="text-brand-primary underline" aria-label="View configured master wallet on Tonviewer">
+                  {sys.web3.master_wallet_address.slice(0, 12)}…
+                </a>
+              ) : '—' },
             ]}
           />
 

@@ -2,10 +2,10 @@
 
 import TonConnectProvider from '@/components/TonConnectProvider';
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useId, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { FaWallet, FaAngleDown, FaCoins } from "react-icons/fa";
+import { FaWallet } from "react-icons/fa";
+import { FiAlertCircle, FiArrowRight, FiCheckCircle } from "react-icons/fi";
 import { SiTether } from "react-icons/si";
 import { apiFetch } from "@/lib/api";
 import { telegramHaptic } from "@/lib/telegram";
@@ -16,22 +16,21 @@ import { beginCell, Address, Cell } from '@ton/core';
 import { useNavbarHideWhileMounted } from "@/context/NavbarContext";
 import { useUser } from "@/context/UserContext";
 import { useTranslations } from 'next-intl';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Drawer } from '@/components/ui/Drawer';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 
 import {
   DepositSuccessView,
-  CardDepositSection,
   ManualDepositSection,
 } from './deposit';
 
 class DepositFeedbackError extends Error {}
 
-type DepositTab = 'crypto' | 'direct' | 'card';
-
-// Tab indicator offsets for the three-segment control, by position.
-const TAB_INDICATOR_LEFT = ['4px', 'calc(33.333% + 1px)', 'calc(66.666% - 1px)'] as const;
+type DepositTab = 'crypto' | 'direct';
 
 export interface DepositModalProps {
   onClose: () => void;
@@ -46,9 +45,20 @@ export interface DepositModalProps {
 // must only ever settle USDT. Users holding BTC/ETH can bridge into their OWN
 // TON wallet, then use this same verified deposit path. Volatile assets and
 // third-party bridge status are never credited directly.
-const currenciesList = [
-  { symbol: 'USDT', name: 'Tether USDT', decimals: 6, master: 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs', color: '#26A17B' },
-];
+const USDT_ASSET = {
+  symbol: 'USDT',
+  name: 'Tether USDT',
+  decimals: 6,
+  master: 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs',
+} as const;
+
+const BASE_QUICK_AMOUNTS = ['5', '10', '25', '50'] as const;
+
+function formatShortAddress(addr: string): string {
+  const clean = addr.trim();
+  if (!clean) return '';
+  return clean.length > 14 ? `${clean.slice(0, 6)}…${clean.slice(-4)}` : clean;
+}
 
 function DepositModalContent({
   onClose,
@@ -60,49 +70,53 @@ function DepositModalContent({
   useNavbarHideWhileMounted();
   const tw = useTranslations('Wallet');
   const tc = useTranslations('Common');
+  const ti = useTranslations('Index');
   const [tonConnectUI] = useTonConnectUI();
   const wallet = useTonWallet();
-  const ti = useTranslations('Index');
-  const { stats, loadingStats, syncStats, walletAddress: linkedWalletAddress } = useUser();
+  const { walletAddress: linkedWalletAddress } = useUser();
+  const amountInputId = useId();
 
   // A player without a TON wallet cannot use the connected-wallet tab, and most
-  // newcomers have none, so they open on card checkout. Most call sites omit the
+  // newcomers have none, so they open on manual transfer. Most call sites omit the
   // walletAddress prop, so the account's linked wallet is the real signal. Decided
   // once at open: TonConnect restores its session asynchronously and tabs that
   // reorder under the player's thumb are worse than a stale default.
   const hasWallet = Boolean(walletAddress || linkedWalletAddress || wallet);
   const [tabOrder] = useState<DepositTab[]>(() =>
-    hasWallet ? ['crypto', 'direct', 'card'] : ['card', 'crypto', 'direct']);
+    hasWallet ? ['crypto', 'direct'] : ['direct', 'crypto']
+  );
   const [activeTab, setActiveTab] = useState<DepositTab>(tabOrder[0]);
   const [showConfetti, setShowConfetti] = useState<boolean>(false);
   const [windowDimensions, setWindowDimensions] = useState<{ width: number; height: number }>({ width: 400, height: 600 });
   const [verificationSuccess, setVerificationSuccess] = useState<boolean>(false);
-  const cardEnabled = true; // Always enable bank card tab since we use Stripe
-  
-  const [depositAmount, setDepositAmount] = useState<string>(() => {
-    if (chosenWager !== undefined && walletBalance !== undefined && chosenWager > walletBalance) {
-      return (Math.ceil((chosenWager - walletBalance) / 0.95) / 100).toFixed(2);
+
+  const hasShortfall = chosenWager !== undefined && walletBalance !== undefined && chosenWager > walletBalance;
+  const shortfallGrossAmount = useMemo(() => {
+    if (!hasShortfall) return null;
+    return (Math.ceil((chosenWager! - walletBalance!) / 0.95) / 100).toFixed(2);
+  }, [hasShortfall, chosenWager, walletBalance]);
+
+  const [depositAmount, setDepositAmount] = useState<string>(() => shortfallGrossAmount ?? "10");
+
+  const quickAmounts = useMemo(() => {
+    if (
+      shortfallGrossAmount &&
+      !BASE_QUICK_AMOUNTS.some((preset) => Number(preset) === Number(shortfallGrossAmount))
+    ) {
+      return [shortfallGrossAmount, ...BASE_QUICK_AMOUNTS.slice(0, 3)];
     }
-    return "10";
-  });
-  const [currency, setCurrency] = useState<'GRAM' | 'USDT' | 'USDC' | 'BTC' | 'ETH'>('USDT');
-  const [tokenAmount, setTokenAmount] = useState<string>("10.00");
-  const [prices, setPrices] = useState<{ [key: string]: number }>({
-    TON: 5.40,
-    USDT: 1.00,
-    USDC: 1.00,
-    BTC: 65000.00,
-    ETH: 35000.00,
-  });
+    return [...BASE_QUICK_AMOUNTS];
+  }, [shortfallGrossAmount]);
 
   const [processing, setProcessing] = useState<boolean>(false);
-  const [successMessage, setSuccessMessage] = useState<string>(" ");
+  const [successMessage, setSuccessMessage] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
-  const [showCurrencyDropdown, setShowCurrencyDropdown] = useState<boolean>(false);
+  const [copiedAmount, setCopiedAmount] = useState<boolean>(false);
   const [copiedWallet, setCopiedWallet] = useState<boolean>(false);
   const [copiedMemo, setCopiedMemo] = useState<boolean>(false);
   const [memoConfirmed, setMemoConfirmed] = useState<boolean>(false);
-  const [masterWallet, setMasterWallet] = useState<string>("UQD_n02bdxQxFztKTXpWBaFDxo713qIuETyefIeK7wiUB0DN");
+  const [masterWallet, setMasterWallet] = useState<string>("");
+  const [loadingDepositConfig, setLoadingDepositConfig] = useState(true);
   const [manualTxHash, setManualTxHash] = useState<string>("");
 
   const funnelStateRef = useRef<'opened' | 'initiated' | 'submitted' | 'completed'>('opened');
@@ -111,10 +125,18 @@ function DepositModalContent({
   const [balanceTelegramId, setBalanceTelegramId] = useState<number | null>(null);
   const [balanceMemo, setBalanceMemo] = useState<string>("");
 
-  // The memo must identify the account confirmed by the API, never client-only Telegram data.
-  const tgId = Number(stats?.telegram_id || balanceTelegramId);
-  const hasVerifiedAccountId = (Number.isSafeInteger(tgId) && tgId > 0) || Boolean(balanceMemo);
-  const memoComment = balanceMemo || (hasVerifiedAccountId ? `ref_${tgId}` : '');
+  // Destination and memo must come from the same authenticated balance response.
+  const hasVerifiedAccountId = Boolean(masterWallet && balanceMemo && balanceTelegramId);
+  const memoComment = balanceMemo;
+
+  const parsedAmount = parseFloat(depositAmount);
+  const isValidAmount = Number.isFinite(parsedAmount) && parsedAmount > 0;
+  const platformFeeUsd = isValidAmount ? parsedAmount * 0.05 : 0;
+  const creditedUsd = isValidAmount ? parsedAmount * 0.95 : 0;
+
+  const connectedDisplayAddress = formatShortAddress(
+    walletAddress || linkedWalletAddress || wallet?.account?.address || ''
+  );
 
   useEffect(() => {
     logTelemetryEvent('deposit_modal_open', {
@@ -160,52 +182,33 @@ function DepositModalContent({
     onClose();
   };
 
-  // Load prices and master wallet address on mount
-  useEffect(() => {
-    const loadRatesAndConfig = async () => {
-      try {
-        const priceRes = await apiFetch("/api/v1/wallet/prices");
-        if (priceRes.ok) {
-          const rates = await priceRes.json();
-          setPrices(rates);
-        }
-        const balanceRes = await apiFetch("/api/v1/wallet/balance");
-        if (balanceRes.ok) {
-          const data = await balanceRes.json();
-          if (data.master_wallet_address) {
-            setMasterWallet(data.master_wallet_address);
-          }
-          if (data.telegram_id) {
-            setBalanceTelegramId(Number(data.telegram_id));
-          }
-          if (data.deposit_memo) {
-            setBalanceMemo(String(data.deposit_memo));
-          }
-        }
-      } catch (err) {
-        console.error("Failed to load prices/config", err);
+  const loadDepositConfig = useCallback(async () => {
+    setLoadingDepositConfig(true);
+    setMasterWallet("");
+    setBalanceMemo("");
+    setBalanceTelegramId(null);
+    try {
+      const balanceRes = await apiFetch("/api/v1/wallet/balance");
+      if (!balanceRes.ok) throw new Error("Balance request failed");
+      const data = await balanceRes.json();
+      const accountId = Number(data.telegram_id);
+      const address = String(data.master_wallet_address || "");
+      const memo = String(data.deposit_memo || "");
+      Address.parse(address);
+      if (!Number.isSafeInteger(accountId) || accountId <= 0 || memo !== `ref_${accountId}`) {
+        throw new Error("Invalid deposit configuration");
       }
-    };
-    loadRatesAndConfig();
+      setMasterWallet(address);
+      setBalanceTelegramId(accountId);
+      setBalanceMemo(memo);
+    } catch (err) {
+      console.error("Failed to load deposit configuration", err);
+    } finally {
+      setLoadingDepositConfig(false);
+    }
   }, []);
 
-  // Recalculate equivalent tokens needed based on USD amount entered (charged amount is selected + 5%)
-  useEffect(() => {
-    const usd = parseFloat(depositAmount);
-    if (isNaN(usd) || usd <= 0) {
-      setTokenAmount("0.00");
-      return;
-    }
-    const price = prices[currency] || 1.0;
-    const chargedUsd = usd;
-    const tokens = chargedUsd / price;
-
-    if (currency === 'BTC') {
-      setTokenAmount(tokens.toFixed(6));
-    } else {
-      setTokenAmount(tokens.toFixed(4));
-    }
-  }, [depositAmount, currency, prices]);
+  useEffect(() => { void loadDepositConfig(); }, [loadDepositConfig]);
 
   // Gas wall escape hatch: the platform sends a TON splash to wallets that
   // hold USDT but can't pay jetton-transfer gas (server-side gated).
@@ -251,22 +254,14 @@ function DepositModalContent({
     setSuccessMessage("");
 
     try {
-      const selectedCurrencyObj = currenciesList.find(c => c.symbol === currency);
-      if (!selectedCurrencyObj) throw new DepositFeedbackError(tw('invalid_amount'));
-
-      const price = prices[currency] || 1.0;
-      const chargedAmt = amt;
-      const tokensNeeded = chargedAmt / price;
-      const decimals = selectedCurrencyObj.decimals;
-      const amountUnits = BigInt(Math.round(tokensNeeded * Math.pow(10, decimals)));
+      const tokensNeeded = amt;
+      const amountUnits = BigInt(Math.round(tokensNeeded * Math.pow(10, USDT_ASSET.decimals)));
 
       if (amountUnits <= BigInt(0)) {
         throw new DepositFeedbackError(tw('invalid_amount'));
       }
 
-      let targetAddress = masterWallet;
-      let payloadBase64 = "";
-      let attachedTon = "100000000"; // 0.1 GRAM gas fee attached for Jettons
+      const attachedTon = "100000000"; // 0.1 TON gas fee attached for Jettons
 
       // Construct a comment cell using @ton/core
       const commentCell = beginCell()
@@ -274,13 +269,8 @@ function DepositModalContent({
         .storeStringTail(memoComment)
         .endCell();
 
-      if (currency === 'GRAM') {
-        targetAddress = masterWallet;
-        payloadBase64 = commentCell.toBoc().toString('base64');
-        attachedTon = amountUnits.toString();
-      } else {
-        // Pre-check user's on-chain USDT balance to prevent submitting transfers without enough tokens
-        try {
+      // Pre-check user's on-chain USDT balance to prevent submitting transfers without enough tokens
+      try {
         const balRes = await apiFetch(`/api/v1/wallet/onchain-balances?user_address=${encodeURIComponent(wallet.account.address)}`);
         if (balRes.ok) {
           const balData = await balRes.json();
@@ -290,50 +280,31 @@ function DepositModalContent({
             throw new DepositFeedbackError(tw('token_balance_low', { balance: usdtBalance.toFixed(2), required: tokensNeeded.toFixed(2) }));
           }
         }
-        } catch (balErr: any) {
-          if (balErr instanceof DepositFeedbackError) {
-            throw balErr;
-          }
-          // proceed if onchain balance lookup fails transiently
+      } catch (balErr: any) {
+        if (balErr instanceof DepositFeedbackError) {
+          throw balErr;
         }
+        // proceed if onchain balance lookup fails transiently
+      }
 
-        // Resolve Jetton wallet address from backend with client-side fallback
-        try {
-        const jettonWalletRes = await apiFetch(
-          `/api/v1/wallet/jetton-wallet?user_address=${encodeURIComponent(wallet.account.address)}&jetton_master=${encodeURIComponent(selectedCurrencyObj.master)}`,
-        );
-        if (jettonWalletRes.ok) {
-          const jettonWalletData = await jettonWalletRes.json();
-          targetAddress = jettonWalletData.jetton_wallet_address;
+      const jettonWalletRes = await apiFetch(
+        `/api/v1/wallet/jetton-wallet?user_address=${encodeURIComponent(wallet.account.address)}&jetton_master=${encodeURIComponent(USDT_ASSET.master)}`,
+      );
+      if (!jettonWalletRes.ok) {
+        throw new DepositFeedbackError(tw('address_lookup_failed'));
+      }
+      const jettonWalletData = await jettonWalletRes.json();
+      const targetAddress = String(jettonWalletData.jetton_wallet_address || "");
+      try {
+        if (Address.parse(targetAddress).equals(Address.parse(masterWallet))) {
+          throw new Error("Jetton wallet equals deposit wallet");
         }
-        } catch (fetchErr) {
-          console.warn("Backend jetton-wallet resolution failed, attempting fallback:", fetchErr);
-        }
+      } catch {
+        throw new DepositFeedbackError(tw('address_lookup_failed'));
+      }
 
-        if (!targetAddress) {
-          try {
-          const rawWalletAddress = Address.parse(wallet.account.address).toRawString();
-          const clientRes = await fetch(
-            `https://tonapi.io/v2/blockchain/accounts/${selectedCurrencyObj.master}/methods/get_wallet_address?args=${encodeURIComponent(rawWalletAddress)}`,
-          );
-          if (clientRes.ok) {
-            const clientData = await clientRes.json();
-            const resolvedAddress = clientData?.decoded?.jetton_wallet_address;
-            if (resolvedAddress) {
-              targetAddress = Address.parse(resolvedAddress).toString({ urlSafe: true, bounceable: true });
-            }
-          }
-          } catch (cErr) {
-            console.warn("Client fallback for jetton-wallet resolution failed:", cErr);
-          }
-        }
-
-        if (!targetAddress) {
-          throw new DepositFeedbackError(tw('address_lookup_failed'));
-        }
-
-        // Construct standard Jetton transfer payload
-        const transferPayload = beginCell()
+      // Construct standard Jetton transfer payload
+      const transferPayload = beginCell()
         .storeUint(0x0f8a7ea5, 32) // opcode
         .storeUint(0, 64) // query_id
         .storeCoins(amountUnits) // amount
@@ -345,8 +316,7 @@ function DepositModalContent({
         .storeRef(commentCell)
         .endCell();
 
-        payloadBase64 = transferPayload.toBoc().toString('base64');
-      }
+      const payloadBase64 = transferPayload.toBoc().toString('base64');
 
       // Prompt wallet signature
       const result = await tonConnectUI.sendTransaction({
@@ -394,8 +364,8 @@ function DepositModalContent({
           setSuccessMessage("");
         }, 3000);
       } else {
-        const _errData = await verifyRes.json().catch(() => ({}));
-        
+        await verifyRes.json().catch(() => ({}));
+
         if (verifyRes.status === 404) {
           // TonAPI might be lagging behind the blockchain.
           // Show a reassuring pending message.
@@ -410,7 +380,6 @@ function DepositModalContent({
           telegramHaptic('error');
         }
       }
-
     } catch (err: any) {
       console.error(err);
       setSuccessMessage("");
@@ -514,15 +483,13 @@ function DepositModalContent({
           setSuccessMessage(tw('deposit_credited', { amount: `$${(data.credited_amount / 100).toFixed(2)}` }));
           setShowConfetti(true);
           telegramHaptic('success');
-          onSuccess(); // updates user balance on parent
-          
-          // Clear query params from URL safely without page reload
+          onSuccess();
+
           const url = new URL(window.location.href);
           url.searchParams.delete('status');
           url.searchParams.delete('session_id');
           window.history.replaceState({}, '', url.pathname + url.search);
         } else {
-          // Poll for completed state since webhook can have transient latency
           let verified = false;
           for (let i = 0; i < 5; i++) {
             await new Promise(r => setTimeout(r, 2000));
@@ -537,7 +504,7 @@ function DepositModalContent({
                 telegramHaptic('success');
                 onSuccess();
                 verified = true;
-                
+
                 const url = new URL(window.location.href);
                 url.searchParams.delete('status');
                 url.searchParams.delete('session_id');
@@ -573,54 +540,6 @@ function DepositModalContent({
     }
   }, [verifyStripeSession]);
 
-  // Launch the Stripe Checkout redirection
-  const handleCardTopUp = async () => {
-    const amt = parseFloat(depositAmount);
-    if (isNaN(amt) || amt < 1.0) {
-      setErrorMessage(tw('minimum_card', { amount: '$1.00' }));
-      return;
-    }
-    trackDepositInitiated('stripe', amt);
-    setProcessing(true);
-    setErrorMessage("");
-    setSuccessMessage("");
-    telegramHaptic('medium');
-
-    try {
-      const currentPath = typeof window !== 'undefined' ? window.location.pathname : "/wallet";
-      const res = await apiFetch("/api/v1/wallet/stripe/create-session", {
-        method: "POST",
-        body: JSON.stringify({ amount: amt, redirect_path: currentPath })
-      });
-      if (!res.ok) {
-        const _errData = await res.json().catch(() => ({}));
-        throw new Error(tw('deposit_not_confirmed'));
-      }
-      const data = await res.json();
-      funnelStateRef.current = 'submitted';
-      logTelemetryEvent('deposit_submitted', {
-        method: 'stripe',
-        amount_usd: amt,
-        session_id: data.session_id,
-      });
-      
-      // Redirect using Telegram WebApp openLink if available
-      if (typeof window !== 'undefined' && window.Telegram?.WebApp?.openLink) {
-        window.Telegram.WebApp.openLink(data.checkout_url);
-      } else {
-        window.open(data.checkout_url, '_blank', 'noopener,noreferrer');
-      }
-    } catch (err: any) {
-      console.error(err);
-      setErrorMessage(tw('deposit_not_confirmed'));
-      telegramHaptic('error');
-    } finally {
-      setProcessing(false);
-    }
-  };
-
-  const selectedCurrencyObj = currenciesList.find(c => c.symbol === currency);
-
   // Portaled to document.body so a transformed/filtered ancestor can never
   // scope this fixed overlay (the leaderboard-modal stacking trap).
   if (typeof document === 'undefined') return null;
@@ -642,301 +561,366 @@ function DepositModalContent({
     );
   }
 
-  return (
-    <Drawer isOpen title={tw('deposit_invoice')} onClose={() => { if (!processing) closeDeposit(); }} maxHeight="90dvh">
-        <div className="space-y-4">
-          {chosenWager !== undefined && walletBalance !== undefined && chosenWager > walletBalance && (
-            <div className="w-full bg-brand-surface rounded-xl px-3.5 py-2.5 border border-brand-border flex items-center justify-between text-caption shadow-xs">
-              <div className="flex items-center gap-1.5 text-brand-muted">
-                <span>{tw('your_balance')}:</span>
-                <span className="font-semibold text-brand-primary">${(walletBalance / 100).toFixed(2)} USDT</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-brand-muted">{tw('deficit_needed')}:</span>
-                <span className="font-bold text-emerald-400">${((chosenWager - walletBalance) / 100).toFixed(2)} USDT</span>
-              </div>
-            </div>
-          )}
+  const drawerDescription =
+    !hasShortfall && typeof walletBalance === 'number' && Number.isFinite(walletBalance) ? (
+      <>
+        {tw('your_balance')}: <bdi className="font-semibold text-brand-primary tabular-nums">${(walletBalance / 100).toFixed(2)} USDT</bdi>
+      </>
+    ) : undefined;
 
-          {cardEnabled && (
-            <div className="relative flex p-1 rounded-xl bg-brand-elevated border border-brand-border shadow-inner overflow-hidden">
-              <div 
-                className="absolute top-1 bottom-1 w-[calc(33.333%-3px)] rounded-lg bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.25)] transition-all duration-300 ease-out"
-                style={{ left: TAB_INDICATOR_LEFT[tabOrder.indexOf(activeTab)] }}
-              />
-              {tabOrder.map((tab) => (
+  return (
+    <Drawer
+      isOpen
+      title={tw('deposit_invoice')}
+      description={drawerDescription}
+      onClose={() => { if (!processing) closeDeposit(); }}
+      maxHeight="90dvh"
+    >
+      <div className="space-y-4">
+        {/* ── Contextual Shortfall Callout (when opened for a wager/upgrade) ── */}
+        {hasShortfall && (
+          <div className="grid grid-cols-2 gap-2 rounded-2xl border border-brand-border bg-brand-elevated p-3">
+            <div className="min-w-0">
+              <span className="text-caption font-medium text-brand-muted block truncate">{tw('your_balance')}</span>
+              <span className="t-numeric-sm font-mono text-brand-primary tabular-nums block">
+                <bdi>${(walletBalance! / 100).toFixed(2)} USDT</bdi>
+              </span>
+            </div>
+            <div className="min-w-0 text-end">
+              <span className="text-caption font-medium text-brand-muted block truncate">{tw('deficit_needed')}</span>
+              <span className="t-numeric-sm font-mono text-brand-success tabular-nums block">
+                <bdi>+${((chosenWager! - walletBalance!) / 100).toFixed(2)} USDT</bdi>
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* ── 1. Unified Amount & Net Credit Calculator ── */}
+        <div className="rounded-2xl border border-brand-border bg-brand-elevated p-3.5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor={amountInputId} className="text-sm font-semibold text-brand-primary">
+              {tw('amount_usd')}
+            </label>
+            <Badge variant="emerald">
+              <SiTether size={12} aria-hidden="true" />
+              <span>USDT · TON</span>
+            </Badge>
+          </div>
+
+          {/* One-Tap Quick Amount Presets */}
+          <div role="group" aria-label={tw('quick_amounts')} className="grid grid-cols-4 gap-2">
+            {quickAmounts.map((preset) => {
+              const isSelected = isValidAmount && Math.abs(parsedAmount - Number(preset)) < 0.005;
+              return (
                 <button
-                  key={tab}
+                  key={preset}
                   type="button"
                   disabled={processing}
-                  onClick={() => { telegramHaptic('light'); selectTab(tab); }}
-                  className={`ui-tap-target relative z-10 flex-1 py-2 rounded-lg text-caption font-semibold normal-case tracking-normal transition-colors duration-300 cursor-pointer ${activeTab === tab ? 'text-brand-void' : 'text-brand-muted hover:text-brand-primary'}`}
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    telegramHaptic('selection');
+                    setDepositAmount(preset);
+                    if (errorMessage) setErrorMessage("");
+                  }}
+                  className={`ui-tap-target min-h-11 rounded-xl border text-sm font-semibold tabular-nums transition-colors cursor-pointer disabled:opacity-50 ${
+                    isSelected
+                      ? 'border-emerald-500/50 bg-brand-emerald-opacity-10 text-brand-success font-bold'
+                      : 'border-brand-border bg-brand-surface text-brand-primary hover:border-brand-border-opacity-30'
+                  }`}
                 >
-                  {tab === 'crypto' ? tw('tab_crypto') : tab === 'direct' ? tw('tab_direct') : tw('tab_card')}
+                  <bdi>${preset}</bdi>
                 </button>
-              ))}
+              );
+            })}
+          </div>
+
+          {/* Custom USD / USDT Input (16px font stops iOS WKWebView zoom) */}
+          <div className="relative flex items-center">
+            <span aria-hidden="true" className="absolute start-3.5 text-base font-semibold font-mono text-brand-muted pointer-events-none">
+              $
+            </span>
+            <input
+              id={amountInputId}
+              name="deposit_amount"
+              type="number"
+              inputMode="decimal"
+              step="0.01"
+              min="1"
+              value={depositAmount}
+              disabled={processing}
+              dir="ltr"
+              onChange={(e) => {
+                setDepositAmount(e.target.value);
+                if (errorMessage) setErrorMessage("");
+              }}
+              placeholder="10.00"
+              className="w-full min-h-12 rounded-xl bg-brand-surface border border-brand-border ps-8 pe-16 py-2.5 text-base font-semibold font-mono text-brand-primary placeholder:text-brand-muted tabular-nums focus:outline-none focus:border-brand-primary transition-colors disabled:opacity-50"
+            />
+            <span aria-hidden="true" className="absolute end-3.5 text-caption font-bold font-mono text-brand-muted pointer-events-none">
+              USDT
+            </span>
+          </div>
+
+          {/* Transparent Single Fee & Net Credit Summary */}
+          {isValidAmount && (
+            <dl className="pt-2 border-t border-brand-border space-y-1.5 text-caption">
+              <div className="flex items-center justify-between gap-2 text-brand-muted">
+                <dt>{tw('platform_fee')} (5%)</dt>
+                <dd className="font-mono tabular-nums">
+                  <bdi>-${platformFeeUsd.toFixed(2)}</bdi>
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-2 font-bold text-brand-primary">
+                <dt>{tw('credited_balance')}</dt>
+                <dd className="font-mono text-sm text-brand-success tabular-nums">
+                  <bdi>+${creditedUsd.toFixed(2)} USDT</bdi>
+                </dd>
+              </div>
+            </dl>
+          )}
+        </div>
+
+        {/* ── 2. Payment Method Selector ── */}
+        <fieldset disabled={processing} className={processing ? 'opacity-50' : ''}>
+          <legend className="sr-only">{tw('top_up')}</legend>
+          <SegmentedControl
+            aria-label={tw('top_up')}
+            value={activeTab}
+            options={tabOrder.map((tab) => ({
+              value: tab,
+              label: tab === 'crypto' ? tw('tab_crypto') : tw('tab_direct'),
+            }))}
+            onChange={selectTab}
+          />
+        </fieldset>
+
+        {/* ── 3A. Connected TON Wallet Flow ── */}
+        {activeTab === 'crypto' && !hasVerifiedAccountId && (
+          loadingDepositConfig ? (
+            <div aria-busy="true" className="space-y-3">
+              <Skeleton variant="rectangular" width="100%" height={84} className="rounded-2xl" />
+              <Skeleton variant="rectangular" width="100%" height={48} className="rounded-2xl" />
             </div>
-          )}
+          ) : (
+            <ErrorState
+              title={ti('load_failed')}
+              message={tw('account_unavailable')}
+              onRetry={() => { void loadDepositConfig(); }}
+              retryLabel={ti('retry')}
+            />
+          )
+        )}
 
-          {activeTab === 'crypto' && !hasVerifiedAccountId && (
-            loadingStats ? <Skeleton variant="rectangular" width="100%" height={120} /> : (
-              <ErrorState
-                title={ti('load_failed')}
-                message={tw('account_unavailable')}
-                onRetry={() => { void syncStats(); }}
-                retryLabel={ti('retry')}
-              />
-            )
-          )}
-
-          {activeTab === 'crypto' && hasVerifiedAccountId && (
-          <div className="space-y-4">
-            <p className="text-caption font-bold text-brand-muted normal-case tracking-normal text-center">
-              {tw('connected_deposit')}
-            </p>
-
-            {/* Currency Selector Dropdown */}
-            <div className="flex flex-col space-y-1.5 relative">
-              <label className="text-caption font-semibold text-brand-muted normal-case tracking-normal">{tw('asset')}</label>
-              <button
-                type="button"
-                // Only interactive when more than one asset is offered. Under
-                // USDT-only settlement there is a single asset, so this is a
-                // static display (no dropdown).
-                onClick={() => { if (!processing && currenciesList.length > 1) setShowCurrencyDropdown(!showCurrencyDropdown); }}
-                className={`ui-tap-target w-full bg-brand-void border border-brand-border-opacity-20 rounded-lg py-2.5 px-3 text-sm text-brand-primary font-semibold flex items-center justify-between transition-all ${currenciesList.length > 1 ? 'cursor-pointer hover:border-brand-primary' : 'cursor-default'}`}
-              >
-                <div className="flex items-center space-x-2">
-                  <div className="w-5 h-5 rounded-full flex items-center justify-center text-caption font-bold bg-[#26A17B]/20">
-                    <SiTether size={13} className="text-[#26A17B]" />
+        {activeTab === 'crypto' && hasVerifiedAccountId && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (wallet) {
+                void handleWeb3Deposit();
+              } else {
+                tonConnectUI.openModal();
+              }
+            }}
+            className="space-y-3"
+          >
+            {/* Wallet Connection Status Surface */}
+            <div className="rounded-2xl border border-brand-border bg-brand-elevated p-3.5 space-y-2">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className={`ui-icon-tile shrink-0 ${wallet ? 'ui-icon-tile--success' : ''}`}>
+                    <FaWallet size={16} aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-brand-primary truncate">
+                      {wallet ? tw('connected_status') : tw('no_wallet')}
+                    </p>
+                    {connectedDisplayAddress && (
+                      <p className="font-mono text-caption text-brand-muted truncate" dir="ltr">
+                        <bdi>{connectedDisplayAddress}</bdi>
+                      </p>
+                    )}
                   </div>
-                  <span>{selectedCurrencyObj?.name} ({currency})</span>
                 </div>
-                {currenciesList.length > 1 && (
-                  <FaAngleDown className={`text-brand-muted transition-transform ${showCurrencyDropdown ? 'rotate-180' : ''}`} />
-                )}
-              </button>
-
-              <AnimatePresence>
-                {showCurrencyDropdown && currenciesList.length > 1 && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="absolute z-50 left-0 right-0 top-[60px] bg-brand-surface border border-brand-border-opacity-20 rounded-lg overflow-hidden shadow-xl"
-                  >
-                    {currenciesList.map((c) => (
-                      <button
-                        key={c.symbol}
-                        type="button"
-                        onClick={() => {
-                          setCurrency(c.symbol as any);
-                          setShowCurrencyDropdown(false);
-                        }}
-                        className={`ui-tap-target w-full py-2.5 px-3.5 text-left text-sm font-bold hover:bg-brand-bg-opacity-5 flex items-center justify-between cursor-pointer ${currency === c.symbol ? 'text-brand-primary bg-brand-bg-opacity-10' : 'text-brand-muted'}`}
-                      >
-                        <div className="flex items-center space-x-2.5">
-                          <div className="w-3.5 h-3.5 rounded-full flex items-center justify-center text-caption" style={{ backgroundColor: c.color + '20', color: c.color }}>
-                            <FaCoins />
-                          </div>
-                          <span>{c.name}</span>
-                        </div>
-                        <span className="text-caption text-brand-muted">{c.symbol}</span>
-                      </button>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                <Badge variant={wallet ? 'emerald' : 'secondary'}>
+                  {wallet ? tw('active') : tw('unlinked')}
+                </Badge>
+              </div>
+              <p className="text-caption text-brand-muted leading-snug">
+                {tw('connected_deposit')}
+              </p>
             </div>
 
-            {/* Deposit Amount in USD */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex flex-col space-y-1.5">
-                <label className="text-caption font-semibold text-brand-muted normal-case tracking-normal">{tw('amount_usd')}</label>
-                <div className="relative">
-                  <span className="absolute left-3 top-3.5 text-brand-muted text-caption font-semibold font-mono">$</span>
-                  <input
-                    type="number"
-                    value={depositAmount}
-                    disabled={processing}
-                    onChange={(e) => setDepositAmount(e.target.value)}
-                    className="w-full bg-brand-void border border-brand-border-opacity-20 rounded-lg py-2.5 pl-7 pr-3 text-[16px] text-brand-primary font-semibold focus:outline-none focus:border-brand-primary"
-                    placeholder="10.00"
-                    min="1"
-                  />
-                </div>
-              </div>
-
-              {/* Converted Token Amount */}
-              <div className="flex flex-col space-y-1.5">
-                <label className="text-caption font-semibold text-brand-muted normal-case tracking-normal">{tw('equivalent', { currency })}</label>
-                <div className="w-full bg-brand-void/50 border border-brand-border-opacity-10 rounded-lg py-2.5 px-3 text-sm text-brand-primary font-semibold flex items-center space-x-1 shadow-inner h-[40px]">
-                  <span className="truncate">{tokenAmount}</span>
-                  <span className="text-caption text-brand-muted shrink-0">{currency}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Fee Breakdown Display */}
-            {!isNaN(parseFloat(depositAmount)) && parseFloat(depositAmount) > 0 && (
-              <div className="p-3 rounded-lg bg-brand-void border border-brand-border-opacity-10 space-y-1 text-caption font-bold normal-case tracking-normal text-brand-muted">
-                <div className="flex justify-between">
-                  <span>{tw('credited_balance')}</span>
-                  <span className="text-emerald-400 font-mono">${(parseFloat(depositAmount) * 0.95).toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>{tw('platform_fee')} (5%)</span>
-                  <span className="text-rose-400 font-mono">${(parseFloat(depositAmount) * 0.05).toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between border-t border-brand-border-opacity-10 pt-1 font-semibold text-brand-primary">
-                  <span>{tw('total_charged')}</span>
-                  <span className="font-mono">${parseFloat(depositAmount).toFixed(2)}</span>
-                </div>
-              </div>
-            )}
-
-            {/* Web3 CTA Action */}
+            {/* Primary Checkout Action */}
             {!wallet ? (
-              <button
+              <Button
                 type="button"
+                variant="primary"
+                size="lg"
+                leftIcon={<FaWallet size={15} />}
                 onClick={() => tonConnectUI.openModal()}
-                className="ui-tap-target w-full py-3 rounded-xl border border-emerald-500/20 bg-emerald-500 text-brand-void text-caption font-semibold normal-case tracking-normal shadow-premium hover:brightness-110 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full"
               >
-                <FaWallet size={11} />
-                <span>{walletAddress ? tw('reconnect') : tw('connect_to_deposit')}</span>
-              </button>
+                {walletAddress ? tw('reconnect') : tw('connect_to_deposit')}
+              </Button>
             ) : (
-              <button type="button"
-                onClick={handleWeb3Deposit}
-                disabled={processing}
-                className="ui-tap-target w-full py-3 rounded-xl border border-emerald-500/20 bg-emerald-500 text-brand-void text-caption font-semibold normal-case tracking-normal shadow-premium hover:brightness-110 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                isLoading={processing}
+                disabled={processing || !isValidAmount}
+                leftIcon={<FaWallet size={15} />}
+                className="w-full"
               >
-                {processing ? (
-                  <div className="w-3.5 h-3.5 rounded-full border-2 border-brand-void border-t-transparent animate-spin" />
-                ) : (
-                  <FaWallet size={11} />
-                )}
-                <span>{processing ? tw('waiting') : tw('connected_deposit_cta')}</span>
-              </button>
+                {processing
+                  ? tw('waiting')
+                  : isValidAmount
+                  ? `${tw('connected_deposit_cta')} · $${parsedAmount.toFixed(2)}`
+                  : tw('connected_deposit_cta')}
+              </Button>
             )}
 
-            {/* Gas wall escape hatch */}
+            {/* Gas Wall Escape Hatch */}
             {wallet && (
-              <div className="flex flex-col items-center space-y-1.5">
+              <div className="flex flex-col items-center space-y-1">
                 <button
                   type="button"
                   onClick={handleGasGrant}
                   disabled={gasGrantBusy}
-                  className="ui-tap-target text-caption font-semibold text-brand-muted hover:text-brand-primary normal-case tracking-normal transition-colors cursor-pointer disabled:opacity-50"
+                  className="ui-tap-target min-h-11 px-3 text-caption font-semibold text-brand-muted hover:text-brand-primary transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {gasGrantBusy ? tw('gas_requesting') : tw('gas_link')}
                 </button>
                 {gasGrantMsg && (
-                  <p className="text-caption font-bold text-brand-muted leading-relaxed text-center px-2">{gasGrantMsg}</p>
+                  <p role="status" aria-live="polite" className="text-caption font-semibold text-brand-muted leading-relaxed text-center px-2">
+                    {gasGrantMsg}
+                  </p>
                 )}
               </div>
             )}
 
             {/* Switch to Direct Transfer */}
-            <div className="border-t border-brand-border-opacity-10 pt-3.5 flex flex-col">
-              <button
-                type="button"
-                onClick={() => {
-                  telegramHaptic('light');
-                  selectTab('direct');
-                }}
-                className="ui-tap-target w-full flex items-center justify-between py-1 text-caption font-semibold text-brand-muted hover:text-brand-primary normal-case tracking-normal transition-colors cursor-pointer"
-              >
-                <span>{tw('manual_transfer')}</span>
-                <span className="text-caption text-brand-muted font-bold">→</span>
-              </button>
-            </div>
-
-            {/* Commission Alert */}
-            <div className="p-3.5 rounded-lg border border-brand-border-opacity-10 bg-brand-bg-opacity-5 flex flex-col items-center justify-center text-caption font-bold text-brand-muted normal-case tracking-normal">
-              <span>{tw('platform_fee')} <strong className="text-brand-primary">5%</strong></span>
-            </div>
-          </div>
-          )}
-
-          {activeTab === 'direct' && !hasVerifiedAccountId && (
-            loadingStats ? <Skeleton variant="rectangular" width="100%" height={120} /> : (
-              <ErrorState
-                title={ti('load_failed')}
-                message={tw('account_unavailable')}
-                onRetry={() => { void syncStats(); }}
-                retryLabel={ti('retry')}
-              />
-            )
-          )}
-
-          {activeTab === 'direct' && hasVerifiedAccountId && (
-            <ManualDepositSection
-              masterWallet={masterWallet}
-              memoComment={memoComment}
-              copiedWallet={copiedWallet}
-              copiedMemo={copiedMemo}
-              memoConfirmed={memoConfirmed}
-              manualTxHash={manualTxHash}
-              processing={processing}
-              onCopyWallet={() => {
-                copyToClipboard(masterWallet).then((ok) => {
-                  if (!ok) return;
-                  setCopiedWallet(true);
-                  logTelemetryEvent('deposit_address_copied', {
-                    field: 'master_wallet',
-                    method: 'manual_transfer',
-                  });
-                  telegramHaptic('light');
-                  setTimeout(() => setCopiedWallet(false), 2000);
-                });
+            <button
+              type="button"
+              onClick={() => {
+                telegramHaptic('light');
+                selectTab('direct');
               }}
-              onCopyMemo={() => {
-                copyToClipboard(memoComment).then((ok) => {
-                  if (!ok) return;
-                  setCopiedMemo(true);
-                  setMemoConfirmed(true);
-                  logTelemetryEvent('deposit_address_copied', {
-                    field: 'memo',
-                    method: 'manual_transfer',
-                  });
-                  telegramHaptic('medium');
-                  setTimeout(() => setCopiedMemo(false), 2500);
+              className="ui-tap-target min-h-11 w-full px-3.5 py-2.5 rounded-2xl border border-brand-border bg-brand-surface flex items-center justify-between gap-2 text-caption font-semibold text-brand-muted hover:text-brand-primary hover:bg-brand-elevated transition-colors cursor-pointer"
+            >
+              <span>{tw('manual_transfer')}</span>
+              <FiArrowRight size={14} aria-hidden="true" className="shrink-0 rtl:rotate-180" />
+            </button>
+          </form>
+        )}
+
+        {/* ── 3B. Direct Manual Transfer Flow ── */}
+        {activeTab === 'direct' && !hasVerifiedAccountId && (
+          loadingDepositConfig ? (
+            <div aria-busy="true" className="space-y-3">
+              <Skeleton variant="rectangular" width="100%" height={200} className="rounded-2xl" />
+              <Skeleton variant="rectangular" width="100%" height={44} className="rounded-2xl" />
+            </div>
+          ) : (
+            <ErrorState
+              title={ti('load_failed')}
+              message={tw('account_unavailable')}
+              onRetry={() => { void loadDepositConfig(); }}
+              retryLabel={ti('retry')}
+            />
+          )
+        )}
+
+        {activeTab === 'direct' && hasVerifiedAccountId && (
+          <ManualDepositSection
+            depositAmount={depositAmount}
+            masterWallet={masterWallet}
+            memoComment={memoComment}
+            copiedAmount={copiedAmount}
+            copiedWallet={copiedWallet}
+            copiedMemo={copiedMemo}
+            memoConfirmed={memoConfirmed}
+            manualTxHash={manualTxHash}
+            processing={processing}
+            onCopyAmount={() => {
+              if (!isValidAmount) return;
+              copyToClipboard(parsedAmount.toFixed(2)).then((ok) => {
+                if (!ok) return;
+                setCopiedAmount(true);
+                telegramHaptic('light');
+                setTimeout(() => setCopiedAmount(false), 2000);
+              });
+            }}
+            onCopyWallet={() => {
+              copyToClipboard(masterWallet).then((ok) => {
+                if (!ok) return;
+                setCopiedWallet(true);
+                logTelemetryEvent('deposit_address_copied', {
+                  field: 'master_wallet',
+                  method: 'manual_transfer',
                 });
-              }}
-              setMemoConfirmed={setMemoConfirmed}
-              setManualTxHash={setManualTxHash}
-              onManualVerify={handleManualVerify}
-              commentMemoText={tw('comment_memo')}
-            />
-          )}
+                telegramHaptic('light');
+                setTimeout(() => setCopiedWallet(false), 2000);
+              });
+            }}
+            onCopyMemo={() => {
+              copyToClipboard(memoComment).then((ok) => {
+                if (!ok) return;
+                setCopiedMemo(true);
+                setMemoConfirmed(true);
+                logTelemetryEvent('deposit_address_copied', {
+                  field: 'memo',
+                  method: 'manual_transfer',
+                });
+                telegramHaptic('medium');
+                setTimeout(() => setCopiedMemo(false), 2500);
+              });
+            }}
+            setMemoConfirmed={setMemoConfirmed}
+            setManualTxHash={setManualTxHash}
+            onManualVerify={handleManualVerify}
+            commentMemoText={tw('comment_memo')}
+          />
+        )}
 
-          {activeTab === 'card' && (
-            <CardDepositSection
-              depositAmount={depositAmount}
-              setDepositAmount={setDepositAmount}
-              processing={processing}
-              onCardTopUp={handleCardTopUp}
-              onPresetSelect={(amount) => logTelemetryEvent('deposit_preset_selected', { method: 'stripe', amount_usd: amount })}
-            />
-          )}
-
-          {/* Messages */}
-          <div className="w-full pt-1">
-            {successMessage && successMessage.trim() && <div className="p-2.5 mb-2 bg-brand-emerald-opacity-10 border border-brand-emerald-opacity-20 rounded-lg text-emerald-500 text-caption font-bold normal-case tracking-normal text-center">{successMessage}</div>}
-            {errorMessage && <div className="p-2.5 mb-2 bg-brand-rose-opacity-10 border border-brand-rose-opacity-20 rounded-lg text-rose-400 text-caption font-bold normal-case tracking-normal text-center">{errorMessage}</div>}
-            
-            {chosenWager !== undefined && (
-              <button type="button"
-                onClick={closeDeposit}
-                disabled={processing}
-                className="ui-tap-target w-full py-2.5 mt-2 rounded-xl border border-brand-border-opacity-10 bg-brand-surface text-brand-muted text-caption font-bold normal-case tracking-normal hover:border-brand-primary transition-all cursor-pointer"
+        {/* ── Status & Error Feedback ── */}
+        {(Boolean(successMessage.trim()) || Boolean(errorMessage)) && (
+          <div className="space-y-2">
+            {Boolean(successMessage.trim()) && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="p-3 bg-brand-emerald-opacity-10 border border-brand-emerald-opacity-20 rounded-xl text-brand-success text-caption font-semibold flex items-center justify-center gap-2 text-center"
               >
-                {tc('back')}
-              </button>
+                <FiCheckCircle size={15} className="shrink-0" aria-hidden="true" />
+                <span>{successMessage}</span>
+              </div>
+            )}
+            {Boolean(errorMessage) && (
+              <div
+                role="alert"
+                className="p-3 bg-brand-rose-opacity-10 border border-brand-rose-opacity-20 rounded-xl text-brand-danger text-caption font-semibold flex items-center justify-center gap-2 text-center"
+              >
+                <FiAlertCircle size={15} className="shrink-0" aria-hidden="true" />
+                <span>{errorMessage}</span>
+              </div>
             )}
           </div>
-        </div>
+        )}
+
+        {chosenWager !== undefined && (
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            onClick={closeDeposit}
+            disabled={processing}
+            className="w-full"
+          >
+            {tc('back')}
+          </Button>
+        )}
+      </div>
     </Drawer>
   );
 }

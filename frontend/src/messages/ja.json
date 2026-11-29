@@ -936,7 +936,19 @@
     "verification_failed": "支払いを確認できませんでした。取引を確認して再試行してください。",
     "deposit_credited": "残高に{amount} USDTを反映しました。",
     "gas_fee_needed": "ネットワーク手数料にTONが必要です。TONを追加してから再試行してください。",
-    "deposit_not_confirmed": "入金が未確認です。送金を承認済みなら、再送する前に取引を確認してください。"
+    "deposit_not_confirmed": "入金が未確認です。送金を承認済みなら、再送する前に取引を確認してください。",
+    "send_exact_amount": "送金額",
+    "copy_amount": "入金額をコピー",
+    "auto_credit_hint": "承認後約1分以内に自動で反映されます。",
+    "tx_hash_placeholder": "トランザクションハッシュを貼り付け…",
+    "disconnect_wallet": "ウォレットを切断",
+    "powered_by_ton_connect": "Powered by TON Connect",
+    "set_max_amount": "最大出金額を設定",
+    "use_connected_wallet": "接続中のウォレットを使用",
+    "using_connected_wallet": "接続中のTONウォレットを使用中",
+    "custom_destination": "カスタム送金先アドレス",
+    "clear_address": "クリア",
+    "ton_network_hint": "アドレスがTONネットワーク（USDT Jetton）であることを確認してください。"
   },
   "Membership": {
     "title": "CHESS PREMIUM 会員",

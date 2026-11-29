@@ -936,7 +936,19 @@
     "verification_failed": "无法验证付款，请检查交易后重试。",
     "deposit_credited": "已入账{amount} USDT。",
     "gas_fee_needed": "钱包需要TON支付网络费用，请补充TON后重试。",
-    "deposit_not_confirmed": "充值尚未确认。如已批准转账，请先验证该交易再考虑重新发送。"
+    "deposit_not_confirmed": "充值尚未确认。如已批准转账，请先验证该交易再考虑重新发送。",
+    "send_exact_amount": "转账金额",
+    "copy_amount": "复制充值金额",
+    "auto_credit_hint": "链上确认后约 1 分钟内自动入账。",
+    "tx_hash_placeholder": "粘贴交易哈希…",
+    "disconnect_wallet": "断开钱包连接",
+    "powered_by_ton_connect": "由 TON Connect 提供支持",
+    "set_max_amount": "设为最大提现金额",
+    "use_connected_wallet": "使用已连接钱包",
+    "using_connected_wallet": "正在使用已连接的 TON 钱包",
+    "custom_destination": "自定义收款地址",
+    "clear_address": "清除",
+    "ton_network_hint": "请确保地址位于 TON 网络（USDT Jetton）。"
   },
   "Membership": {
     "title": "CHESS PREMIUM",

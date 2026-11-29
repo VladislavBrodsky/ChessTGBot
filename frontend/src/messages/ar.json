@@ -936,7 +936,19 @@
     "verification_failed": "تعذر التحقق من الدفع. تحقق من المعاملة وحاول مجدداً.",
     "deposit_credited": "تمت إضافة {amount} USDT إلى رصيدك.",
     "gas_fee_needed": "تحتاج محفظتك إلى TON لدفع رسوم الشبكة. أضف TON قبل المحاولة مجدداً.",
-    "deposit_not_confirmed": "لم يتم تأكيد الإيداع. إذا وافقت على تحويل، تحقق منه قبل إرسال آخر."
+    "deposit_not_confirmed": "لم يتم تأكيد الإيداع. إذا وافقت على تحويل، تحقق منه قبل إرسال آخر.",
+    "send_exact_amount": "المبلغ المطلوب إرساله",
+    "copy_amount": "نسخ مبلغ الإيداع",
+    "auto_credit_hint": "يُضاف تلقائياً خلال نحو دقيقة بعد التأكيد.",
+    "tx_hash_placeholder": "الصق معرّف المعاملة (Hash)…",
+    "disconnect_wallet": "فصل المحفظة",
+    "powered_by_ton_connect": "مدعوم بواسطة TON Connect",
+    "set_max_amount": "تعيين الحد الأقصى للسحب",
+    "use_connected_wallet": "استخدام المحفظة المتصلة",
+    "using_connected_wallet": "يتم استخدام محفظة TON المتصلة",
+    "custom_destination": "عنوان استلام مخصص",
+    "clear_address": "مسح",
+    "ton_network_hint": "تأكد أن العنوان على شبكة TON (USDT Jetton)."
   },
   "Membership": {
     "title": "اشتراك CHESS PREMIUM",

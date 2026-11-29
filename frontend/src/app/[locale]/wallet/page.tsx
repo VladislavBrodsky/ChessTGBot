@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { AnimatePresence } from "framer-motion";
 import { useSWRFetch } from '@/hooks/useSWRFetch';
 import { useState, useEffect, useRef, useCallback } from "react";
-import { FaArrowUp, FaArrowDown, FaWallet } from "react-icons/fa";
+import { FaArrowUp, FaArrowDown } from "react-icons/fa";
 import { DepositDialog as DepositModal, WalletSelectorDialog as WalletSelectorModal } from '@/components/Wallet/WalletDialogs';
 import WithdrawModal from "@/components/Wallet/WithdrawModal";
 import CyberCard from "@/components/Wallet/CyberCard";
@@ -70,10 +70,8 @@ export default function WalletPage() {
   }, []);
 
   return (
-    <LayoutWrapper className="w-full ">
-      <main className="w-full app-page flex flex-col items-center mx-auto ">
-      
-        {/* Header Back Link */}
+    <LayoutWrapper className="w-full">
+      <main className="w-full app-page flex flex-col items-center mx-auto">
         <PageHeader icon={<FiCreditCard />} tone="info" title={tw('title')} description={tw('page_purpose')} />
 
         {/* HOLOGRAPHIC CYBER-CARD */}
@@ -89,27 +87,46 @@ export default function WalletPage() {
           />
         </section>
 
-        <div className="grid w-full grid-cols-2 gap-2">
-          <Button variant="action" size="lg" leftIcon={<FaArrowDown />} onClick={() => setActiveModal('deposit')}>{tw('deposit')}</Button>
-          <Button variant="secondary" size="lg" leftIcon={<FaArrowUp />}
-            disabled={loadingBalance}
-            onClick={() => { if (balanceError) { void refreshWalletData(); return; } setActiveModal('withdraw'); }}>
-            {balanceError ? tw('balance_unavailable') : tw('withdraw')}
-          </Button>
+        {/* PRIMARY WALLET ACTIONS & TRANSPARENT FEE TERMS */}
+        <div className="w-full space-y-2.5">
+          <div className="grid w-full grid-cols-2 gap-2.5">
+            <Button variant="action" size="lg" leftIcon={<FaArrowDown />} onClick={() => setActiveModal('deposit')}>
+              {tw('deposit')}
+            </Button>
+            <Button
+              variant="secondary"
+              size="lg"
+              leftIcon={<FaArrowUp />}
+              disabled={loadingBalance}
+              onClick={() => {
+                if (balanceError) {
+                  void refreshWalletData();
+                  return;
+                }
+                setActiveModal('withdraw');
+              }}
+            >
+              {balanceError ? tw('balance_unavailable') : tw('withdraw')}
+            </Button>
+          </div>
+
+          <Card variant="solid" className="w-full px-3.5 py-2.5">
+            <dl className="grid grid-cols-2 gap-3 text-caption">
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-brand-muted">{tw('deposit_fee')}</dt>
+                <dd className="font-mono font-semibold text-brand-primary tabular-nums">5%</dd>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-s border-brand-border ps-3">
+                <dt className="text-brand-muted">{tw('withdraw_fee')}</dt>
+                <dd className="font-mono font-semibold text-brand-primary tabular-nums"><bdi>$1.50</bdi></dd>
+              </div>
+            </dl>
+          </Card>
         </div>
-        <Card variant="solid" className="w-full p-3 space-y-3">
-          <Button variant="secondary" className="w-full" leftIcon={<FaWallet />} onClick={() => setActiveModal('connect')}>
-            {walletAddress ? tw('reconnect') : tw('link_ton')}
-          </Button>
-          <dl className="grid grid-cols-2 gap-3 text-caption">
-            <div><dt className="text-brand-muted">{tw('deposit_fee')}</dt><dd className="text-sm font-semibold text-brand-primary">5%</dd></div>
-            <div><dt className="text-brand-muted">{tw('withdraw_fee')}</dt><dd className="text-sm font-semibold text-brand-primary">$1.50</dd></div>
-          </dl>
-        </Card>
 
         {/* TRANSACTION LEDGER */}
         <div className="w-full">
-          <TransactionLedger 
+          <TransactionLedger
             loading={loading}
             transactions={transactions}
             error={Boolean(txError)}
@@ -138,11 +155,11 @@ export default function WalletPage() {
             <WalletSelectorModal
               onClose={() => setActiveModal('none')}
               onConnected={refreshWalletData}
+              onDeposit={() => setActiveModal('deposit')}
               tw={tw}
             />
           )}
         </AnimatePresence>
-
       </main>
     </LayoutWrapper>
   );

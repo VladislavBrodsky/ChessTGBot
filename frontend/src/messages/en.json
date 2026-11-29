@@ -936,7 +936,19 @@
     "verification_failed": "Could not verify this payment. Check the transaction and try again.",
     "deposit_credited": "{amount} USDT credited to your balance.",
     "gas_fee_needed": "Your wallet needs TON to pay the blockchain network fee. Add TON before retrying.",
-    "deposit_not_confirmed": "Deposit not confirmed. If you approved a transfer, verify it before sending another."
+    "deposit_not_confirmed": "Deposit not confirmed. If you approved a transfer, verify it before sending another.",
+    "send_exact_amount": "Amount to send",
+    "copy_amount": "Copy deposit amount",
+    "auto_credit_hint": "Credited automatically within ~1 minute after confirmation.",
+    "tx_hash_placeholder": "Paste transaction hash…",
+    "disconnect_wallet": "Disconnect wallet",
+    "powered_by_ton_connect": "Powered by TON Connect",
+    "set_max_amount": "Set maximum withdrawal amount",
+    "use_connected_wallet": "Use connected wallet",
+    "using_connected_wallet": "Using connected TON wallet",
+    "custom_destination": "Custom destination address",
+    "clear_address": "Clear",
+    "ton_network_hint": "Ensure the address is on the TON network (USDT Jetton)."
   },
   "Membership": {
     "title": "Chess Premium",
