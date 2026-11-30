@@ -94,6 +94,19 @@ export const flushLogs = async () => {
   }
 };
 
+const IGNORED_CLIENT_ERROR_PATTERNS = [
+  // Anonymous cross-origin script errors (e.g. adblockers blocking external scripts)
+  "script error",
+  // Benign browser ResizeObserver notifications when layout settles across frames
+  "resizeobserver loop limit exceeded",
+  "resizeobserver loop completed with undelivered notifications",
+];
+
+export const isIgnoredClientError = (message: string): boolean => {
+  const lower = message.toLowerCase();
+  return IGNORED_CLIENT_ERROR_PATTERNS.some((pattern) => lower.includes(pattern));
+};
+
 /**
  * Report a caught client-side error (render crash, unhandled rejection, global
  * error) to the backend, which forwards ERROR-level client logs to admins.
@@ -101,6 +114,14 @@ export const flushLogs = async () => {
  */
 export const reportClientError = (error: unknown, context?: string) => {
   try {
+    const err = error as { message?: string; stack?: string } | undefined;
+    const message = err?.message || String(error);
+
+    if (isIgnoredClientError(message)) {
+      console.warn(`[Client Ignored] Benign browser/external error:`, error);
+      return;
+    }
+
     // Report to Sentry
     if (typeof window !== "undefined" && SENTRY_DSN) {
       try {
@@ -110,16 +131,6 @@ export const reportClientError = (error: unknown, context?: string) => {
       } catch (sentryErr) {
         console.error("Failed to send error to Sentry:", sentryErr);
       }
-    }
-
-    const err = error as { message?: string; stack?: string } | undefined;
-    const message = err?.message || String(error);
-
-    // Filter out anonymous cross-origin script errors (e.g. adblockers blocking Telegram widget)
-    // to prevent developer alert spam. Browsers strip all stack/details from these anyway.
-    if (message.toLowerCase().includes("script error")) {
-      console.warn(`[Client Ignored] Script error from external resource/adblocker:`, error);
-      return;
     }
 
     const name = context ? `[${context}] ` : "";

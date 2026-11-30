@@ -126,10 +126,14 @@ export default function EngagementQuest({ onPlayMatch }: EngagementQuestProps = 
     telegramHaptic('selection');
     void sendTelemetryEvent('engagement_quest_share', { campaign_id: 'first-three-v1' });
     if (window.Telegram?.WebApp?.openTelegramLink) {
-      window.Telegram.WebApp.openTelegramLink(shareUrl);
-    } else {
-      window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      try {
+        window.Telegram.WebApp.openTelegramLink(shareUrl);
+        return;
+      } catch {
+        /* Fall back to window.open if WebView bridge is detached */
+      }
     }
+    window.open(shareUrl, '_blank', 'noopener,noreferrer');
   }
 
   if ((!stats && !loadingStats) || data?.enabled === false) return null;

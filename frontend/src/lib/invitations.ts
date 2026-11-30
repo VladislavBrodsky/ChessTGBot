@@ -26,7 +26,14 @@ export function isCampaignParameter(parameter: string): boolean {
 
 export function shareInvitation(url: string, text: string) {
   const share = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
-  if (window.Telegram?.WebApp?.openTelegramLink) { window.Telegram.WebApp.openTelegramLink(share); return true; }
+  if (window.Telegram?.WebApp?.openTelegramLink) {
+    try {
+      window.Telegram.WebApp.openTelegramLink(share);
+      return true;
+    } catch {
+      /* Fall back to window.open if WebView bridge is detached */
+    }
+  }
   // Open without noopener first to distinguish blocked popups, then detach the opener.
   const popup = window.open('about:blank', '_blank');
   if (!popup) return false;

@@ -22,3 +22,11 @@ it('uses the native back control in an authenticated Telegram host and cleans up
   screen.unmount();
   expect(document.documentElement.classList.contains('tg-back-button-active')).toBe(false);
 });
+it('survives a detached Android WebView bridge error without crashing React', () => {
+  const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  show.mockImplementationOnce(() => { throw new Error('Error invoking postEvent: Java object is gone'); });
+  window.Telegram = { WebApp: { initData: 'signed-host-session', BackButton: { show, hide }, onEvent: jest.fn(), offEvent: jest.fn() } } as unknown as typeof window.Telegram;
+  expect(() => render(<Screen />)).not.toThrow();
+  expect(document.documentElement.classList.contains('tg-back-button-active')).toBe(false);
+  warnSpy.mockRestore();
+});

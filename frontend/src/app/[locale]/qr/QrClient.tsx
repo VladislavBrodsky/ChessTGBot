@@ -52,8 +52,12 @@ export default function QrClient() {
       }
     };
 
-    tg.BackButton.show();
-    tg.onEvent?.('backButtonClicked', onTgBack);
+    try {
+      tg.BackButton.show();
+      tg.onEvent?.('backButtonClicked', onTgBack);
+    } catch {
+      /* WebView bridge may be detached */
+    }
     return () => {
       try {
         tg.offEvent?.('backButtonClicked', onTgBack);

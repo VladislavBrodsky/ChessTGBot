@@ -209,13 +209,17 @@ export default function PlayLobby() {
   useEffect(() => {
     if (typeof window !== 'undefined' && window.Telegram?.WebApp?.BackButton) {
       const tg = window.Telegram.WebApp;
-      if (matchmakingState === 'searching') {
-        tg.BackButton.hide();
-      } else {
-        const isHomePage = pathname === '/' || pathname.endsWith('/home') || pathname === `/${locale}`;
-        if (!isHomePage) {
-          tg.BackButton.show();
+      try {
+        if (matchmakingState === 'searching') {
+          tg.BackButton.hide();
+        } else {
+          const isHomePage = pathname === '/' || pathname.endsWith('/home') || pathname === `/${locale}`;
+          if (!isHomePage) {
+            tg.BackButton.show();
+          }
         }
+      } catch (err) {
+        console.warn('Failed to update Telegram back button', err);
       }
     }
   }, [matchmakingState, pathname, locale]);

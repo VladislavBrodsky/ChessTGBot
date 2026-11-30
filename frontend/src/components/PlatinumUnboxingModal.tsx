@@ -98,10 +98,14 @@ export default function PlatinumUnboxingModal({
     void sendTelemetryEvent('engagement_platinum_share', { campaign_id: 'first-three-v1', reward: rewardKey || 'premium_1m' });
 
     if (window.Telegram?.WebApp?.openTelegramLink) {
-      window.Telegram.WebApp.openTelegramLink(shareUrl);
-    } else {
-      window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      try {
+        window.Telegram.WebApp.openTelegramLink(shareUrl);
+        return;
+      } catch {
+        /* Fall back to window.open if WebView bridge is detached */
+      }
     }
+    window.open(shareUrl, '_blank', 'noopener,noreferrer');
   };
 
   const footer = revealed ? (

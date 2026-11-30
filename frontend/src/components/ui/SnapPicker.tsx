@@ -63,9 +63,16 @@ export function SnapPicker<T extends string | number>({ id, label, icon, hint, o
   useEffect(() => {
     const track = trackRef.current;
     if (!track || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => centreOn(selectedIndexRef.current, false));
+    let raf = 0;
+    const observer = new ResizeObserver(() => {
+      window.cancelAnimationFrame(raf);
+      raf = window.requestAnimationFrame(() => centreOn(selectedIndexRef.current, false));
+    });
     observer.observe(track);
-    return () => observer.disconnect();
+    return () => {
+      window.cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
   }, [centreOn]);
 
   useEffect(() => () => { window.cancelAnimationFrame(frame.current); window.clearTimeout(settle.current); }, []);

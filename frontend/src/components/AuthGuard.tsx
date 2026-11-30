@@ -48,7 +48,11 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         if (isPublicRoute) {
             setAuthState('authed');
             if (w.Telegram?.WebApp?.initData) {
-                w.Telegram.WebApp.ready();
+                try {
+                    w.Telegram.WebApp.ready();
+                } catch {
+                    /* WebView bridge may be detached */
+                }
             }
             return;
         }

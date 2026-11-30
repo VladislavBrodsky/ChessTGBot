@@ -389,7 +389,15 @@ export default function ChallengesPage() {
                   onClick={() => {
                     const link = task.title_key === "join_channel" ? "https://t.me/chess_hub" : "https://t.me/chesshub_chat";
                     const host = (window as any).Telegram?.WebApp;
-                    if (host?.openTelegramLink) host.openTelegramLink(link); else window.open(link, "_blank", "noopener,noreferrer");
+                    if (host?.openTelegramLink) {
+                      try {
+                        host.openTelegramLink(link);
+                        return;
+                      } catch {
+                        /* Fall back to window.open if WebView bridge is detached */
+                      }
+                    }
+                    window.open(link, "_blank", "noopener,noreferrer");
                   }}
                 >
                   {tGram("join_button")}

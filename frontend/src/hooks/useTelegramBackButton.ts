@@ -41,13 +41,20 @@ export function useTelegramBackButton(activeGameId: string | null, urlGameId: st
             }
         };
 
-        if (shouldShow) {
-            tg.BackButton.show();
-            document.documentElement.classList.add('tg-back-button-active');
-            tg.onEvent?.('backButtonClicked', handleBackClick);
-        } else {
-            tg.BackButton.hide();
+        // Android WebView can throw "Error invoking postEvent: Java object is gone"
+        // if the native bridge is detached during navigation or backgrounding.
+        try {
+            if (shouldShow) {
+                tg.BackButton.show();
+                document.documentElement.classList.add('tg-back-button-active');
+                tg.onEvent?.('backButtonClicked', handleBackClick);
+            } else {
+                tg.BackButton.hide();
+                document.documentElement.classList.remove('tg-back-button-active');
+            }
+        } catch (err) {
             document.documentElement.classList.remove('tg-back-button-active');
+            console.warn("Failed to update Telegram back button", err);
         }
 
         return () => {
