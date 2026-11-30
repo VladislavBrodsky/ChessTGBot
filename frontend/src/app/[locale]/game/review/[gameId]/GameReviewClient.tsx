@@ -127,14 +127,50 @@ export default function GameReviewClient({ gameId }: GameReviewClientProps) {
     let worker: Worker | null = null;
     let workerUrl: string | null = null;
     try {
-      const workerCode = `importScripts("https://cdn.jsdelivr.net/npm/stockfish@10.0.2/src/stockfish.js");`;
+      const STOCKFISH_CDN_BASE = "https://cdn.jsdelivr.net/npm/stockfish@10.0.2/src";
+      const supportsWasm = typeof WebAssembly === "object";
+      const scriptUrl = supportsWasm
+        ? `${STOCKFISH_CDN_BASE}/stockfish.js`
+        : `${STOCKFISH_CDN_BASE}/stockfish.asm.js`;
+      const workerCode = `importScripts("${scriptUrl}");`;
       const blob = new Blob([workerCode], { type: "application/javascript" });
       workerUrl = URL.createObjectURL(blob);
-      const activeWorker = new Worker(workerUrl);
+      // stockfish@10.0.2 reads its WASM URL from self.location.hash when loaded
+      // inside a blob: worker; without it, Emscripten tries to fetch a relative
+      // "stockfish.wasm" against blob:, fails to instantiate, and aborts on uci_command.
+      const activeWorker = new Worker(
+        supportsWasm ? `${workerUrl}#${STOCKFISH_CDN_BASE}/stockfish.wasm` : workerUrl
+      );
       worker = activeWorker;
 
-      activeWorker.postMessage("uci");
-      activeWorker.postMessage("isready");
+      // Wait for engine handshake before sending positions, and prevent worker
+      // errors from bubbling to window.onerror when offline/blocked.
+      await new Promise<void>((resolve, reject) => {
+        const timeout = window.setTimeout(() => fail(), 12000);
+        const cleanup = () => {
+          window.clearTimeout(timeout);
+          activeWorker.removeEventListener('message', onReadyMessage);
+          activeWorker.removeEventListener('error', onReadyError);
+        };
+        const fail = () => {
+          cleanup();
+          reject(new Error('Engine worker unavailable'));
+        };
+        const onReadyError = (e: ErrorEvent) => {
+          e.preventDefault();
+          fail();
+        };
+        const onReadyMessage = (e: MessageEvent) => {
+          if (typeof e.data === 'string' && e.data.trim() === 'readyok') {
+            cleanup();
+            resolve();
+          }
+        };
+        activeWorker.addEventListener('message', onReadyMessage);
+        activeWorker.addEventListener('error', onReadyError);
+        activeWorker.postMessage("uci");
+        activeWorker.postMessage("isready");
+      });
 
       const newEvaluations: number[] = [];
       const newBestMoves: string[] = [];
@@ -155,7 +191,10 @@ export default function GameReviewClient({ gameId }: GameReviewClientProps) {
             cleanup();
             reject(new Error('Engine worker unavailable'));
           };
-          const onError = () => fail();
+          const onError = (e: ErrorEvent) => {
+            e.preventDefault();
+            fail();
+          };
 
           const onMessage = (e: MessageEvent) => {
             const line = e.data;
