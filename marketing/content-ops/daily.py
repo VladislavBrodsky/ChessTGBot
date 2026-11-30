@@ -13,6 +13,9 @@
   render [--date ...]                   render creative images (marketing/templates/tg) for drafted/approved posts
   stage                                 stage approved articles into website/src/content/articles
   publish [--dry-run]                   send due approved Telegram posts
+  youtube-auth [--code ...] [--status]  authenticate with YouTube OAuth 2.0
+  youtube-upload -f FILE -t TITLE [...] upload YouTube Short or Long video
+  youtube-analytics [--days N]          fetch YouTube audience and video analytics
   status [--date ...]                   table of the day
 """
 from __future__ import annotations
@@ -20,7 +23,7 @@ import argparse, json, os, sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pipeline import gate, hygiene, qa, queue, renderer, review, site_publisher, telegram_publisher, writer
+from pipeline import gate, hygiene, qa, queue, renderer, review, site_publisher, telegram_publisher, writer, youtube_auth, youtube_publisher, youtube_analytics
 
 def _day(args) -> date:
     return date.fromisoformat(args.date) if getattr(args, "date", None) else queue.utcnow().date()
@@ -202,6 +205,55 @@ def cmd_clean_media(args):
     res = cleanup.purge_published_media(dry_run=args.dry_run)
     print(json.dumps(res, indent=2))
 
+def cmd_youtube_auth(args):
+    if args.code:
+        tokens = youtube_auth.exchange_code_for_tokens(args.code)
+        print("YouTube tokens exchanged and saved successfully.")
+        print(f"Obtained refresh token: {tokens.get('refresh_token', '')[:8]}...")
+    elif args.status:
+        configured = youtube_auth.is_configured()
+        client_id, _ = youtube_auth.get_client_credentials()
+        has_refresh = bool(youtube_auth.get_refresh_token())
+        print(json.dumps({
+            "configured": configured,
+            "has_client_id": bool(client_id),
+            "has_refresh_token": has_refresh,
+            "token_file": str(youtube_auth.TOKEN_CACHE_FILE),
+        }, indent=2))
+    else:
+        try:
+            url = youtube_auth.get_authorization_url()
+            print("1. Open the following URL in your browser to authorize Web3Chess YouTube publishing & analytics:")
+            print(f"\n   {url}\n")
+            print("2. Once authorized, copy the code provided and run:")
+            print("   python3 marketing/content-ops/daily.py youtube-auth --code YOUR_CODE_HERE")
+        except ValueError as e:
+            print(f"Configuration error: {e}")
+            print("Please ensure YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET are set in marketing/.env")
+
+
+def cmd_youtube_upload(args):
+    tags = [t.strip() for t in args.tags.split(",") if t.strip()] if args.tags else None
+    res = youtube_publisher.publish_video(
+        video_path=args.file,
+        title=args.title,
+        description=args.description or "",
+        tags=tags,
+        category_id=args.category,
+        privacy_status=args.privacy,
+        is_short=args.short,
+        thumbnail_path=args.thumbnail,
+        publish_at=args.publish_at,
+        dry_run=args.dry_run,
+    )
+    print(json.dumps(res, indent=2))
+
+
+def cmd_youtube_analytics(args):
+    res = youtube_analytics.get_full_youtube_analytics(days=args.days)
+    print(json.dumps(res, indent=2))
+
+
 def cmd_status(args):
     now = queue.utcnow()
     for entry in queue.all_entries(day=_day(args).isoformat()):
@@ -277,6 +329,28 @@ def main():
     p_review = sub.add_parser("review", help="Write an HTML review sheet of unpublished drafts")
     p_review.add_argument("--date"); p_review.add_argument("--days", type=int, default=2)
     p_review.set_defaults(run=cmd_review)
+
+    p_yt_auth = sub.add_parser("youtube-auth", help="Authenticate with YouTube Data & Analytics API via OAuth 2.0")
+    p_yt_auth.add_argument("--code", help="Authorization code received from Google consent screen")
+    p_yt_auth.add_argument("--status", action="store_true", help="Display current YouTube authentication status")
+    p_yt_auth.set_defaults(run=cmd_youtube_auth)
+
+    p_yt_upload = sub.add_parser("youtube-upload", help="Autopost a YouTube Short or Long video via resumable upload")
+    p_yt_upload.add_argument("-f", "--file", required=True, help="Path to the video file (.mp4, .mov)")
+    p_yt_upload.add_argument("-t", "--title", required=True, help="Video title")
+    p_yt_upload.add_argument("-d", "--description", default="", help="Video description")
+    p_yt_upload.add_argument("--tags", help="Comma-separated tags (e.g. 'chess,blitz,tactics')")
+    p_yt_upload.add_argument("--short", action="store_true", help="Flag as YouTube Short (ensures #Shorts formatting)")
+    p_yt_upload.add_argument("--privacy", default="public", choices=["public", "unlisted", "private"], help="Privacy status")
+    p_yt_upload.add_argument("--category", default="20", help="YouTube Category ID (default: 20 Gaming)")
+    p_yt_upload.add_argument("--thumbnail", help="Path to custom thumbnail image (JPEG/PNG, long videos)")
+    p_yt_upload.add_argument("--publish-at", help="Scheduled publish time in UTC ISO 8601 (privacy set to private until then)")
+    p_yt_upload.add_argument("--dry-run", action="store_true", help="Validate video file and metadata without uploading")
+    p_yt_upload.set_defaults(run=cmd_youtube_upload)
+
+    p_yt_analytics = sub.add_parser("youtube-analytics", help="Fetch YouTube channel performance and top video analytics")
+    p_yt_analytics.add_argument("--days", type=int, default=28, help="Period in days (default: 28)")
+    p_yt_analytics.set_defaults(run=cmd_youtube_analytics)
     args = parser.parse_args(); args.run(args)
 
 if __name__ == "__main__":
