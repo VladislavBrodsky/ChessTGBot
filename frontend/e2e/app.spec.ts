@@ -36,7 +36,13 @@ async function mockApi(page: Page, requests?: Map<string, number>) {
     const response = path.endsWith('/gamification/engagement/status')
       ? availableQuest
       : path.endsWith('/wallet/balance')
-      ? { balance: 1250, wallet_address: 'EQE2EWalletAddress' }
+      ? {
+          balance: 1250,
+          wallet_address: 'EQE2EWalletAddress',
+          telegram_id: mockUser.telegram_id,
+          master_wallet_address: 'UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJKZ',
+          deposit_memo: `ref_${mockUser.telegram_id}`,
+        }
       : path.endsWith('/wallet/transactions')
         ? []
         : path.endsWith('/users/sync')
