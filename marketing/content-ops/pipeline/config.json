@@ -236,5 +236,13 @@
     "max_per_tick": 1,
     "max_per_day": 12,
     "note": "pipeline/ai_refill.py rewrites empty, QA-failed or recycled-refused slots via pipeline/writer.py (needs ANTHROPIC_API_KEY in marketing/.env). X is left out while its API credits are depleted (since 2026-11-04); add x to channels after a top-up."
+  },
+  "youtube": {
+    "enabled": true,
+    "default_category_id": "20",
+    "default_privacy": "public",
+    "shorts_enabled": true,
+    "long_videos_enabled": true,
+    "note": "Autoposting for Shorts and long videos via pipeline/youtube_publisher.py with YouTube Analytics integration via pipeline/youtube_analytics.py."
   }
 }

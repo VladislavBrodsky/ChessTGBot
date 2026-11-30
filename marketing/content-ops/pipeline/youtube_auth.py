@@ -1,0 +1,207 @@
+"""YouTube OAuth 2.0 Authentication and Token Management.
+
+Handles generating authorization URLs, code-to-token exchanges, token caching,
+and seamless background access token refresh for automated publishing and analytics.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import os
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+from urllib.parse import urlencode
+import requests
+
+logger = logging.getLogger("youtube_auth")
+
+ROOT = Path(__file__).resolve().parents[3]
+ENV_FILE = ROOT / "marketing/.env"
+if ENV_FILE.exists():
+    for line in ENV_FILE.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip())
+
+STATE_DIR = Path(__file__).resolve().parents[1] / "state"
+TOKEN_CACHE_FILE = STATE_DIR / "youtube_tokens.json"
+
+AUTH_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth"
+TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token"
+
+DEFAULT_SCOPES = [
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube",
+    "https://www.googleapis.com/auth/youtube.readonly",
+    "https://www.googleapis.com/auth/yt-analytics.readonly",
+]
+
+
+def get_client_credentials() -> tuple[Optional[str], Optional[str]]:
+    """Retrieves client ID and client secret from environment or token cache."""
+    client_id = os.getenv("YOUTUBE_CLIENT_ID")
+    client_secret = os.getenv("YOUTUBE_CLIENT_SECRET")
+
+    if not client_id or not client_secret:
+        if TOKEN_CACHE_FILE.exists():
+            try:
+                data = json.loads(TOKEN_CACHE_FILE.read_text())
+                client_id = client_id or data.get("client_id")
+                client_secret = client_secret or data.get("client_secret")
+            except Exception:
+                pass
+
+    return client_id, client_secret
+
+
+def is_configured() -> bool:
+    """Checks if minimum credentials (client_id, secret, and refresh token) are present."""
+    client_id, client_secret = get_client_credentials()
+    refresh_token = get_refresh_token()
+    return bool(client_id and client_secret and refresh_token)
+
+
+def get_refresh_token() -> Optional[str]:
+    """Retrieves the refresh token from env or cached state."""
+    token = os.getenv("YOUTUBE_REFRESH_TOKEN")
+    if token:
+        return token
+    if TOKEN_CACHE_FILE.exists():
+        try:
+            data = json.loads(TOKEN_CACHE_FILE.read_text())
+            return data.get("refresh_token")
+        except Exception:
+            pass
+    return None
+
+
+def get_authorization_url(
+    redirect_uri: str = "urn:ietf:wg:oauth:2.0:oob",
+    scopes: Optional[List[str]] = None,
+) -> str:
+    """Generates the Google OAuth 2.0 consent URL."""
+    client_id, _ = get_client_credentials()
+    if not client_id:
+        raise ValueError(
+            "YOUTUBE_CLIENT_ID is not configured in marketing/.env or environment."
+        )
+
+    scope_str = " ".join(scopes or DEFAULT_SCOPES)
+    params = {
+        "client_id": client_id,
+        "redirect_uri": redirect_uri,
+        "response_type": "code",
+        "scope": scope_str,
+        "access_type": "offline",
+        "prompt": "consent",
+    }
+    return f"{AUTH_ENDPOINT}?{urlencode(params)}"
+
+
+def exchange_code_for_tokens(
+    code: str,
+    redirect_uri: str = "urn:ietf:wg:oauth:2.0:oob",
+) -> Dict[str, Any]:
+    """Exchanges an authorization code for access and refresh tokens, saving them."""
+    client_id, client_secret = get_client_credentials()
+    if not client_id or not client_secret:
+        raise ValueError("Missing YOUTUBE_CLIENT_ID or YOUTUBE_CLIENT_SECRET.")
+
+    payload = {
+        "code": code.strip(),
+        "client_id": client_id,
+        "client_secret": client_secret,
+        "redirect_uri": redirect_uri,
+        "grant_type": "authorization_code",
+    }
+
+    resp = requests.post(TOKEN_ENDPOINT, data=payload, timeout=15)
+    if not resp.ok:
+        logger.error("Token exchange failed: status=%s body=%s", resp.status_code, resp.text)
+        resp.raise_for_status()
+
+    tokens = resp.json()
+    tokens["client_id"] = client_id
+    tokens["client_secret"] = client_secret
+    tokens["obtained_at"] = int(time.time())
+    if "expires_in" in tokens:
+        tokens["expires_at"] = tokens["obtained_at"] + int(tokens["expires_in"])
+
+    save_tokens(tokens)
+    return tokens
+
+
+def refresh_access_token(refresh_token: Optional[str] = None) -> Dict[str, Any]:
+    """Refreshes the access token using the refresh token."""
+    client_id, client_secret = get_client_credentials()
+    token = refresh_token or get_refresh_token()
+    if not client_id or not client_secret or not token:
+        raise ValueError(
+            "Missing credentials to refresh token (client_id, client_secret, refresh_token required)."
+        )
+
+    payload = {
+        "client_id": client_id,
+        "client_secret": client_secret,
+        "refresh_token": token,
+        "grant_type": "refresh_token",
+    }
+
+    resp = requests.post(TOKEN_ENDPOINT, data=payload, timeout=15)
+    if not resp.ok:
+        logger.error("Token refresh failed: status=%s body=%s", resp.status_code, resp.text)
+        resp.raise_for_status()
+
+    data = resp.json()
+    data["refresh_token"] = token
+    data["client_id"] = client_id
+    data["client_secret"] = client_secret
+    data["obtained_at"] = int(time.time())
+    if "expires_in" in data:
+        data["expires_at"] = data["obtained_at"] + int(data["expires_in"])
+
+    save_tokens(data)
+    return data
+
+
+def save_tokens(tokens: Dict[str, Any]) -> None:
+    """Persists token state to marketing/content-ops/state/youtube_tokens.json."""
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    existing = {}
+    if TOKEN_CACHE_FILE.exists():
+        try:
+            existing = json.loads(TOKEN_CACHE_FILE.read_text())
+        except Exception:
+            existing = {}
+
+    merged = {**existing, **tokens}
+    TOKEN_CACHE_FILE.write_text(json.dumps(merged, indent=2) + "\n")
+
+
+def get_access_token() -> str:
+    """Returns a valid access token, auto-refreshing if expired or nearing expiry."""
+    cached = {}
+    if TOKEN_CACHE_FILE.exists():
+        try:
+            cached = json.loads(TOKEN_CACHE_FILE.read_text())
+        except Exception:
+            cached = {}
+
+    access_token = cached.get("access_token")
+    expires_at = cached.get("expires_at", 0)
+    now = int(time.time())
+
+    # If token exists and has >60 seconds of life remaining, return it
+    if access_token and expires_at - now > 60:
+        return access_token
+
+    # Otherwise refresh
+    new_tokens = refresh_access_token()
+    return new_tokens["access_token"]
+
+
+def get_auth_headers() -> Dict[str, str]:
+    """Returns the authorization header dict with a valid Bearer token."""
+    return {"Authorization": f"Bearer {get_access_token()}"}
