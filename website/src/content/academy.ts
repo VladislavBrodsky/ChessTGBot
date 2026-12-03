@@ -22,7 +22,7 @@ export const academyContent = {
     {
       icon: "sparkle",
       title: "Tactical Muscle Memory",
-      body: "Solve hyper-realistic tactical positions extracted directly from real high-stakes blitz games. Spot skewers, pins, and back-rank mates in under 2 seconds.",
+      body: "Work through 100 engine-checked tactical positions, from smothered mates to deep combinations, until skewers, pins, and back-rank mates jump out at you.",
     },
     {
       icon: "cpu",
@@ -78,7 +78,7 @@ export const academyContent = {
       id: "endgames",
       title: "Endgame Conversion & Technique",
       level: "Intermediate",
-      description: "Turn a single passed pawn into guaranteed victory. Learn Lucena, Philidor, and king opposition mechanics so you never throw a winning position.",
+      description: "Convert an extra passed pawn into a win. Learn Lucena, Philidor, and king opposition so fewer winning positions slip away.",
       lessonsCount: 10,
       tacticsCount: 50,
       badge: "Conversion",

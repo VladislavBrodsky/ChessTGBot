@@ -60,7 +60,7 @@ export const howItWorksContent = {
         feature: "Real Stakes Payout",
         web3chess: "95% Winner Take All in USDT",
         traditional: "0 USDT (Meaningless digital badges)",
-        casinos: "Rigged house edge (Slot RNG)",
+        casinos: "House edge on every game (RNG)",
       },
       {
         feature: "Outcome Determination",

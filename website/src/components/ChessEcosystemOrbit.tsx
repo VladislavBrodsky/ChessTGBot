@@ -66,7 +66,7 @@ const CHESS_PIECES: OrbitItem[] = [
   { id: "king", name: "King", tag: "Sovereign 95% Pot", element: <KingIcon className="size-6 text-fg" /> },
   { id: "queen", name: "Queen", tag: "Tactical Dominance", element: <QueenIcon className="size-6 text-fg" /> },
   { id: "knight", name: "Knight", tag: "Speed & Mobility", element: <KnightIcon className="size-6 text-fg" /> },
-  { id: "rook", name: "Rook", tag: "Escrow Fortress", element: <RookIcon className="size-6 text-fg" /> },
+  { id: "rook", name: "Rook", tag: "Locked Stakes", element: <RookIcon className="size-6 text-fg" /> },
   { id: "bishop", name: "Bishop", tag: "Long-Range Vision", element: <BishopIcon className="size-6 text-fg" /> },
   { id: "pawn", name: "Pawn", tag: "Grandmaster Path", element: <PawnIcon className="size-6 text-fg" /> },
 ];

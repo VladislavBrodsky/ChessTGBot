@@ -80,7 +80,7 @@ const ROADMAP_TRACKS: RoadmapTrack[] = [
     statusType: "mastery",
     title: "Endgame Conversion & Technique",
     description:
-      "Turn a single passed pawn into guaranteed victory. Learn Lucena, Philidor, and king opposition mechanics so you never throw a winning position.",
+      "Convert an extra passed pawn into a win. Learn Lucena, Philidor, and king opposition so fewer winning positions slip away.",
     icon: "crown-simple",
     progressPercent: 100,
     lessonsCount: 25,

@@ -118,7 +118,7 @@ export function WagerDemo() {
       <div className="mt-5 pt-3.5 border-t border-line flex flex-wrap gap-2 items-center justify-between text-caption text-fg-muted">
         <span className="flex items-center gap-1.5 text-fg font-semibold">
           <Icon name="shield-check" size={14} />
-          Automated match escrow
+          Stakes locked at match start
         </span>
         <span className="text-fg font-semibold">Instant balance credit</span>
       </div>

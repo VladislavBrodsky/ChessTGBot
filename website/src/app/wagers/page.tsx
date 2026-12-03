@@ -152,14 +152,14 @@ export default function WagersPage() {
             <DetailCard span="wide" tone="accent" icon="wallet" badge="Deposit Rails" status="Reference comment required" title="Deposit USDT on GRAM" meta="USDT on GRAM · Credited by ref comment">
               <p>Use the deposit instructions in the Wallet tab, including your unique reference comment. Check the network, token, address, and displayed fee before sending. The deposit is credited to your platform balance once the transfer is confirmed on-chain.</p>
             </DetailCard>
-            <DetailCard icon="lightning" badge="Match Escrow" status="95% pot credit" title="Match escrow & settlement" meta="Locked pot settlement">
-              <p>Both rivals commit matching stakes into match escrow at start. The decided victor claims 95% of the total pot instantly upon checkmate, resignation, or timeout.</p>
+            <DetailCard icon="lightning" badge="Locked Stakes" status="95% pot credit" title="Locked stakes & settlement" meta="Held by Web3Chess until the result">
+              <p>Both players’ equal stakes are locked from their platform balances when the match starts. After checkmate, resignation, or timeout, 95% of the combined pot is credited to the winner’s platform balance.</p>
             </DetailCard>
             <DetailCard icon="paper-plane-tilt" badge="Telegram Confirmation" status="1-tap HMAC verification" title="Request & confirm withdrawal" meta="Bot chat confirmation">
               <p>Choose your withdrawal details in the app, then tap Confirm in the Telegram bot chat. Standard requests are sent to your wallet after you confirm; larger ones also wait for a manual review.</p>
             </DetailCard>
             <DetailCard span="wide" tone="accent" icon="shield-check" badge="On-Chain Audit" status="Tonviewer verification" title="Track the completed transfer" meta="Verifiable on Tonviewer · Public ledger finality">
-              <p>Once a transfer is broadcast, verify it on Tonviewer using the immutable blockchain hash. Web3Chess holds platform balances securely until withdrawal.</p>
+              <p>Once a transfer is broadcast, verify it on Tonviewer using the immutable blockchain hash. Platform balances are held by Web3Chess until you withdraw.</p>
             </DetailCard>
           </DetailGrid>
         </section>
