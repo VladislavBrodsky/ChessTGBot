@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 import requests
 
-from . import queue, x_publisher, telegram_publisher, youtube_analytics
+from . import queue, x_publisher, telegram_publisher, youtube_analytics, meta_analytics
 
 logger = logging.getLogger("analytics")
 
@@ -87,12 +87,18 @@ def fetch_youtube_metrics(days: int = 28) -> Dict[str, Any]:
     return youtube_analytics.get_full_youtube_analytics(days=days)
 
 
+def fetch_meta_metrics(days: int = 28) -> Dict[str, Any]:
+    """Fetches Facebook Page and Instagram Business analytics."""
+    return meta_analytics.get_full_meta_analytics(days=days)
+
+
 def audit_performance() -> Dict[str, Any]:
     """Compiles a full lead generation and audience reach audit report."""
     now_iso = queue.iso(queue.utcnow())
     x_data = fetch_x_metrics(limit=25)
     tg_data = fetch_telegram_metrics()
     yt_data = fetch_youtube_metrics()
+    meta_data = fetch_meta_metrics()
 
     tweets = x_data.get("recent_tweets", [])
     total_impressions = sum(t.get("public_metrics", {}).get("impression_count", 0) for t in tweets)
@@ -131,6 +137,7 @@ def audit_performance() -> Dict[str, Any]:
         },
         "telegram_reach": tg_data,
         "youtube_reach": yt_data,
+        "meta_reach": meta_data,
         "cmo_strategic_assessment": {
             "account_stage": "Measure from the connected account before assigning a growth stage",
             "primary_bottleneck": "Compare complete-window reach, handoffs, authenticated arrivals, and first games before assigning a bottleneck.",

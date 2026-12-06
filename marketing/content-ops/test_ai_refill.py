@@ -12,7 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import autopilot
 from agents.cmo import CmoAgent
-from pipeline import ai_refill, queue, writer
+from pipeline import ai_models, ai_refill, queue, writer
 
 NOW = datetime(2099, 5, 1, 8, 0, tzinfo=timezone.utc)
 SLOT = {"id": "2099-05-01-tg-3", "kind": "telegram", "date": "2099-05-01", "slot": 3, "category": "Tactics",
@@ -151,6 +151,13 @@ class WriterApi(unittest.TestCase):
         client.beta.messages.create.return_value = message
         return client
 
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        ledger = patch.object(ai_models, "USAGE_LOG", Path(self.tmp.name) / "ai_usage.jsonl")
+        ledger.start()
+        self.addCleanup(ledger.stop)
+
     @staticmethod
     def call(client):
         import anthropic
@@ -174,6 +181,71 @@ class WriterApi(unittest.TestCase):
             self.call(self.client(stop_reason="max_tokens"))
         with self.assertRaisesRegex(ValueError, "no JSON"):
             self.call(self.client(text="sorry"))
+
+
+class ModelRoster(unittest.TestCase):
+    """Main/emergency failover, refusal handling and the usage ledger."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.log = Path(self.tmp.name) / "ai_usage.jsonl"
+        ledger = patch.object(ai_models, "USAGE_LOG", self.log)
+        ledger.start()
+        self.addCleanup(ledger.stop)
+
+    @staticmethod
+    def message(model, stop_reason="end_turn"):
+        return NS(stop_reason=stop_reason, stop_details=None, content=[NS(type="text", text="{}")], model=model,
+                  usage=NS(input_tokens=1_000_000, output_tokens=100_000, cache_read_input_tokens=0,
+                           cache_creation_input_tokens=0, iterations=None), _request_id="req_y")
+
+    def run_create(self, side_effect):
+        import anthropic
+        client = unittest.mock.MagicMock()
+        client.beta.messages.create.side_effect = side_effect
+        with patch.dict("os.environ", {"ANTHROPIC_API_KEY": "k"}, clear=False), \
+             patch.object(anthropic, "Anthropic", return_value=client):
+            result = ai_models.create(task="t", ref="r", messages=[{"role": "user", "content": "x"}])
+        return client, result
+
+    @staticmethod
+    def overloaded():
+        import anthropic, httpx
+        req = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+        return anthropic.APIStatusError("overloaded", response=httpx.Response(529, request=req), body=None)
+
+    def ledger(self):
+        import json
+        return [json.loads(line) for line in self.log.read_text().splitlines()]
+
+    def test_main_success_is_priced_and_logged(self):
+        main = ai_models.role("main")["model"]
+        client, (response, row) = self.run_create([self.message(main)])
+        self.assertEqual(client.beta.messages.create.call_count, 1)
+        self.assertEqual(row["role"], "main")
+        price = ai_models.config()["pricing_usd_per_mtok"][main]
+        self.assertAlmostEqual(row["cost_usd"], price["input"] + price["output"] / 10)
+        self.assertEqual([r["outcome"] for r in self.ledger()], ["ok"])
+
+    def test_overload_on_main_switches_to_emergency(self):
+        emergency = ai_models.role("emergency")["model"]
+        client, (response, row) = self.run_create([self.overloaded(), self.message(emergency)])
+        models = [c.kwargs["model"] for c in client.beta.messages.create.call_args_list]
+        self.assertEqual(models, [ai_models.role("main")["model"], emergency])
+        self.assertEqual([(r["role"], r["outcome"]) for r in self.ledger()], [("main", "error"), ("emergency", "ok")])
+
+    def test_refusal_does_not_switch(self):
+        client, (response, row) = self.run_create([self.message(ai_models.role("main")["model"], "refusal")])
+        self.assertEqual(client.beta.messages.create.call_count, 1)
+        self.assertEqual(row["outcome"], "refused")
+
+    def test_bad_request_is_raised_without_emergency(self):
+        import anthropic, httpx
+        req = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+        bad = anthropic.BadRequestError("bad", response=httpx.Response(400, request=req), body=None)
+        with self.assertRaises(anthropic.BadRequestError):
+            self.run_create([bad])
 
 
 if __name__ == "__main__":

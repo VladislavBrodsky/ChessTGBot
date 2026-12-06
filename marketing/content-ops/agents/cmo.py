@@ -147,6 +147,20 @@ class CmoAgent:
                 score += 15
             if "?" in hook or "🧵" in text or entry.get("docked_reply"):
                 score += 15
+        elif kind == "youtube":
+            title = (entry.get("title") or hook).strip()
+            desc = (entry.get("description") or text).strip()
+            if not title:
+                issues.append("YouTube Short/Video entry requires a title")
+            elif len(title) > 100:
+                issues.append(f"YouTube title exceeds 100-char limit ({len(title)} chars)")
+            if not desc:
+                issues.append("YouTube entry requires a description")
+            vpath = entry.get("video_path")
+            if not vpath or not Path(vpath).exists():
+                issues.append("YouTube video_path is missing on disk")
+            if any(trigger in (title + " " + desc).lower() for trigger in ["mate", "sacrifice", "trap", "morphy", "kasparov", "blitz", "tactic", "shorts"]):
+                score += 20
         else:
             # Telegram Specific triggers
             if any(trigger in low for trigger in ["clock", "mate", "trap", "arena", "streak", "seconds", "puzzle"]):
@@ -167,7 +181,8 @@ class CmoAgent:
     def recent_posts(self, entry: Dict[str, Any], now: datetime) -> List[Dict[str, Any]]:
         """Posts this channel has sent or committed to in the last REPEAT_DAYS, excluding the entry itself."""
         since = (now - timedelta(days=REPEAT_DAYS)).date().isoformat()
-        kinds = {"telegram"} if entry.get("kind") == "telegram" else {"x_post", "x_thread"}
+        entry_kind = entry.get("kind")
+        kinds = {"telegram"} if entry_kind == "telegram" else {"youtube"} if entry_kind == "youtube" else {"x_post", "x_thread"}
         return [e for e in queue.all_entries()
                 if e.get("kind") in kinds and e["id"] != entry["id"] and since <= e.get("date", "") <= entry.get("date", "")
                 and e.get("status") in {"approved", "publishing", "published"}]

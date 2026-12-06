@@ -12,11 +12,12 @@ import math
 import mimetypes
 import os
 import re
+import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Union
 import requests
 
-from . import youtube_auth
+from . import gate, queue, youtube_auth
 
 logger = logging.getLogger("youtube_publisher")
 
@@ -27,6 +28,57 @@ CHANNELS_ENDPOINT = "https://www.googleapis.com/youtube/v3/channels?part=snippet
 
 # Standard chunk size must be a multiple of 256KB (262,144 bytes).
 DEFAULT_CHUNK_SIZE = 5 * 1024 * 1024  # 5 MB
+MAX_THUMBNAIL_BYTES = 2 * 1024 * 1024  # 2 MB YouTube limit
+MAX_DESCRIPTION_CHARS = 5000
+MAX_TAGS_TOTAL_CHARS = 500
+TRANSIENT_STATUS_CODES = {429, 500, 502, 503, 504}
+
+
+def _request_with_retry(
+    method: str,
+    url: str,
+    *,
+    max_retries: int = 3,
+    backoff: float = 2.0,
+    **kwargs,
+) -> requests.Response:
+    """Executes an HTTP request with exponential backoff on transient 5xx/429/network errors."""
+    last_exc: Optional[Exception] = None
+    for attempt in range(max_retries + 1):
+        try:
+            resp = requests.request(method, url, **kwargs)
+            if resp.status_code not in TRANSIENT_STATUS_CODES or attempt == max_retries:
+                return resp
+            wait = backoff * (2 ** attempt)
+            logger.warning("Transient HTTP %s from %s; retrying in %.1fs", resp.status_code, url.split("?")[0], wait)
+            time.sleep(wait)
+        except requests.RequestException as exc:
+            last_exc = exc
+            if attempt == max_retries:
+                raise
+            wait = backoff * (2 ** attempt)
+            logger.warning("Network error (%s); retrying in %.1fs", type(exc).__name__, wait)
+            time.sleep(wait)
+    assert last_exc is not None
+    raise last_exc
+
+
+def sanitize_tags(tags: Optional[List[str]]) -> List[str]:
+    """Strips invalid characters and enforces YouTube's 500-character total tag budget."""
+    raw = tags or ["chess", "web3chess"]
+    cleaned: List[str] = []
+    total_chars = 0
+    for tag in raw:
+        t = re.sub(r"[<>]", "", str(tag)).strip()
+        if not t or t.lower() in {c.lower() for c in cleaned}:
+            continue
+        # YouTube counts comma-separated / quoted length roughly as len(t) + quotes/comma
+        cost = len(t) + (2 if " " in t else 0) + (1 if cleaned else 0)
+        if total_chars + cost > MAX_TAGS_TOTAL_CHARS:
+            break
+        cleaned.append(t)
+        total_chars += cost
+    return cleaned or ["chess", "web3chess"]
 
 
 def get_authenticated_channel() -> Dict[str, Any]:
@@ -51,6 +103,16 @@ def get_authenticated_channel() -> Dict[str, Any]:
         "video_count": int(ch.get("statistics", {}).get("videoCount", 0)),
         "view_count": int(ch.get("statistics", {}).get("viewCount", 0)),
     }
+
+
+def strip_description_links(text: str) -> str:
+    """Removes all URLs/links from YouTube descriptions (unverified channels cannot post clickable links and links hurt Shorts reach)."""
+    cleaned = re.sub(r"https?://\S+", "", text or "")
+    cleaned = re.sub(r"\b(?:www\.|t\.me/)\S+", "", cleaned)
+    cleaned = re.sub(r"\bweb3chess\.online\S*", "Web3Chess", cleaned, flags=re.I)
+    # Collapse extra spaces per line while preserving paragraph breaks
+    lines = [re.sub(r"[ \t]{2,}", " ", ln).strip() for ln in cleaned.splitlines()]
+    return "\n".join(lines).strip()
 
 
 def prepare_metadata(
@@ -78,6 +140,10 @@ def prepare_metadata(
     if len(clean_title) > 100:
         clean_title = clean_title[:97] + "..."
 
+    clean_description = strip_description_links(description)
+    if len(clean_description) > MAX_DESCRIPTION_CHARS:
+        clean_description = clean_description[: MAX_DESCRIPTION_CHARS - 3] + "..."
+
     status_dict: Dict[str, Any] = {
         "privacyStatus": privacy_status,
         "selfDeclaredMadeForKids": made_for_kids,
@@ -91,8 +157,8 @@ def prepare_metadata(
     return {
         "snippet": {
             "title": clean_title,
-            "description": description.strip(),
-            "tags": tags or ["chess", "web3chess"],
+            "description": clean_description,
+            "tags": sanitize_tags(tags),
             "categoryId": str(category_id),
         },
         "status": status_dict,
@@ -122,7 +188,7 @@ def initiate_resumable_upload(
         "X-Upload-Content-Type": mime_type,
     })
 
-    resp = requests.post(UPLOAD_INIT_ENDPOINT, headers=headers, json=metadata, timeout=15)
+    resp = _request_with_retry("POST", UPLOAD_INIT_ENDPOINT, headers=headers, json=metadata, timeout=15)
     if not resp.ok:
         logger.error(
             "YouTube resumable upload initiation failed: status=%s body=%s",
@@ -165,7 +231,7 @@ def upload_chunks(
                 "Content-Range": f"bytes {start_byte}-{end_byte}/{file_size}",
             }
 
-            resp = requests.put(upload_url, headers=headers, data=chunk_data, timeout=60)
+            resp = _request_with_retry("PUT", upload_url, headers=headers, data=chunk_data, timeout=60)
 
             if resp.status_code in (200, 201):
                 # Upload complete
@@ -198,12 +264,15 @@ def upload_chunks(
 
 
 def set_custom_thumbnail(video_id: str, thumbnail_path: Union[str, Path]) -> bool:
-    """Uploads a custom thumbnail image for a video."""
+    """Uploads a custom thumbnail image for a video (max 2 MB, JPEG/PNG)."""
     path = Path(thumbnail_path)
     if not path.is_absolute():
         path = ROOT / path
     if not path.exists():
         logger.warning("Thumbnail file does not exist: %s", path)
+        return False
+    if path.stat().st_size > MAX_THUMBNAIL_BYTES:
+        logger.warning("Thumbnail exceeds YouTube 2MB limit (%d bytes): %s", path.stat().st_size, path)
         return False
 
     mime_type, _ = mimetypes.guess_type(str(path))
@@ -214,8 +283,8 @@ def set_custom_thumbnail(video_id: str, thumbnail_path: Union[str, Path]) -> boo
     headers["Content-Type"] = mime_type
 
     url = f"{THUMBNAIL_ENDPOINT}?videoId={video_id}"
-    with open(path, "rb") as img_file:
-        resp = requests.post(url, headers=headers, data=img_file, timeout=20)
+    img_bytes = path.read_bytes()
+    resp = _request_with_retry("POST", url, headers=headers, data=img_bytes, timeout=20)
 
     if not resp.ok:
         logger.warning(
@@ -323,3 +392,106 @@ def publish_video(
         "thumbnail_uploaded": thumbnail_uploaded,
         "status": "published" if not publish_at else "scheduled",
     }
+
+
+def update_video_metadata(
+    video_id: str,
+    title: str,
+    description: str,
+    tags: Optional[List[str]] = None,
+    category_id: str = "20",
+    is_short: bool = True,
+) -> Dict[str, Any]:
+    """Updates an existing YouTube video's snippet (title, link-free SEO description, tags)."""
+    metadata = prepare_metadata(
+        title=title,
+        description=description,
+        tags=tags,
+        category_id=category_id,
+        is_short=is_short,
+    )
+    payload = {"id": video_id, "snippet": metadata["snippet"]}
+    headers = youtube_auth.get_auth_headers()
+    headers["Content-Type"] = "application/json; charset=UTF-8"
+    resp = _request_with_retry(
+        "PUT",
+        "https://www.googleapis.com/youtube/v3/videos?part=snippet",
+        headers=headers,
+        json=payload,
+        timeout=15,
+    )
+    if not resp.ok:
+        logger.error("Failed to update video %s: status=%s body=%s", video_id, resp.status_code, resp.text)
+        resp.raise_for_status()
+    data = resp.json()
+    return {
+        "video_id": data.get("id", video_id),
+        "title": (data.get("snippet") or {}).get("title"),
+        "description": (data.get("snippet") or {}).get("description"),
+        "tags": (data.get("snippet") or {}).get("tags", []),
+        "status": "updated",
+    }
+
+
+def publish_entry_by_id(entry_id: str, dry_run: bool = False, due: bool = True) -> Dict[str, Any]:
+    """Dispatches a queued YouTube entry through the dispatch gate with a publishing claim lock."""
+    entry = queue.load(entry_id)
+    blockers = gate.blockers(entry, due=due)
+    if blockers:
+        return {"id": entry_id, "ok": False, "status": "blocked", "reasons": blockers}
+
+    video_path = entry.get("video_path")
+    if not video_path:
+        return {"id": entry_id, "ok": False, "status": "blocked", "reasons": ["missing video_path"]}
+
+    yt_cfg = queue.CONFIG.get("youtube") or {}
+    is_short = entry.get("format") == "short" or bool(entry.get("is_short"))
+    title = entry.get("title") or entry.get("hook") or ""
+    description = entry.get("description") or entry.get("text") or ""
+    tags = entry.get("tags") or entry.get("hashtags")
+    privacy = entry.get("privacy_status") or yt_cfg.get("default_privacy", "public")
+    category_id = str(entry.get("category_id") or yt_cfg.get("default_category_id", "20"))
+    thumbnail_path = entry.get("thumbnail_path") or entry.get("image")
+
+    if dry_run:
+        res = publish_video(
+            video_path=video_path,
+            title=title,
+            description=description,
+            tags=tags,
+            category_id=category_id,
+            privacy_status=privacy,
+            is_short=is_short,
+            thumbnail_path=thumbnail_path,
+            dry_run=True,
+        )
+        return {"id": entry_id, "ok": True, **res}
+
+    # Claim before network call so a crash cannot double-upload
+    queue.set_status(entry, "publishing")
+    try:
+        res = publish_video(
+            video_path=video_path,
+            title=title,
+            description=description,
+            tags=tags,
+            category_id=category_id,
+            privacy_status=privacy,
+            is_short=is_short,
+            thumbnail_path=thumbnail_path,
+            dry_run=False,
+        )
+        queue.set_status(
+            entry,
+            "published",
+            published={
+                "at": queue.iso(queue.utcnow()),
+                "video_id": res["video_id"],
+                "url": res["shorts_url"] if is_short else res["url"],
+                "kind": res["kind"],
+            },
+        )
+        return {"id": entry_id, "ok": True, **res}
+    except Exception as exc:
+        queue.set_status(entry, "failed", error=f"{type(exc).__name__}: {exc}")
+        raise

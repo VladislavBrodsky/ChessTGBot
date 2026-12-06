@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from pipeline import analytics, youtube_auth, youtube_publisher, youtube_analytics
+from pipeline import analytics, audio_studio, shorts_renderer, youtube_auth, youtube_publisher, youtube_analytics
 
 
 class TestYouTubeAuth(unittest.TestCase):
@@ -114,8 +114,7 @@ class TestYouTubePublisher(unittest.TestCase):
             tmp_vid.flush()
 
             with patch.object(youtube_publisher.youtube_auth, "get_auth_headers", return_value={"Authorization": "Bearer tok"}), \
-                 patch.object(youtube_publisher.requests, "post", return_value=init_resp), \
-                 patch.object(youtube_publisher.requests, "put", return_value=chunk_resp):
+                 patch.object(youtube_publisher.requests, "request", side_effect=[init_resp, chunk_resp]):
 
                 res = youtube_publisher.publish_video(
                     video_path=tmp_vid.name,
@@ -213,6 +212,96 @@ class TestYouTubeAnalytics(unittest.TestCase):
         self.assertIn("youtube_reach", report)
         self.assertTrue(report["youtube_reach"]["available"])
         self.assertEqual(report["youtube_reach"]["channel"]["title"], "Web3Chess Official")
+
+    def test_sanitize_tags_strips_invalid_and_caps_budget(self):
+        tags = youtube_publisher.sanitize_tags(["<chess>", "blitz", "Blitz", "x" * 495, "overflow"])
+        self.assertEqual(tags[0], "chess")
+        self.assertEqual(tags[1], "blitz")
+        self.assertNotIn("overflow", tags)
+
+    def test_request_with_retry_retries_transient_503(self):
+        err_resp = Mock(ok=False, status_code=503)
+        ok_resp = Mock(ok=True, status_code=200)
+        with patch.object(youtube_publisher.requests, "request", side_effect=[err_resp, ok_resp]) as req_mock, \
+             patch.object(youtube_publisher.time, "sleep"):
+            resp = youtube_publisher._request_with_retry("GET", "https://example.com", max_retries=2, backoff=0.01)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(req_mock.call_count, 2)
+
+    def test_thumbnail_rejects_oversized_file(self):
+        with tempfile.NamedTemporaryFile(suffix=".png") as tmp_img:
+            tmp_img.write(b"0" * (youtube_publisher.MAX_THUMBNAIL_BYTES + 1))
+            tmp_img.flush()
+            self.assertFalse(youtube_publisher.set_custom_thumbnail("vid123", tmp_img.name))
+
+    def test_fetch_content_type_breakdown(self):
+        mock_resp = Mock(ok=True)
+        mock_resp.json.return_value = {
+            "columnHeaders": [
+                {"name": "creatorContentType"},
+                {"name": "views"},
+                {"name": "estimatedMinutesWatched"},
+                {"name": "averageViewDuration"},
+                {"name": "likes"},
+                {"name": "comments"},
+                {"name": "shares"},
+            ],
+            "rows": [
+                ["SHORTS", 12000, 300.0, 18.5, 400, 20, 15],
+                ["VIDEO_ON_DEMAND", 3000, 2900.5, 185.0, 120, 40, 20],
+            ],
+        }
+        with patch.object(youtube_analytics.youtube_auth, "is_configured", return_value=True), \
+             patch.object(youtube_analytics.youtube_auth, "get_auth_headers", return_value={"Authorization": "Bearer tok"}), \
+             patch.object(youtube_analytics.requests, "get", return_value=mock_resp):
+            breakdown = youtube_analytics.fetch_content_type_breakdown(days=28)
+
+        self.assertEqual(breakdown["shorts"]["views"], 12000)
+        self.assertEqual(breakdown["long_videos"]["views"], 3000)
+        self.assertEqual(breakdown["long_videos"]["estimated_minutes_watched"], 2900.5)
+
+    def test_publish_entry_by_id_blocked_if_unapproved(self):
+        fake_entry = {"id": "2099-05-10-yt-1", "kind": "youtube", "status": "draft", "date": "2099-05-10"}
+        with patch.object(youtube_publisher.queue, "load", return_value=fake_entry):
+            res = youtube_publisher.publish_entry_by_id("2099-05-10-yt-1", dry_run=True)
+        self.assertFalse(res["ok"])
+        self.assertEqual(res["status"], "blocked")
+
+    def test_build_script_from_idea_verifies_legal_moves(self):
+        script = shorts_renderer.build_script_from_idea("legals-mate")
+        self.assertEqual(script["id"], "legals-mate")
+        self.assertGreaterEqual(len(script["scenes"]), 4)
+        self.assertEqual(script["scenes"][-1]["kind"], "cta")
+
+    def test_split_subtitle_cues_produces_monotonic_ranges(self):
+        cues = audio_studio.split_subtitle_cues("First, Bishop takes d7 check, forcing the Knight.", 0.2, 4.0)
+        self.assertGreater(len(cues), 1)
+        for idx, c in enumerate(cues):
+            self.assertLess(c["start"], c["end"])
+            if idx > 0:
+                self.assertAlmostEqual(cues[idx - 1]["end"], c["start"], places=2)
+
+    def test_strip_description_links_removes_all_urls(self):
+        meta = youtube_publisher.prepare_metadata(
+            title="Morphy Sacrifice",
+            description="Play at https://web3chess.online or http://t.me/chess_matbot now!",
+            is_short=True,
+        )
+        desc = meta["snippet"]["description"]
+        self.assertNotIn("https://", desc)
+        self.assertNotIn("http://", desc)
+        self.assertNotIn("t.me/", desc)
+
+    def test_build_seo_description_has_no_links_and_has_bio_cta(self):
+        desc, tags = shorts_renderer.build_seo_description_and_tags(
+            hook_summary="Morphy's 1858 Queen Sacrifice.",
+            move_line="16.Qb8+!! Nxb8 17.Rd8#",
+            theme="Queen Sacrifice",
+        )
+        self.assertNotIn("http", desc.lower())
+        self.assertIn("link in the channel bio", desc.lower())
+        self.assertIn("telegram", desc.lower())
+        self.assertIn("chess tactics", tags)
 
 
 if __name__ == "__main__":

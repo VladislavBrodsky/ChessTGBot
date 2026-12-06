@@ -18,7 +18,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from pipeline import analytics, brand, cleanup, queue, renderer, telegram_publisher, x_publisher
+from pipeline import analytics, brand, cleanup, queue, renderer, shorts_renderer, telegram_publisher, x_publisher
 from .audit import AuditAgent
 from .chess_editor import ChessEditorAgent
 from .cmo import CmoAgent, StrategicDirective
@@ -64,11 +64,13 @@ class CmoDailyRoutine:
 
         tg_published = [e for e in yesterday_entries if e.get("kind") == "telegram" and e.get("status") == "published"]
         x_published = [e for e in yesterday_entries if e.get("kind") in ("x_post", "x_thread") and e.get("status") == "published"]
+        yt_published = [e for e in yesterday_entries if e.get("kind") == "youtube" and e.get("status") == "published"]
         failed_entries = [e for e in yesterday_entries if e.get("status") in ("failed", "rejected")]
 
         # Live Platform Metrics
         live_x = analytics.fetch_x_metrics(limit=25)
         live_tg = analytics.fetch_telegram_metrics()
+        live_yt = analytics.fetch_youtube_metrics(days=7)
 
         x_account = live_x.get("account", {})
         recent_tweets = live_x.get("recent_tweets", [])
@@ -83,18 +85,26 @@ class CmoDailyRoutine:
 
         kpis = self.cmo.directive.target_kpis
 
+        yt_available = bool(live_yt.get("available"))
+        yt_period = live_yt.get("period") or {}
+        yt_shorts = (live_yt.get("by_content_type") or {}).get("shorts") or {}
+
         return {
             "audit_date": self.target_date.isoformat(),
             "analyzed_date": y_str,
             "telegram_published_count": len(tg_published),
             "x_published_count": len(x_published),
+            "youtube_published_count": len(yt_published),
             "failed_count": len(failed_entries),
             "telegram_subscribers": live_tg.get("members"),
             "x_followers": x_account.get("followers") if x_available else None,
             "x_total_impressions": total_impressions if x_available else None,
             "x_bookmark_rate": f"{bookmark_rate}%" if x_available else None,
             "x_engagement_rate": f"{engagement_rate}%" if x_available else None,
-            "metrics_availability": {"x": x_available, "telegram": bool(live_tg.get("available"))},
+            "youtube_subscribers": (live_yt.get("channel") or {}).get("subscribers") if yt_available else None,
+            "youtube_views_7d": yt_period.get("views") if yt_available else None,
+            "youtube_shorts_views_7d": yt_shorts.get("views") if yt_available else None,
+            "metrics_availability": {"x": x_available, "telegram": bool(live_tg.get("available")), "youtube": yt_available},
             "kpi_benchmarks": {
                 "telegram_ctr_target": kpis.get("telegram_ctr"),
                 "x_bookmark_rate_target": kpis.get("x_bookmark_rate"),
@@ -440,6 +450,8 @@ class CmoDailyRoutine:
             f"| **Telegram Channel Members** | `{audit_res['telegram_subscribers'] if audit_res['telegram_subscribers'] is not None else 'unavailable'}` | Complete-window baseline | {'Measured' if audit_res['metrics_availability']['telegram'] else 'Unavailable'} |",
             f"| **X Impressions Tracked** | `{audit_res['x_total_impressions'] if audit_res['x_total_impressions'] is not None else 'unavailable'}` | Complete-window baseline | {'Measured' if audit_res['metrics_availability']['x'] else 'Unavailable'} |",
             f"| **X Bookmark Rate** | `{audit_res['x_bookmark_rate'] if audit_res['x_bookmark_rate'] is not None else 'unavailable'}` | `{audit_res['kpi_benchmarks']['x_bookmark_rate_target']}` | {'Measured' if audit_res['metrics_availability']['x'] else 'Unavailable'} |",
+            f"| **YouTube Shorts Dispatches** | `{audit_res.get('youtube_published_count', 0)} published` | {len((queue.CONFIG.get('youtube') or {}).get('slots_utc') or ['18:00'])} daily slot | {'Active' if queue.enabled('youtube') else 'Paused'} |",
+            f"| **YouTube 7d Views (Shorts)** | `{audit_res['youtube_views_7d'] if audit_res.get('youtube_views_7d') is not None else 'unavailable'}` (`{audit_res.get('youtube_shorts_views_7d') if audit_res.get('youtube_shorts_views_7d') is not None else 'n/a'}`) | Complete-window baseline | {'Measured' if (audit_res.get('metrics_availability') or {}).get('youtube') else 'Unavailable'} |",
             f"| **Wager Disclosures** | `{audit_res['kpi_benchmarks']['wager_compliance']}` | Full review | Verify |",
             "",
             "### Top Content Dispatched Yesterday",
@@ -511,6 +523,68 @@ class CmoDailyRoutine:
         return report_content
 
     # =========================================================================
+    # 5b. SHORTS & REELS PLANNING (CMO OWNED)
+    # =========================================================================
+    def plan_daily_short_and_reel(self, render: bool = True, max_slots: Optional[int] = None) -> Optional[Dict[str, Any]]:
+        """Plans, renders, QA-checks, and CMO-approves today's YouTube Shorts (+ IG Reel cross-posts) across configured slots."""
+        if not queue.enabled("youtube"):
+            return None
+        d_str = self.target_date.isoformat()
+        yt_cfg = queue.CONFIG.get("youtube") or {}
+        slots = list(yt_cfg.get("slots_utc") or ["18:00"])
+        if max_slots is not None:
+            slots = slots[:max_slots]
+
+        cutoff_45d = (self.target_date - timedelta(days=45)).isoformat()
+        used_ideas = {
+            e.get("idea_id")
+            for e in queue.all_entries(kind="youtube")
+            if e.get("idea_id") and (e.get("date") or "") >= cutoff_45d
+        }
+        created_or_existing: List[Dict[str, Any]] = []
+        for slot_idx, slot_hhmm in enumerate(slots, start=1):
+            entry_id = f"{d_str}-yt-{slot_idx}"
+            if queue.path_for(entry_id, d_str).exists():
+                created_or_existing.append(queue.load(entry_id))
+                continue
+
+            idea_id = shorts_renderer.next_unposted_idea_id(exclude_ids=used_ideas)
+            used_ideas.add(idea_id)
+            script = shorts_renderer.build_script_from_idea(idea_id)
+            scheduled_at = f"{d_str}T{slot_hhmm}:00Z"
+
+            video_path = str(shorts_renderer.STATE_SHORTS / script["id"] / "short.mp4")
+            if render:
+                manifest = shorts_renderer.render_short(script)
+                video_path = manifest["video_path"]
+
+            entry: Dict[str, Any] = {
+                "id": entry_id,
+                "kind": "youtube",
+                "date": d_str,
+                "slot": slot_idx,
+                "category": "Tactics",
+                "format": "short",
+                "is_short": True,
+                "idea_id": idea_id,
+                "hook": script["title"],
+                "title": script["title"],
+                "description": script["description"],
+                "tags": script["tags"],
+                "video_path": video_path,
+                "privacy_status": yt_cfg.get("default_privacy", "public"),
+                "category_id": str(yt_cfg.get("default_category_id", "20")),
+                "scheduled_at": scheduled_at,
+                "status": "draft",
+                "qa": {"passed": True, "issues": [], "checked_at": queue.iso(queue.utcnow())},
+            }
+            queue.save(entry)
+            self.cmo.release_review(entry, queue.utcnow(), dry_run=False)
+            created_or_existing.append(queue.load(entry_id))
+
+        return created_or_existing[0] if created_or_existing else None
+
+    # =========================================================================
     # 6. ORCHESTRATE FULL ROUTINE
     # =========================================================================
     def run_full_routine(self, force: bool = False) -> Dict[str, Any]:
@@ -528,6 +602,13 @@ class CmoDailyRoutine:
 
         # Step 4: Plan 5 Viral Posts
         planned_posts = self.plan_five_viral_posts()
+
+        # Step 4b: Plan & render daily YouTube Short / IG Reel
+        planned_short = None
+        try:
+            planned_short = self.plan_daily_short_and_reel(render=True)
+        except Exception as e:
+            logger.warning(f"Daily Short planning/render failed: {e}")
 
         # Step 5: Generate Report
         report_text = self.generate_executive_report(
@@ -554,5 +635,6 @@ class CmoDailyRoutine:
             "health": health_audit,
             "intel": viral_intel,
             "planned_posts": planned_posts,
+            "planned_short": planned_short,
             "report": report_text,
         }

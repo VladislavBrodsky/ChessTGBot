@@ -3,7 +3,8 @@
   "mode": {
     "telegram": "cmo",
     "site": "review",
-    "x": "cmo"
+    "x": "cmo",
+    "youtube": "cmo"
   },
   "note": "Telegram: two posts a day (an engine-checked puzzle, then an Academy lesson); `telegram.formats` names the post built for each slot in `slots_utc` and must have the same length. X is paused (`x.enabled: false`) while its API credits are depleted (402 since 2026-11-04); its six slots stay configured, set enabled to true to resume. In cmo mode the CMO agent approves each draft (agents/cmo.py release_review) and the dispatch gate re-checks it; articles stay in human review. Publication requires approved queue entries and a trusted runner.",
   "telegram": {
@@ -239,10 +240,33 @@
   },
   "youtube": {
     "enabled": true,
+    "slots_utc": [
+      "13:00",
+      "15:30",
+      "18:00",
+      "20:30",
+      "23:00"
+    ],
     "default_category_id": "20",
     "default_privacy": "public",
     "shorts_enabled": true,
     "long_videos_enabled": true,
-    "note": "Autoposting for Shorts and long videos via pipeline/youtube_publisher.py with YouTube Analytics integration via pipeline/youtube_analytics.py."
+    "crosspost_reels": true,
+    "note": "Autoposting for Shorts and long videos via pipeline/youtube_publisher.py, rendered by pipeline/shorts_renderer.py, owned by CmoAgent & CmoDailyRoutine, with optional IG Reels cross-post and YouTube Analytics integration."
+  },
+  "meta": {
+    "enabled": true,
+    "graph_version": "v25.0",
+    "facebook": {
+      "enabled": true
+    },
+    "instagram": {
+      "enabled": true
+    },
+    "community": {
+      "auto_hide_spam": false,
+      "poll_interval_minutes": 30
+    },
+    "note": "Meta Graph API v25.0 autoposting, analytics, and community handling for Facebook Page and Instagram via pipeline/meta_*.py."
   }
 }

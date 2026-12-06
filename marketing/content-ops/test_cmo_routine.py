@@ -56,12 +56,15 @@ class TestCmoRoutine(unittest.TestCase):
         self.assertIn("telegram_subscribers", perf)
 
     def test_unavailable_metrics_are_not_reported_as_zero_or_healthy(self):
-        with patch("agents.cmo_routine.analytics.fetch_x_metrics", return_value={"account": {}, "recent_tweets": [], "error": "account_http_403"}), patch("agents.cmo_routine.analytics.fetch_telegram_metrics", return_value={"members": None, "available": False}):
+        with patch("agents.cmo_routine.analytics.fetch_x_metrics", return_value={"account": {}, "recent_tweets": [], "error": "account_http_403"}), \
+             patch("agents.cmo_routine.analytics.fetch_telegram_metrics", return_value={"members": None, "available": False}), \
+             patch("agents.cmo_routine.analytics.fetch_youtube_metrics", return_value={"available": False, "error": "not_configured"}):
             perf = self.routine.audit_previous_day_performance()
         self.assertIsNone(perf["x_total_impressions"])
         self.assertIsNone(perf["x_bookmark_rate"])
         self.assertIsNone(perf["telegram_subscribers"])
-        self.assertEqual(perf["metrics_availability"], {"x": False, "telegram": False})
+        self.assertIsNone(perf["youtube_views_7d"])
+        self.assertEqual(perf["metrics_availability"], {"x": False, "telegram": False, "youtube": False})
         report = self.routine.generate_executive_report(perf, {"health_status": "healthy", "launchd_service_active": False, "issues_detected": [], "fixes_applied": []}, {"competitor_insights": [], "top_trending_topics": [], "curated_signals_count": 0}, [])
         self.assertIn("`unavailable`", report)
         self.assertNotIn("High reach | OK", report)
@@ -168,10 +171,12 @@ class TestCmoRoutine(unittest.TestCase):
             report_path.unlink()
 
     def test_run_full_routine(self):
-        res = self.routine.run_full_routine()
+        with patch.object(self.routine, "plan_daily_short_and_reel", return_value={"id": "2099-01-02-yt-1", "kind": "youtube", "status": "approved"}):
+            res = self.routine.run_full_routine()
         self.assertEqual(res["status"], "success")
         self.assertEqual(res["date"], "2099-01-02")
         self.assertEqual(len(res["planned_posts"]), 5)
+        self.assertEqual(res["planned_short"]["kind"], "youtube")
         self.assertIn("report", res)
 
         # Cleanup test report

@@ -166,6 +166,63 @@ def refresh_access_token(refresh_token: Optional[str] = None) -> Dict[str, Any]:
     return data
 
 
+def run_local_server_auth(port: int = 8080) -> Dict[str, Any]:
+    """Runs a local temporary HTTP server on localhost:<port> to capture the OAuth redirect code automatically."""
+    from http.server import HTTPServer, BaseHTTPRequestHandler
+    from urllib.parse import urlparse, parse_qs
+    import webbrowser
+
+    redirect_uri = f"http://localhost:{port}/callback"
+    auth_url = get_authorization_url(redirect_uri=redirect_uri)
+
+    captured_code = {}
+
+    class OAuthCallbackHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            parsed = urlparse(self.path)
+            if parsed.path == "/callback":
+                params = parse_qs(parsed.query)
+                code = params.get("code", [None])[0]
+                if code:
+                    captured_code["code"] = code
+                    self.send_response(200)
+                    self.send_header("Content-type", "text/html; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(b"<html><body style='font-family:sans-serif;text-align:center;padding:50px;background:#0a0a0a;color:#fff;'><h2>YouTube Authorization Successful!</h2><p>You can close this tab and return to the terminal.</p></body></html>")
+                else:
+                    self.send_response(400)
+                    self.end_headers()
+                    self.wfile.write(b"Missing authorization code in redirect.")
+            else:
+                self.send_response(404)
+                self.end_headers()
+
+        def log_message(self, format, *args):
+            pass
+
+    server = HTTPServer(("localhost", port), OAuthCallbackHandler)
+    server.timeout = 120
+
+    print(f"\n1. Open this URL in Brave to authorize:\n\n   {auth_url}\n")
+    print(f"Waiting for authorization callback on {redirect_uri}...")
+
+    try:
+        webbrowser.open(auth_url)
+    except Exception:
+        pass
+
+    while "code" not in captured_code:
+        server.handle_request()
+
+    server.server_close()
+
+    code = captured_code.get("code")
+    if not code:
+        raise RuntimeError("Failed to capture authorization code from browser redirect.")
+
+    return exchange_code_for_tokens(code, redirect_uri=redirect_uri)
+
+
 def save_tokens(tokens: Dict[str, Any]) -> None:
     """Persists token state to marketing/content-ops/state/youtube_tokens.json."""
     STATE_DIR.mkdir(parents=True, exist_ok=True)

@@ -13,14 +13,19 @@ from pathlib import Path
 from . import qa, queue, renderer
 
 WINDOW = timedelta(hours=3)  # a missed slot is rescheduled on purpose, never sent late as catch-up
-CONTENT_FIELDS = ("hook", "text", "cta", "extra_buttons", "creative", "chess", "reveal", "docked_reply", "hashtags", "topic", "tweets")
+CONTENT_FIELDS = ("hook", "text", "cta", "extra_buttons", "creative", "chess", "reveal", "docked_reply", "hashtags", "topic", "tweets", "title", "description", "tags", "video_path", "thumbnail_path", "is_short", "privacy_status", "category_id")
 VOLATILE_REVEAL = ("image", "sent")  # filled in by the renderer and the reveal sender, not by the reviewer
 CHECKS = {"telegram": qa.check_telegram, "x_post": qa.check_x_post, "x_thread": qa.check_x_thread}
 APPROVERS = {"review": ("human",), "cmo": ("human", "agent:cmo")}  # who may approve, by config mode; "auto" needs no record
 
 
 def channel(entry: dict) -> str:
-    return "telegram" if entry.get("kind") == "telegram" else "x"
+    kind = entry.get("kind")
+    if kind == "telegram":
+        return "telegram"
+    if kind == "youtube":
+        return "youtube"
+    return "x"
 
 
 def content_hash(entry: dict) -> str:

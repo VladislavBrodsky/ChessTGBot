@@ -10,8 +10,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from . import gate, queue, renderer
 
-SLOT_ID = re.compile(r"^\d{4}-\d{2}-\d{2}-(tg|x)-([1-6])$")
-KINDS = ("telegram", "x_post", "x_thread")
+SLOT_ID = re.compile(r"^\d{4}-\d{2}-\d{2}-(tg|x|yt)-([1-6])$")
+KINDS = ("telegram", "x_post", "x_thread", "youtube")
 LOOKAHEAD_DAYS = 7
 LAUNCHD_LABEL = "com.web3chess.autopilot"
 STATE_FILE = queue.HERE / "state" / "autopilot_state.json"
@@ -33,7 +33,8 @@ def in_current_plan(entry: dict) -> bool:
     match = SLOT_ID.match(entry["id"])
     if not match:
         return False
-    slots = queue.CONFIG["telegram" if match.group(1) == "tg" else "x"]["slots_utc"]
+    channel_key = "telegram" if match.group(1) == "tg" else "youtube" if match.group(1) == "yt" else "x"
+    slots = (queue.CONFIG.get(channel_key) or {}).get("slots_utc") or []
     n = int(match.group(2))
     if n > len(slots):  # the plan shrank (2026-11-12: Telegram 6 -> 2); higher slots are no longer part of it
         return False

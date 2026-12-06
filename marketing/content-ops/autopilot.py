@@ -31,7 +31,7 @@ sys.path.insert(0, str(HERE))
 from agents.cmo import CmoAgent
 from agents.orchestrator import ContentEngineOrchestrator
 from agents.publisher import PublisherAgent
-from pipeline import ai_refill, analytics, cleanup, gate, hygiene, queue, renderer, reply_sniper, site_publisher, telegram_publisher
+from pipeline import ai_refill, analytics, cleanup, gate, hygiene, meta_auth, meta_publisher, queue, renderer, reply_sniper, site_publisher, telegram_publisher, youtube_auth, youtube_publisher
 
 LOG_DIR = HERE / "state"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
@@ -98,6 +98,27 @@ def get_last_published_tg_time() -> Optional[datetime]:
                 except Exception:
                     pass
     return latest
+
+
+def _get_last_published_time(kinds: set) -> Optional[datetime]:
+    """Finds the most recent publication timestamp across queue entries of the given kinds."""
+    latest = None
+    for entry in queue.all_entries():
+        if entry.get("kind") in kinds and entry.get("status") == "published":
+            ts_str = (entry.get("published") or {}).get("at") or entry.get("updated_at")
+            if ts_str:
+                try:
+                    dt = datetime.strptime(ts_str[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+                    if latest is None or dt > latest:
+                        latest = dt
+                except Exception:
+                    pass
+    return latest
+
+
+def get_last_published_yt_time() -> Optional[datetime]:
+    """Finds the most recent publication timestamp across all YouTube uploads in the queue."""
+    return _get_last_published_time({"youtube"})
 
 
 def _has_valid_image(entry: Dict[str, Any]) -> bool:
@@ -256,6 +277,7 @@ def run_tick(
         "tg_replenished": 0,
         "x_dispatched": [],
         "tg_dispatched": [],
+        "yt_dispatched": [],
         "reveals_dispatched": [],
         "articles_staged": 0,
         "next_up_x": None,
@@ -397,6 +419,39 @@ def run_tick(
         except Exception as e:
             logger.warning(f"Telegram reveals error: {e}")
 
+    # 3b. Check YouTube publication queue (Shorts and Long videos)
+    if queue.enabled("youtube") and youtube_auth.is_configured():
+        due_yt_entries = _cleared_today({"youtube"}, today_utc, now, False, blocked)
+        if due_yt_entries:
+            next_yt = due_yt_entries[0]
+            results["next_up_yt"] = {
+                "id": next_yt["id"],
+                "title": next_yt.get("title") or next_yt.get("hook"),
+                "is_short": next_yt.get("format") == "short" or bool(next_yt.get("is_short")),
+                "scheduled_at": next_yt.get("scheduled_at"),
+            }
+            logger.info(f"Dispatching due YouTube upload: {next_yt['id']} (dry_run={dry_run})")
+            try:
+                yt_outcome = youtube_publisher.publish_entry_by_id(next_yt["id"], dry_run=dry_run)
+                results["yt_dispatched"] = [yt_outcome]
+                if not dry_run and yt_outcome.get("ok"):
+                    state["last_yt_post_at"] = queue.iso(now)
+                    yt_cfg = queue.CONFIG.get("youtube") or {}
+                    if yt_cfg.get("crosspost_reels", True) and results["next_up_yt"]["is_short"] and meta_auth.is_configured():
+                        try:
+                            ig_res = meta_publisher.publish_instagram_reel(
+                                video_path=next_yt["video_path"],
+                                caption=next_yt.get("description") or next_yt.get("title") or "",
+                                share_to_feed=True,
+                            )
+                            yt_outcome["instagram_reel"] = ig_res
+                        except Exception as ig_err:
+                            logger.warning(f"IG Reel cross-post failed for {next_yt['id']}: {ig_err}")
+            except Exception as e:
+                logger.error(f"YouTube dispatch error for {next_yt['id']}: {e}")
+        else:
+            logger.info("No due approved YouTube uploads waiting in queue.")
+
     # 4. Reply Sniper: comment on viral high-reach target tweets to siphon audience reach
     if enable_sniper:
         try:
@@ -435,6 +490,7 @@ def run_tick(
                 "timestamp": audit_report.get("timestamp"),
                 "x_impressions": audit_report.get("x_reach", {}).get("total_impressions"),
                 "tg_members": audit_report.get("telegram_reach", {}).get("members"),
+                "yt_views": (audit_report.get("youtube_reach") or {}).get("period", {}).get("views"),
             }
             state["last_audit_at"] = now_iso
         except Exception as e:

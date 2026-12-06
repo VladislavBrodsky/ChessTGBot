@@ -133,14 +133,64 @@ def fetch_top_videos(limit: int = 10, days: int = 28) -> List[Dict[str, Any]]:
         return []
 
 
+def fetch_content_type_breakdown(days: int = 28) -> Dict[str, Dict[str, Any]]:
+    """Splits YouTube Analytics performance by creatorContentType (Shorts vs Long-form VOD vs Live)."""
+    if not youtube_auth.is_configured():
+        return {}
+
+    end_d = (datetime.now(timezone.utc) - timedelta(days=1)).date()
+    start_d = end_d - timedelta(days=days)
+
+    params = {
+        "ids": "channel==MINE",
+        "startDate": start_d.isoformat(),
+        "endDate": end_d.isoformat(),
+        "metrics": "views,estimatedMinutesWatched,averageViewDuration,likes,comments,shares",
+        "dimensions": "creatorContentType",
+    }
+
+    label_map = {
+        "SHORTS": "shorts",
+        "VIDEO_ON_DEMAND": "long_videos",
+        "LIVE_STREAM": "live",
+    }
+
+    try:
+        headers = youtube_auth.get_auth_headers()
+        resp = requests.get(ANALYTICS_REPORTS_ENDPOINT, headers=headers, params=params, timeout=15)
+        if not resp.ok:
+            return {}
+
+        data = resp.json()
+        headers_info = [col["name"] for col in data.get("columnHeaders", [])]
+        breakdown: Dict[str, Dict[str, Any]] = {}
+        for r in data.get("rows", []):
+            row_dict = dict(zip(headers_info, r))
+            raw_type = str(row_dict.get("creatorContentType", "")).upper()
+            key = label_map.get(raw_type, raw_type.lower() or "other")
+            breakdown[key] = {
+                "views": int(row_dict.get("views", 0)),
+                "estimated_minutes_watched": round(float(row_dict.get("estimatedMinutesWatched", 0)), 1),
+                "avg_view_duration_seconds": round(float(row_dict.get("averageViewDuration", 0)), 1),
+                "likes": int(row_dict.get("likes", 0)),
+                "comments": int(row_dict.get("comments", 0)),
+                "shares": int(row_dict.get("shares", 0)),
+            }
+        return breakdown
+    except Exception as e:
+        logger.warning("Failed to fetch content type breakdown: %s", type(e).__name__)
+        return {}
+
+
 def get_full_youtube_analytics(days: int = 28) -> Dict[str, Any]:
-    """Combines channel profile data, time-window overview, and top video performance."""
+    """Combines channel profile data, time-window overview, Shorts vs Long breakdown, and top videos."""
     if not youtube_auth.is_configured():
         return {
             "available": False,
             "error": "not_configured",
             "channel": {},
             "period": {},
+            "by_content_type": {},
             "top_videos": [],
         }
 
@@ -151,6 +201,7 @@ def get_full_youtube_analytics(days: int = 28) -> Dict[str, Any]:
 
     overview = fetch_channel_overview(days=days)
     top_videos = fetch_top_videos(limit=10, days=days)
+    by_content_type = fetch_content_type_breakdown(days=days)
 
     available = overview.get("available", False) and channel_data.get("configured", False)
 
@@ -159,5 +210,6 @@ def get_full_youtube_analytics(days: int = 28) -> Dict[str, Any]:
         "error": overview.get("error") or channel_data.get("error"),
         "channel": channel_data,
         "period": overview if overview.get("available") else {},
+        "by_content_type": by_content_type,
         "top_videos": top_videos,
     }

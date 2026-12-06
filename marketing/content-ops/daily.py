@@ -16,6 +16,11 @@
   youtube-auth [--code ...] [--status]  authenticate with YouTube OAuth 2.0
   youtube-upload -f FILE -t TITLE [...] upload YouTube Short or Long video
   youtube-analytics [--days N]          fetch YouTube audience and video analytics
+  meta-auth [--local | --code ... | --exchange-token ... | --status]
+                                        authenticate with Meta Graph (Facebook Page + Instagram)
+  meta-post [--platform ...] [...]      autopost to Facebook Page, Instagram, or both
+  meta-analytics [--days N]             fetch Facebook Page and Instagram analytics
+  meta-community --action ...           handle FB/IG comments, spam moderation, and DMs
   status [--date ...]                   table of the day
 """
 from __future__ import annotations
@@ -23,7 +28,25 @@ import argparse, json, os, sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pipeline import gate, hygiene, qa, queue, renderer, review, site_publisher, telegram_publisher, writer, youtube_auth, youtube_publisher, youtube_analytics
+from pipeline import (
+    gate,
+    hygiene,
+    meta_analytics,
+    meta_auth,
+    meta_community,
+    meta_publisher,
+    qa,
+    queue,
+    renderer,
+    review,
+    shorts_renderer,
+    site_publisher,
+    telegram_publisher,
+    writer,
+    youtube_analytics,
+    youtube_auth,
+    youtube_publisher,
+)
 
 def _day(args) -> date:
     return date.fromisoformat(args.date) if getattr(args, "date", None) else queue.utcnow().date()
@@ -210,6 +233,13 @@ def cmd_youtube_auth(args):
         tokens = youtube_auth.exchange_code_for_tokens(args.code)
         print("YouTube tokens exchanged and saved successfully.")
         print(f"Obtained refresh token: {tokens.get('refresh_token', '')[:8]}...")
+    elif getattr(args, "local", False):
+        try:
+            tokens = youtube_auth.run_local_server_auth(port=getattr(args, "port", 8080) or 8080)
+            print("\nYouTube tokens exchanged and saved successfully.")
+            print(f"Obtained refresh token: {tokens.get('refresh_token', '')[:8]}...")
+        except Exception as e:
+            print(f"Authorization error: {e}")
     elif args.status:
         configured = youtube_auth.is_configured()
         client_id, _ = youtube_auth.get_client_credentials()
@@ -223,10 +253,12 @@ def cmd_youtube_auth(args):
     else:
         try:
             url = youtube_auth.get_authorization_url()
-            print("1. Open the following URL in your browser to authorize Web3Chess YouTube publishing & analytics:")
+            print("1. Open the following URL in Brave to authorize Web3Chess YouTube publishing & analytics:")
             print(f"\n   {url}\n")
             print("2. Once authorized, copy the code provided and run:")
             print("   python3 marketing/content-ops/daily.py youtube-auth --code YOUR_CODE_HERE")
+            print("\nOr run automatic browser authorization with:")
+            print("   python3 marketing/content-ops/daily.py youtube-auth --local")
         except ValueError as e:
             print(f"Configuration error: {e}")
             print("Please ensure YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET are set in marketing/.env")
@@ -251,6 +283,196 @@ def cmd_youtube_upload(args):
 
 def cmd_youtube_analytics(args):
     res = youtube_analytics.get_full_youtube_analytics(days=args.days)
+    print(json.dumps(res, indent=2))
+
+
+def cmd_publish_youtube(args):
+    if args.id:
+        res = [youtube_publisher.publish_entry_by_id(args.id, dry_run=args.dry_run, due=not args.force)]
+    else:
+        day = _day(args).isoformat()
+        entries = queue.all_entries(kind="youtube", status="approved", day=day)
+        res = [
+            youtube_publisher.publish_entry_by_id(e["id"], dry_run=args.dry_run, due=not args.force)
+            for e in entries[: (args.limit or 1)]
+        ]
+    print(json.dumps(res, indent=2))
+
+
+def cmd_youtube_render(args):
+    script = shorts_renderer.build_script_from_idea(getattr(args, "idea", None))
+    manifest = shorts_renderer.render_short(script)
+    if args.upload:
+        upload_res = youtube_publisher.publish_video(
+            video_path=manifest["video_path"],
+            title=manifest["title"],
+            description=manifest["description"],
+            tags=manifest["tags"],
+            privacy_status=args.privacy,
+            is_short=True,
+            dry_run=args.dry_run,
+        )
+        manifest["upload"] = upload_res
+    print(json.dumps(manifest, indent=2))
+
+
+def cmd_meta_auth(args):
+    if args.exchange_token:
+        bundle = meta_auth.bootstrap_from_user_token(
+            token=args.exchange_token,
+            target_page_id=args.page_id,
+        )
+        print(json.dumps({
+            "status": "authenticated",
+            "page_id": bundle.get("page_id"),
+            "page_name": bundle.get("page_name"),
+            "ig_user_id": bundle.get("ig_user_id"),
+            "ig_username": bundle.get("ig_username"),
+            "token_file": str(meta_auth.TOKEN_CACHE_FILE),
+        }, indent=2))
+    elif args.code:
+        redirect_uri = f"http://localhost:{args.port or 8080}/callback"
+        bundle = meta_auth.complete_oauth_flow(
+            code=args.code,
+            redirect_uri=redirect_uri,
+            target_page_id=args.page_id,
+        )
+        print(json.dumps({
+            "status": "authenticated",
+            "page_id": bundle.get("page_id"),
+            "page_name": bundle.get("page_name"),
+            "ig_user_id": bundle.get("ig_user_id"),
+            "ig_username": bundle.get("ig_username"),
+            "token_file": str(meta_auth.TOKEN_CACHE_FILE),
+        }, indent=2))
+    elif args.local:
+        bundle = meta_auth.run_local_server_auth(
+            port=args.port or 8080,
+            target_page_id=args.page_id,
+            include_messaging=args.include_messaging,
+        )
+        print(json.dumps({
+            "status": "authenticated",
+            "page_id": bundle.get("page_id"),
+            "page_name": bundle.get("page_name"),
+            "ig_user_id": bundle.get("ig_user_id"),
+            "ig_username": bundle.get("ig_username"),
+            "token_file": str(meta_auth.TOKEN_CACHE_FILE),
+        }, indent=2))
+    elif args.status:
+        app_id, app_secret = meta_auth.get_app_credentials()
+        creds = meta_auth.get_page_credentials()
+        print(json.dumps({
+            "configured": meta_auth.is_configured(),
+            "ig_configured": meta_auth.is_configured(require_ig=True),
+            "graph_version": meta_auth.get_graph_version(),
+            "has_app_id": bool(app_id),
+            "has_app_secret": bool(app_secret),
+            "page_id": creds.get("page_id"),
+            "page_name": creds.get("page_name"),
+            "ig_user_id": creds.get("ig_user_id"),
+            "ig_username": creds.get("ig_username"),
+            "has_page_token": bool(creds.get("page_access_token")),
+            "token_file": str(meta_auth.TOKEN_CACHE_FILE),
+        }, indent=2))
+    else:
+        try:
+            redirect_uri = f"http://localhost:{args.port or 8080}/callback"
+            url = meta_auth.get_authorization_url(
+                redirect_uri=redirect_uri,
+                include_messaging=args.include_messaging,
+            )
+            print("1. Open the following URL in your browser to authorize Meta Graph (Facebook Page + Instagram):")
+            print(f"\n   {url}\n")
+            print("2. Copy the `code` query param from the redirect URL and run:")
+            print("   python3 marketing/content-ops/daily.py meta-auth --code YOUR_CODE_HERE")
+            print("\nOr run automatic local callback capture:")
+            print("   python3 marketing/content-ops/daily.py meta-auth --local")
+            print("\nOr bootstrap directly from a Graph API Explorer User Token:")
+            print("   python3 marketing/content-ops/daily.py meta-auth --exchange-token YOUR_USER_TOKEN")
+        except ValueError as e:
+            print(f"Configuration error: {e}")
+            print("Please ensure META_APP_ID and META_APP_SECRET are set in marketing/.env (or use --exchange-token).")
+
+
+def cmd_meta_post(args):
+    carousel_items = [c.strip() for c in args.carousel.split(",") if c.strip()] if args.carousel else None
+    res = meta_publisher.publish_crosspost(
+        platform=args.platform,
+        text=args.text or "",
+        image=args.image,
+        video=args.video,
+        carousel=carousel_items,
+        is_reel=args.reel,
+        is_story=args.story,
+        link=args.link,
+        publish_at=args.publish_at,
+        dry_run=args.dry_run,
+    )
+    print(json.dumps(res, indent=2))
+
+
+def cmd_meta_analytics(args):
+    res = meta_analytics.get_full_meta_analytics(days=args.days)
+    print(json.dumps(res, indent=2))
+
+
+def cmd_meta_community(args):
+    action = args.action
+    if action == "inbox":
+        res = meta_community.fetch_unanswered_inbox(
+            platform=args.platform,
+            limit=args.limit,
+            include_replied=args.include_replied,
+        )
+    elif action == "moderate-spam":
+        res = meta_community.auto_moderate_spam(
+            platform=args.platform,
+            dry_run=args.dry_run,
+        )
+    elif action == "reply":
+        if not args.comment_id or not args.message:
+            raise SystemExit("--comment-id and --message are required for --action reply")
+        if args.platform == "instagram":
+            res = meta_community.reply_instagram_comment(args.comment_id, args.message, dry_run=args.dry_run)
+        elif args.platform == "facebook":
+            res = meta_community.reply_facebook_comment(args.comment_id, args.message, dry_run=args.dry_run)
+        else:
+            raise SystemExit("--platform must be 'facebook' or 'instagram' for --action reply")
+    elif action in {"hide", "unhide"}:
+        if not args.comment_id:
+            raise SystemExit("--comment-id is required for hide/unhide")
+        hidden = action == "hide"
+        if args.platform == "instagram":
+            res = meta_community.hide_instagram_comment(args.comment_id, hidden=hidden, dry_run=args.dry_run)
+        elif args.platform == "facebook":
+            res = meta_community.hide_facebook_comment(args.comment_id, hidden=hidden, dry_run=args.dry_run)
+        else:
+            raise SystemExit("--platform must be 'facebook' or 'instagram' for hide/unhide")
+    elif action == "delete":
+        if not args.comment_id:
+            raise SystemExit("--comment-id is required for delete")
+        if args.platform == "instagram":
+            res = meta_community.delete_instagram_comment(args.comment_id, dry_run=args.dry_run)
+        elif args.platform == "facebook":
+            res = meta_community.delete_facebook_comment(args.comment_id, dry_run=args.dry_run)
+        else:
+            raise SystemExit("--platform must be 'facebook' or 'instagram' for delete")
+    elif action == "messages":
+        dm_plat = "instagram" if args.platform == "instagram" else "messenger"
+        res = meta_community.fetch_conversations(platform=dm_plat, limit=args.limit)
+    elif action == "send-dm":
+        if not args.recipient_id or not args.message:
+            raise SystemExit("--recipient-id and --message are required for send-dm")
+        dm_plat = "instagram" if args.platform == "instagram" else "messenger"
+        res = meta_community.send_direct_message(
+            recipient_id=args.recipient_id,
+            message=args.message,
+            platform=dm_plat,
+            dry_run=args.dry_run,
+        )
+    else:
+        raise SystemExit(f"Unsupported community action: {action}")
     print(json.dumps(res, indent=2))
 
 
@@ -332,6 +554,8 @@ def main():
 
     p_yt_auth = sub.add_parser("youtube-auth", help="Authenticate with YouTube Data & Analytics API via OAuth 2.0")
     p_yt_auth.add_argument("--code", help="Authorization code received from Google consent screen")
+    p_yt_auth.add_argument("--local", action="store_true", help="Launch local temporary webserver on localhost:8080 to auto-capture redirect")
+    p_yt_auth.add_argument("--port", type=int, default=8080, help="Local redirect port (default: 8080)")
     p_yt_auth.add_argument("--status", action="store_true", help="Display current YouTube authentication status")
     p_yt_auth.set_defaults(run=cmd_youtube_auth)
 
@@ -351,6 +575,64 @@ def main():
     p_yt_analytics = sub.add_parser("youtube-analytics", help="Fetch YouTube channel performance and top video analytics")
     p_yt_analytics.add_argument("--days", type=int, default=28, help="Period in days (default: 28)")
     p_yt_analytics.set_defaults(run=cmd_youtube_analytics)
+
+    p_pub_yt = sub.add_parser("publish-youtube", help="Dispatch due approved YouTube queue entries")
+    p_pub_yt.add_argument("--date")
+    p_pub_yt.add_argument("--id", help="Specific queue entry ID to publish")
+    p_pub_yt.add_argument("--dry-run", action="store_true")
+    p_pub_yt.add_argument("--force", action="store_true", help="Ignore scheduled_at window check")
+    p_pub_yt.add_argument("--limit", type=int, default=1)
+    p_pub_yt.set_defaults(run=cmd_publish_youtube)
+
+    p_yt_render = sub.add_parser("youtube-render", help="Render an Obsidian Chess YouTube Short with voiceover, subtitles, and beat")
+    p_yt_render.add_argument("--idea", help="Specific idea_bank ID (e.g. legals-mate, anastasia-mate, kramnik-blunder-mate)")
+    p_yt_render.add_argument("--upload", action="store_true", help="Upload rendered Short immediately to YouTube")
+    p_yt_render.add_argument("--privacy", default="public", choices=["public", "unlisted", "private"])
+    p_yt_render.add_argument("--dry-run", action="store_true")
+    p_yt_render.set_defaults(run=cmd_youtube_render)
+
+    p_meta_auth = sub.add_parser("meta-auth", help="Authenticate Meta Graph API for Facebook Page & Instagram")
+    p_meta_auth.add_argument("--local", action="store_true", help="Launch local HTTP server on localhost:<port>/callback")
+    p_meta_auth.add_argument("--port", type=int, default=8080, help="Local redirect port (default: 8080)")
+    p_meta_auth.add_argument("--code", help="OAuth authorization code from Facebook Login redirect")
+    p_meta_auth.add_argument("--exchange-token", help="Bootstrap Page + IG tokens from a User Access Token")
+    p_meta_auth.add_argument("--page-id", help="Specific Facebook Page ID to select (overrides auto-selection)")
+    p_meta_auth.add_argument("--include-messaging", action="store_true", help="Include Messenger & Instagram DM scopes")
+    p_meta_auth.add_argument("--status", action="store_true", help="Display current Meta Graph authentication status")
+    p_meta_auth.set_defaults(run=cmd_meta_auth)
+
+    p_meta_post = sub.add_parser("meta-post", help="Autopost to Facebook Page, Instagram, or both")
+    p_meta_post.add_argument("--platform", default="both", choices=["facebook", "instagram", "both"], help="Target platform")
+    p_meta_post.add_argument("--text", default="", help="Post message / caption")
+    p_meta_post.add_argument("--image", help="Public HTTPS image URL or local path (FB supports local; IG requires HTTPS URL)")
+    p_meta_post.add_argument("--video", help="Video URL or local path (.mp4/.mov)")
+    p_meta_post.add_argument("--carousel", help="Comma-separated image/video URLs (2-10 items)")
+    p_meta_post.add_argument("--reel", action="store_true", help="Publish video as an Instagram Reel")
+    p_meta_post.add_argument("--story", action="store_true", help="Publish media as an Instagram Story")
+    p_meta_post.add_argument("--link", help="Optional link URL for Facebook text posts")
+    p_meta_post.add_argument("--publish-at", help="Facebook scheduled publish time (ISO 8601 UTC or Unix timestamp)")
+    p_meta_post.add_argument("--dry-run", action="store_true", help="Validate payload and media without publishing")
+    p_meta_post.set_defaults(run=cmd_meta_post)
+
+    p_meta_analytics = sub.add_parser("meta-analytics", help="Fetch Facebook Page and Instagram Business analytics")
+    p_meta_analytics.add_argument("--days", type=int, default=28, help="Period in days (default: 28)")
+    p_meta_analytics.set_defaults(run=cmd_meta_analytics)
+
+    p_meta_comm = sub.add_parser("meta-community", help="Manage Facebook Page & Instagram comments, spam, and DMs")
+    p_meta_comm.add_argument(
+        "--action",
+        required=True,
+        choices=["inbox", "reply", "hide", "unhide", "delete", "messages", "send-dm", "moderate-spam"],
+        help="Community action to run",
+    )
+    p_meta_comm.add_argument("--platform", default="both", choices=["facebook", "instagram", "both"], help="Target platform")
+    p_meta_comm.add_argument("--comment-id", help="Comment ID for reply/hide/unhide/delete")
+    p_meta_comm.add_argument("--recipient-id", help="Recipient PSID/IGSID for send-dm")
+    p_meta_comm.add_argument("--message", help="Reply or DM message text")
+    p_meta_comm.add_argument("--limit", type=int, default=10, help="Number of recent posts/media/threads to inspect")
+    p_meta_comm.add_argument("--include-replied", action="store_true", help="Include comments already replied to")
+    p_meta_comm.add_argument("--dry-run", action="store_true", help="Preview action without mutating Meta state")
+    p_meta_comm.set_defaults(run=cmd_meta_community)
     args = parser.parse_args(); args.run(args)
 
 if __name__ == "__main__":

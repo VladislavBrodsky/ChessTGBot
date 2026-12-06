@@ -1,0 +1,1409 @@
+"""Web3Chess YouTube Shorts & Reels Generator (1080x1920, 30 fps, neural voice-over, synced subtitles, beat).
+
+Follows Web3Chess Obsidian / Ink Brand System (`BRAND_DESIGN_SYSTEM.md`, `CANVAS_STYLE_GUIDE.md`):
+- Pure #000000 void canvas with subtle tactile grain and restrained #D1FFCA mint accent
+- Official CHESS — Play-to-Earn inverse vector wordmark (`website/public/brand/w3chess-logo-inverse.svg`)
+- Barlow Condensed Bold 700 display headlines + Onest variable body typography
+- Cburnett Staunton vector pieces (`marketing/templates/tg/pieces.json`) with smooth piece-slide animations
+- Dual-Action CTA bar (`#121212` container + `#D1FFCA` URL pill) + single-line compliance note
+- Edge Neural TTS (`en-US-AndrewMultilingualNeural`) with millisecond WordBoundary subtitles & -14 LUFS mastering
+"""
+from __future__ import annotations
+
+import base64
+import json
+import logging
+import math
+import subprocess
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import quote
+
+import chess
+from playwright.sync_api import sync_playwright
+
+from . import audio_studio, chesscheck, idea_bank
+
+logger = logging.getLogger("shorts_renderer")
+
+WIDTH = 1080
+HEIGHT = 1920
+FPS = 30
+CRF = 16
+JPEG_QUALITY = 92
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+PIECES_FILE = ROOT / "marketing" / "templates" / "tg" / "pieces.json"
+BRAND_DIR = ROOT / "website" / "public" / "brand"
+FONTS_DIR = ROOT / "website" / "public" / "fonts"
+STATE_SHORTS = HERE.parent / "state" / "shorts"
+AUDIO_CACHE = HERE.parent / "state" / "audio-cache"
+
+NOISE_SVG = quote(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240">'
+    '<filter id="n" x="0" y="0" width="100%" height="100%">'
+    '<feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch"/>'
+    '<feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0"/>'
+    '</filter><rect width="240" height="240" filter="url(#n)"/></svg>'
+)
+
+
+def build_seo_description_and_tags(
+    hook_summary: str,
+    move_line: str,
+    theme: str,
+    extra_tags: Optional[List[str]] = None,
+) -> Tuple[str, List[str]]:
+    """Builds a link-free, VidIQ-aligned SEO viral YouTube Shorts description & tags using keywords-150.json."""
+    kw_file = HERE.parent / "keywords-150.json"
+    organic_terms: List[str] = []
+    if kw_file.exists():
+        try:
+            clusters = json.loads(kw_file.read_text(encoding="utf-8")).get("clusters", [])
+            for cl in clusters:
+                if cl.get("name") in ("Telegram chess", "Blitz improvement"):
+                    organic_terms.extend(cl.get("queries", [])[:4])
+        except Exception:
+            pass
+
+    if not organic_terms:
+        organic_terms = [
+            "play chess on Telegram",
+            "Telegram chess game",
+            "how to get better at blitz chess",
+            "how to think faster in chess",
+        ]
+
+    description = (
+        f"{hook_summary}\n\n"
+        f"Winning line: {move_line}\n\n"
+        "Could you spot this under 3-minute blitz pressure? "
+        "Challenge real players in fast 60s bullet & 3+2 blitz inside our Web3Chess Telegram bot — link in the channel bio\n\n"
+        f"Pattern: {theme} · Practice calculation, avoid blunders in blitz chess, and learn how to think faster in chess.\n\n"
+        "#Shorts #Chess #ChessTactics #BlitzChess #Checkmate #Web3Chess #TelegramChess"
+    )
+
+    base_tags = [
+        "chess",
+        "shorts",
+        "chess tactics",
+        "chess puzzle",
+        "blitz chess",
+        "checkmate",
+        theme.lower(),
+        "how to think faster in chess",
+        "avoid blunders in blitz chess",
+        "play chess on telegram",
+        "telegram chess game",
+        "web3chess",
+    ]
+    seen = set()
+    tags: List[str] = []
+    for t in [*(extra_tags or []), *base_tags, *organic_terms]:
+        clean = str(t).strip()
+        if clean and clean.lower() not in seen:
+            seen.add(clean.lower())
+            tags.append(clean)
+    return description, tags
+
+
+def _load_brand_assets() -> Dict[str, Any]:
+    """Loads official Web3Chess fonts, wordmark SVG, and Staunton piece SVGs."""
+    pieces: Dict[str, str] = {}
+    if PIECES_FILE.exists():
+        pieces = json.loads(PIECES_FILE.read_text(encoding="utf-8"))
+
+    logo_svg = ""
+    logo_file = BRAND_DIR / "w3chess-logo-inverse.svg"
+    if logo_file.exists():
+        logo_svg = logo_file.read_text(encoding="utf-8").replace(
+            "<svg ", '<svg class="brand-logo" role="img" aria-label="Web3Chess" '
+        )
+
+    font_css = ""
+    barlow = FONTS_DIR / "barlow-condensed-bold.woff2"
+    onest = FONTS_DIR / "onest-variable.woff2"
+    if barlow.exists():
+        b64_b = base64.b64encode(barlow.read_bytes()).decode("ascii")
+        font_css += f'@font-face{{font-family:"W3 Display";font-weight:700;font-style:normal;src:url(data:font/woff2;base64,{b64_b}) format("woff2");}}\n'
+    if onest.exists():
+        b64_o = base64.b64encode(onest.read_bytes()).decode("ascii")
+        font_css += f'@font-face{{font-family:"W3 Body";font-weight:400 700;font-style:normal;src:url(data:font/woff2;base64,{b64_o}) format("woff2");}}\n'
+
+    return {"pieces": pieces, "logo_svg": logo_svg, "font_css": font_css}
+
+
+def _board_pieces_payload(fen: str) -> List[Dict[str, Any]]:
+    """Extracts piece list [{key, sq, file, rank}] from a FEN string."""
+    board = chess.Board(fen)
+    out: List[Dict[str, Any]] = []
+    for sq in chess.SQUARES:
+        piece = board.piece_at(sq)
+        if not piece:
+            continue
+        color_prefix = "w" if piece.color == chess.WHITE else "b"
+        key = f"{color_prefix}{piece.symbol().upper()}"
+        file_idx = chess.square_file(sq)
+        rank_idx = 7 - chess.square_rank(sq)
+        out.append({
+            "key": key,
+            "sq": chess.square_name(sq),
+            "file": file_idx,
+            "rank": rank_idx,
+        })
+    return out
+
+
+def build_morphy_opera_script() -> Dict[str, Any]:
+    """Builds a verified, high-retention script for Morphy's 1858 Opera Game Queen Sacrifice."""
+    idea = next(i for i in idea_bank.IDEAS if i["id"] == "morphy-opera-finish")
+    fen0 = idea_bank.position(idea)
+    errs = chesscheck.verify_puzzle(fen0, idea["solution"], idea["claim"])
+    if errs:
+        raise ValueError(f"Chess verification failed: {errs}")
+
+    board = chess.Board(fen0)
+    steps = []
+    for san in idea["solution"]:
+        move = board.parse_san(san)
+        from_sq = chess.square_name(move.from_square)
+        to_sq = chess.square_name(move.to_square)
+        board.push(move)
+        steps.append({
+            "san": san,
+            "from": from_sq,
+            "to": to_sq,
+            "fen": board.fen(),
+            "is_check": board.is_check(),
+            "is_mate": board.is_checkmate(),
+        })
+
+    scenes = [
+        {
+            "id": "hook",
+            "kind": "hook",
+            "badge": "PARIS OPERA HOUSE · 1858",
+            "headline": "MORPHY'S QUEEN",
+            "accent": "SACRIFICE",
+            "sub": "White to move · Mate in 3",
+            "top_player": "Duke of Brunswick",
+            "bottom_player": "Paul Morphy",
+            "clock": "02:47",
+            "fen": fen0,
+            "arrow": None,
+            "highlight": [],
+            "eval_pct": 68,
+            "eval_label": "+3.4",
+            "move_badge": "WHITE TO MOVE",
+            "narration": "In 1858 at the Paris Opera, Paul Morphy found a mate in three that stunned the world.",
+            "min_duration": 4.2,
+        },
+        {
+            "id": "pin",
+            "kind": "move",
+            "badge": "STEP 1 · REMOVE THE DEFENDER",
+            "headline": "SACRIFICE THE BISHOP",
+            "accent": "PIN THE KNIGHT",
+            "sub": "14. Bxd7+ Nxd7 · Knight pinned to the King",
+            "top_player": "Duke of Brunswick",
+            "bottom_player": "Paul Morphy",
+            "clock": "02:41",
+            "fen": steps[1]["fen"],
+            "arrow": [steps[0]["from"], steps[0]["to"]],
+            "move_anim": [steps[1]["from"], steps[1]["to"]],
+            "highlight": [steps[1]["from"], steps[1]["to"]],
+            "eval_pct": 86,
+            "eval_label": "M2",
+            "move_badge": "14. Bxd7+  Nxd7",
+            "narration": "First, Bishop takes d7 check, forcing the Knight to recapture and stay pinned to the King.",
+            "min_duration": 4.5,
+        },
+        {
+            "id": "queen_sac",
+            "kind": "move",
+            "badge": "STEP 2 · THE BRILLIANCY",
+            "headline": "GIVE AWAY THE QUEEN",
+            "accent": "16. Qb8+!!",
+            "sub": "Forced capture · Opens the d-file for Rook mate",
+            "top_player": "Duke of Brunswick",
+            "bottom_player": "Paul Morphy",
+            "clock": "02:36",
+            "fen": steps[2]["fen"],
+            "arrow": [steps[2]["from"], steps[2]["to"]],
+            "move_anim": [steps[2]["from"], steps[2]["to"]],
+            "highlight": [steps[2]["from"], steps[2]["to"]],
+            "check_sq": "e8",
+            "eval_pct": 95,
+            "eval_label": "M1",
+            "move_badge": "16. Qb8+!!",
+            "narration": "Now the shock move: Queen to b8 check! Black is forced to capture the Queen.",
+            "min_duration": 4.5,
+        },
+        {
+            "id": "checkmate",
+            "kind": "mate",
+            "badge": "STEP 3 · CHECKMATE",
+            "headline": "BACK-RANK FINISH",
+            "accent": "17. Rd8#",
+            "sub": "Total piece coordination · Game over",
+            "top_player": "Duke of Brunswick",
+            "bottom_player": "Paul Morphy",
+            "clock": "02:34",
+            "fen": steps[4]["fen"],
+            "arrow": [steps[4]["from"], steps[4]["to"]],
+            "move_anim": [steps[4]["from"], steps[4]["to"]],
+            "highlight": [steps[4]["from"], steps[4]["to"]],
+            "check_sq": "e8",
+            "eval_pct": 100,
+            "eval_label": "#",
+            "move_badge": "17. Rd8# · CHECKMATE",
+            "narration": "And Rook to d8 delivers an unstoppable back-rank checkmate.",
+            "min_duration": 4.0,
+        },
+        {
+            "id": "cta",
+            "kind": "cta",
+            "badge": "YOUR TURN ON THE CLOCK",
+            "headline": "SPOT TACTICS UNDER",
+            "accent": "BLITZ PRESSURE",
+            "sub": "60s bullet & 3+2 blitz · Telegram & Web",
+            "top_player": "Duke of Brunswick",
+            "bottom_player": "Paul Morphy",
+            "clock": "02:34",
+            "fen": steps[4]["fen"],
+            "arrow": [steps[4]["from"], steps[4]["to"]],
+            "highlight": [steps[4]["from"], steps[4]["to"]],
+            "check_sq": "e8",
+            "eval_pct": 100,
+            "eval_label": "#",
+            "move_badge": "LINK IN BIO",
+            "narration": "Think you would spot it in three-minute blitz? Join our Web3Chess Telegram bot, link in the channel bio.",
+            "min_duration": 4.2,
+        },
+    ]
+
+    desc, tags = build_seo_description_and_tags(
+        hook_summary="Paul Morphy's 1858 Paris Opera Queen Sacrifice — one of the cleanest mate-in-3 patterns in chess history.",
+        move_line="14.Bxd7+ Nxd7 16.Qb8+!! Nxb8 17.Rd8#",
+        theme="Queen Sacrifice",
+        extra_tags=["paul morphy", "opera game", "queen sacrifice", "chess brilliancy"],
+    )
+
+    return {
+        "id": "morphy-opera-queen-sac",
+        "title": "The 1858 Queen Sacrifice Every Chess Player Should Know",
+        "description": desc,
+        "tags": tags,
+        "scenes": scenes,
+    }
+
+
+def next_unposted_idea_id(exclude_ids: Optional[set] = None) -> str:
+    """Picks the next verified puzzle/brilliancy from idea_bank that hasn't been rendered/posted yet."""
+    excluded = set(exclude_ids or set())
+    priority = [
+        "morphy-opera-finish",
+        "legals-mate",
+        "anastasia-mate",
+        "kasparov-immortal-rxd4",
+        "kramnik-blunder-mate",
+        "smothered-mate",
+        "epaulette-mate",
+        "arabian-mate",
+        "back-rank-ra8",
+        "scholars-mate",
+        "ladder-mate",
+    ]
+    available = {
+        i["id"]: i
+        for i in idea_bank.IDEAS
+        if i.get("kind") == "puzzle" or i.get("solution") or i.get("setup")
+    }
+    for pid in priority:
+        if pid in available and pid not in excluded and not (STATE_SHORTS / pid / "short.mp4").exists():
+            return pid
+    for pid in available:
+        if pid not in excluded:
+            return pid
+    for pid in available:
+        return pid
+    return "morphy-opera-finish"
+
+
+VIRAL_HOOKS: Dict[str, Dict[str, str]] = {
+    "legals-mate": {
+        "title": "The Deadliest Queen Sacrifice Trap in Chess",
+        "eyebrow": "OPENING TRAP · LEGAL'S MATE",
+        "headline": "NEVER TAKE THE",
+        "accent": "FREE QUEEN",
+        "narration_hook": "Black just grabbed a free Queen, and walked straight into a forced mate in two.",
+    },
+    "anastasia-mate": {
+        "title": "The Rook Sacrifice That Traps the King in 2 Moves",
+        "eyebrow": "TACTICAL PATTERN · ANASTASIA'S MATE",
+        "headline": "SACRIFICE THE ROOK",
+        "accent": "SEAL THE KING",
+        "narration_hook": "White to move. One Knight seals the escape squares, setting up a brutal Rook sacrifice.",
+    },
+    "kasparov-immortal-rxd4": {
+        "title": "Garry Kasparov's Most Insane Rook Sacrifice (1999)",
+        "eyebrow": "WIJK AAN ZEE · 1999",
+        "headline": "KASPAROV'S IMMORTAL",
+        "accent": "24. Rxd4!!",
+        "narration_hook": "In 1999, Garry Kasparov played a Rook sacrifice that launched the greatest king hunt in chess history.",
+    },
+    "kramnik-blunder-mate": {
+        "title": "A World Champion Missed THIS Mate in 1",
+        "eyebrow": "WORLD CHAMPIONSHIP · 2006",
+        "headline": "A WORLD CHAMPION",
+        "accent": "MISSED MATE IN 1",
+        "narration_hook": "In 2006, World Champion Vladimir Kramnik missed this mate in one. Can you spot it in three seconds?",
+    },
+    "smothered-mate": {
+        "title": "The Smothered Mate Every Chess Player Loves",
+        "eyebrow": "CLASSIC TACTIC · SMOTHERED MATE",
+        "headline": "BOXED IN BY",
+        "accent": "HIS OWN PIECES",
+        "narration_hook": "The Black King is trapped by its own Rook and pawns. Spot the winning Knight check.",
+    },
+    "epaulette-mate": {
+        "title": "When Your Own Rooks Trap Your King",
+        "eyebrow": "CHECKMATE PATTERN · EPAULETTE MATE",
+        "headline": "TRAPPED BY",
+        "accent": "HIS OWN ROOKS",
+        "narration_hook": "Two Rooks stand beside the King like shoulder pads, blocking every escape square.",
+    },
+    "arabian-mate": {
+        "title": "The 1,000-Year-Old Rook and Knight Checkmate",
+        "eyebrow": "ANCIENT PATTERN · ARABIAN MATE",
+        "headline": "THE OLDEST MATE",
+        "accent": "IN CHESS HISTORY",
+        "narration_hook": "The Knight and Rook team up in the corner for one of the oldest checkmates in chess.",
+    },
+    "back-rank-ra8": {
+        "title": "Why 3 Pawns Can Cost You the Entire Game",
+        "eyebrow": "BLITZ ESSENTIAL · BACK RANK",
+        "headline": "THREE PAWNS",
+        "accent": "ONE FATAL WEAKNESS",
+        "narration_hook": "Three unmoved pawns look safe, until a single Rook hits the eighth rank.",
+    },
+    "ladder-mate": {
+        "title": "How Two Rooks Finish Any Endgame Fast",
+        "eyebrow": "ENDGAME FUNDAMENTAL · LADDER MATE",
+        "headline": "TWO ROOKS",
+        "accent": "ZERO ESCAPE",
+        "narration_hook": "One Rook cuts off the seventh rank, and the second Rook climbs the ladder for checkmate.",
+    },
+    "englund-gambit-mate": {
+        "title": "The Sneakiest Queen Trap Against 1.d4",
+        "eyebrow": "OPENING TRAP · ENGLUND GAMBIT",
+        "headline": "GREEDY PAWN GRAB",
+        "accent": "INSTANT MATE",
+        "narration_hook": "White got greedy on b2, and walked straight into a back-rank checkmate on c1.",
+    },
+    "halosar-trap": {
+        "title": "Never Pin the Knight in This Gambit",
+        "eyebrow": "OPENING TRAP · HALOSAR TRAP",
+        "headline": "THE QUEEN BAIT",
+        "accent": "SMOTHERED FINISH",
+        "narration_hook": "Black thought the pin won a piece, but walked into a brutal knight checkmate on c7.",
+    },
+    "tennison-icbm-trap": {
+        "title": "The Intercontinental Ballistic Missile Gambit",
+        "eyebrow": "BLITZ TRAP · TENNISON GAMBIT",
+        "headline": "SACRIFICE THE KNIGHT",
+        "accent": "WIN THE QUEEN",
+        "narration_hook": "Give up the Knight on f7 to drag the King out, then launch the Bishop to win the Queen.",
+    },
+    "budapest-smothered": {
+        "title": "Why You Never Kick This Bishop in Blitz",
+        "eyebrow": "OPENING TRAP · BUDAPEST GAMBIT",
+        "headline": "ONE PAWN MOVE",
+        "accent": "LIGHTS OUT",
+        "narration_hook": "White tried to kick the Bishop with a3, forgetting the e2-pawn was pinned to the King.",
+    },
+    "byrne-fischer-1956": {
+        "title": "13-Year-Old Bobby Fischer's Greatest Combination",
+        "eyebrow": "GAME OF THE CENTURY · 1956",
+        "headline": "FISCHER'S WINDMILL",
+        "accent": "18...Bxc4+!!",
+        "narration_hook": "At age thirteen, Bobby Fischer sacrificed his Queen and unleashed an unstoppable windmill.",
+    },
+    "back-rank-deflection": {
+        "title": "The Queen Sacrifice That Overloads the Back Rank",
+        "eyebrow": "TACTICAL MOTIF · DEFLECTION",
+        "headline": "DEFLECT THE ROOK",
+        "accent": "1. Qe8+!!",
+        "narration_hook": "White to move. One Queen sacrifice removes the only defender on the eighth rank.",
+    },
+    "smothered-queen-sac-mate2": {
+        "title": "Reset the Counter: The Classic Queen Sac Smothered Mate",
+        "eyebrow": "CLASSIC TACTIC · SMOTHERED MATE",
+        "headline": "SAC THE QUEEN",
+        "accent": "KNIGHT FINISH",
+        "narration_hook": "Sacrifice the Queen on g8 to trap the King behind its own Rook, then finish with the Knight.",
+    },
+}
+
+
+def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
+    """Builds a verified 9:16 Short/Reel script from any entry in idea_bank.IDEAS."""
+    if not idea_id or idea_id in ("morphy-opera-finish", "morphy-opera-queen-sac"):
+        return build_morphy_opera_script()
+
+    idea = next((i for i in idea_bank.IDEAS if i["id"] == idea_id), None)
+    if not idea:
+        raise ValueError(f"Unknown idea_id: {idea_id}")
+
+    errs = idea_bank.verify(idea)
+    if errs:
+        raise ValueError(f"Idea verification failed for {idea_id}: {errs}")
+
+    solution = list(idea.get("solution") or [])
+    if solution:
+        fen0 = idea_bank.position(idea)
+    elif idea.get("setup"):
+        setup_moves = idea["setup"].split()
+        tail_count = min(5, len(setup_moves))
+        prefix_moves = setup_moves[:-tail_count]
+        solution = setup_moves[-tail_count:]
+        prefix_board, _ = chesscheck.play_line(chess.STARTING_FEN, prefix_moves)
+        fen0 = prefix_board.fen()
+    else:
+        raise ValueError(f"Idea {idea_id} has no solution or setup moves")
+    board = chess.Board(fen0)
+
+    steps = []
+    for san in solution:
+        move = board.parse_san(san)
+        from_sq = chess.square_name(move.from_square)
+        to_sq = chess.square_name(move.to_square)
+        board.push(move)
+        steps.append({
+            "san": san,
+            "from": from_sq,
+            "to": to_sq,
+            "fen": board.fen(),
+            "is_check": board.is_check(),
+            "is_mate": board.is_checkmate(),
+        })
+
+    theme_title = idea.get("theme", "chess tactic").title()
+    turn_is_white = chess.Board(fen0).turn == chess.WHITE
+    turn_label = "White to move" if turn_is_white else "Black to move"
+    claim = idea.get("claim", "").replace("_", " ").title()
+    lesson = idea.get("lesson", "").rstrip(".")
+    hook_meta = VIRAL_HOOKS.get(idea_id, {})
+
+    scenes: List[Dict[str, Any]] = [
+        {
+            "id": "hook",
+            "kind": "hook",
+            "badge": hook_meta.get("eyebrow", f"{theme_title.upper()} · {idea.get('level', 'intermediate').upper()}"),
+            "headline": hook_meta.get("headline", "SPOT THE WINNING"),
+            "accent": hook_meta.get("accent", theme_title.upper()),
+            "sub": f"{turn_label} · {claim}" if claim else turn_label,
+            "top_player": "Opponent" if turn_is_white else "You (Black)",
+            "bottom_player": "You (White)" if turn_is_white else "Opponent",
+            "clock": "02:51",
+            "fen": fen0,
+            "arrow": None,
+            "highlight": [],
+            "eval_pct": 65,
+            "eval_label": "+3.2",
+            "move_badge": turn_label.upper(),
+            "narration": hook_meta.get("narration_hook", f"{turn_label}. Can you find the winning {theme_title.lower()}?"),
+            "min_duration": 3.8,
+        }
+    ]
+
+    for idx, st in enumerate(steps):
+        is_last = idx == len(steps) - 1
+        is_reply = (idx % 2 == 1) and not is_last
+        eval_pct = 100 if st["is_mate"] else min(96, 72 + (idx + 1) * 7)
+        eval_lbl = "#" if st["is_mate"] else ("+" if st["is_check"] else "+5.4")
+        after_board = chess.Board(st["fen"])
+        check_sq = chess.square_name(after_board.king(after_board.turn)) if st["is_check"] else None
+        move_num = (idx // 2) + 1
+        scenes.append({
+            "id": f"step_{idx+1}",
+            "kind": "mate" if st["is_mate"] else "move",
+            "badge": "CHECKMATE" if st["is_mate"] else ("FORCED REPLY" if is_reply else f"MOVE {move_num}"),
+            "headline": "CHECKMATE" if st["is_mate"] else ("ONLY LEGAL REPLY" if is_reply else "THE WINNING MOVE"),
+            "accent": st["san"],
+            "sub": lesson[:68] if is_last else (f"Forced response: {st['san']}" if is_reply else f"Move {move_num}: {st['san']}"),
+            "top_player": "Opponent" if turn_is_white else "You (Black)",
+            "bottom_player": "You (White)" if turn_is_white else "Opponent",
+            "clock": f"02:{48 - idx * 2:02d}",
+            "fen": st["fen"],
+            "arrow": [st["from"], st["to"]],
+            "move_anim": [st["from"], st["to"]],
+            "highlight": [st["from"], st["to"]],
+            "check_sq": check_sq,
+            "eval_pct": eval_pct,
+            "eval_label": eval_lbl,
+            "move_badge": f"{st['san']} · CHECKMATE" if st["is_mate"] else st["san"],
+            "narration": lesson if is_last else (f"Black plays {st['san']}." if is_reply else f"Play {st['san']}."),
+            "min_duration": 4.2 if is_last else (2.0 if is_reply else 3.2),
+        })
+
+    last_st = steps[-1]
+    last_after = chess.Board(last_st["fen"])
+    last_check_sq = chess.square_name(last_after.king(last_after.turn)) if last_st["is_check"] else None
+    scenes.append({
+        "id": "cta",
+        "kind": "cta",
+        "badge": "YOUR TURN ON THE CLOCK",
+        "headline": "SPOT TACTICS UNDER",
+        "accent": "BLITZ PRESSURE",
+        "sub": "60s bullet & 3+2 blitz · Telegram & Web",
+        "top_player": "Opponent",
+        "bottom_player": "Web3Chess Arena",
+        "clock": "02:39",
+        "fen": last_st["fen"],
+        "arrow": [last_st["from"], last_st["to"]],
+        "highlight": [last_st["from"], last_st["to"]],
+        "check_sq": last_check_sq,
+        "eval_pct": 100,
+        "eval_label": "#" if last_st["is_mate"] else "+9.9",
+        "move_badge": "LINK IN BIO",
+        "narration": "Think you would spot it in three-minute blitz? Join our Web3Chess Telegram bot, link in the channel bio.",
+        "min_duration": 4.0,
+    })
+
+    desc, tags = build_seo_description_and_tags(
+        hook_summary=lesson,
+        move_line=" ".join(solution),
+        theme=theme_title,
+        extra_tags=[theme_title.lower()],
+    )
+
+    return {
+        "id": idea["id"],
+        "title": hook_meta.get("title") or (f"{theme_title}: {claim}" if claim else f"Can You Spot This {theme_title}?"),
+        "description": desc,
+        "tags": tags,
+        "scenes": scenes,
+    }
+
+
+def _square_coords(sq_name: str, board_px: int = 776) -> Tuple[float, float]:
+    file_idx = ord(sq_name[0]) - ord("a")
+    rank_idx = 8 - int(sq_name[1])
+    cell = board_px / 8.0
+    return (file_idx + 0.5) * cell, (rank_idx + 0.5) * cell
+
+
+def _build_html_stage(script: Dict[str, Any], scenes: List[Dict[str, Any]], subtitles: List[Dict[str, Any]]) -> str:
+    """Builds the Web3Chess Ink 1080x1920 stage with official fonts, wordmark, architectural board & subtitles."""
+    brand = _load_brand_assets()
+    board_px = 776
+    cell = board_px / 8.0
+
+    scenes_payload = []
+    for idx, sc in enumerate(scenes):
+        arrow = sc.get("arrow")
+        arrow_coords = None
+        if arrow and len(arrow) == 2:
+            x1, y1 = _square_coords(arrow[0], board_px)
+            x2, y2 = _square_coords(arrow[1], board_px)
+            dx, dy = x2 - x1, y2 - y1
+            dist = math.hypot(dx, dy) or 1.0
+            arrow_coords = {
+                "x1": round(x1 + (dx / dist) * 14, 1),
+                "y1": round(y1 + (dy / dist) * 14, 1),
+                "x2": round(x2 - (dx / dist) * 18, 1),
+                "y2": round(y2 - (dy / dist) * 18, 1),
+                "len": round(max(10.0, dist - 32.0), 1),
+            }
+
+        move_anim = sc.get("move_anim")
+        anim_coords = None
+        if move_anim and len(move_anim) == 2:
+            f_file = ord(move_anim[0][0]) - ord("a")
+            f_rank = 8 - int(move_anim[0][1])
+            t_file = ord(move_anim[1][0]) - ord("a")
+            t_rank = 8 - int(move_anim[1][1])
+            anim_coords = {
+                "to_sq": move_anim[1],
+                "to_x": round((t_file + 0.5) * cell, 1),
+                "to_y": round((t_rank + 0.5) * cell, 1),
+                "badge_x": round((t_file + 1.0) * cell - 14, 1),
+                "badge_y": round(t_rank * cell + 14, 1),
+                "dx": (f_file - t_file) * cell,
+                "dy": (f_rank - t_rank) * cell,
+            }
+
+        scenes_payload.append({
+            "idx": idx,
+            "kind": sc["kind"],
+            "start": sc["start"],
+            "end": sc["end"],
+            "duration": sc["duration"],
+            "badge": sc["badge"],
+            "headline": sc["headline"],
+            "accent": sc["accent"],
+            "sub": sc["sub"],
+            "top_player": sc.get("top_player", "Black"),
+            "bottom_player": sc.get("bottom_player", "White"),
+            "clock": sc.get("clock", "02:45"),
+            "eval_pct": sc["eval_pct"],
+            "eval_label": sc["eval_label"],
+            "move_badge": sc["move_badge"],
+            "highlight": sc.get("highlight") or [],
+            "check_sq": sc.get("check_sq"),
+            "arrow": arrow_coords,
+            "anim": anim_coords,
+            "pieces": _board_pieces_payload(sc["fen"]),
+        })
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  {brand["font_css"]}
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  html, body {{
+    width: {WIDTH}px;
+    height: {HEIGHT}px;
+    overflow: hidden;
+    background: #000000;
+    color: #F5F7FA;
+    font-family: "W3 Body", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }}
+  .stage {{
+    position: relative;
+    width: {WIDTH}px;
+    height: {HEIGHT}px;
+    background:
+      radial-gradient(ellipse 75% 42% at 50% 18%, rgba(209, 255, 202, 0.06), transparent 70%),
+      #000000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 164px 68px 340px 68px;
+  }}
+  .grain {{
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,{NOISE_SVG}");
+    opacity: 0.035;
+    pointer-events: none;
+  }}
+  .top-brand {{
+    position: absolute;
+    top: 78px;
+    left: 68px;
+    right: 68px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    z-index: 5;
+  }}
+  .brand-logo {{
+    height: 50px;
+    width: auto;
+    display: block;
+  }}
+  .dots {{
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+  }}
+  .dot {{
+    width: 24px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.16);
+  }}
+  .dot.active {{
+    background: #D1FFCA;
+    width: 44px;
+  }}
+  .dot.done {{
+    background: rgba(209, 255, 202, 0.45);
+  }}
+  .header {{
+    width: 100%;
+    text-align: center;
+    z-index: 4;
+    margin-top: 12px;
+    margin-bottom: 24px;
+  }}
+  .eyebrow {{
+    font-family: "W3 Body", sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #D1FFCA;
+    margin-bottom: 10px;
+  }}
+  .headline {{
+    font-family: "W3 Display", sans-serif;
+    font-size: 82px;
+    font-weight: 700;
+    line-height: 0.90;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: #FFFFFF;
+  }}
+  .headline .accent {{
+    display: block;
+    color: #D1FFCA;
+  }}
+  .subline {{
+    margin-top: 12px;
+    font-family: "W3 Body", sans-serif;
+    font-size: 25px;
+    color: #9AA3B2;
+    font-weight: 500;
+  }}
+  .board-section {{
+    width: 816px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 4;
+  }}
+  .player-bar {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-left: 34px;
+  }}
+  .player-info {{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }}
+  .swatch {{
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+  }}
+  .swatch.black {{
+    background: #27272A;
+    border: 1px solid #52525B;
+  }}
+  .swatch.white {{
+    background: #F5F7FA;
+  }}
+  .player-name {{
+    font-size: 23px;
+    font-weight: 600;
+    color: #F5F7FA;
+  }}
+  .clock-pill {{
+    padding: 5px 14px;
+    border-radius: 8px;
+    background: #121212;
+    border: 1px solid rgba(209, 255, 202, 0.35);
+    color: #D1FFCA;
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 21px;
+    font-weight: 700;
+  }}
+  .clock-pill.dim {{
+    border-color: rgba(255,255,255,0.14);
+    color: #9AA3B2;
+  }}
+  .board-row {{
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+  }}
+  .eval-wrap {{
+    width: 20px;
+    height: {board_px}px;
+    border-radius: 6px;
+    background: #121212;
+    border: 1px solid rgba(255,255,255,0.16);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }}
+  .eval-fill {{
+    width: 100%;
+    background: #F5F7FA;
+  }}
+  .board-wrap {{
+    position: relative;
+    width: {board_px}px;
+    height: {board_px}px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.18);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9);
+  }}
+  .sq-grid {{
+    display: grid;
+    grid-template-columns: repeat(8, {cell}px);
+    grid-template-rows: repeat(8, {cell}px);
+    width: {board_px}px;
+    height: {board_px}px;
+  }}
+  .sq {{
+    position: relative;
+    width: {cell}px;
+    height: {cell}px;
+  }}
+  .sq.light {{ background: #EAE6DF; }}
+  .sq.dark  {{ background: #464D5B; }}
+  .sq.hl.light {{ background: #D1FFCA; }}
+  .sq.hl.dark  {{ background: #5B8C68; }}
+  .sq.check {{ background: #E11D48 !important; box-shadow: inset 0 0 22px rgba(0,0,0,0.55); }}
+  .coord-rank {{
+    position: absolute;
+    top: 4px;
+    left: 5px;
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0.65;
+  }}
+  .coord-file {{
+    position: absolute;
+    bottom: 3px;
+    right: 5px;
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0.65;
+  }}
+  .sq.light .coord-rank, .sq.light .coord-file {{ color: #333842; }}
+  .sq.dark  .coord-rank, .sq.dark  .coord-file {{ color: #EAE6DF; }}
+  .pieces-layer {{
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }}
+  .piece {{
+    position: absolute;
+    width: {cell}px;
+    height: {cell}px;
+    padding: 4px;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,0.38));
+  }}
+  .arrow-layer {{
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }}
+  /* Bottom Status / Dual-Action CTA */
+  .footer-zone {{
+    width: 776px;
+    margin-left: 34px;
+    margin-top: 22px;
+    z-index: 5;
+  }}
+  .move-strip {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 22px;
+    border-radius: 12px;
+    background: #121212;
+    border: 1px solid rgba(255,255,255,0.14);
+  }}
+  .move-notation {{
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 24px;
+    font-weight: 700;
+    color: #D1FFCA;
+    letter-spacing: 0.03em;
+  }}
+  .eval-tag {{
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: #9AA3B2;
+  }}
+  /* Official Dual-Action Bar from CANVAS_STYLE_GUIDE.md §4 */
+  .action-wrap {{
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }}
+  .action-panel {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px 12px 24px;
+    border-radius: 14px;
+    background: #121212;
+    border: 1px solid rgba(255,255,255,0.18);
+  }}
+  .action-cta {{
+    font-size: 26px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }}
+  .action-pill {{
+    padding: 12px 22px;
+    border-radius: 10px;
+    background: #D1FFCA;
+    color: #000000;
+    font-size: 23px;
+    font-weight: 700;
+  }}
+  .compliance-note {{
+    font-size: 16px;
+    color: #9AA3B2;
+    text-align: center;
+    font-weight: 500;
+  }}
+  /* Burned-in Subtitles (safe above YouTube Shorts bottom bar, centered) */
+  .subtitles-wrap {{
+    position: absolute;
+    left: 88px;
+    right: 88px;
+    bottom: 340px;
+    display: flex;
+    justify-content: center;
+    z-index: 10;
+    pointer-events: none;
+  }}
+  .subtitle-box {{
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 11px;
+    padding: 12px 24px;
+    border-radius: 12px;
+    background: rgba(10, 10, 10, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-family: "W3 Body", sans-serif;
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.18;
+    text-align: center;
+    color: #F5F7FA;
+  }}
+  .subtitle-box .hi {{
+    color: #D1FFCA;
+  }}
+  .hl-word {{
+    display: inline-block;
+    margin-right: 0.22em;
+  }}
+  .move-stamp {{
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-family: "W3 Body", sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    transform: translate(-50%, -50%) scale(0);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.65);
+    z-index: 6;
+  }}
+  .move-stamp.brilliant {{ background: #D1FFCA; color: #000000; }}
+  .move-stamp.mate      {{ background: #E11D48; color: #FFFFFF; }}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="grain"></div>
+  <div class="top-brand">
+    {brand["logo_svg"] or '<div style="font-weight:800;font-size:28px;">CHESS</div>'}
+    <div class="dots" id="dots"></div>
+  </div>
+  <div class="header" id="header">
+    <div class="eyebrow" id="badge"></div>
+    <div class="headline">
+      <span id="hl-main"></span>
+      <span class="accent" id="hl-accent"></span>
+    </div>
+    <div class="subline" id="subline"></div>
+  </div>
+  <div class="board-section" id="board-card">
+    <div class="player-bar">
+      <div class="player-info">
+        <div class="swatch black"></div>
+        <div class="player-name" id="top-player">Black</div>
+      </div>
+      <div class="clock-pill dim">02:51</div>
+    </div>
+    <div class="board-row">
+      <div class="eval-wrap">
+        <div class="eval-fill" id="eval-fill" style="height:50%"></div>
+      </div>
+      <div class="board-wrap">
+        <div class="sq-grid" id="sq-grid"></div>
+        <div class="pieces-layer" id="pieces-layer"></div>
+        <svg class="arrow-layer" id="arrow-layer" viewBox="0 0 {board_px} {board_px}">
+          <defs>
+            <marker id="arrowHead" markerWidth="4.2" markerHeight="4.2" refX="2.4" refY="2" orient="auto">
+              <path d="M0,0.4 L3.2,2 L0,3.6 Z" fill="#D1FFCA" />
+            </marker>
+          </defs>
+          <circle id="impact-ring" cx="0" cy="0" r="10" fill="none" stroke="#D1FFCA" stroke-width="5" style="display:none" />
+          <line id="tactic-arrow" x1="0" y1="0" x2="0" y2="0" stroke="#D1FFCA" stroke-width="11"
+                stroke-linecap="round" stroke-opacity="0.92" marker-end="url(#arrowHead)" style="display:none" />
+        </svg>
+        <div class="move-stamp" id="move-stamp"></div>
+      </div>
+    </div>
+    <div class="player-bar">
+      <div class="player-info">
+        <div class="swatch white"></div>
+        <div class="player-name" id="bottom-player">White</div>
+      </div>
+      <div class="clock-pill" id="clock-pill">02:47</div>
+    </div>
+  </div>
+  <div class="footer-zone">
+    <div class="move-strip" id="move-strip">
+      <span class="move-notation" id="move-pill"></span>
+      <span class="eval-tag" id="eval-score"></span>
+    </div>
+    <div class="action-wrap" id="cta-banner">
+      <div class="action-panel">
+        <span class="action-cta">Play in Web3Chess Bot</span>
+        <span class="action-pill">Link in Bio ↗</span>
+      </div>
+      <div class="compliance-note">Free &amp; USDT matches · 18+ where permitted · Telegram @chesshub_chat</div>
+    </div>
+  </div>
+  <div class="subtitles-wrap" id="sub-wrap">
+    <div class="subtitle-box" id="sub-box"></div>
+  </div>
+</div>
+
+<script>
+const PIECE_SVGS = {json.dumps(brand["pieces"])};
+const SCENES = {json.dumps(scenes_payload)};
+const SUBS = {json.dumps(subtitles)};
+const TOTAL_DUR = {scenes[-1]["end"] if scenes else 1.0};
+const CELL = {cell};
+
+const sqGrid = document.getElementById("sq-grid");
+const sqEls = {{}};
+for (let r = 0; r < 8; r++) {{
+  for (let f = 0; f < 8; f++) {{
+    const sqName = String.fromCharCode(97 + f) + String(8 - r);
+    const el = document.createElement("div");
+    el.className = "sq " + (((r + f) % 2 === 1) ? "dark" : "light");
+    if (f === 0) {{
+      const cr = document.createElement("span");
+      cr.className = "coord-rank";
+      cr.textContent = String(8 - r);
+      el.appendChild(cr);
+    }}
+    if (r === 7) {{
+      const cf = document.createElement("span");
+      cf.className = "coord-file";
+      cf.textContent = String.fromCharCode(97 + f);
+      el.appendChild(cf);
+    }}
+    sqGrid.appendChild(el);
+    sqEls[sqName] = el;
+  }}
+}}
+
+const dotsEl = document.getElementById("dots");
+SCENES.forEach(() => {{
+  const d = document.createElement("div");
+  d.className = "dot";
+  dotsEl.appendChild(d);
+}});
+
+let lastSceneIdx = -1;
+let prevEvalPct = 50;
+let animatedPieceEl = null;
+
+function easeOutCubic(x) {{
+  return 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+}}
+
+function renderPieces(sc) {{
+  const layer = document.getElementById("pieces-layer");
+  layer.innerHTML = "";
+  animatedPieceEl = null;
+  sc.pieces.forEach((p) => {{
+    const div = document.createElement("div");
+    div.className = "piece";
+    div.style.left = (p.file * CELL) + "px";
+    div.style.top = (p.rank * CELL) + "px";
+    div.innerHTML = PIECE_SVGS[p.key] || "";
+    if (sc.anim && sc.anim.to_sq === p.sq) {{
+      animatedPieceEl = div;
+    }}
+    layer.appendChild(div);
+  }});
+}}
+
+window.__setTime = function(t) {{
+  let sc = SCENES[SCENES.length - 1];
+  for (let i = 0; i < SCENES.length; i++) {{
+    if (t >= SCENES[i].start && t < SCENES[i].end) {{
+      sc = SCENES[i];
+      break;
+    }}
+  }}
+  const localT = Math.max(0, t - sc.start);
+  const introP = easeOutCubic(localT / 0.40);
+  const slideP = easeOutCubic(localT / 0.34);
+  const outroP = (sc.end - t < 0.22) ? Math.max(0, (sc.end - t) / 0.22) : 1.0;
+
+  const parseClock = (str) => {{
+    const m = /^(\\d+):(\\d+)$/.exec(String(str || "").trim());
+    return m ? (parseInt(m[1], 10) * 60 + parseInt(m[2], 10)) : null;
+  }};
+  const fmtClock = (sec) => {{
+    const s = Math.max(0, Math.floor(sec));
+    const mm = String(Math.floor(s / 60)).padStart(2, "0");
+    const ss = String(s % 60).padStart(2, "0");
+    return mm + ":" + ss;
+  }};
+  const fillWords = (elId, text) => {{
+    const el = document.getElementById(elId);
+    el.innerHTML = "";
+    String(text || "").split(/\\s+/).filter(Boolean).forEach((w) => {{
+      const sp = document.createElement("span");
+      sp.className = "hl-word";
+      sp.textContent = w;
+      el.appendChild(sp);
+    }});
+  }};
+
+  if (sc.idx !== lastSceneIdx) {{
+    if (lastSceneIdx >= 0) prevEvalPct = SCENES[lastSceneIdx].eval_pct;
+    lastSceneIdx = sc.idx;
+    document.getElementById("badge").textContent = sc.badge;
+    fillWords("hl-main", sc.headline);
+    fillWords("hl-accent", sc.accent);
+    document.getElementById("subline").textContent = sc.sub;
+    document.getElementById("top-player").textContent = sc.top_player;
+    document.getElementById("bottom-player").textContent = sc.bottom_player;
+    document.getElementById("clock-pill").textContent = sc.clock;
+    document.getElementById("eval-score").textContent = "EVAL " + sc.eval_label;
+    document.getElementById("move-pill").textContent = sc.move_badge;
+    document.getElementById("cta-banner").style.display = (sc.kind === "cta") ? "flex" : "none";
+    document.getElementById("move-strip").style.display = (sc.kind === "cta") ? "none" : "flex";
+
+    Object.entries(sqEls).forEach(([sqName, el]) => {{
+      el.classList.remove("hl", "check");
+      if (sc.highlight && sc.highlight.includes(sqName)) el.classList.add("hl");
+      if (sc.check_sq && sc.check_sq === sqName) el.classList.add("check");
+    }});
+
+    renderPieces(sc);
+
+    const arrowEl = document.getElementById("tactic-arrow");
+    if (sc.arrow) {{
+      arrowEl.setAttribute("x1", sc.arrow.x1);
+      arrowEl.setAttribute("y1", sc.arrow.y1);
+      arrowEl.setAttribute("x2", sc.arrow.x2);
+      arrowEl.setAttribute("y2", sc.arrow.y2);
+      arrowEl.style.strokeDasharray = String(sc.arrow.len || 0);
+      arrowEl.style.display = "block";
+    }} else {{
+      arrowEl.style.display = "none";
+    }}
+
+    Array.from(dotsEl.children).forEach((d, i) => {{
+      d.className = "dot" + (i === sc.idx ? " active" : (i < sc.idx ? " done" : ""));
+    }});
+  }}
+
+  const baseSec = parseClock(sc.clock);
+  if (baseSec !== null) {{
+    document.getElementById("clock-pill").textContent = fmtClock(baseSec - Math.floor(localT));
+  }}
+
+  const arrowEl = document.getElementById("tactic-arrow");
+  if (sc.arrow && sc.arrow.len) {{
+    const arrowP = Math.max(0, Math.min(1, (localT - 0.12) / 0.30));
+    const arrowEase = 1 - Math.pow(1 - arrowP, 3);
+    arrowEl.style.strokeDasharray = String(sc.arrow.len);
+    arrowEl.style.strokeDashoffset = (sc.arrow.len * (1 - arrowEase)).toFixed(1);
+  }}
+
+  const ringEl = document.getElementById("impact-ring");
+  if (sc.anim) {{
+    const ringT = (localT - 0.28) / 0.67;
+    if (ringT >= 0 && ringT <= 1) {{
+      const ringEase = 1 - Math.pow(1 - ringT, 2);
+      ringEl.setAttribute("cx", sc.anim.to_x);
+      ringEl.setAttribute("cy", sc.anim.to_y);
+      ringEl.setAttribute("r", (12 + 44 * ringEase).toFixed(1));
+      ringEl.setAttribute("stroke", sc.kind === "mate" ? "#E11D48" : "#D1FFCA");
+      ringEl.setAttribute("stroke-opacity", (0.85 * (1 - ringT)).toFixed(3));
+      ringEl.style.display = "block";
+    }} else {{
+      ringEl.style.display = "none";
+    }}
+  }} else {{
+    ringEl.style.display = "none";
+  }}
+
+  const stampEl = document.getElementById("move-stamp");
+  if (sc.anim && (sc.kind === "mate" || (sc.move_badge && sc.move_badge.includes("!")))) {{
+    stampEl.textContent = sc.kind === "mate" ? "#" : "!!";
+    stampEl.className = "move-stamp " + (sc.kind === "mate" ? "mate" : "brilliant");
+    stampEl.style.left = sc.anim.badge_x + "px";
+    stampEl.style.top = sc.anim.badge_y + "px";
+    const stT = Math.max(0, Math.min(1, (localT - 0.24) / 0.22));
+    const stScale = stT < 0.7 ? (0.4 + (stT / 0.7) * 0.78) : (1.18 - ((stT - 0.7) / 0.3) * 0.18);
+    stampEl.style.opacity = String(stT * outroP);
+    stampEl.style.transform = `translate(-50%, -50%) scale(${{stScale.toFixed(3)}})`;
+    stampEl.style.display = "flex";
+  }} else {{
+    stampEl.style.display = "none";
+  }}
+
+  if (animatedPieceEl && sc.anim) {{
+    const tx = sc.anim.dx * (1 - slideP);
+    const ty = sc.anim.dy * (1 - slideP);
+    animatedPieceEl.style.transform = `translate(${{tx.toFixed(1)}}px, ${{ty.toFixed(1)}}px)`;
+  }}
+
+  const hdr = document.getElementById("header");
+  hdr.style.opacity = String(Math.min(1, introP * 1.2) * outroP);
+  hdr.style.transform = `translateY(${{(1 - introP) * 14}}px)`;
+
+  const words = hdr.querySelectorAll(".hl-word");
+  words.forEach((sp, idx) => {{
+    const wP = Math.max(0, Math.min(1, (localT - idx * 0.05) / 0.24));
+    const wE = 1 - Math.pow(1 - wP, 3);
+    sp.style.opacity = String(wE * outroP);
+    sp.style.transform = `translateY(${{((1 - wE) * 10).toFixed(1)}}px)`;
+    sp.style.filter = `blur(${{((1 - wE) * 4).toFixed(1)}}px)`;
+  }});
+
+  const curEval = prevEvalPct + (sc.eval_pct - prevEvalPct) * introP;
+  document.getElementById("eval-fill").style.height = curEval.toFixed(1) + "%";
+
+  const stage = document.getElementById("stage");
+  if (TOTAL_DUR - t < 0.32) {{
+    stage.style.opacity = String(Math.max(0.15, (TOTAL_DUR - t) / 0.32));
+  }} else if (t < 0.20) {{
+    stage.style.opacity = String(Math.max(0.25, t / 0.20));
+  }} else {{
+    stage.style.opacity = "1";
+  }}
+
+  let activeCue = null;
+  for (let i = 0; i < SUBS.length; i++) {{
+    if (t >= SUBS[i].start && t <= SUBS[i].end) {{
+      activeCue = SUBS[i];
+      break;
+    }}
+  }}
+  const subWrap = document.getElementById("sub-wrap");
+  const subBox = document.getElementById("sub-box");
+  if (activeCue) {{
+    subWrap.style.display = "flex";
+    if (activeCue.words && activeCue.words.length) {{
+      subBox.innerHTML = activeCue.words.map((w) => {{
+        const active = (t >= w.start && t <= w.end);
+        return active ? `<span class="hi">${{w.text}}</span>` : `<span>${{w.text}}</span>`;
+      }}).join("");
+    }} else {{
+      const words = activeCue.text.split(" ");
+      const cueDur = Math.max(0.1, activeCue.end - activeCue.start);
+      const activeWordIdx = Math.min(words.length - 1, Math.floor(((t - activeCue.start) / cueDur) * words.length));
+      subBox.innerHTML = words.map((w, idx) => idx === activeWordIdx ? `<span class="hi">${{w}}</span>` : `<span>${{w}}</span>`).join("");
+    }}
+  }} else {{
+    subWrap.style.display = "none";
+  }}
+}};
+</script>
+</body>
+</html>"""
+
+
+def render_short(
+    script: Optional[Dict[str, Any]] = None,
+    out_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Renders a complete 1080x1920 30fps YouTube Short / IG Reel with neural voice-over, subtitles, and beat."""
+    spec = script or build_morphy_opera_script()
+    slug = spec["id"]
+    target_dir = out_dir or (STATE_SHORTS / slug)
+    target_dir.mkdir(parents=True, exist_ok=True)
+
+    audio_m4a = target_dir / "audio.m4a"
+    audio_info = audio_studio.master_audio_track(spec["scenes"], audio_m4a, cache_dir=AUDIO_CACHE)
+    scenes = audio_info["scenes"]
+    subtitles = audio_info["subtitles"]
+    total_dur = audio_info["total_duration"]
+
+    html_str = _build_html_stage(spec, scenes, subtitles)
+    stage_html = target_dir / "stage.html"
+    stage_html.write_text(html_str, encoding="utf-8")
+
+    ffmpeg = audio_studio.get_ffmpeg_bin()
+    mp4_path = target_dir / "short.mp4"
+    cover_path = target_dir / "cover.jpg"
+
+    total_frames = int(math.ceil(total_dur * FPS))
+    ffmpeg_cmd = [
+        ffmpeg, "-y",
+        "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(FPS), "-i", "-",
+        "-i", str(audio_m4a),
+        "-c:v", "libx264", "-profile:v", "high", "-level", "4.1",
+        "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+        "-crf", str(CRF), "-g", str(FPS * 2),
+        "-c:a", "copy",
+        "-movflags", "+faststart",
+        "-shortest",
+        str(mp4_path),
+    ]
+
+    proc = subprocess.Popen(ffmpeg_cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert proc.stdin is not None
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=1)
+        page.goto(stage_html.as_uri(), wait_until="load")
+
+        for frame_idx in range(total_frames):
+            t = frame_idx / float(FPS)
+            page.evaluate(f"window.__setTime({t:.4f})")
+            jpg_bytes = page.screenshot(type="jpeg", quality=JPEG_QUALITY)
+            proc.stdin.write(jpg_bytes)
+            if frame_idx == int(1.0 * FPS):
+                cover_path.write_bytes(jpg_bytes)
+
+        browser.close()
+
+    proc.stdin.close()
+    stderr_bytes = proc.stderr.read() if proc.stderr else b""
+    ret = proc.wait()
+    if ret != 0:
+        raise RuntimeError(f"ffmpeg failed ({ret}): {stderr_bytes.decode(errors='replace')[-500:]}")
+
+    caption_path = target_dir / "caption.txt"
+    caption_path.write_text(f"{spec['title']}\n\n{spec['description']}\n", encoding="utf-8")
+
+    manifest = {
+        "id": slug,
+        "title": spec["title"],
+        "description": spec["description"],
+        "tags": spec["tags"],
+        "duration_seconds": total_dur,
+        "fps": FPS,
+        "frames": total_frames,
+        "tts_provider": audio_info["tts_provider"],
+        "video_path": str(mp4_path),
+        "cover_path": str(cover_path),
+        "caption_path": str(caption_path),
+        "size_bytes": mp4_path.stat().st_size,
+    }
+    (target_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return manifest
