@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
+import { SnapRail } from "@/components/ui/SnapRail";
 import { Icon } from "@/icons";
 import { BorderBeam } from "@/components/magicui/border-beam";
 import { DotPattern } from "@/components/magicui/dot-pattern";
@@ -25,7 +26,7 @@ const settlementSteps = [
 
 export function ArenaBento() {
   return (
-    <div className="arena-bento">
+    <SnapRail className="arena-bento" label="Web3Chess ecosystem features" breakpoint="sm">
       {/* ── 1. Real crypto PvP wagers ── */}
       <Card className="arena-card relative overflow-hidden sm:col-span-2">
         <DotPattern width={18} height={18} cr={1} className="opacity-40" />
@@ -284,6 +285,6 @@ export function ArenaBento() {
           </div>
         </div>
       </Card>
-    </div>
+    </SnapRail>
   );
 }

@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { Icon, type IconName } from "@/icons";
+import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
+import { BorderBeam } from "@/components/magicui/border-beam";
+import { DotPattern } from "@/components/magicui/dot-pattern";
 import { trackPlayClick } from "@/lib/analytics";
 import { telegramLink, WEBSITE_CAMPAIGNS } from "@/lib/config";
 import { buttonClass } from "@/components/ui/button-styles";
@@ -124,51 +127,70 @@ export function AcademyRoadmap() {
 
       {/* ── 2. Track cards ── */}
       <div className="roadmap-cards">
-        {ROADMAP_TRACKS.map((track) => (
-          <article
-            key={track.id}
-            id={`roadmap-${track.id}`}
-            className="roadmap-card"
-            data-selected={selectedTrack === track.id || undefined}
-            aria-labelledby={`roadmap-${track.id}-title`}
-          >
-            <div className="roadmap-card-meta">
-              <span className="roadmap-step-number">{track.step}</span>
-              <span>{track.levels}</span>
-              <span className="roadmap-card-status">{track.status}</span>
-            </div>
-            <div className="roadmap-card-title">
-              <span className="roadmap-card-icon"><Icon name={track.icon} size={20} /></span>
-              <h3 id={`roadmap-${track.id}-title`}>{track.title}</h3>
-            </div>
-            <p>{track.description}</p>
-            <div>
-              <span className="roadmap-label">Core Repertoire</span>
-              <ul className="roadmap-concepts">
-                {track.concepts.map((concept) => (
-                  <li key={concept}><Icon name="check" size={12} />{concept}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="roadmap-card-foot">
-              <div className="roadmap-depth">
-                <span>Milestone Depth</span>
-                <strong>{track.lessonsCount} Lv · {track.drillsCount} Drills</strong>
+        {ROADMAP_TRACKS.map((track) => {
+          const isSelected = selectedTrack === track.id;
+          return (
+            <article
+              key={track.id}
+              id={`roadmap-${track.id}`}
+              className="roadmap-card relative overflow-hidden"
+              data-selected={isSelected || undefined}
+              aria-labelledby={`roadmap-${track.id}-title`}
+            >
+              {isSelected && (
+                <>
+                  <DotPattern width={18} height={18} cr={1} className="opacity-45" />
+                  <BorderBeam
+                    size={180}
+                    duration={11}
+                    colorFrom="var(--color-win-fill)"
+                    colorTo="var(--color-mint-border)"
+                    radius={18}
+                  />
+                </>
+              )}
+              <div className="roadmap-card-meta relative z-10">
+                <span className="roadmap-step-number">{track.step}</span>
+                <span>{track.levels}</span>
+                <span className="roadmap-card-status">{track.status}</span>
               </div>
-              <div className="roadmap-bar" role="presentation"><i style={{ width: `${track.progressPercent}%` }} /></div>
-              <a
-                href={telegramLink(WEBSITE_CAMPAIGNS.academy)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="roadmap-link"
-                onClick={() => trackPlayClick(`academy_roadmap_${track.id}`, WEBSITE_CAMPAIGNS.academy)}
-              >
-                <span>Practice Track {track.step}</span>
-                <Icon name="arrow-right" size={16} />
-              </a>
-            </div>
-          </article>
-        ))}
+              <div className="roadmap-card-title relative z-10">
+                <DuotoneIcon
+                  name={track.icon}
+                  tone={isSelected ? "accent" : "neutral"}
+                  size="md"
+                />
+                <h3 id={`roadmap-${track.id}-title`}>{track.title}</h3>
+              </div>
+              <p className="relative z-10">{track.description}</p>
+              <div className="relative z-10">
+                <span className="roadmap-label">Core Repertoire</span>
+                <ul className="roadmap-concepts">
+                  {track.concepts.map((concept) => (
+                    <li key={concept}><Icon name="check" size={12} />{concept}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="roadmap-card-foot relative z-10">
+                <div className="roadmap-depth">
+                  <span>Milestone Depth</span>
+                  <strong>{track.lessonsCount} Lv · {track.drillsCount} Drills</strong>
+                </div>
+                <div className="roadmap-bar" role="presentation"><i style={{ width: `${track.progressPercent}%` }} /></div>
+                <a
+                  href={telegramLink(WEBSITE_CAMPAIGNS.academy)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="roadmap-link"
+                  onClick={() => trackPlayClick(`academy_roadmap_${track.id}`, WEBSITE_CAMPAIGNS.academy)}
+                >
+                  <span>Practice Track {track.step}</span>
+                  <Icon name="arrow-right" size={16} />
+                </a>
+              </div>
+            </article>
+          );
+        })}
       </div>
 
       {/* ── 3. Curriculum summary ── */}

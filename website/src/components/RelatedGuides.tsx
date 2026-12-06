@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BlogCard } from "@/components/BlogCard";
 import { Eyebrow } from "@/components/ui/Badge";
+import { SnapRail } from "@/components/ui/SnapRail";
 import { getBlogPostBySlug } from "@/content/blog";
 import { Icon } from "@/icons";
 
@@ -37,11 +38,11 @@ export function RelatedGuides({
           <Icon name="arrow-right" size={14} />
         </Link>
       </div>
-      <div className="home-story-grid sm:grid gap-4">
+      <SnapRail className="home-story-grid sm:grid gap-4" label={heading} breakpoint="sm">
         {posts.map((post) => (
           <BlogCard key={post.slug} post={post} />
         ))}
-      </div>
+      </SnapRail>
     </section>
   );
 }

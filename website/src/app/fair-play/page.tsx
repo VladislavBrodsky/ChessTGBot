@@ -13,6 +13,7 @@ import { Icon } from "@/icons";
 import { Faq } from "@/components/Faq";
 import { pageMetadata, jsonLd, breadcrumbData, faqData } from "@/lib/seo";
 import { RelatedGuides } from "@/components/RelatedGuides";
+import { DotPattern } from "@/components/magicui/dot-pattern";
 
 const FAIR_PLAY_FAQS = [
   {
@@ -174,25 +175,28 @@ export default function FairPlayPage() {
             </DetailCard>
           </DetailGrid>
         </section>
-        <section data-surface="ink" className="statement-panel">
-          <Eyebrow>A clear distinction</Eyebrow>
-          <div className="statement-cta">
-            <h2 className="poster text-heading-xl">
-              Legal moves
-              <br />
-              Honest play
-            </h2>
-            <div className="statement-cta-copy">
-              <p className="section-lead">
-                Deterministic server validation prevents illegal moves, while wager matchmaking
-                refuses to pair accounts on the same IP address, referral-linked accounts, and recent
-                opponents. Engine assistance is banned in every real match, with or without a stake.
-              </p>
-              <p className="text-body">
-                If you ever notice suspicious play or wish to request an in-depth review, note
-                the match identifier and contact support via the Telegram bot chat. Flagged games are
-                reviewed from the move list the server stored for that match.
-              </p>
+        <section data-surface="ink" className="statement-panel relative overflow-hidden border border-line">
+          <DotPattern width={20} height={20} cr={1} className="opacity-15" />
+          <div className="relative z-10">
+            <Eyebrow>A clear distinction</Eyebrow>
+            <div className="statement-cta">
+              <h2 className="poster text-heading-xl">
+                Legal moves
+                <br />
+                Honest play
+              </h2>
+              <div className="statement-cta-copy">
+                <p className="section-lead">
+                  Deterministic server validation prevents illegal moves, while wager matchmaking
+                  refuses to pair accounts on the same IP address, referral-linked accounts, and recent
+                  opponents. Engine assistance is banned in every real match, with or without a stake.
+                </p>
+                <p className="text-body">
+                  If you ever notice suspicious play or wish to request an in-depth review, note
+                  the match identifier and contact support via the Telegram bot chat. Flagged games are
+                  reviewed from the move list the server stored for that match.
+                </p>
+              </div>
             </div>
           </div>
         </section>

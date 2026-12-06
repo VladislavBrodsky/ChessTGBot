@@ -12,6 +12,8 @@ import dynamic from "next/dynamic";
 import { Footer } from "@/components/Footer";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
+import { SnapRail } from "@/components/ui/SnapRail";
 import { Icon } from "@/icons";
 import { Marquee } from "@/components/magicui/marquee";
 import { NumberTicker } from "@/components/magicui/number-ticker";
@@ -366,19 +368,22 @@ export default function HomePage() {
                 Every piece follows identical rules. No pay-to-win cards, no unfair boosts. Only your preparation, your clock management, and your board vision determine who takes the pot.
               </p>
             </div>
-            <ul className="fair-pillars relative z-10">
-              {FAIR_PILLARS.map((item) => (
+            <SnapRail as="ul" className="fair-pillars relative z-10" label="Fair play pillars" breakpoint="lg">
+              {FAIR_PILLARS.map((item, idx) => (
                 <li key={item.title} className="fair-pillar">
                   <div className="fair-pillar-head">
-                    <span className="fair-pillar-icon"><Icon name={item.icon} size={20} /></span>
+                    <DuotoneIcon name={item.icon} tone="accent" size="md" />
                     <span className="fair-pillar-tag">{item.tag}</span>
+                    <span className="ml-auto font-mono text-caption font-bold text-fg-muted" aria-hidden="true">
+                      0{idx + 1}
+                    </span>
                   </div>
                   <h3>{item.title}</h3>
                   <p>{item.body}</p>
                   <MetaLine items={item.metric} />
                 </li>
               ))}
-            </ul>
+            </SnapRail>
             <div className="relative z-10 pt-2">
               <ButtonLink href="/fair-play" variant="secondary" className="mt-8">
                 Read our fair play approach
@@ -416,7 +421,7 @@ export default function HomePage() {
               <ul className="academy-preview-list">
                 {ACADEMY_TRACKS.map((track) => (
                   <li key={track.name}>
-                    <span className="academy-preview-icon"><Icon name={track.icon} size={18} /></span>
+                    <DuotoneIcon name={track.icon} tone="accent" size="sm" />
                     <div className="min-w-0">
                       <strong>{track.name}</strong>
                       <MetaLine items={track.desc} />
@@ -426,7 +431,14 @@ export default function HomePage() {
                 ))}
               </ul>
               <div className="academy-preview-foot">
-                <MetaLine items="Free Coach practice · Unlimited games" />
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-caption font-medium text-fg-muted">Free Coach:</span>
+                  {["Easy", "Medium", "Hard"].map((lvl) => (
+                    <span key={lvl} className="match-micro-tag match-micro-tag--accent">
+                      {lvl}
+                    </span>
+                  ))}
+                </div>
                 <strong>Zero stake needed</strong>
               </div>
             </Card>
@@ -551,11 +563,11 @@ export default function HomePage() {
               <Icon name="arrow-up-right" size={18} />
             </ButtonLink>
           </div>
-          <div className="home-story-grid sm:grid gap-4">
+          <SnapRail className="home-story-grid sm:grid gap-4" label="Stories and guides" breakpoint="sm">
             {getPublishedEnglishPosts().slice(0, 3).map((post) => (
               <BlogCard key={post.slug} post={post} />
             ))}
-          </div>
+          </SnapRail>
 
           <Card className="mt-5 border border-line">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

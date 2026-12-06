@@ -8,7 +8,10 @@ import { Logo } from "@/components/Logo";
 import { buttonClass } from "@/components/ui/button-styles";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { MetaLine } from "@/components/ui/MetaLine";
+import { BorderBeam } from "@/components/magicui/border-beam";
+import { DotPattern } from "@/components/magicui/dot-pattern";
 import { Icon } from "@/icons";
 import { qrSvg } from "@/lib/qr";
 import { telegramLink, SITE, WEBSITE_CAMPAIGNS } from "@/lib/config";
@@ -102,12 +105,18 @@ export default async function PlayPage() {
 
         <div className="grid gap-4 md:grid-cols-2">
           {/* Card 1: Telegram Mini App (Recommended) */}
-          <Card className="flex flex-col justify-between p-4 sm:p-6 bg-surface border border-line-strong rounded-2xl relative overflow-hidden group">
-            <div className="relative z-10 w-full flex flex-col flex-1 items-start">
+          <Card className="relative flex flex-col justify-between overflow-hidden border border-mint-border bg-surface">
+            <DotPattern width={18} height={18} cr={1} className="opacity-45" />
+            <BorderBeam
+              size={220}
+              duration={12}
+              colorFrom="var(--color-win-fill)"
+              colorTo="var(--color-mint-border)"
+              radius={24}
+            />
+            <div className="relative z-10 flex w-full flex-1 flex-col items-start">
               <div className="flex w-full items-center justify-between gap-3">
-                <div className="flex size-11 items-center justify-center rounded-xl bg-mint text-fg-win border border-mint-border">
-                  <Icon name="telegram-logo" size={22} />
-                </div>
+                <DuotoneIcon name="telegram-logo" tone="accent" size="lg" />
                 <Badge tone="accent">Recommended</Badge>
               </div>
               <h2 className="mt-5 text-heading-sm font-medium tracking-tight">Telegram Chess Bot &amp; Mini App</h2>
@@ -127,12 +136,10 @@ export default async function PlayPage() {
           </Card>
 
           {/* Card 2: Desktop Browser */}
-          <Card className="flex flex-col justify-between p-4 sm:p-6 bg-surface border border-line rounded-2xl relative overflow-hidden group">
-            <div className="relative z-10 w-full flex flex-col flex-1 items-start">
+          <Card className="relative flex flex-col justify-between overflow-hidden border border-line bg-surface">
+            <div className="relative z-10 flex w-full flex-1 flex-col items-start">
               <div className="flex w-full items-center justify-between gap-3">
-                <div className="flex size-11 items-center justify-center rounded-xl bg-inset text-fg border border-line">
-                  <Icon name="globe" size={24} />
-                </div>
+                <DuotoneIcon name="globe" tone="neutral" size="lg" />
                 <Badge tone="outline">Desktop Web</Badge>
               </div>
               <h2 className="mt-5 text-heading-sm font-medium tracking-tight">In your browser</h2>

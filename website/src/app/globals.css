@@ -306,19 +306,47 @@ textarea,
   .academy-track-list > li:first-child { border-block-start: 0; padding-block-start: 0; }
   .academy-track-list > li:last-child { padding-block-end: 0; }
   .academy-track-list > li > span:last-child { grid-column: 2; }
-  .opening-steps { display: grid; }
-  .opening-steps > li {
+  .opening-steps { display: grid; gap: 0.5rem; margin-block-start: 1.5rem; padding: 0; list-style: none; }
+  .opening-step-btn {
     display: grid;
-    grid-template-columns: 5.25rem minmax(0, 1fr);
-    gap: 1rem;
-    padding-block: 1rem;
-    border-block-start: 1px solid var(--line-hairline);
-    font-size: var(--text-body);
-    line-height: 1.5;
-    color: var(--fg-muted);
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.875rem;
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--line-hairline);
+    border-radius: var(--radius-control);
+    background: var(--surface-card);
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color var(--dur-fast), background-color var(--dur-fast), box-shadow var(--dur-fast);
   }
-  .opening-steps > li > span { color: var(--fg-default); }
-  .opening-steps strong { display: block; font-weight: 500; color: var(--fg-default); }
+  .opening-step-btn[aria-pressed='true'] {
+    border-color: var(--color-mint-border);
+    background: linear-gradient(180deg, var(--color-mint-tint) 0%, var(--surface-card) 100%);
+    box-shadow: 0 4px 12px -6px rgba(22, 101, 52, 0.22);
+  }
+  .opening-step-move {
+    display: inline-grid;
+    place-items: center;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--line-hairline);
+    border-radius: var(--radius-pill);
+    background: var(--surface-inset);
+    font-size: var(--text-caption);
+    font-weight: 700;
+    color: var(--fg-default);
+    white-space: nowrap;
+  }
+  .opening-step-btn[aria-pressed='true'] .opening-step-move {
+    border-color: var(--color-mint-border);
+    background: var(--color-mint);
+    color: var(--color-win);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .opening-step-btn:hover { border-color: var(--color-mint-border); }
+  }
   .wager-result { display: flex; align-items: baseline; gap: 0.5rem; font-size: clamp(2.25rem, 6vw, 3rem); }
   .wager-result-unit { font-family: var(--font-sans); font-size: var(--text-caption); font-weight: 600; }
   .home-main {

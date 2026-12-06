@@ -17,6 +17,7 @@ import { Faq } from "@/components/Faq";
 import { pageMetadata, jsonLd, breadcrumbData, faqData } from "@/lib/seo";
 import { LARGEST_LOBBY_PRESET, MATCH_RULES, SETTLEMENT } from "@/lib/config";
 import { RelatedGuides } from "@/components/RelatedGuides";
+import { DotPattern } from "@/components/magicui/dot-pattern";
 
 const STAKE_RANGE = `${MATCH_RULES.minStakeUsdt} to ${LARGEST_LOBBY_PRESET.toLocaleString("en-US")} USDT`;
 
@@ -248,24 +249,27 @@ export default function WagersPage() {
             </Card>
           </div>
         </section>
-        <section data-surface="ink" className="statement-panel">
-          <Eyebrow>A better starting point</Eyebrow>
-          <div className="statement-cta">
-            <h2 className="poster text-heading-xl">
-              Set your limits
-              <br />
-              Keep your perspective
-            </h2>
-            <div className="statement-cta-copy">
-              <p className="text-body">
-                Only play with a stake you can afford to lose. Never chase
-                losses. If you want to train or try a new idea, Free Coach
-                practice is always an option.
-              </p>
-              <ButtonLink href="/academy" variant="secondary">
-                Explore free practice
-                <Icon name="arrow-right" size={16} />
-              </ButtonLink>
+        <section data-surface="ink" className="statement-panel relative overflow-hidden border border-line">
+          <DotPattern width={20} height={20} cr={1} className="opacity-15" />
+          <div className="relative z-10">
+            <Eyebrow>A better starting point</Eyebrow>
+            <div className="statement-cta">
+              <h2 className="poster text-heading-xl">
+                Set your limits
+                <br />
+                Keep your perspective
+              </h2>
+              <div className="statement-cta-copy">
+                <p className="text-body">
+                  Only play with a stake you can afford to lose. Never chase
+                  losses. If you want to train or try a new idea, Free Coach
+                  practice is always an option.
+                </p>
+                <ButtonLink href="/academy" variant="secondary">
+                  Explore free practice
+                  <Icon name="arrow-right" size={16} />
+                </ButtonLink>
+              </div>
             </div>
           </div>
         </section>

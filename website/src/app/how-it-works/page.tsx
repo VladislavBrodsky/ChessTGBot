@@ -19,6 +19,7 @@ import { pageMetadata, jsonLd, breadcrumbData, faqData, howToData } from "@/lib/
 import { ArenaBento } from "@/components/ArenaBento";
 import { AppScreens } from "@/components/AppScreens";
 import { RelatedGuides } from "@/components/RelatedGuides";
+import { DotPattern } from "@/components/magicui/dot-pattern";
 
 export const metadata = pageMetadata(
   "Telegram Chess Bot: How to Play in Telegram",
@@ -253,25 +254,28 @@ export default function HowItWorksPage() {
             </Card>
           </div>
         </section>
-        <section data-surface="ink" className="statement-panel">
-          <Eyebrow>Before you sit down</Eyebrow>
-          <div className="statement-cta">
-            <h2 className="poster text-heading-xl">
-              Know the rules
-              <br />
-              Enjoy the game
-            </h2>
-            <div className="statement-cta-copy">
-              <p className="text-body">
-                Matches run on authoritative server clocks. If your connection
-                drops, reconnect promptly — the clock keeps ticking to guarantee
-                fair pacing for both sides. Support is available 24/7 in the
-                Telegram bot chat.
-              </p>
-              <ButtonLink href="/fair-play" variant="secondary">
-                Read fair play &amp; match rules
-                <Icon name="arrow-right" size={16} />
-              </ButtonLink>
+        <section data-surface="ink" className="statement-panel relative overflow-hidden border border-line">
+          <DotPattern width={20} height={20} cr={1} className="opacity-15" />
+          <div className="relative z-10">
+            <Eyebrow>Before you sit down</Eyebrow>
+            <div className="statement-cta">
+              <h2 className="poster text-heading-xl">
+                Know the rules
+                <br />
+                Enjoy the game
+              </h2>
+              <div className="statement-cta-copy">
+                <p className="text-body">
+                  Matches run on authoritative server clocks. If your connection
+                  drops, reconnect promptly — the clock keeps ticking to guarantee
+                  fair pacing for both sides. Support is available 24/7 in the
+                  Telegram bot chat.
+                </p>
+                <ButtonLink href="/fair-play" variant="secondary">
+                  Read fair play &amp; match rules
+                  <Icon name="arrow-right" size={16} />
+                </ButtonLink>
+              </div>
             </div>
           </div>
         </section>
