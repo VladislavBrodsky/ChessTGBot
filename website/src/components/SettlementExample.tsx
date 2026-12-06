@@ -1,34 +1,61 @@
-import { Icon } from "@/icons";
-import { winnerReceives } from "@/lib/config";
+"use client";
 
-const stake = 25;
-const pot = stake * 2;
+import { useState } from "react";
+import { Icon } from "@/icons";
+import { SETTLEMENT, winnerReceives } from "@/lib/config";
+
+const EXAMPLE_STAKES = [5, 25, 100] as const;
 
 /** Illustrative settlement math, not player activity or a transaction record. */
 export function SettlementExample() {
+  const [stake, setStake] = useState<number>(25);
+  const pot = stake * 2;
+  const payout = winnerReceives(stake);
+
   return (
     <div className="settlement-feed">
       <div className="settlement-status">
-        <div className="settlement-status-heading">
-          <span className="settlement-status-title">Example match settlement</span>
-        </div>
-        <div className="settlement-status-details">
-          <span>Illustration only</span>
-          <span>95% winner share</span>
+        <span className="settlement-status-title">
+          <i aria-hidden="true" />
+          <span>Example match receipt</span>
+        </span>
+        <div className="settlement-tabs" role="group" aria-label="Example stake in USDT">
+          {EXAMPLE_STAKES.map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              className="settlement-tab"
+              aria-pressed={stake === preset}
+              onClick={() => setStake(preset)}
+            >
+              ${preset}
+            </button>
+          ))}
         </div>
       </div>
-      <div className="settlement-list">
-        {[
-          { label: "Each player stakes", value: `${stake} USDT`, icon: "coins" as const },
-          { label: "Combined pot", value: `${pot} USDT`, icon: "sword" as const },
-          { label: "Winner receives in app balance", value: `${winnerReceives(stake).toFixed(2)} USDT`, icon: "trophy" as const },
-        ].map((item) => (
-          <div key={item.label} className="settlement-row">
-            <span className="settlement-icon"><Icon name={item.icon} size={16} /></span>
-            <div className="settlement-player"><span>{item.label}</span></div>
-            <div className="settlement-amount"><strong>{item.value}</strong></div>
-          </div>
-        ))}
+
+      <div className="pot-mini-bar" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+
+      <div className="settlement-list" aria-live="polite">
+        <div className="settlement-row">
+          <span className="settlement-icon"><Icon name="coins" size={15} /></span>
+          <div className="settlement-player"><span>Each player stakes</span></div>
+          <div className="settlement-amount"><strong>{stake} USDT</strong></div>
+        </div>
+        <div className="settlement-row">
+          <span className="settlement-icon"><Icon name="sword" size={15} /></span>
+          <div className="settlement-player"><span>Combined match pot</span></div>
+          <div className="settlement-amount"><strong>{pot} USDT</strong></div>
+        </div>
+        <div className="settlement-row" data-winner="true">
+          <span className="settlement-icon"><Icon name="trophy" size={15} /></span>
+          <div className="settlement-player"><span>Winner receives ({SETTLEMENT.winnerPercent}%)</span></div>
+          <div className="settlement-amount"><strong>{payout.toFixed(2)} USDT</strong></div>
+        </div>
       </div>
     </div>
   );

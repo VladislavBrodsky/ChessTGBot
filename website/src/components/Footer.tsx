@@ -46,7 +46,7 @@ export async function Footer() {
               </a>
 
               <a
-                href="https://t.me/chess_hub"
+                href={SITE.telegramChannel}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Join Announcements channel"
@@ -58,7 +58,7 @@ export async function Footer() {
               </a>
 
               <a
-                href="https://t.me/chesshub_chat"
+                href={SITE.telegramChat}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Join Community chat"
@@ -159,7 +159,7 @@ export async function Footer() {
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
           <Badge tone="outline">18+ wager matches</Badge>
           <p className="max-w-[85ch] text-caption text-fg-muted">
-            {home.footer.legal} © {new Date().getFullYear()} {SITE.name}.
+            {`${home.footer.legal} © ${new Date().getFullYear()} ${SITE.name}.`}
           </p>
         </div>
       </div>

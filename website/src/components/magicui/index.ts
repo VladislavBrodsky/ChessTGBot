@@ -11,3 +11,6 @@ export * from "./animated-list";
 export * from "./bento-grid";
 export * from "./dock";
 export * from "./progressive-blur";
+export * from "./magic-card";
+export * from "./animated-beam";
+export * from "./dot-pattern";

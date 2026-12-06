@@ -17,9 +17,11 @@ import { Marquee } from "@/components/magicui/marquee";
 import { NumberTicker } from "@/components/magicui/number-ticker";
 import { PlayOfferStrip } from "@/components/PlayOfferStrip";
 import { BorderBeam } from "@/components/magicui/border-beam";
+import { DotPattern } from "@/components/magicui/dot-pattern";
 import { MetaLine } from "@/components/ui/MetaLine";
 import { AnimatedList } from "@/components/magicui/animated-list";
 import { UsdtIcon } from "@/components/UsdtIcon";
+import { MoveOfTheDay } from "@/components/MoveOfTheDay";
 
 import { ShowcaseSkeleton } from "@/components/ShowcaseSkeleton";
 import { RewardsBento } from "@/components/RewardsBento";
@@ -37,7 +39,7 @@ const GlobeShowcase = dynamic(
 );
 import { home } from "@/content/home";
 import { getPublishedEnglishPosts, getPublishedPosts } from "@/content/blog";
-import { BOT_USERNAME, SITE, SETTLEMENT, winnerReceives } from "@/lib/config";
+import { BOT_USERNAME, MATCH_RULES, SITE, SETTLEMENT, winnerReceives } from "@/lib/config";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
@@ -64,8 +66,8 @@ export const revalidate = 60;
 
 const FEATURE_STRIP = [
   { amount: "Free Coach", text: "Practice against the computer", dot: "bg-win-fill", tone: "text-fg-win" },
-  { amount: "3 games", text: "Earn one free Mystery Box", dot: "bg-caution-soft", tone: "text-fg-caution" },
-  { amount: "In-app rewards", text: "XP, XP boost, or profile border", dot: "bg-premium-soft", tone: "text-fg-premium" },
+  { amount: "3 games", text: "Earn one free Mystery Box", dot: "bg-win-fill", tone: "text-fg" },
+  { amount: "In-app rewards", text: "XP, XP boost, or profile border", dot: "bg-fg-muted", tone: "text-fg" },
   { amount: "100 levels", text: "Learn chess tactics in the Academy", dot: "bg-fg-muted", tone: "text-fg-muted" },
   { amount: "95% of pot", text: "Winner share in an optional wager match", dot: "bg-win-fill", tone: "text-fg-win" },
 ] as const;
@@ -230,16 +232,18 @@ export default function HomePage() {
         </section>
 
         <section className="shell-wide my-3" aria-label="Ways to play Web3Chess">
-          <div className="relative overflow-hidden rounded-full border border-line bg-surface/70 px-2 py-2 backdrop-blur-md [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)] sm:[mask-image:linear-gradient(to_right,transparent,black_72px,black_calc(100%-72px),transparent)]">
-            <Marquee duration={35} pauseOnHover>
-              {FEATURE_STRIP.map((item) => (
-                <span key={item.text} className="live-strip-item">
-                  <i className={item.dot} aria-hidden="true" />
-                  <strong className={item.tone}>{item.amount}</strong>
-                  <span>{item.text}</span>
-                </span>
-              ))}
-            </Marquee>
+          <div className="relative rounded-full border border-line bg-surface/70 px-3 py-2 backdrop-blur-md">
+            <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%-20px),transparent)] sm:[mask-image:linear-gradient(to_right,transparent,black_64px,black_calc(100%-64px),transparent)]">
+              <Marquee duration={35} pauseOnHover>
+                {FEATURE_STRIP.map((item) => (
+                  <span key={item.text} className="live-strip-item">
+                    <i className={item.dot} aria-hidden="true" />
+                    <strong className={item.tone}>{item.amount}</strong>
+                    <span>{item.text}</span>
+                  </span>
+                ))}
+              </Marquee>
+            </div>
           </div>
         </section>
 
@@ -273,12 +277,12 @@ export default function HomePage() {
           className="shell-wide facts-section"
           aria-label="Web3Chess at a glance"
         >
-          <Card>
+          <Card className="border border-line">
             <dl className="facts-grid">
               <div className="fact-item">
                 <dt className="text-caption text-fg-muted">Winner pot payout</dt>
                 <dd className="fact-value flex items-baseline gap-1.5">
-                  <span className="poster fact-figure tabular-nums">
+                  <span className="poster fact-figure tabular-nums text-fg-win">
                     <NumberTicker value={SETTLEMENT.winnerPercent} suffix="%" />
                   </span>
                 </dd>
@@ -287,7 +291,7 @@ export default function HomePage() {
                 <dt className="text-caption text-fg-muted">Starting stake</dt>
                 <dd className="fact-value flex items-baseline gap-1.5">
                   <span className="poster fact-figure tabular-nums">
-                    <NumberTicker value={1} />
+                    <NumberTicker value={MATCH_RULES.minStakeUsdt} />
                   </span>
                   <span className="text-label font-semibold">USDT</span>
                 </dd>
@@ -312,11 +316,14 @@ export default function HomePage() {
               </div>
             </dl>
             <div className="facts-summary">
-              <p className="text-caption text-fg-muted">
-                Combined pot: {SETTLEMENT.winnerPercent}% winner ·{" "}
-                {SETTLEMENT.platformFeePercent}% platform fee ·{" "}
-                {SETTLEMENT.referralFeePercent}% referral pool.
-              </p>
+              <MetaLine
+                className="text-fg-muted"
+                items={[
+                  `Combined pot: ${SETTLEMENT.winnerPercent}% winner`,
+                  `${SETTLEMENT.platformFeePercent}% platform fee`,
+                  `${SETTLEMENT.referralFeePercent}% referral pool`,
+                ]}
+              />
               <Link href="/wagers" className="facts-link link-inline text-caption">
                 Stakes &amp; fees
                 <Icon name="arrow-right" size={16} />
@@ -343,10 +350,8 @@ export default function HomePage() {
         <InfrastructureSection visual={<ChessEcosystemOrbit />} />
 
         <section className="shell-wide home-section" aria-labelledby="fair-heading">
-          <div data-surface="ink" className="statement-panel relative overflow-hidden rounded-3xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.4)]">
-            {/* Ambient atmospheric lighting */}
-            <div className="pointer-events-none absolute -top-20 -right-20 size-80 rounded-full bg-win-fill/10 blur-3xl" aria-hidden="true" />
-            <div className="pointer-events-none absolute -bottom-20 -left-20 size-80 rounded-full bg-fg-muted/10 blur-3xl" aria-hidden="true" />
+          <div data-surface="ink" className="statement-panel relative overflow-hidden border border-line">
+            <DotPattern width={20} height={20} cr={1} className="opacity-15" />
 
             <div className="relative z-10 section-index">
               <span>04 / Pure skill. Zero pay-to-win</span>
@@ -426,41 +431,58 @@ export default function HomePage() {
               </div>
             </Card>
           </div>
+          <div id="challenge" className="mt-6">
+            <MoveOfTheDay />
+          </div>
         </section>
 
         <section id="wagers" className="shell-wide home-section" aria-labelledby="wagers-heading">
           <div className="section-index">
             <span>06 / Real-stakes PvP payouts</span>
-            <span>95% winner pot · 18+</span>
+            <span>{SETTLEMENT.winnerPercent}% winner pot · 18+</span>
           </div>
 
-          <div className="relative overflow-hidden rounded-3xl border border-line bg-surface p-6 sm:p-8 lg:p-10">
-
-            <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-start relative z-10">
-              <div className="space-y-5">
-                <div className="flex flex-wrap items-center gap-2.5">
+          <Card className="relative overflow-hidden border border-line">
+            <div className="grid gap-6 lg:grid-cols-[1.05fr_1fr] lg:items-start relative z-10">
+              <div className="space-y-4 sm:space-y-5">
+                <div className="feature-card-meta">
                   <Badge tone="accent" icon="lightning">
-                    95% Winner Payout
+                    {SETTLEMENT.winnerPercent}% Winner Payout
                   </Badge>
-                  <span className="text-caption font-semibold text-fg-win">
+                  <span className="feature-card-status text-fg-win font-semibold">
                     Fees shown before play
                   </span>
                 </div>
 
                 <h2 id="wagers-heading" className="editorial-title">
-                  Play chess for money: USDT stakes and 95% winner pot
+                  Play chess for money: USDT stakes and {SETTLEMENT.winnerPercent}% winner pot
                 </h2>
 
                 <p className="max-w-[44ch] section-lead text-fg-muted">
-                  Both players stake equal USDT. No luck or pay-to-win cards — only tactical chess. After a decided result, the winner receives 95% of the combined pot in their app balance.
+                  Both players stake equal USDT. No luck or pay-to-win cards — only tactical chess. After a decided result, the winner receives {SETTLEMENT.winnerPercent}% of the combined pot in their app balance.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <ButtonLink href="/wagers" variant="secondary">
+                <dl className="showcase-facts">
+                  <div>
+                    <dd>{MATCH_RULES.minStakeUsdt} USDT</dd>
+                    <dt>minimum stake</dt>
+                  </div>
+                  <div>
+                    <dd className="text-fg-win">{SETTLEMENT.winnerPercent}%</dd>
+                    <dt>winner pot</dt>
+                  </div>
+                  <div>
+                    <dd>0%</dd>
+                    <dt>draw fee</dt>
+                  </div>
+                </dl>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <ButtonLink href="/wagers" variant="secondary" className="w-full sm:w-auto">
                     Calculate your match winnings
                     <Icon name="arrow-right" size={18} />
                   </ButtonLink>
-                  <ButtonLink href="/fair-play" variant="ghost">
+                  <ButtonLink href="/fair-play" variant="ghost" className="w-full sm:w-auto">
                     Settlement rules
                     <Icon name="shield-check" size={16} />
                   </ButtonLink>
@@ -472,16 +494,16 @@ export default function HomePage() {
               </div>
 
               {/* Stake ladder: amounts derive from SETTLEMENT */}
-              <div className="grid gap-3.5 rounded-2xl border border-line bg-inset p-5 sm:p-6">
+              <div className="grid gap-3 rounded-media border border-line bg-inset p-3.5 sm:p-5">
                 <div className="stake-stream-heading">
                   <span className="flex flex-wrap items-center gap-2">
                     <strong>Popular Stakes &amp; Payouts</strong>
                     <Badge tone="accent">Payout examples</Badge>
                   </span>
-                  <span>Win: +90% of your stake · Loss: the full stake</span>
+                  <MetaLine items={`Win: +${SETTLEMENT.winnerPercent * 2 - 100}% of your stake · Loss: the full stake`} />
                 </div>
-                <div className="home-payout-stream w-full">
-                  <AnimatedList delay={2200} maxItems={4}>
+                <div className="home-payout-stream relative w-full">
+                  <AnimatedList delay={2600} maxItems={4}>
                     {STAKE_LADDER.map((item) => {
                       const win = winnerReceives(item.stake);
                       return (
@@ -512,7 +534,7 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
-          </div>
+          </Card>
         </section>
 
         <section id="blog" className="shell-wide home-section" aria-labelledby="journal-heading">
@@ -529,13 +551,13 @@ export default function HomePage() {
               <Icon name="arrow-up-right" size={18} />
             </ButtonLink>
           </div>
-          <div className="home-story-grid grid gap-4">
+          <div className="home-story-grid sm:grid gap-4">
             {getPublishedEnglishPosts().slice(0, 3).map((post) => (
               <BlogCard key={post.slug} post={post} />
             ))}
           </div>
 
-          <div className="mt-6 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+          <Card className="mt-5 border border-line">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <span className="eyebrow">Trending Guides &amp; Opening Weapons</span>
               <Link href="/blog" className="link-inline inline-flex min-h-11 items-center gap-1.5 text-caption font-semibold">
@@ -556,12 +578,15 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-          </div>
+          </Card>
         </section>
 
         <aside id="philosophy" className="shell-wide home-section" aria-labelledby="break-heading">
           <div className="responsible-note">
-            <h2 id="break-heading">A grandmaster knows when to take a break</h2>
+            <div className="grid gap-2">
+              <Badge tone="neutral" icon="scales">Responsible Play · 18+</Badge>
+              <h2 id="break-heading">A grandmaster knows when to take a break</h2>
+            </div>
             <p>Set limits before you play, never chase losses, and return with a clear head. Free Coach practice is always there for a game without a stake.</p>
           </div>
         </aside>
@@ -587,12 +612,10 @@ export default function HomePage() {
         <section className="shell-wide home-section">
           <div
             data-surface="ink"
-            className="statement-panel relative overflow-hidden rounded-3xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.4)] text-center py-10 sm:py-14 flex flex-col items-center"
+            className="statement-panel relative overflow-hidden border border-line text-center py-10 sm:py-14 flex flex-col items-center"
           >
-            {/* Ambient atmospheric lighting */}
-            <div className="pointer-events-none absolute -top-20 -left-20 size-80 rounded-full bg-win-fill/10 blur-3xl" aria-hidden="true" />
-            <div className="pointer-events-none absolute -bottom-20 -right-20 size-80 rounded-full bg-fg-muted/10 blur-3xl" aria-hidden="true" />
-            <BorderBeam size={360} duration={14} colorFrom="#10b981" colorTo="#3b82f6" radius={32} />
+            <DotPattern width={20} height={20} cr={1} className="opacity-15" />
+            <BorderBeam size={360} duration={14} colorFrom="var(--color-mint)" colorTo="var(--color-win-fill)" radius={32} />
             <Badge tone="accent" icon="trophy" className="mb-4 relative z-10 self-center mx-auto">
               The Board Is Set
             </Badge>

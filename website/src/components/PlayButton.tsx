@@ -72,11 +72,11 @@ export function PlayButton({
       data-track-cta="play_in_telegram"
       className={`relative overflow-hidden cursor-pointer ${buttonClass(variant === "ghost" ? "secondary" : "primary", className, size)}`}
     >
-      <TelegramIcon className={size === "lg" ? "size-5" : "size-4"} />
+      <TelegramIcon className={`relative z-10 ${size === "lg" ? "size-5" : "size-4"}`} />
       <span className="relative z-10 flex items-center gap-2">{label}</span>
-      {pulsating && (
+      {pulsating && variant !== "ghost" && (
         <span
-          className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] animate-[pulse-ring_2.4s_cubic-bezier(0.4,0,0.6,1)_infinite] bg-win-fill/35"
+          className="play-shimmer pointer-events-none absolute inset-0 rounded-[inherit]"
           aria-hidden="true"
         />
       )}

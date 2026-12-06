@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useDeferredValue, useEffect, useRef, useState, type SetStateAction } from "react";
 import { Icon } from "@/icons";
 import {
   CANVAS_FORMATS,
@@ -54,27 +54,39 @@ const FEN_PRESETS = [
 
 export function CanvasStudio({
   initialTemplateId,
+  selectedId: controlledId,
+  activeTemplate: controlledTemplate,
+  onSelectTemplate,
+  onChangeTemplate,
 }: {
   initialTemplateId?: string;
+  selectedId?: string;
+  activeTemplate?: CanvasTemplate;
+  onSelectTemplate?: (id: string) => void;
+  onChangeTemplate?: (action: SetStateAction<CanvasTemplate>) => void;
 }) {
-  const [selectedId, setSelectedId] = useState<string>(
+  const [internalId, setInternalId] = useState<string>(
     initialTemplateId || CANVAS_TEMPLATES[0].id
   );
+  const selectedId = controlledId ?? internalId;
+
+  const baseTemplate =
+    CANVAS_TEMPLATES.find((t) => t.id === selectedId) || CANVAS_TEMPLATES[0];
+
+  const [internalTemplate, setInternalTemplate] = useState<CanvasTemplate>({
+    ...baseTemplate,
+  });
+  const activeTemplate = controlledTemplate ?? internalTemplate;
+  const setActiveTemplate = onChangeTemplate ?? setInternalTemplate;
+
   const [format, setFormat] = useState<CanvasFormat>("square");
   const [showGuides, setShowGuides] = useState<boolean>(false);
   const [flipped, setFlipped] = useState<boolean>(false);
   const [showBroadcastModal, setShowBroadcastModal] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [, startTransition] = useTransition();
 
-  // Find base template
-  const baseTemplate =
-    CANVAS_TEMPLATES.find((t) => t.id === selectedId) || CANVAS_TEMPLATES[0];
-
-  // Editable template state
-  const [activeTemplate, setActiveTemplate] = useState<CanvasTemplate>({
-    ...baseTemplate,
-  });
+  // Deferred value keeps canvas drawing non-blocking while inputs remain synchronous.
+  const deferredTemplate = useDeferredValue(activeTemplate);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -87,16 +99,18 @@ export function CanvasStudio({
     }, 3200);
   }
 
-  // Update active template when base template selection changes
   function handleSelectTemplate(newId: string) {
-    setSelectedId(newId);
+    if (onSelectTemplate) {
+      onSelectTemplate(newId);
+      return;
+    }
+    setInternalId(newId);
     const tmpl = CANVAS_TEMPLATES.find((t) => t.id === newId);
     if (tmpl) {
-      setActiveTemplate({ ...tmpl });
+      setInternalTemplate({ ...tmpl });
     }
   }
 
-  // Reset to original preset
   function handleReset() {
     const tmpl = CANVAS_TEMPLATES.find((t) => t.id === selectedId);
     if (tmpl) {
@@ -105,13 +119,13 @@ export function CanvasStudio({
     }
   }
 
-  // Redraw canvas whenever template, format, or options change
+  // Redraw canvas whenever deferred template, format, or options change
   useEffect(() => {
     let isCancelled = false;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    renderCanvas(canvas, activeTemplate, format, { showGuides, flipped }).catch(
+    renderCanvas(canvas, deferredTemplate, format, { showGuides, flipped }).catch(
       (err) => {
         if (!isCancelled) {
           console.error("Canvas render error:", err);
@@ -122,9 +136,8 @@ export function CanvasStudio({
     return () => {
       isCancelled = true;
     };
-  }, [activeTemplate, format, showGuides, flipped]);
+  }, [deferredTemplate, format, showGuides, flipped]);
 
-  // Copy Bot Command
   async function handleCopyBotCommand() {
     try {
       const cmd = getBotCommand(activeTemplate);
@@ -135,7 +148,6 @@ export function CanvasStudio({
     }
   }
 
-  // Export high-res PNG
   function handleExportPng() {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -145,7 +157,6 @@ export function CanvasStudio({
     showToast(`Exported ${filename}`);
   }
 
-  // Copy SVG markup
   async function handleCopySvg() {
     try {
       const svg = generateSvg(activeTemplate, format);
@@ -156,7 +167,6 @@ export function CanvasStudio({
     }
   }
 
-  // Cycle theme
   function handleToggleTheme() {
     setActiveTemplate((prev) => {
       const nextTheme: CanvasTheme =
@@ -168,136 +178,148 @@ export function CanvasStudio({
   const currentFormatSpec = CANVAS_FORMATS[format];
 
   return (
-    <div className="w-full flex flex-col gap-6" id="studio">
-      {/* ── TOP ACTION & TOOLBAR BAR (Matches Screenshot) ── */}
-      <div className="bg-inverse text-fg-inverse rounded-card p-4 sm:p-5 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4 border border-line-strong">
-        {/* Left: Format Segmented Control */}
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          {(["square", "portrait", "wide", "story"] as CanvasFormat[]).map(
-            (fmt) => {
-              const spec = CANVAS_FORMATS[fmt];
-              const isSelected = format === fmt;
-              return (
-                <button
-                  key={fmt}
-                  type="button"
-                  onClick={() => setFormat(fmt)}
-                  className={`px-3 py-2 text-caption font-semibold rounded-control transition-colors duration-fast ${
-                    isSelected
-                      ? "bg-mint text-black"
-                      : "bg-surface/10 text-fg-inverse hover:bg-surface/20"
-                  }`}
-                  aria-pressed={isSelected}
-                >
-                  {spec.label}
-                </button>
-              );
-            }
-          )}
-        </div>
-
-        {/* Center: SIGNAL / Template Selector */}
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="eyebrow text-fg-muted shrink-0 text-caption">SIGNAL:</span>
-          <select
-            value={selectedId}
-            onChange={(e) => handleSelectTemplate(e.target.value)}
-            className="bg-surface/10 text-fg-inverse border border-surface/20 rounded-control px-3 py-2 text-caption font-medium max-w-[280px] sm:max-w-[340px] truncate focus:outline-none focus:ring-1 focus:ring-mint"
-          >
-            {CANVAS_TEMPLATES.map((t) => (
-              <option key={t.id} value={t.id} className="bg-black text-white">
-                {t.number} {t.name} ({t.category})
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Right: Actions (Theme, Bot Command, PNG, SVG, Broadcast) */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Theme Toggle */}
-          <button
-            type="button"
-            onClick={handleToggleTheme}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-control bg-surface/10 hover:bg-surface/20 text-caption font-medium text-fg-inverse transition-colors"
-            title="Cycle theme (Ink, Canvas, Paper)"
-          >
-            {activeTemplate.theme === "ink" ? (
-              <>
-                <span>🌙</span>
-                <span className="hidden sm:inline">Ink Mode</span>
-              </>
-            ) : activeTemplate.theme === "paper" ? (
-              <>
-                <span>📄</span>
-                <span className="hidden sm:inline">Paper Mode</span>
-              </>
-            ) : (
-              <>
-                <span>☀️</span>
-                <span className="hidden sm:inline">Canvas Mode</span>
-              </>
+    <div className="w-full flex flex-col gap-6" id="studio" data-interactive-workspace>
+      {/* ── TOP ACTION & TOOLBAR BAR ── */}
+      <div
+        data-surface="ink"
+        className="rounded-card p-4 sm:p-5 flex flex-col gap-3.5 border border-line"
+      >
+        {/* Row 1: Format Segmented Control + Template Selector */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            {(["square", "portrait", "wide", "story"] as CanvasFormat[]).map(
+              (fmt) => {
+                const spec = CANVAS_FORMATS[fmt];
+                const isSelected = format === fmt;
+                return (
+                  <button
+                    key={fmt}
+                    type="button"
+                    onClick={() => setFormat(fmt)}
+                    className={`min-h-11 px-3 py-2 text-caption font-semibold rounded-control transition-colors duration-fast ${
+                      isSelected
+                        ? "bg-mint text-black"
+                        : "bg-inset text-fg hover:bg-wash"
+                    }`}
+                    aria-pressed={isSelected}
+                  >
+                    {spec.label}
+                  </button>
+                );
+              }
             )}
-          </button>
+          </div>
 
-          {/* Safe Area Guides Toggle */}
-          <button
-            type="button"
-            onClick={() => setShowGuides(!showGuides)}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-control text-caption font-medium transition-colors ${
-              showGuides
-                ? "bg-mint/20 text-mint border border-mint/40"
-                : "bg-surface/10 hover:bg-surface/20 text-fg-inverse"
-            }`}
-            title="Toggle safe margin guide overlays"
-            aria-pressed={showGuides}
-          >
-            <Icon name="strategy" size={16} />
-            <span className="hidden sm:inline">Guides</span>
-          </button>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+            <label htmlFor="studio-signal-select" className="eyebrow text-fg-muted shrink-0">
+              Template
+            </label>
+            <select
+              id="studio-signal-select"
+              value={selectedId}
+              onChange={(e) => handleSelectTemplate(e.target.value)}
+              className="site-select min-h-11 w-full sm:w-auto sm:min-w-[18rem] max-w-full bg-surface text-fg border border-line rounded-control px-3 py-2 text-caption font-medium focus:outline-none focus:ring-1 focus:ring-mint"
+            >
+              {CANVAS_TEMPLATES.map((t) => (
+                <option key={t.id} value={t.id} className="bg-black text-white">
+                  {t.number} · {t.name} ({t.category})
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
 
-          {/* Copy Bot Command */}
-          <button
-            type="button"
-            onClick={handleCopyBotCommand}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-control bg-surface/10 hover:bg-surface/20 text-caption font-medium text-fg-inverse transition-colors"
-            title="Copy /post command for Telegram CMO Bot"
-          >
-            <Icon name="copy" size={16} />
-            <span className="hidden md:inline">Bot Command</span>
-          </button>
+        {/* Row 2: Studio Controls & Export Actions */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Theme Toggle */}
+            <button
+              type="button"
+              onClick={handleToggleTheme}
+              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-control bg-inset hover:bg-wash text-caption font-medium text-fg transition-colors"
+              title="Cycle theme (Ink, Canvas, Paper)"
+            >
+              <Icon
+                name={
+                  activeTemplate.theme === "ink"
+                    ? "sparkle"
+                    : activeTemplate.theme === "paper"
+                      ? "book-open-text"
+                      : "globe"
+                }
+                size={16}
+              />
+              <span>
+                {activeTemplate.theme === "ink"
+                  ? "Ink"
+                  : activeTemplate.theme === "paper"
+                    ? "Paper"
+                    : "Canvas"}
+              </span>
+            </button>
 
-          {/* Export PNG */}
-          <button
-            type="button"
-            onClick={handleExportPng}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-control bg-mint text-black font-semibold text-caption hover:opacity-90 transition-opacity"
-            title="Download high-resolution PNG"
-          >
-            <Icon name="arrow-up-right" size={16} className="rotate-90" />
-            <span>Export PNG</span>
-          </button>
+            {/* Safe Area Guides Toggle */}
+            <button
+              type="button"
+              onClick={() => setShowGuides(!showGuides)}
+              className={`inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-control text-caption font-medium transition-colors ${
+                showGuides
+                  ? "bg-mint/20 text-mint border border-mint/40"
+                  : "bg-inset hover:bg-wash text-fg"
+              }`}
+              title="Toggle safe margin guide overlays"
+              aria-pressed={showGuides}
+            >
+              <Icon name="strategy" size={16} />
+              <span>Guides</span>
+            </button>
 
-          {/* Copy SVG */}
-          <button
-            type="button"
-            onClick={handleCopySvg}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-control bg-surface/10 hover:bg-surface/20 text-caption font-medium text-fg-inverse transition-colors"
-            title="Copy SVG vector markup"
-          >
-            <span className="font-mono text-caption">&lt;&gt;</span>
-            <span className="hidden lg:inline">SVG</span>
-          </button>
+            {/* Copy Bot Command */}
+            <button
+              type="button"
+              onClick={handleCopyBotCommand}
+              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-control bg-inset hover:bg-wash text-caption font-medium text-fg transition-colors"
+              title="Copy /post command for Telegram bot"
+            >
+              <Icon name="copy" size={16} />
+              <span className="hidden sm:inline">Bot Command</span>
+            </button>
+          </div>
 
-          {/* Broadcast to Channel */}
-          <button
-            type="button"
-            onClick={() => setShowBroadcastModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-control bg-surface/15 hover:bg-surface/25 text-caption font-semibold text-mint transition-colors"
-            title="Broadcast signal to official Telegram channel"
-          >
-            <Icon name="telegram-logo" size={16} />
-            <span className="hidden sm:inline">Broadcast</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Copy SVG */}
+            <button
+              type="button"
+              onClick={handleCopySvg}
+              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-control bg-inset hover:bg-wash text-caption font-medium text-fg transition-colors"
+              title="Copy SVG vector markup"
+            >
+              <span className="font-mono text-caption">&lt;&gt;</span>
+              <span>SVG</span>
+            </button>
+
+            {/* Share / Caption Modal */}
+            <button
+              type="button"
+              onClick={() => setShowBroadcastModal(true)}
+              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-control bg-wash hover:bg-surface text-caption font-semibold text-mint transition-colors"
+              title="View caption and Telegram command"
+            >
+              <Icon name="telegram-logo" size={16} />
+              <span>Caption</span>
+            </button>
+
+            {/* Export PNG */}
+            <button
+              type="button"
+              onClick={handleExportPng}
+              className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-control bg-mint text-black font-semibold text-caption hover:opacity-90 transition-opacity"
+              title="Download high-resolution PNG"
+            >
+              <Icon name="arrow-up-right" size={16} className="rotate-90" />
+              <span>Export PNG</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -316,10 +338,10 @@ export function CanvasStudio({
       {/* ── MAIN WORKSPACE (Preview + Live Editor Form) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT / CENTER: CANVAS PREVIEW STAGE (Cols 1-7 on desktop) */}
-        <div className="lg:col-span-7 bg-surface border border-line rounded-card p-4 sm:p-6 flex flex-col items-center gap-4">
+        <div className="lg:col-span-7 bg-surface border border-line rounded-card p-4 sm:p-6 flex flex-col items-center gap-4 min-w-0">
           {/* Stage Header Info */}
-          <div className="w-full flex items-center justify-between text-caption text-fg-muted border-b border-line pb-3">
-            <span className="font-medium text-fg">
+          <div className="w-full flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-caption text-fg-muted border-b border-line pb-3">
+            <span className="font-semibold text-fg">
               {currentFormatSpec.label}
             </span>
             <span className="font-mono text-overline">
@@ -328,29 +350,20 @@ export function CanvasStudio({
           </div>
 
           {/* Canvas Wrapper */}
-          <div className="w-full flex items-center justify-center p-2 sm:p-4 bg-wash rounded-media overflow-hidden border border-line-soft">
-            <div
-              className="relative max-w-full flex items-center justify-center"
-              style={{
-                aspectRatio: currentFormatSpec.aspect,
-                maxHeight: "580px",
-              }}
-            >
-              <canvas
-                ref={canvasRef}
-                className="w-full h-full object-contain rounded-control border border-line shadow-card"
-                style={{
-                  maxHeight: "580px",
-                }}
-              />
-            </div>
+          <div className="w-full flex items-center justify-center p-3 sm:p-5 bg-wash rounded-media overflow-hidden border border-line-soft">
+            <canvas
+              ref={canvasRef}
+              width={currentFormatSpec.width}
+              height={currentFormatSpec.height}
+              className="block max-h-[540px] max-w-full w-auto h-auto rounded-control border border-line"
+            />
           </div>
 
           {/* Quick Guidance Under Canvas */}
           <div className="w-full flex flex-wrap items-center justify-between gap-2 text-caption text-fg-muted pt-2 border-t border-line">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="tag">Ready for Social</span>
-              <span>100% Vector & High-Res</span>
+              <span>Full-resolution PNG &amp; SVG export</span>
             </div>
             <div className="font-mono text-overline">
               THEME: {activeTemplate.theme.toUpperCase()}
@@ -359,16 +372,16 @@ export function CanvasStudio({
         </div>
 
         {/* RIGHT: LIVE TEMPLATE EDITOR (Cols 8-12 on desktop) */}
-        <div className="lg:col-span-5 bg-surface border border-line rounded-card p-5 sm:p-6 flex flex-col gap-5">
-          <div className="flex items-center justify-between border-b border-line pb-3">
+        <div className="lg:col-span-5 bg-surface border border-line rounded-card p-5 sm:p-6 flex flex-col gap-5 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
             <div className="flex flex-col">
-              <span className="eyebrow text-fg-muted">EDITOR</span>
-              <h2 className="text-title font-medium text-fg">Customise Signal</h2>
+              <span className="eyebrow text-fg-muted">LIVE EDITOR</span>
+              <h2 className="text-title font-medium text-fg">Customise Canvas</h2>
             </div>
             <button
               type="button"
               onClick={handleReset}
-              className="text-caption font-semibold text-fg-muted hover:text-fg underline transition-colors"
+              className="min-h-11 px-2 text-caption font-semibold text-fg-muted hover:text-fg underline transition-colors"
               title="Reset fields to template presets"
             >
               Reset to preset
@@ -384,11 +397,10 @@ export function CanvasStudio({
               id="input-tag"
               type="text"
               value={activeTemplate.tag}
-              onChange={(e) =>
-                startTransition(() => {
-                  setActiveTemplate((p) => ({ ...p, tag: e.target.value }));
-                })
-              }
+              onChange={(e) => {
+                const value = e.target.value;
+                setActiveTemplate((p) => ({ ...p, tag: value }));
+              }}
               className="site-input"
               placeholder="e.g. Settle It on the Board"
             />
@@ -396,23 +408,22 @@ export function CanvasStudio({
 
           {/* 2. Headline / Hook */}
           <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <label htmlFor="input-headline" className="text-caption font-semibold text-fg">
                 Headline / Hook
               </label>
               <span className="text-overline text-fg-muted font-mono">
-                NO TERMINAL PERIOD
+                USE *WORD* TO HIGHLIGHT
               </span>
             </div>
             <textarea
               id="input-headline"
               rows={2}
               value={activeTemplate.headline}
-              onChange={(e) =>
-                startTransition(() => {
-                  setActiveTemplate((p) => ({ ...p, headline: e.target.value }));
-                })
-              }
+              onChange={(e) => {
+                const value = e.target.value;
+                setActiveTemplate((p) => ({ ...p, headline: value }));
+              }}
               className="site-input font-condensed font-bold text-lead uppercase tracking-tight"
               placeholder="YOUR FRIEND&#10;YOUR NEXT RIVAL"
             />
@@ -427,11 +438,10 @@ export function CanvasStudio({
               id="input-body"
               type="text"
               value={activeTemplate.body}
-              onChange={(e) =>
-                startTransition(() => {
-                  setActiveTemplate((p) => ({ ...p, body: e.target.value }));
-                })
-              }
+              onChange={(e) => {
+                const value = e.target.value;
+                setActiveTemplate((p) => ({ ...p, body: value }));
+              }}
               className="site-input"
               placeholder="Send an invite · Agree the stake · Play chess"
             />
@@ -446,11 +456,10 @@ export function CanvasStudio({
               id="input-cta"
               type="text"
               value={activeTemplate.cta}
-              onChange={(e) =>
-                startTransition(() => {
-                  setActiveTemplate((p) => ({ ...p, cta: e.target.value }));
-                })
-              }
+              onChange={(e) => {
+                const value = e.target.value;
+                setActiveTemplate((p) => ({ ...p, cta: value }));
+              }}
               className="site-input"
               placeholder="Challenge a friend"
             />
@@ -458,22 +467,21 @@ export function CanvasStudio({
 
           {/* 5. Proof Rows (3 points) */}
           <div className="flex flex-col gap-2">
-            <label className="text-caption font-semibold text-fg">
-              Proof Points (3 Single-Line Proofs)
-            </label>
+            <span className="text-caption font-semibold text-fg">
+              Proof Points (3 Single-Line Facts)
+            </span>
             {[0, 1, 2].map((idx) => (
               <input
                 key={idx}
                 type="text"
+                aria-label={`Proof point ${idx + 1}`}
                 value={activeTemplate.proof[idx] || ""}
                 onChange={(e) => {
                   const val = e.target.value;
-                  startTransition(() => {
-                    setActiveTemplate((p) => {
-                      const newProof = [...p.proof] as [string, string, string];
-                      newProof[idx] = val;
-                      return { ...p, proof: newProof };
-                    });
+                  setActiveTemplate((p) => {
+                    const newProof = [...p.proof] as [string, string, string];
+                    newProof[idx] = val;
+                    return { ...p, proof: newProof };
                   });
                 }}
                 className="site-input text-caption"
@@ -490,43 +498,43 @@ export function CanvasStudio({
             <select
               id="select-art"
               value={activeTemplate.art}
-              onChange={(e) =>
-                startTransition(() => {
-                  setActiveTemplate((p) => ({
-                    ...p,
-                    art: e.target.value as CanvasArtType,
-                  }));
-                })
-              }
+              onChange={(e) => {
+                const art = e.target.value as CanvasArtType;
+                setActiveTemplate((p) => ({
+                  ...p,
+                  art,
+                }));
+              }}
               className="site-input site-select"
             >
-              <option value="sculpture">3D Chess Sculpture (Knight, Rook, Pawn)</option>
+              <option value="sculpture">3D Chess Sculpture</option>
               <option value="clock">Twin-Dial Blitz Clock</option>
               <option value="academy">Open Academy Book</option>
               <option value="stakes">Pawn Balance Scale</option>
               <option value="fair-play">Kings &amp; Shield</option>
-              <option value="board">8×8 Chessboard (Tactics / FEN)</option>
+              <option value="board">8×8 Chessboard (FEN)</option>
             </select>
           </div>
 
           {/* 7. If Board: FEN Position & Presets */}
           {activeTemplate.art === "board" && (
             <div className="flex flex-col gap-2 p-3 bg-wash rounded-media border border-line-soft">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <label htmlFor="input-fen" className="text-caption font-semibold text-fg">
                   Board FEN Position
                 </label>
                 <button
                   type="button"
                   onClick={() => setFlipped(!flipped)}
-                  className={`text-overline font-semibold px-2 py-0.5 rounded-control transition-colors ${
+                  className={`inline-flex min-h-9 items-center gap-1.5 text-overline font-semibold px-2.5 py-1 rounded-control transition-colors ${
                     flipped
                       ? "bg-mint text-black"
                       : "bg-surface text-fg border border-line hover:bg-wash"
                   }`}
                   title="Flip board perspective between White and Black"
                 >
-                  {flipped ? "Black's View ♟" : "White's View ♙"}
+                  <Icon name="arrow-counter-clockwise" size={14} />
+                  <span>{flipped ? "Black perspective" : "White perspective"}</span>
                 </button>
               </div>
               <input
@@ -536,11 +544,10 @@ export function CanvasStudio({
                   activeTemplate.fen ||
                   "r1bqkb1r/pppp1ppp/2n5/4p3/2B1n3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"
                 }
-                onChange={(e) =>
-                  startTransition(() => {
-                    setActiveTemplate((p) => ({ ...p, fen: e.target.value }));
-                  })
-                }
+                onChange={(e) => {
+                  const fen = e.target.value;
+                  setActiveTemplate((p) => ({ ...p, fen }));
+                }}
                 className="site-input font-mono text-overline"
                 placeholder="rnbqkbnr/..."
               />
@@ -550,11 +557,9 @@ export function CanvasStudio({
                     key={preset.name}
                     type="button"
                     onClick={() =>
-                      startTransition(() => {
-                        setActiveTemplate((p) => ({ ...p, fen: preset.fen }));
-                      })
+                      setActiveTemplate((p) => ({ ...p, fen: preset.fen }))
                     }
-                    className="px-2 py-1 text-overline font-semibold bg-surface border border-line rounded-control hover:bg-surface/80"
+                    className="px-2.5 py-1.5 text-overline font-semibold bg-surface border border-line rounded-control hover:bg-surface/80"
                   >
                     {preset.name}
                   </button>
@@ -572,29 +577,28 @@ export function CanvasStudio({
               id="input-note"
               type="text"
               value={activeTemplate.note}
-              onChange={(e) =>
-                startTransition(() => {
-                  setActiveTemplate((p) => ({ ...p, note: e.target.value }));
-                })
-              }
+              onChange={(e) => {
+                const note = e.target.value;
+                setActiveTemplate((p) => ({ ...p, note }));
+              }}
               className="site-input text-caption"
               placeholder="USDT matches · 18+ where permitted"
             />
           </div>
 
           {/* Quick Actions in Editor footer */}
-          <div className="flex items-center justify-between gap-3 pt-3 border-t border-line">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-line">
             <button
               type="button"
               onClick={handleExportPng}
-              className="flex-1 py-3 px-4 rounded-control bg-fg text-fg-inverse font-semibold text-caption hover:opacity-90 transition-opacity text-center"
+              className="flex-1 min-h-12 py-3 px-4 rounded-control bg-fg text-fg-inverse font-semibold text-caption hover:opacity-90 transition-opacity text-center"
             >
               Download {currentFormatSpec.label} PNG
             </button>
             <button
               type="button"
               onClick={handleCopyBotCommand}
-              className="py-3 px-4 rounded-control bg-wash hover:bg-wash/80 border border-line text-fg font-semibold text-caption transition-colors"
+              className="min-h-12 py-3 px-4 rounded-control bg-wash hover:bg-wash/80 border border-line text-fg font-semibold text-caption transition-colors"
             >
               Copy Bot Command
             </button>
@@ -602,7 +606,7 @@ export function CanvasStudio({
         </div>
       </div>
 
-      {/* ── BROADCAST TO TELEGRAM CHANNEL MODAL ── */}
+      {/* ── SHARE CAPTION & BOT COMMAND MODAL ── */}
       {showBroadcastModal && (
         <div
           role="dialog"
@@ -618,17 +622,17 @@ export function CanvasStudio({
                 </div>
                 <div>
                   <h3 id="broadcast-title" className="text-title font-bold text-fg">
-                    Broadcast Signal
+                    Caption &amp; Share Details
                   </h3>
                   <p className="text-caption text-fg-muted">
-                    Post to Telegram channel &amp; community hub
+                    Ready-to-paste caption and bot command for Telegram
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowBroadcastModal(false)}
-                className="p-2 rounded-control hover:bg-wash text-fg-muted hover:text-fg"
+                className="grid size-11 place-items-center rounded-control hover:bg-wash text-fg-muted hover:text-fg"
                 aria-label="Close dialog"
               >
                 <Icon name="x" size={20} />
@@ -637,9 +641,9 @@ export function CanvasStudio({
 
             {/* Telegram Command */}
             <div className="flex flex-col gap-2">
-              <label className="text-caption font-semibold text-fg">
-                Telegram Bot Content Command
-              </label>
+              <span className="text-caption font-semibold text-fg">
+                Telegram Bot Command
+              </span>
               <div className="flex items-center gap-2">
                 <code className="flex-1 p-3 bg-inverse text-mint font-mono text-caption rounded-control overflow-x-auto">
                   {getBotCommand(activeTemplate)}
@@ -647,21 +651,18 @@ export function CanvasStudio({
                 <button
                   type="button"
                   onClick={handleCopyBotCommand}
-                  className="px-4 py-3 bg-mint text-black font-semibold text-caption rounded-control shrink-0 hover:opacity-90"
+                  className="min-h-11 px-4 py-2.5 bg-mint text-black font-semibold text-caption rounded-control shrink-0 hover:opacity-90"
                 >
                   Copy
                 </button>
               </div>
-              <p className="text-overline text-fg-muted font-mono">
-                Run this command in the CMO Agent terminal or admin chat to schedule the post.
-              </p>
             </div>
 
             {/* Caption Draft Preview */}
             <div className="flex flex-col gap-2">
-              <label className="text-caption font-semibold text-fg">
-                Draft Social Caption
-              </label>
+              <span className="text-caption font-semibold text-fg">
+                Suggested Social Caption
+              </span>
               <div className="p-3 bg-wash rounded-media border border-line text-caption font-sans text-fg whitespace-pre-line">
                 {activeTemplate.caption}
                 {"\n\n"}
@@ -674,7 +675,7 @@ export function CanvasStudio({
               <button
                 type="button"
                 onClick={() => setShowBroadcastModal(false)}
-                className="px-4 py-2.5 rounded-control text-caption font-semibold text-fg-muted hover:text-fg"
+                className="min-h-11 px-4 py-2.5 rounded-control text-caption font-semibold text-fg-muted hover:text-fg"
               >
                 Close
               </button>
@@ -682,9 +683,10 @@ export function CanvasStudio({
                 href={activeTemplate.destination}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-5 py-2.5 rounded-control bg-mint text-black font-semibold text-caption hover:opacity-90"
+                className="inline-flex min-h-11 items-center gap-1.5 px-5 py-2.5 rounded-control bg-mint text-black font-semibold text-caption hover:opacity-90"
               >
-                Open in Telegram ↗
+                <span>Open in Telegram</span>
+                <Icon name="arrow-up-right" size={16} />
               </a>
             </div>
           </div>

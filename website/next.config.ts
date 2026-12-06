@@ -58,6 +58,12 @@ const nextConfig: NextConfig = {
         destination: "/canvas",
         permanent: true,
       },
+      {
+        source: "/",
+        has: [{ type: "query", key: "puzzle" }],
+        destination: "/academy#challenge",
+        permanent: false,
+      },
     ];
   },
   async headers() {
@@ -67,7 +73,12 @@ const nextConfig: NextConfig = {
         // http -> https redirect first. No includeSubDomains: other subdomains
         // are not under this service's control.
         source: "/:path*",
-        headers: [{ key: "Strict-Transport-Security", value: "max-age=31536000" }],
+        headers: [
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
       },
       {
         source: "/((?!_next|favicon.ico|a3k).*)",

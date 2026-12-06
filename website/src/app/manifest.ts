@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { color } from "../../../design-system/website/tokens";
 import { SITE } from "@/lib/config";
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -8,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: SITE.description,
     start_url: "/",
     display: "standalone",
-    background_color: "#0a0a0a",
-    theme_color: "#e5e5e5",
+    background_color: color.warmCanvas,
+    theme_color: color.warmCanvas,
     icons: [
       {
         src: "/icon.png",

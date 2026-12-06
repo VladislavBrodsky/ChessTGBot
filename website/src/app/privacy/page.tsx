@@ -32,7 +32,7 @@ export default function PrivacyPage() {
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-control bg-surface px-4 py-2 text-caption text-fg transition-opacity hover:opacity-80"
+            className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line bg-surface px-4 py-2 text-caption text-fg transition-colors hover:border-line-strong"
           >
             <Icon name="arrow-left" size={14} className="flip-rtl" />
             <span>Back to Home</span>
@@ -53,7 +53,7 @@ export default function PrivacyPage() {
         </section>
 
         {/* Content Card */}
-        <Card className="legal-copy space-y-8 text-body text-fg-muted">
+        <Card className="legal-copy space-y-6 border border-line text-body text-fg-muted">
           <section className="space-y-3">
             <h2 className="text-fg">
               1. TELEGRAM DATA &amp; AUTHENTICATION

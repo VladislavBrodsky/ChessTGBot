@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { PlayButton } from "@/components/PlayButton";
 import { Footer } from "@/components/Footer";
 import { ChessSculpture } from "@/components/ChessSculpture";
+import { PageHero } from "@/components/PageHero";
 import { Logo } from "@/components/Logo";
 import { buttonClass } from "@/components/ui/button-styles";
 import { Card } from "@/components/ui/Card";
@@ -14,6 +15,7 @@ import { telegramLink, SITE, WEBSITE_CAMPAIGNS } from "@/lib/config";
 import { BRAND } from "@/lib/brand";
 import { pageMetadata, jsonLd, softwareApplicationData, breadcrumbData, faqData } from "@/lib/seo";
 import { RelatedGuides } from "@/components/RelatedGuides";
+import { Faq } from "@/components/Faq";
 
 const PLAY_FAQS = [
   {
@@ -75,34 +77,36 @@ export default async function PlayPage() {
           }),
         }}
       />
+      <div className="reading-progress" aria-hidden="true" />
       <header className="site-header flex min-h-20 items-center justify-between gap-4">
         <Link href="/" aria-label={`${BRAND.wordmark} home`} className="inline-flex min-h-11 items-center"><Logo /></Link>
-        <Link href="/" aria-label="Back to the website" className="site-nav-link gap-2"><Icon name="arrow-left" size={16} /><span className="hidden sm:inline">Website</span></Link>
+        <Link href="/" aria-label="Back to the website" className="site-nav-link gap-2"><Icon name="arrow-left" size={16} /><span>Back to website</span></Link>
       </header>
-      <main id="main" className="play-page mx-auto max-w-4xl">
-        <section className="page-hero mb-8 sm:mb-10" aria-labelledby="page-title">
-          <div className="hero-visual"><ChessSculpture /></div>
-          <div className="page-hero-copy hero-intro space-y-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Badge tone="accent" icon="lightning">
-              Instant Launch
-            </Badge>
-            <MetaLine className="font-semibold win-ink" items="Free Coach practice · Optional online matches" />
-          </div>
-          <h1 id="page-title" className="poster play-heading">Play Chess Online: Telegram Chess Bot &amp; Web Arena</h1>
-          <p className="max-w-[50ch] hero-lead text-fg-muted">
-            Launch directly in Telegram or play in your desktop browser. Enjoy Free Coach practice, solve 100 tactics puzzles, or explore optional USDT matches.
-          </p>
-          </div>
-        </section>
+      <main id="main" className="play-page mx-auto max-w-5xl">
+        <div className="mb-8 sm:mb-10">
+          <PageHero
+            eyebrow="Instant Launch · Free Coach · Optional Stakes"
+            title={
+              <>
+                Play chess online
+                <br />
+                Telegram &amp; web
+              </>
+            }
+            lead="Launch directly in Telegram or play in your desktop browser. Enjoy Free Coach practice, solve 100 tactics puzzles, or explore optional USDT matches."
+            visual={<ChessSculpture />}
+          >
+            <MetaLine className="font-semibold win-ink" items="No separate download · 100% free practice · 95% winner pot" />
+          </PageHero>
+        </div>
 
         <div className="grid gap-4 md:grid-cols-2">
           {/* Card 1: Telegram Mini App (Recommended) */}
-          <Card className="flex flex-col justify-between p-4 sm:p-6 bg-surface border border-line rounded-2xl relative overflow-hidden group">
+          <Card className="flex flex-col justify-between p-4 sm:p-6 bg-surface border border-line-strong rounded-2xl relative overflow-hidden group">
             <div className="relative z-10 w-full flex flex-col flex-1 items-start">
               <div className="flex w-full items-center justify-between gap-3">
-                <div className="flex size-11 items-center justify-center rounded-xl bg-fg-muted/10 text-fg-muted border border-line/20">
-                  <Icon name="telegram-logo" size={24} />
+                <div className="flex size-11 items-center justify-center rounded-xl bg-mint text-fg-win border border-mint-border">
+                  <Icon name="telegram-logo" size={22} />
                 </div>
                 <Badge tone="accent">Recommended</Badge>
               </div>
@@ -187,7 +191,7 @@ export default async function PlayPage() {
             <span>Stakes Locked at Match Start</span>
           </div>
           <div className="flex items-center justify-center gap-1.5 text-fg font-medium border-y sm:border-y-0 sm:border-x border-line py-2 sm:py-0">
-            <Icon name="lightning" size={16} className="text-fg-caution shrink-0" />
+            <Icon name="lightning" size={16} className="text-fg-win shrink-0" />
             <span>Bot-Confirmed Withdrawals</span>
           </div>
           <div className="flex items-center justify-center gap-1.5 text-fg font-medium py-1 sm:py-0">
@@ -203,26 +207,7 @@ export default async function PlayPage() {
             <span className="text-caption text-fg-muted">Play &amp; Matchmaking FAQs</span>
           </div>
           <Card>
-            <div>
-              {PLAY_FAQS.map((item) => (
-                <details
-                  key={item.question}
-                  name="play-faq"
-                  className="group border-b border-line py-2 last:border-0"
-                >
-                  <summary className="faq-question flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 text-fg marker:hidden">
-                    <span className="text-body-sm font-medium">{item.question}</span>
-                    <span
-                      aria-hidden="true"
-                      className="shrink-0 text-fg-muted transition-transform duration-150 group-open:rotate-45"
-                    >
-                      <Icon name="plus" size={18} />
-                    </span>
-                  </summary>
-                  <p className="pb-4 pt-1 text-body-sm text-fg-muted">{item.answer}</p>
-                </details>
-              ))}
-            </div>
+            <Faq items={PLAY_FAQS} groupName="play-faq" compact />
           </Card>
         </div>
 

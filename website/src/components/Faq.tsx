@@ -1,29 +1,63 @@
 import { home } from "@/content/home";
 import { Icon } from "@/icons";
 
-export function Faq() {
+export interface FaqEntry {
+  question: string;
+  answer: string;
+}
+
+const DEFAULT_HOME_FAQS: readonly FaqEntry[] = home.faq.map((item) => ({
+  question: item.q,
+  answer: item.a,
+}));
+
+/**
+ * Shared Concrete Poster FAQ accordion with consistent 44px+ hit targets,
+ * native exclusive `<details name>`, and GA4/GTM click telemetry on every page.
+ */
+export function Faq({
+  items = DEFAULT_HOME_FAQS,
+  groupName = "faq",
+  compact = false,
+}: {
+  items?: readonly FaqEntry[];
+  groupName?: string;
+  compact?: boolean;
+}) {
   return (
     <div>
-      {home.faq.map((item) => (
+      {items.map((item) => (
         <details
-          key={item.q}
-          name="faq"
+          key={item.question}
+          name={groupName}
           className="group border-b border-line py-2 last:border-0"
         >
           <summary
             data-analytics-category="faq"
-            data-analytics-label={item.q}
-            className="faq-question flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 text-fg marker:hidden"
+            data-analytics-label={item.question}
+            className={`faq-question flex cursor-pointer list-none items-center justify-between gap-4 text-fg marker:hidden ${
+              compact ? "min-h-14" : "min-h-16"
+            }`}
           >
-            {item.q}
+            {compact ? (
+              <span className="text-body-sm font-medium">{item.question}</span>
+            ) : (
+              item.question
+            )}
             <span
               aria-hidden="true"
               className="shrink-0 text-fg-muted transition-transform duration-150 group-open:rotate-45"
             >
-              <Icon name="plus" size={20} />
+              <Icon name="plus" size={compact ? 18 : 20} />
             </span>
           </summary>
-          <p className="pb-5 pt-1 text-body text-fg-muted">{item.a}</p>
+          <p
+            className={`${
+              compact ? "pb-4 text-body-sm" : "pb-5 text-body"
+            } pt-1 text-fg-muted`}
+          >
+            {item.answer}
+          </p>
         </details>
       ))}
     </div>

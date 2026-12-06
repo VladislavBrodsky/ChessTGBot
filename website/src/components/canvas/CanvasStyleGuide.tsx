@@ -11,52 +11,52 @@ interface RuleItem {
 const RULES: RuleItem[] = [
   {
     number: "01",
-    title: "Monochrome Text Logo Only",
+    title: "Monochrome Brand Lockup",
     icon: "crown-simple",
-    rule: "Barlow Condensed 700 + Onest 400 tagline",
-    detail: "Strictly black on light canvas or white on dark ink. Never use a purple rook, legacy gradients, or third-party badge assets.",
+    rule: "Barlow Condensed 700 + Onest 400",
+    detail: "Black on light surfaces and white on dark ink so the wordmark stays legible across every feed.",
   },
   {
     number: "02",
-    title: "Contextual Phosphor Icons",
+    title: "Contextual Chess Iconography",
     icon: "strategy",
-    rule: "Context-specific iconography only",
-    detail: "Icons must match the template content (clock for blitz, shield for fair play, target for tactics). Never use generic dice or unrelated emojis.",
+    rule: "Topic-matched vector icons",
+    detail: "Pair each card with a relevant symbol: clocks for blitz, shields for fair play, and targets for tactics.",
   },
   {
     number: "03",
-    title: "Compact Single-Line Proof Rows",
+    title: "Concise Three-Line Proof",
     icon: "check-circle",
-    rule: "Three non-wrapping proof points",
-    detail: "Bullet items must be concise, verified facts with single-line economy. No paragraphs or wrapped claims in the proof block.",
+    rule: "Three scannable facts",
+    detail: "Keep bullet items short and factual on a single line so mobile readers grasp the message at a glance.",
   },
   {
     number: "04",
-    title: "Transparent Canvas Integration",
+    title: "Transparent 3D & Board Assets",
     icon: "sparkle",
-    rule: "Authentic 3D porcelain sculptures and boards",
-    detail: "All artwork renders on transparent alpha backgrounds directly against the warm #E5E5E5 canvas or #0A0A0A obsidian ink ground.",
+    rule: "Sculptures & 8×8 FEN diagrams",
+    detail: "Render porcelain 3D sculptures and legal FEN chessboards directly against warm canvas, paper, or dark ink.",
   },
   {
     number: "05",
-    title: "Dual-Action Button Bar",
+    title: "Clear Action & Domain Bar",
     icon: "paper-plane-tilt",
-    rule: "High-contrast action + mint URL pill",
-    detail: "Primary dark or light action pill paired with a high-contrast mint web3chess.online anchor pill to establish clean provenance.",
+    rule: "Action button + domain pill",
+    detail: "Pair a clear call-to-action pill with the mint web3chess.online badge at the bottom of every graphic.",
   },
   {
     number: "06",
-    title: "Zero Terminal Periods in UI Copy",
-    icon: "x",
-    rule: "The Hook Punctuation Law",
-    detail: "Headlines, overlines, tags, button labels, and proof points must NEVER end with a full stop. Sentences in the Telegram caption retain normal punctuation.",
+    title: "Crisp Display Typography",
+    icon: "target",
+    rule: "Balanced uppercase hooks",
+    detail: "Keep display headlines punchy without trailing periods, and wrap key words in *asterisks* for mint highlights.",
   },
   {
     number: "07",
-    title: "Multi-Format Geometry",
+    title: "Four Social Aspect Ratios",
     icon: "device-mobile",
     rule: "Square, Portrait, Wide, and Story",
-    detail: "Every visual signal is designed to adapt losslessly across 1:1 feeds, 4:5 portrait carousels, 16:9 banners, and 9:16 vertical stories with safe margins.",
+    detail: "Export the same layout across 1:1 feeds, 4:5 portrait posts, 16:9 wide banners, and 9:16 vertical stories.",
   },
 ];
 
@@ -64,12 +64,12 @@ export function CanvasStyleGuide() {
   return (
     <section className="w-full flex flex-col gap-6" aria-labelledby="styleguide-heading">
       <div className="flex flex-col gap-1 border-b border-line pb-4">
-        <span className="eyebrow text-fg-muted">CANVAS STANDARDS</span>
-        <h2 id="styleguide-heading" className="text-section font-bold text-fg">
-          Seven Golden Rules of Marketing Canvases
+        <span className="eyebrow text-fg-muted">DESIGN SYSTEM</span>
+        <h2 id="styleguide-heading" className="editorial-title mt-2 text-fg">
+          Brand Canvas Design Guidelines
         </h2>
-        <p className="text-caption text-fg-muted max-w-[56ch]">
-          Every template and visual asset follows the strict Web3Chess brand design system and conversion guidelines.
+        <p className="text-body-sm text-fg-muted max-w-[56ch] mt-1">
+          How every exported graphic stays consistent, readable, and sharp across desktop and mobile feeds.
         </p>
       </div>
 
@@ -82,7 +82,7 @@ export function CanvasStyleGuide() {
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-overline text-fg-muted font-bold">
-                  RULE #{rule.number}
+                  PRINCIPLE {rule.number}
                 </span>
                 <div className="w-8 h-8 rounded-control bg-wash border border-line flex items-center justify-center text-fg">
                   <Icon name={rule.icon} size={16} />

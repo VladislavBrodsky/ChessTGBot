@@ -12,8 +12,10 @@ import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/icons";
 import { SettlementBreakdown } from "@/components/SettlementBreakdown";
+import { EscrowFlowDiagram } from "@/components/EscrowFlowDiagram";
+import { Faq } from "@/components/Faq";
 import { pageMetadata, jsonLd, breadcrumbData, faqData } from "@/lib/seo";
-import { LARGEST_LOBBY_PRESET, MATCH_RULES } from "@/lib/config";
+import { LARGEST_LOBBY_PRESET, MATCH_RULES, SETTLEMENT } from "@/lib/config";
 import { RelatedGuides } from "@/components/RelatedGuides";
 
 const STAKE_RANGE = `${MATCH_RULES.minStakeUsdt} to ${LARGEST_LOBBY_PRESET.toLocaleString("en-US")} USDT`;
@@ -109,7 +111,7 @@ export default function WagersPage() {
             before playing.
           </p>
         </PageHero>
-        <section aria-labelledby="example-heading">
+        <section id="calculator" aria-labelledby="example-heading">
           <div className="section-index">
             <span>01 / See a worked example</span>
             <span>Worked pot &amp; fee breakdown</span>
@@ -120,12 +122,12 @@ export default function WagersPage() {
                 Do the math before the match
               </h2>
               <p className="mt-3 max-w-[56ch] section-lead text-fg-muted">
-                Pick one of the lobby&rsquo;s stake presets, from {STAKE_RANGE}, to model the combined prize pool. In decided matches, 95% of the total pot is credited directly to the winner’s balance, yielding a +90% net gain on your stake.
+                Pick one of the lobby&rsquo;s stake presets, from {STAKE_RANGE}, to model the combined prize pool. In decided matches, {SETTLEMENT.winnerPercent}% of the total pot is credited directly to the winner’s balance, yielding a +{SETTLEMENT.winnerNetGainPercent}% net gain on your stake.
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2 text-caption text-fg-muted">
               <Icon name="check-circle" size={16} className="text-fg-win" />
-              <span>Transparent 95/5 settlement</span>
+              <span>Transparent {SETTLEMENT.winnerPercent}/{SETTLEMENT.platformFeePercent + SETTLEMENT.referralFeePercent} settlement</span>
             </div>
           </div>
 
@@ -139,7 +141,7 @@ export default function WagersPage() {
             You can lose your stake. 18+.
           </p>
         </section>
-        <section aria-labelledby="balance-heading">
+        <section id="flow" aria-labelledby="balance-heading">
           <div className="section-index">
             <span>02 / How your balance moves</span>
             <span>From GRAM transfer to wallet payout</span>
@@ -148,22 +150,85 @@ export default function WagersPage() {
             From deposit to your own wallet
           </h2>
 
-          <DetailGrid>
-            <DetailCard span="wide" tone="accent" icon="wallet" badge="Deposit Rails" status="Reference comment required" title="Deposit USDT on GRAM" meta="USDT on GRAM · Credited by ref comment">
+          <EscrowFlowDiagram />
+
+          <DetailGrid sliderLabel="Balance and settlement steps">
+            <DetailCard
+              span="wide"
+              tone="accent"
+              icon="wallet"
+              badge="Deposit Rails"
+              status="Reference comment required"
+              title="Deposit USDT on GRAM"
+              meta="USDT on GRAM · Credited by ref comment"
+              visual={
+                <div className="detail-flow-strip">
+                  <span className="match-micro-tag match-micro-tag--accent">USDT · GRAM</span>
+                  <Icon name="arrow-right" size={12} />
+                  <span className="match-micro-tag">ref_ comment</span>
+                  <Icon name="arrow-right" size={12} />
+                  <span className="match-micro-tag">App balance</span>
+                </div>
+              }
+            >
               <p>Use the deposit instructions in the Wallet tab, including your unique reference comment. Check the network, token, address, and displayed fee before sending. The deposit is credited to your platform balance once the transfer is confirmed on-chain.</p>
             </DetailCard>
-            <DetailCard icon="lightning" badge="Locked Stakes" status="95% pot credit" title="Locked stakes & settlement" meta="Held by Web3Chess until the result">
-              <p>Both players’ equal stakes are locked from their platform balances when the match starts. After checkmate, resignation, or timeout, 95% of the combined pot is credited to the winner’s platform balance.</p>
+            <DetailCard
+              icon="lightning"
+              badge="Locked Stakes"
+              status={`${SETTLEMENT.winnerPercent}% pot credit`}
+              title="Locked stakes & settlement"
+              meta="Held by Web3Chess until the result"
+              visual={
+                <div className="detail-flow-strip">
+                  <span className="match-micro-tag">1× + 1× Locked</span>
+                  <Icon name="arrow-right" size={12} />
+                  <span className="match-micro-tag match-micro-tag--accent">{SETTLEMENT.winnerPercent}% Winner</span>
+                </div>
+              }
+            >
+              <p>Both players’ equal stakes are locked from their platform balances when the match starts. After checkmate, resignation, or timeout, {SETTLEMENT.winnerPercent}% of the combined pot is credited to the winner’s platform balance.</p>
             </DetailCard>
-            <DetailCard icon="paper-plane-tilt" badge="Telegram Confirmation" status="1-tap HMAC verification" title="Request & confirm withdrawal" meta="Bot chat confirmation">
+            <DetailCard
+              icon="paper-plane-tilt"
+              badge="Telegram Confirmation"
+              status="1-tap HMAC verification"
+              title="Request & confirm withdrawal"
+              meta="Bot chat confirmation"
+              visual={
+                <div className="detail-flow-strip">
+                  <span className="match-micro-tag">Wallet request</span>
+                  <Icon name="arrow-right" size={12} />
+                  <span className="match-micro-tag match-micro-tag--accent">Bot Confirm</span>
+                </div>
+              }
+            >
               <p>Choose your withdrawal details in the app, then tap Confirm in the Telegram bot chat. Standard requests are sent to your wallet after you confirm; larger ones also wait for a manual review.</p>
             </DetailCard>
-            <DetailCard span="wide" tone="accent" icon="shield-check" badge="On-Chain Audit" status="Tonviewer verification" title="Track the completed transfer" meta="Verifiable on Tonviewer · Public ledger finality">
+            <DetailCard
+              span="wide"
+              tone="accent"
+              icon="shield-check"
+              badge="On-Chain Audit"
+              status="Tonviewer verification"
+              title="Track the completed transfer"
+              meta="Verifiable on Tonviewer · Public ledger finality"
+              visual={
+                <div className="detail-flow-strip">
+                  <span className="match-micro-live">
+                    <i aria-hidden="true" />
+                    On-chain hash
+                  </span>
+                  <Icon name="arrow-right" size={12} />
+                  <span className="match-micro-tag">Tonviewer receipt</span>
+                </div>
+              }
+            >
               <p>Once a transfer is broadcast, verify it on Tonviewer using the immutable blockchain hash. Platform balances are held by Web3Chess until you withdraw.</p>
             </DetailCard>
           </DetailGrid>
         </section>
-        <section aria-labelledby="wagers-faq-heading" className="space-y-6">
+        <section id="faq" aria-labelledby="wagers-faq-heading" className="space-y-6">
           <div className="section-index">
             <span>03 / Transparent answers</span>
             <span>Wagers, legality &amp; payouts</span>
@@ -179,26 +244,7 @@ export default function WagersPage() {
               </p>
             </div>
             <Card>
-              <div>
-                {WAGERS_FAQS.map((item) => (
-                  <details
-                    key={item.question}
-                    name="wagers-faq"
-                    className="group border-b border-line py-2 last:border-0"
-                  >
-                    <summary className="faq-question flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 text-fg marker:hidden">
-                      {item.question}
-                      <span
-                        aria-hidden="true"
-                        className="shrink-0 text-fg-muted transition-transform duration-150 group-open:rotate-45"
-                      >
-                        <Icon name="plus" size={20} />
-                      </span>
-                    </summary>
-                    <p className="pb-5 pt-1 text-body text-fg-muted">{item.answer}</p>
-                  </details>
-                ))}
-              </div>
+              <Faq items={WAGERS_FAQS} groupName="wagers-faq" />
             </Card>
           </div>
         </section>

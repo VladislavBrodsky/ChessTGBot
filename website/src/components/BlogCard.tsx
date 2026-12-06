@@ -39,7 +39,7 @@ export function BlogCard({
   return (
     <article
       lang={foreign?.tag}
-      className={`site-card journal-card group min-w-0 bg-surface relative overflow-hidden ${featured ? "journal-featured" : ""}`}
+      className={`site-card journal-card group min-w-0 border border-line bg-surface relative overflow-hidden ${featured ? "journal-featured" : ""}`}
     >
       <div className={`flex flex-col ${featured ? "" : "h-full"}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">

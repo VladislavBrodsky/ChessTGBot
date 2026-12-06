@@ -2,8 +2,10 @@ import type { ReactNode } from "react";
 import { Badge } from "./ui/Badge";
 import { FeatureList } from "./ui/FeatureList";
 import { ButtonLink } from "./ui/Button";
+import { MetaLine } from "./ui/MetaLine";
 import { Icon } from "@/icons";
 import { PlayButton } from "./PlayButton";
+import { MATCH_RULES, SETTLEMENT } from "@/lib/config";
 
 export function ArenaSection({ visual }: { visual: ReactNode }) {
   return (
@@ -12,16 +14,16 @@ export function ArenaSection({ visual }: { visual: ReactNode }) {
       <div className="showcase-section-layout">
         <div className="showcase-section-copy">
           <div className="showcase-section-intro">
-            <div className="showcase-section-meta"><Badge tone="accent" icon="lightning">Global Arena</Badge><span>Online opponents · optional USDT stakes</span></div>
+            <div className="showcase-section-meta"><Badge tone="accent" icon="lightning">Global Arena</Badge><MetaLine items="Online opponents · optional USDT stakes" /></div>
             <h2 id="play-heading" className="editorial-title">Challenge rivals worldwide <span>Play at your pace</span></h2>
             <p>Choose a time control and an available stake before an optional wager match. Both stakes are held during play; the result determines a winner credit or a refund.</p>
           </div>
           <FeatureList items={[
             { icon: "lock", title: "Equal stakes", body: "Both players commit the same USDT amount before a wager match begins." },
             { icon: "shield-check", title: "Server-validated moves", body: "The game server validates moves and records the match result." },
-            { icon: "lightning", title: "Clear settlement", body: "A decided match credits the winner’s in-app balance with 95% of the combined pot." },
+            { icon: "lightning", title: "Clear settlement", body: `A decided match credits the winner’s in-app balance with ${SETTLEMENT.winnerPercent}% of the combined pot.` },
           ]} />
-          <dl className="showcase-facts"><div><dd>1 USDT</dd><dt>minimum stake</dt></div><div><dd>95%</dd><dt>winner share</dt></div><div><dd>Free</dd><dt>Free Coach practice</dt></div></dl>
+          <dl className="showcase-facts"><div><dd>{MATCH_RULES.minStakeUsdt} USDT</dd><dt>minimum stake</dt></div><div><dd>{SETTLEMENT.winnerPercent}%</dd><dt>winner share</dt></div><div><dd>Free</dd><dt>Free Coach practice</dt></div></dl>
           <div className="showcase-actions"><PlayButton size="md" pulsating trackingLocation="facts_banner" /><ButtonLink href="/how-it-works" variant="ghost">How matchmaking works<Icon name="arrow-right" size={18} /></ButtonLink></div>
         </div>
         <div className="showcase-section-visual">{visual}</div>

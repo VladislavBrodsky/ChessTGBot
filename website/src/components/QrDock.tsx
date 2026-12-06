@@ -11,7 +11,7 @@ export async function QrDock() {
   return (
     <aside
       aria-label="Scan to play in Telegram"
-      className="fixed bottom-5 end-5 z-50 hidden flex-col items-center justify-center rounded-media border border-line bg-surface p-2.5 min-[1600px]:flex"
+      className="fixed bottom-5 end-5 z-50 hidden flex-col items-center justify-center rounded-media border border-line bg-surface/95 p-3 backdrop-blur-md [box-shadow:0_12px_28px_-8px_rgba(0,0,0,0.12)] min-[1600px]:flex"
     >
       <div
         className="mx-auto flex size-20 items-center justify-center rounded-control bg-white p-1 [&_svg]:block [&_svg]:size-full"

@@ -40,7 +40,7 @@ export function Globe({ className = "", config }: GlobeProps) {
       mapSamples: 16000,
       mapBrightness: 3.5,
       baseColor: [0.88, 0.90, 0.93], // Crisp Fog Board light slate landmasses
-      markerColor: [16 / 255, 185 / 255, 129 / 255], // Tether Emerald Green #10b981
+      markerColor: [34 / 255, 165 / 255, 89 / 255], // Botanical Mint Green #22a559
       glowColor: [0.89, 0.91, 0.94], // Seamless canvas atmosphere blend
       offset: [0, 0],
       markers: [

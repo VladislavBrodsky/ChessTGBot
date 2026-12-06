@@ -166,7 +166,7 @@ export function ChessChallenge() {
           </p>
           <div className="mt-2 flex gap-2" aria-hidden="true">
             {CHALLENGES.map((item) => (
-              <span key={item.id} className={`h-1 flex-1 rounded-pill ${solvedIds.includes(item.id) ? "bg-fg-win" : "bg-line"}`} />
+              <span key={item.id} className={`h-1 flex-1 rounded-pill ${solvedIds.includes(item.id) ? "bg-win-fill" : "bg-line"}`} />
             ))}
           </div>
           {solvedIds.length === CHALLENGES.length && (
@@ -261,7 +261,7 @@ export function ChessChallenge() {
           title={outcome === "solved"
             ? `I found mate in ${puzzle.name}. Can you solve the same position?`
             : `Can you find the mate in one? Try ${puzzle.name}.`}
-          url={`${SITE.url}/?puzzle=${puzzle.id}#challenge`}
+          url={`${SITE.url}/academy?puzzle=${puzzle.id}#challenge`}
           compact
         />
       </div>

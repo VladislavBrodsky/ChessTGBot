@@ -68,6 +68,7 @@ export function telegramLink(startapp?: WebsiteLaunchParameter): string {
  */
 export const SETTLEMENT = {
   winnerPercent: 95,
+  winnerNetGainPercent: 90,
   platformFeePercent: 3,
   referralFeePercent: 2,
 } as const;

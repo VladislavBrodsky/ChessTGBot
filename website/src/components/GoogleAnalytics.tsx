@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useReportWebVitals } from "next/web-vitals";
 import {
   GA_MEASUREMENT_ID,
+  captureGtmAttribution,
   trackScrollDepth,
   trackWebVitals,
   trackEvent,
@@ -40,9 +41,10 @@ function AnalyticsGlobalListener() {
   const pathname = usePathname();
   const reportedMilestones = useRef<Set<number>>(new Set());
 
-  // Reset scroll milestones on route navigation
+  // Reset scroll milestones and capture landing GTM campaign UTMs on navigation
   useEffect(() => {
     reportedMilestones.current.clear();
+    captureGtmAttribution();
   }, [pathname]);
 
   // Scroll depth tracking

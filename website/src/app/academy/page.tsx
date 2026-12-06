@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/icons";
 import { AcademyRoadmap } from "@/components/AcademyRoadmap";
+import { Faq } from "@/components/Faq";
 import { pageMetadata, jsonLd, breadcrumbData, faqData } from "@/lib/seo";
 import { RelatedGuides } from "@/components/RelatedGuides";
 
@@ -112,6 +113,7 @@ export default function AcademyPage() {
           </p>
         </section>
         <section
+          id="openings"
           aria-labelledby="opening-heading"
           className="section-split"
         >
@@ -146,7 +148,7 @@ export default function AcademyPage() {
             </p>
           </Card>
         </section>
-        <section aria-labelledby="tracks-heading">
+        <section id="roadmap" aria-labelledby="tracks-heading">
           <div className="section-index">
             <span>02 / Tactical mastery roadmap</span>
             <span>100-Level Academy Pipeline</span>
@@ -191,7 +193,7 @@ export default function AcademyPage() {
             </Card>
           </div>
         </section>
-        <section aria-labelledby="academy-faq-heading" className="space-y-6">
+        <section id="faq" aria-labelledby="academy-faq-heading" className="space-y-6">
           <div className="section-index">
             <span>04 / Practice questions</span>
             <span>Puzzles, practice &amp; progress</span>
@@ -207,51 +209,30 @@ export default function AcademyPage() {
               </p>
             </div>
             <Card>
-              <div>
-                {ACADEMY_FAQS.map((item) => (
-                  <details
-                    key={item.question}
-                    name="academy-faq"
-                    className="group border-b border-line py-2 last:border-0"
-                  >
-                    <summary className="faq-question flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 text-fg marker:hidden">
-                      {item.question}
-                      <span
-                        aria-hidden="true"
-                        className="shrink-0 text-fg-muted transition-transform duration-150 group-open:rotate-45"
-                      >
-                        <Icon name="plus" size={20} />
-                      </span>
-                    </summary>
-                    <p className="pb-5 pt-1 text-body text-fg-muted">{item.answer}</p>
-                  </details>
-                ))}
-              </div>
+              <Faq items={ACADEMY_FAQS} groupName="academy-faq" />
             </Card>
           </div>
         </section>
         <section data-surface="ink" className="statement-panel">
           <Eyebrow>Your training partner</Eyebrow>
-          <div className="mt-5 grid items-end gap-8 lg:grid-cols-[1fr_.7fr]">
-            <div>
-              <h2 className="poster text-heading-xl">
-                Try the idea
-                <br />
-                Learn from the game
-              </h2>
-              <p className="mt-5 max-w-[45ch] text-body text-fg-muted">
+          <div className="statement-cta">
+            <h2 className="poster text-heading-xl">
+              Try the idea
+              <br />
+              Learn from the game
+            </h2>
+            <div className="statement-cta-copy">
+              <p className="text-body">
                 Test a new opening or tactical pattern with Free Coach, a computer opponent. Pick a
                 difficulty in the app and learn from every move.
               </p>
-            </div>
-            <div className="space-y-4">
               <PlayButton
                 size="lg"
                 variant="onDark"
                 label="Start Free Coach practice"
                 trackingLocation="academy_ai_practice"
               />
-              <p className="text-caption text-fg-muted">
+              <p className="statement-cta-note text-fg-muted">
                 Choose Free Coach practice in the Mini App. Practice builds skills;
                 it does not guarantee a result in a player match.
               </p>

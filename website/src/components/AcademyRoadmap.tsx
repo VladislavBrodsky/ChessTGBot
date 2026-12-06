@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Icon, type IconName } from "@/icons";
+import { trackPlayClick } from "@/lib/analytics";
 import { telegramLink, WEBSITE_CAMPAIGNS } from "@/lib/config";
 import { buttonClass } from "@/components/ui/button-styles";
 import { MetaLine } from "@/components/ui/MetaLine";
@@ -95,7 +96,7 @@ export function AcademyRoadmap() {
   return (
     <div className="roadmap">
       {/* ── 1. Milestone stepper: selects which track card is highlighted ── */}
-      <div className="roadmap-stepper">
+      <div className="roadmap-stepper" data-interactive-workspace>
         <div className="roadmap-stepper-head">
           <strong>100-Level Tactical Academy Pipeline</strong>
           <MetaLine items="4 Sequential Mastery Milestones · Free Coach Practice" />
@@ -155,7 +156,13 @@ export function AcademyRoadmap() {
                 <strong>{track.lessonsCount} Lv · {track.drillsCount} Drills</strong>
               </div>
               <div className="roadmap-bar" role="presentation"><i style={{ width: `${track.progressPercent}%` }} /></div>
-              <a href={telegramLink(WEBSITE_CAMPAIGNS.academy)} target="_blank" rel="noopener noreferrer" className="roadmap-link">
+              <a
+                href={telegramLink(WEBSITE_CAMPAIGNS.academy)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="roadmap-link"
+                onClick={() => trackPlayClick(`academy_roadmap_${track.id}`, WEBSITE_CAMPAIGNS.academy)}
+              >
                 <span>Practice Track {track.step}</span>
                 <Icon name="arrow-right" size={16} />
               </a>
@@ -172,7 +179,13 @@ export function AcademyRoadmap() {
           <div><dt>Practice Opponent</dt><dd>Free Coach · 3 Levels</dd></div>
           <div><dt>Entry Cost</dt><dd>100% Free Practice</dd></div>
         </dl>
-        <a href={telegramLink(WEBSITE_CAMPAIGNS.academy)} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "", "md")}>
+        <a
+          href={telegramLink(WEBSITE_CAMPAIGNS.academy)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonClass("primary", "", "md")}
+          onClick={() => trackPlayClick("academy_roadmap_summary", WEBSITE_CAMPAIGNS.academy)}
+        >
           <span>Open Academy in Telegram</span>
           <Icon name="arrow-right" size={16} />
         </a>

@@ -4,8 +4,16 @@ import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 import { ShowcaseMotionControl } from "../ui/ShowcaseMotionControl";
 import { useShowcaseActivity } from "../home/useShowcaseActivity";
 
-/** A small, SVG-native 3D cloud with a clear central safe zone for the vault. */
-export function IconCloud({ children, center }: { children: ReactNode; center: ReactNode }) {
+/** A small, SVG-native 3D cloud with a clear central safe zone for the sculptural 3D Mystery Box. */
+export function IconCloud({
+  children,
+  center,
+  ariaLabel = "Mystery Box rewards orbiting a ceramic chess box",
+}: {
+  children: ReactNode;
+  center: ReactNode;
+  ariaLabel?: string;
+}) {
   const icons = Children.toArray(children);
   const { ref, active } = useShowcaseActivity();
   const nodes = useRef<(HTMLDivElement | null)[]>([]);
@@ -19,50 +27,71 @@ export function IconCloud({ children, center }: { children: ReactNode; center: R
     if (!stage) return;
     let frame = 0;
     let last = 0;
-    let radius = Math.max(64, Math.min(94, stage.clientWidth / 2 - 30));
+    let radius = Math.max(68, Math.min(96, stage.clientWidth / 2 - 26));
     const paint = () => {
       nodes.current.forEach((node, i) => {
         if (!node) return;
-        const phase = angle.current + i * Math.PI * 2 / icons.length;
+        const phase = angle.current + (i * Math.PI * 2) / icons.length;
         const depth = Math.sin(phase);
-        // The shallow tilt preserves a central exclusion zone at every angle.
-        node.style.transform = `translate(${Math.cos(phase) * radius}px, ${depth * radius * 0.86}px) scale(${1 + depth * 0.07})`;
+        // Shallow elliptical tilt gives convincing 3D depth while preserving a central exclusion zone.
+        node.style.transform = `translate3d(${Math.cos(phase) * radius}px, ${depth * radius * 0.78}px, 0) scale(${1 + depth * 0.1})`;
         node.style.zIndex = depth > 0 ? "3" : "1";
-        node.style.opacity = String(0.85 + (depth + 1) * 0.075);
+        node.style.opacity = String(0.86 + (depth + 1) * 0.07);
       });
     };
     const observer = new ResizeObserver(() => {
-      radius = Math.max(64, Math.min(94, stage.clientWidth / 2 - 30));
+      radius = Math.max(68, Math.min(96, stage.clientWidth / 2 - 26));
       paint();
     });
     observer.observe(stage);
     paint();
     const tick = (time: number) => {
-      if (time - last >= 40) {
-        if (last) angle.current += Math.min(time - last, 80) * Math.PI * 2 / 36000;
+      if (time - last >= 36) {
+        if (last) angle.current += (Math.min(time - last, 80) * Math.PI * 2) / 30000;
         last = time;
         paint();
       }
       frame = requestAnimationFrame(tick);
     };
     if (running) frame = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(frame); observer.disconnect(); };
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [running, icons.length, ref]);
 
   return (
-    <div className="vault-cloud-frame">
-      <div ref={ref} className="vault-cloud" role="img" aria-label="GRAM, Bitcoin, USDT, and KING orbiting a chess vault"
-        onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+    <div className="vault-cloud-frame" data-running={running || undefined}>
+      <div
+        ref={ref}
+        className="vault-cloud"
+        role="group"
+        aria-label={ariaLabel}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+      >
         <div className="vault-cloud-guide" aria-hidden="true" />
-        <div className="vault-cloud-center" aria-hidden="true">{center}</div>
+        <div className="vault-cloud-center" aria-hidden="true">
+          {center}
+        </div>
         {icons.map((icon, i) => (
-          <div key={i} ref={(node) => { nodes.current[i] = node; }} className="vault-cloud-token" aria-hidden="true"
-            style={{ transform: `translate(calc(var(--cloud-radius) * ${Math.cos(-Math.PI / 4 + i * Math.PI * 2 / icons.length)}), calc(var(--cloud-radius) * ${Math.sin(-Math.PI / 4 + i * Math.PI * 2 / icons.length) * 0.86}))` }}>
+          <div
+            key={i}
+            ref={(node) => {
+              nodes.current[i] = node;
+            }}
+            className="vault-cloud-token"
+            style={{
+              transform: `translate3d(calc(var(--cloud-radius) * ${Math.cos(-Math.PI / 4 + (i * Math.PI * 2) / icons.length)}), calc(var(--cloud-radius) * ${Math.sin(-Math.PI / 4 + (i * Math.PI * 2) / icons.length) * 0.78}), 0)`,
+            }}
+          >
             {icon}
           </div>
         ))}
       </div>
-      <div className="vault-motion-dock"><ShowcaseMotionControl name="vault" paused={paused} onToggle={() => setPaused((value) => !value)} /></div>
+      <div className="vault-motion-dock">
+        <ShowcaseMotionControl name="vault" paused={paused} onToggle={() => setPaused((value) => !value)} />
+      </div>
     </div>
   );
 }

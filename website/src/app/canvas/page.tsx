@@ -4,8 +4,7 @@ import { QrDock } from "@/components/QrDock";
 import { MobileCta } from "@/components/MobileCta";
 import { PageHero } from "@/components/PageHero";
 import { ChessSculpture } from "@/components/ChessSculpture";
-import { CanvasStudio } from "@/components/canvas/CanvasStudio";
-import { CanvasLibrary } from "@/components/canvas/CanvasLibrary";
+import { CanvasWorkspace } from "@/components/canvas/CanvasWorkspace";
 import { CanvasStyleGuide } from "@/components/canvas/CanvasStyleGuide";
 import { pageMetadata, jsonLd, breadcrumbData, faqData } from "@/lib/seo";
 
@@ -48,9 +47,9 @@ export const metadata = pageMetadata(
 
 export default function CanvasPage() {
   return (
-    <>
+    <div>
       <Nav />
-      <main className="shell-main flex flex-col gap-12 py-8 sm:py-12">
+      <main id="main" className="shell-wide page-flow">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -68,30 +67,27 @@ export default function CanvasPage() {
         />
 
         <PageHero
-          eyebrow="MARKETING DESIGN STUDIO"
+          eyebrow="Brand Canvas Studio"
           title={
             <>
-              Canva &amp; templates
+              Canvas &amp; templates
               <br />
               library
             </>
           }
-          lead="Customise, preview, and export high-conversion marketing graphics for Telegram, X, and Instagram. Multi-format geometry, 100% vector fidelity, and zero terminal periods."
+          lead="Customise, preview, and export branded Web3Chess graphics for Telegram, X, and Instagram across square, portrait, wide, and story formats."
           visual={<ChessSculpture variant="home" />}
         />
 
-        {/* 1. Interactive Studio (Toolbar, Preview, Form Editor) */}
-        <CanvasStudio />
+        {/* 1 & 2. Interactive Studio + Templates Library */}
+        <CanvasWorkspace />
 
-        {/* 2. Templates Bento Grid Library */}
-        <CanvasLibrary />
-
-        {/* 3. Style Guide & 7 Golden Rules */}
+        {/* 3. Brand Canvas Design Guidelines */}
         <CanvasStyleGuide />
       </main>
       <Footer />
       <MobileCta />
       <QrDock />
-    </>
+    </div>
   );
 }

@@ -85,11 +85,11 @@ export function CanvasLibrary({
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-line pb-4">
         <div>
           <span className="eyebrow text-fg-muted">TEMPLATES DIRECTORY</span>
-          <h2 id="library-heading" className="text-section font-bold text-fg">
-            Marketing Signal Library
+          <h2 id="library-heading" className="editorial-title mt-2 text-fg">
+            Social Canvas Templates
           </h2>
-          <p className="text-caption text-fg-muted max-w-[54ch]">
-            Browse all 12 certified viral canvas layouts. Formatted for high conversion across Telegram feeds, X cards, and Instagram stories.
+          <p className="text-body-sm text-fg-muted max-w-[54ch] mt-1">
+            Browse 12 ready-to-customize layouts formatted for Telegram posts, X cards, and vertical stories.
           </p>
         </div>
 
@@ -115,10 +115,10 @@ export function CanvasLibrary({
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3.5 py-1.5 text-caption font-semibold rounded-control transition-colors ${
+              className={`min-h-11 px-3.5 py-1.5 text-caption font-semibold rounded-control transition-colors ${
                 isSelected
                   ? "bg-inverse text-fg-inverse"
-                  : "bg-wash hover:bg-wash/80 text-fg-muted hover:text-fg border border-line"
+                  : "bg-surface hover:bg-wash text-fg-muted hover:text-fg border border-line"
               }`}
               aria-pressed={isSelected}
             >
@@ -160,9 +160,9 @@ export function CanvasLibrary({
               >
                 {/* Top Meta Line */}
                 <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-overline text-fg-muted font-bold">
-                      SIGNAL #{template.number}
+                      TEMPLATE {template.number}
                     </span>
                     <span className="tag text-overline py-0.5">
                       {template.category}
@@ -173,8 +173,8 @@ export function CanvasLibrary({
                     {template.name}
                   </h3>
 
-                  <p className="text-overline font-mono text-fg-muted">
-                    PURPOSE: {template.purpose}
+                  <p className="text-caption text-fg-muted">
+                    {template.purpose}
                   </p>
                 </div>
 
@@ -226,7 +226,7 @@ export function CanvasLibrary({
                   <button
                     type="button"
                     onClick={() => handleOpenStudio(template.id)}
-                    className="flex-1 py-2.5 px-3 rounded-control bg-inverse text-fg-inverse hover:opacity-90 font-semibold text-caption text-center transition-opacity"
+                    className="flex-1 min-h-11 py-2.5 px-3 rounded-control bg-inverse text-fg-inverse hover:opacity-90 font-semibold text-caption text-center transition-opacity"
                   >
                     Edit in Studio
                   </button>
@@ -234,7 +234,7 @@ export function CanvasLibrary({
                     type="button"
                     onClick={() => handleQuickExport(template)}
                     disabled={isExporting}
-                    className="py-2.5 px-3 rounded-control bg-wash hover:bg-wash/80 border border-line text-fg text-caption font-semibold transition-colors"
+                    className="min-h-11 py-2.5 px-3 rounded-control bg-wash hover:bg-wash/80 border border-line text-fg text-caption font-semibold transition-colors"
                     title="Quick download 1:1 PNG"
                   >
                     {isExporting ? "Saving..." : "PNG"}
@@ -242,10 +242,10 @@ export function CanvasLibrary({
                   <button
                     type="button"
                     onClick={() => handleCopyCommand(template)}
-                    className="py-2.5 px-3 rounded-control bg-wash hover:bg-wash/80 border border-line text-fg text-caption font-semibold transition-colors"
+                    className="min-h-11 py-2.5 px-3 rounded-control bg-wash hover:bg-wash/80 border border-line text-fg text-caption font-semibold transition-colors"
                     title="Copy bot command"
                   >
-                    {isCopied ? "✓" : "Cmd"}
+                    {isCopied ? "Copied" : "Cmd"}
                   </button>
                 </div>
               </article>

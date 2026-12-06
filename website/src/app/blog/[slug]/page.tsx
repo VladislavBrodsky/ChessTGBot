@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Badge, Eyebrow } from "@/components/ui/Badge";
+import { Badge } from "@/components/ui/Badge";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -251,7 +251,6 @@ export default async function BlogPostPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
       />
-      <div className="reading-progress" aria-hidden="true" />
       <Nav />
 
       <main
@@ -334,11 +333,11 @@ export default async function BlogPostPage({ params }: PageProps) {
         <div className="article-column space-y-8 md:space-y-12">
         {/* Key Takeaways Box */}
         {post.takeaways && post.takeaways.length > 0 && (
-          <section className="site-card bg-surface">
-            <div className="flex items-center gap-2.5 mb-6">
-              <Eyebrow>{labels.takeaways}</Eyebrow>
+          <section className="site-card border border-line bg-surface">
+            <div className="flex items-center gap-2.5 mb-5">
+              <Badge tone="accent" icon="lightning">{labels.takeaways}</Badge>
             </div>
-            <ul className="grid gap-4 sm:grid-cols-2">
+            <ul className="grid gap-3.5 sm:grid-cols-2">
               {post.takeaways.map((takeaway, idx) => (
                 <li
                   key={idx}
@@ -347,7 +346,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                   <Icon
                     name="check-circle"
                     size={16}
-                    className="shrink-0 text-black mt-0.5"
+                    className="shrink-0 text-fg-win mt-0.5"
                   />
                   <span>{takeaway}</span>
                 </li>
@@ -357,7 +356,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         )}
 
         {/* Main Article Content Body */}
-        <article className="article-body site-card space-y-6 bg-surface text-body text-fg">
+        <article className="article-body site-card space-y-6 border border-line bg-surface text-body text-fg">
           {post.content.map((block, index) => {
             switch (block.type) {
               case "heading":
@@ -401,7 +400,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 return (
                   <div
                     key={index}
-                    className="my-6 rounded-control bg-mint/50 border border-line p-6 text-fg"
+                    className="my-6 rounded-media bg-mint-tint border border-mint-border p-5 text-fg"
                   >
                     <p className="text-body font-medium text-fg">
                       {renderFormattedText(block.text ?? "")}
@@ -427,7 +426,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                         key={i}
                         className="flex items-start gap-3.5 text-body text-fg-muted"
                       >
-                        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-inset font-mono text-overline font-bold text-fg mt-0.5">
+                        <span className="grid size-6 shrink-0 place-items-center rounded-full border border-mint-border bg-mint font-mono text-overline font-bold text-fg-win mt-0.5">
                           {i + 1}
                         </span>
                         <span>{renderFormattedText(item)}</span>
@@ -447,14 +446,14 @@ export default async function BlogPostPage({ params }: PageProps) {
         </article>
 
         {post.sources?.length ? (
-          <Card className="max-w-3xl">
+          <Card className="max-w-3xl border border-line">
             <h2 className="text-heading-sm font-semibold">{labels.sources}</h2>
             <ul className="mt-4 space-y-3 text-body">
               {post.sources.map((source) => <li key={source.url}><a href={source.url} className="link-inline" rel="noopener noreferrer">{source.title}</a></li>)}
             </ul>
           </Card>
         ) : null}
-        <Card className="max-w-3xl">
+        <Card className="max-w-3xl border border-line">
           <h2 className="text-heading-sm font-semibold">{labels.practiceTitle}</h2>
           <p className="mt-3 text-body text-fg-muted">{labels.practiceBody}</p>
           <ButtonLink href={post.cta?.href ?? "/play"} className="mt-4">{post.cta?.label ?? "Practise free with Free Coach, a computer opponent"}<Icon name="arrow-up-right" size={18} /></ButtonLink>
@@ -489,7 +488,7 @@ export default async function BlogPostPage({ params }: PageProps) {
               </Link>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="home-story-grid sm:grid gap-4">
               {relatedPosts.map((related) => (
                 <BlogCard key={related.slug} post={related} />
               ))}

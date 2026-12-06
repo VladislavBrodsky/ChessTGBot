@@ -1,128 +1,150 @@
 "use client";
 
+import { useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
-import { useState } from "react";
-import { LARGEST_LOBBY_PRESET, LOBBY_STAKE_PRESETS, MATCH_RULES, SETTLEMENT, winnerReceives } from "@/lib/config";
+import {
+  LARGEST_LOBBY_PRESET,
+  LOBBY_STAKE_PRESETS,
+  MATCH_RULES,
+  SETTLEMENT,
+  winnerReceives,
+} from "@/lib/config";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { UsdtIcon } from "./UsdtIcon";
 import { Icon } from "@/icons";
 
-const amount = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const amount = (n: number) =>
+  n.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 const fmt = (n: number) => `${amount(n)} USDT`;
 
 export function WagerDemo() {
   const [stake, setStake] = useState<number>(5);
+  const [customInput, setCustomInput] = useState<string>("5");
+
   const pot = stake * 2;
   const payout = winnerReceives(stake);
   const netGain = payout - stake;
 
+  const handlePresetChange = (preset: number) => {
+    setStake(preset);
+    setCustomInput(String(preset));
+  };
+
+  const handleCustomChange = (raw: string) => {
+    setCustomInput(raw);
+    const parsed = Number(raw);
+    if (Number.isFinite(parsed) && parsed >= MATCH_RULES.minStakeUsdt && parsed <= 100000) {
+      setStake(Math.round(parsed * 100) / 100);
+    }
+  };
+
   return (
     <Card
-      className="flex flex-col justify-between p-6 sm:p-7 bg-surface border border-line rounded-2xl relative overflow-hidden h-full"
+      className="flex h-full flex-col justify-between border border-line bg-surface"
       data-interactive-workspace
     >
-      <div className="space-y-4">
-        {/* Card Header */}
-        <div className="flex flex-wrap gap-2 items-center justify-between gap-3">
+      <div className="space-y-3.5">
+        <div className="feature-card-meta border-b border-line pb-2.5">
           <Badge tone="accent" icon="coins">
-            Interactive Prize Calculator
+            Prize Calculator
           </Badge>
-          <span className="text-caption font-semibold text-fg bg-inset border border-line px-2.5 py-0.5 rounded-full">
-            95% Winner Payout
+          <span className="feature-card-status">
+            {SETTLEMENT.winnerPercent}% winner pot
           </span>
         </div>
 
         <div>
-          <h3 className="text-heading-sm font-medium tracking-tight mb-1">
+          <h3 className="text-heading-sm font-medium tracking-tight">
             Simulate match stakes &amp; returns
           </h3>
-          <p className="text-body-sm text-fg-muted">
-            Pick one of the app lobby&rsquo;s stake presets to model the combined pot, settlement split, and net gain
+          <p className="mt-1 text-caption text-fg-muted">
+            Tap a lobby preset ({MATCH_RULES.minStakeUsdt}–{LARGEST_LOBBY_PRESET.toLocaleString("en-US")} USDT) or enter any custom stake to model the pot and net gain.
           </p>
         </div>
 
-        {/* Stake selector: the app lobby's presets */}
         <div className="space-y-2">
           <SegmentedControl
             label="Lobby stake preset in USDT"
             options={LOBBY_STAKE_PRESETS}
             value={stake}
-            onChange={setStake}
+            onChange={handlePresetChange}
             columns={3}
             renderLabel={(preset) => (
               <span className="flex items-center gap-1">
-                {/* Inherits the pill's text colour so it stays visible on the pressed (inverse) pill. */}
-                <UsdtIcon className="size-3.5 inline-block" />
+                <UsdtIcon className="inline-block size-3.5" />
                 <span>{preset.toLocaleString("en-US")}</span>
               </span>
             )}
           />
-          <p className="text-caption text-fg-muted">
-            Lobby presets run from {MATCH_RULES.minStakeUsdt} to {LARGEST_LOBBY_PRESET.toLocaleString("en-US")} USDT. You can also enter a custom stake from {MATCH_RULES.minStakeUsdt} USDT, up to your balance.
-          </p>
+
+          <div className="flex items-center justify-between gap-3 rounded-control border border-line bg-inset px-3 py-1.5">
+            <label htmlFor="custom-stake-input" className="text-caption font-medium text-fg-muted">
+              Custom stake
+            </label>
+            <div className="flex items-center gap-1.5">
+              <input
+                id="custom-stake-input"
+                type="number"
+                inputMode="decimal"
+                min={MATCH_RULES.minStakeUsdt}
+                max={100000}
+                step="any"
+                value={customInput}
+                onChange={(e) => handleCustomChange(e.target.value)}
+                className="w-24 rounded-control border border-line bg-surface px-2.5 py-1 text-right text-body-sm font-semibold tabular-nums text-fg focus-visible:outline-2 focus-visible:outline-offset-1"
+              />
+              <span className="text-caption font-semibold text-fg-muted">USDT</span>
+            </div>
+          </div>
         </div>
 
-        {/* Breakdown DL */}
-        <dl className="wager-ledger grid gap-2.5 border-t border-line pt-4 text-body-sm tabular-nums [&_dd]:shrink-0 [&_dd]:whitespace-nowrap">
-          <div className="flex justify-between items-center gap-4">
-            <dt className="text-fg-muted">Combined pot (2 players)</dt>
-            <dd className="font-semibold text-fg">{fmt(pot)}</dd>
+        <dl className="wager-ledger-panel">
+          <div className="wager-ledger-row">
+            <dt>Combined pot (2 players)</dt>
+            <dd>{fmt(pot)}</dd>
           </div>
-          <div className="flex justify-between items-center gap-4">
-            <dt className="text-fg-muted">
-              Platform infrastructure fee ({SETTLEMENT.platformFeePercent}%)
-            </dt>
-            <dd className="text-fg-muted">
-              {fmt((pot * SETTLEMENT.platformFeePercent) / 100)}
-            </dd>
+          <div className="wager-ledger-row">
+            <dt>Platform infrastructure ({SETTLEMENT.platformFeePercent}%)</dt>
+            <dd>{fmt((pot * SETTLEMENT.platformFeePercent) / 100)}</dd>
           </div>
-          <div className="flex justify-between items-center gap-4">
-            <dt className="text-fg-muted">
-              6-tier referral community pool ({SETTLEMENT.referralFeePercent}%)
-            </dt>
-            <dd className="text-fg font-semibold">
-              {fmt((pot * SETTLEMENT.referralFeePercent) / 100)}
-            </dd>
+          <div className="wager-ledger-row">
+            <dt>6-tier referral pool ({SETTLEMENT.referralFeePercent}%)</dt>
+            <dd>{fmt((pot * SETTLEMENT.referralFeePercent) / 100)}</dd>
           </div>
 
-          {/* Winner Take Callout Box */}
-          <div className="rounded-xl border border-line bg-inset p-4 my-1">
-            <dt className="flex flex-wrap items-center justify-between gap-2 text-caption font-medium text-fg-muted">
-              Winner claims (95% of pot)
-              <span className="rounded-full border border-line bg-inset px-2.5 py-0.5 text-caption font-bold text-fg">
-                +90% of stake on a win
-              </span>
+          <div className="wager-ledger-winner">
+            <dt>
+              <strong>Winner claims ({SETTLEMENT.winnerPercent}% of pot)</strong>
+              <span>+{SETTLEMENT.winnerNetGainPercent}% net gain on stake</span>
             </dt>
-            <dd
-              className="wager-result poster mt-1 text-fg font-bold flex items-baseline gap-2"
-              aria-live="polite"
-            >
+            <dd className="poster" aria-live="polite">
               <span>{amount(payout)}</span>
-              <span className="wager-result-unit font-sans font-semibold">USDT</span>
+              <span className="font-sans text-caption font-semibold">USDT</span>
             </dd>
           </div>
 
-          <div className="flex justify-between items-center gap-4 pt-1">
-            <dt className="text-fg-muted">Net profit on win</dt>
-            <dd className="font-semibold text-fg">+{fmt(netGain)}</dd>
+          <div className="wager-ledger-row">
+            <dt>Net profit on win</dt>
+            <dd className="text-fg-win">+{fmt(netGain)}</dd>
           </div>
-          <div className="flex justify-between items-center gap-4">
-            <dt className="text-fg-muted">Max risk on defeat</dt>
-            <dd className="font-semibold text-fg">−{fmt(stake)}</dd>
+          <div className="wager-ledger-row">
+            <dt>Max risk on defeat</dt>
+            <dd>−{fmt(stake)}</dd>
           </div>
         </dl>
       </div>
 
-      {/* Footer Status Bar */}
-      <div className="mt-5 pt-3.5 border-t border-line flex flex-wrap gap-2 items-center justify-between text-caption text-fg-muted">
-        <span className="flex items-center gap-1.5 text-fg font-semibold">
-          <Icon name="shield-check" size={14} />
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-caption text-fg-muted">
+        <span className="flex items-center gap-1.5 font-semibold text-fg">
+          <Icon name="shield-check" size={14} className="text-fg-win" />
           Stakes locked at match start
         </span>
-        <span className="text-fg font-semibold">Instant balance credit</span>
+        <span>Instant balance credit</span>
       </div>
     </Card>
   );
 }
-

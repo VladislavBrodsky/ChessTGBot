@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { MetaLine } from "@/components/ui/MetaLine";
 
@@ -55,12 +56,15 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
   return (
     <Card className={`app-screens ${className}`}>
       <div className="app-screens-head">
-        <p className="app-screens-label">Example screens from the Mini App</p>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Badge tone="accent" icon="device-mobile">Mini App Preview</Badge>
+          <p className="app-screens-label">Example screens from the Mini App</p>
+        </div>
         <MetaLine className="app-screens-meta" items={["Sample names and balances", "Not live data"]} />
       </div>
       {/* Below 1024px the row scrolls sideways, so it is focusable for keyboard scrolling. */}
       <ol className="app-screens-list" tabIndex={0} aria-label="Example Mini App screens">
-        {screens.map((key) => {
+        {screens.map((key, index) => {
           const screen = APP_SCREENS[key];
           return (
             <li key={key} className="app-screens-item">
@@ -75,7 +79,10 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
                   />
                 </div>
                 <figcaption className="app-screens-caption">
-                  <strong>{screen.title}</strong>
+                  <div className="app-screens-caption-head">
+                    <span className="app-screens-step" aria-hidden="true">0{index + 1}</span>
+                    <strong>{screen.title}</strong>
+                  </div>
                   <span>{screen.note}</span>
                 </figcaption>
               </figure>

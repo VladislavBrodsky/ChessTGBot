@@ -1,16 +1,20 @@
 import { Eyebrow } from "@/components/ui/Badge";
 import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
+import { MetaLine } from "@/components/ui/MetaLine";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { QrDock } from "@/components/QrDock";
 import { MobileCta } from "@/components/MobileCta";
 import { PlayButton } from "@/components/PlayButton";
 import { PageHero } from "@/components/PageHero";
-import { InfoGrid } from "@/components/InfoGrid";
+import { Card } from "@/components/ui/Card";
+import { Faq } from "@/components/Faq";
 import { MatchRules } from "@/components/MatchRules";
+import { EscrowFlowDiagram } from "@/components/EscrowFlowDiagram";
 import { ChessSculpture } from "@/components/ChessSculpture";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/icons";
+import { MATCH_RULES, SETTLEMENT } from "@/lib/config";
 import { pageMetadata, jsonLd, breadcrumbData, faqData, howToData } from "@/lib/seo";
 import { ArenaBento } from "@/components/ArenaBento";
 import { AppScreens } from "@/components/AppScreens";
@@ -38,7 +42,7 @@ const questions = [
   },
   {
     question: "Can I practise chess for free?",
-    answer: "Yes. Interactive board vision puzzles, opening trainers, and Free Coach games are 100% free with unlimited games. Real-money player matches use optional USDT stakes starting from 1 USDT.",
+    answer: `Yes. Interactive board vision puzzles, opening trainers, and Free Coach games are 100% free with unlimited games. Real-money player matches use optional USDT stakes starting from ${MATCH_RULES.minStakeUsdt} USDT.`,
   },
   {
     question: "How do I play chess with a friend?",
@@ -100,11 +104,12 @@ export default function HowItWorksPage() {
               <Icon name="arrow-right" size={16} />
             </ButtonLink>
           </div>
-          <p className="text-caption text-fg-muted">
-            Free Coach practice · Human matches from 1 USDT · 18+ wagers
-          </p>
+          <MetaLine
+            className="text-fg-muted"
+            items={`Free Coach practice · Human matches from ${MATCH_RULES.minStakeUsdt} USDT · 18+ wagers`}
+          />
         </PageHero>
-        <section aria-labelledby="match-rules-heading">
+        <section id="rules-overview" aria-labelledby="match-rules-heading">
           <div className="mb-8">
             <span className="eyebrow">Match rules at a glance</span>
             <h2 id="match-rules-heading" className="editorial-title mt-5">
@@ -117,8 +122,9 @@ export default function HowItWorksPage() {
             </p>
           </div>
           <MatchRules />
+          <EscrowFlowDiagram className="mt-4 mb-0" />
         </section>
-        <section aria-labelledby="journey-heading">
+        <section id="journey" aria-labelledby="journey-heading">
           <div className="section-index">
             <span>01 / The player journey</span>
             <span>Four simple steps</span>
@@ -126,18 +132,77 @@ export default function HowItWorksPage() {
           <h2 id="journey-heading" className="editorial-title mb-6">
             An opening anyone can learn
           </h2>
-          <DetailGrid>
-            <DetailCard span="wide" tone="accent" icon="lightning" badge="Step 01" status="Instant onboarding" title="Open your new arena" meta="One-tap Telegram launch · Zero friction">
+          <DetailGrid sliderLabel="Player journey steps">
+            <DetailCard
+              span="wide"
+              tone="accent"
+              icon="telegram-logo"
+              badge="Step 01"
+              status="Instant onboarding"
+              title="Open your new arena"
+              meta="One-tap Telegram launch · Zero friction"
+              visual={
+                <div className="detail-flow-strip">
+                  <span className="match-micro-tag match-micro-tag--accent">@chess_matbot</span>
+                  <Icon name="arrow-right" size={12} />
+                  <span className="match-micro-tag">Mini App Ready</span>
+                  <span className="match-micro-muted">Zero installs</span>
+                </div>
+              }
+            >
               <p>Tap Play in Telegram. Web3Chess opens as a Mini App, with your Telegram profile ready to get started. No passwords, seed phrases, or separate app downloads required.</p>
             </DetailCard>
-            <DetailCard icon="coins" badge="Step 02" status="Sub-cent fees" title="Pick your pace" meta="Free Coach or USDT on GRAM">
+            <DetailCard
+              icon="coins"
+              badge="Step 02"
+              status="Sub-cent fees"
+              title="Pick your pace"
+              meta="Free Coach or USDT on GRAM"
+              visual={
+                <div className="detail-flow-strip">
+                  <span className="match-micro-tag">Free Coach AI</span>
+                  <span className="match-micro-sep">or</span>
+                  <span className="match-micro-tag match-micro-tag--accent">From {MATCH_RULES.minStakeUsdt} USDT</span>
+                </div>
+              }
+            >
               <p>Choose your time control and match stake. Practise for free with Free Coach, a computer opponent, or join a real-money player match with a USDT stake on GRAM rails.</p>
             </DetailCard>
-            <DetailCard icon="clock" badge="Step 03" status="Bullet · Blitz · Rapid" title="Meet your next rival" meta="Smart ELO matchmaking">
+            <DetailCard
+              icon="clock"
+              badge="Step 03"
+              status="Bullet · Blitz · Rapid"
+              title="Meet your next rival"
+              meta="Smart ELO matchmaking"
+              visual={
+                <div className="detail-flow-strip">
+                  <span className="match-micro-tag">1m · 3m · 5m · 10m</span>
+                  <span className="match-micro-live">
+                    <i aria-hidden="true" />
+                    Chat ping
+                  </span>
+                </div>
+              }
+            >
               <p>Matchmaking considers your rating, time control, and stake. You can close the Mini App while you wait; the bot notifies you in chat the second an opponent is paired.</p>
             </DetailCard>
-            <DetailCard span="wide" tone="accent" icon="shield-check" badge="Step 04" status="95% winner payout" title="Make every move count" meta="Instant pot credit · Bot confirmed withdrawal">
-              <p>Play on the board while the backend engine validates legal moves and tracks the clock. Decided matches immediately settle 95% of the pot to your balance. Confirm each withdrawal with one tap in bot chat.</p>
+            <DetailCard
+              span="wide"
+              tone="accent"
+              icon="shield-check"
+              badge="Step 04"
+              status={`${SETTLEMENT.winnerPercent}% winner payout`}
+              title="Make every move count"
+              meta="Instant pot credit · Bot confirmed withdrawal"
+              visual={
+                <div className="detail-flow-strip">
+                  <span className="match-micro-tag match-micro-tag--accent">{SETTLEMENT.winnerPercent}% Winner Pot</span>
+                  <Icon name="arrow-right" size={12} />
+                  <span className="match-micro-tag">1-Tap Bot Confirm</span>
+                </div>
+              }
+            >
+              <p>Play on the board while the backend engine validates legal moves and tracks the clock. Decided matches immediately settle {SETTLEMENT.winnerPercent}% of the pot to your balance. Confirm each withdrawal with one tap in bot chat.</p>
             </DetailCard>
           </DetailGrid>
           {/* The same steps as real Mini App screens with sample data. */}
@@ -164,19 +229,29 @@ export default function HowItWorksPage() {
           </div>
           <ArenaBento />
         </section>
-        <section aria-labelledby="questions-heading">
+        <section id="faq" aria-labelledby="questions-heading" className="space-y-6">
           <div className="section-index">
             <span>03 / Before your first move</span>
             <span>Clear answers</span>
           </div>
-          <h2 id="questions-heading" className="editorial-title mb-6">
-            Play your way
-          </h2>
-          <InfoGrid items={questions.map(({ question, answer }) => ({ title: question, body: answer }))} />
-          <ButtonLink href="/play" variant="secondary" className="mt-6">
-            Choose Telegram or browser
-            <Icon name="arrow-right" size={16} />
-          </ButtonLink>
+          <div className="grid gap-8 lg:grid-cols-[.65fr_1fr]">
+            <div className="space-y-4">
+              <span className="eyebrow">Quick answers</span>
+              <h2 id="questions-heading" className="editorial-title">
+                Play your way
+              </h2>
+              <p className="text-body text-fg-muted">
+                How Telegram launch, Free Coach practice, friend invite links, and desktop browser play work.
+              </p>
+              <ButtonLink href="/play" variant="secondary">
+                Choose Telegram or browser
+                <Icon name="arrow-right" size={16} />
+              </ButtonLink>
+            </div>
+            <Card>
+              <Faq items={questions} groupName="how-it-works-faq" />
+            </Card>
+          </div>
         </section>
         <section data-surface="ink" className="statement-panel">
           <Eyebrow>Before you sit down</Eyebrow>

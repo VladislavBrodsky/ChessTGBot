@@ -1,10 +1,12 @@
-import { Icon, type IconName } from "@/icons";
+import Image from "next/image";
+import { Icon } from "@/icons";
+import { BorderEmblem, BoostEmblem, XpEmblem } from "./RewardBadges";
 
-const REWARDS: { icon: IconName; label: string }[] = [
-  { icon: "lightning", label: "XP" },
-  { icon: "trend-up", label: "XP boost" },
-  { icon: "crown-simple", label: "Profile border" },
-];
+const REWARDS = [
+  { emblem: <XpEmblem className="size-4" />, label: "XP" },
+  { emblem: <BoostEmblem className="size-4" />, label: "XP boost" },
+  { emblem: <BorderEmblem className="size-4" />, label: "Profile border" },
+] as const;
 
 /**
  * The free Mystery Box offer under the hero CTA. A static explainer, not a progress meter:
@@ -15,10 +17,17 @@ export function PlayOfferStrip() {
     <section className="offer-card" aria-labelledby="offer-card-title">
       <div className="offer-card-head">
         <span className="offer-card-icon" aria-hidden="true">
-          <Icon name="gift" size={20} />
+          <Image
+            src="/illustrations/mystery-box-3d.webp"
+            alt=""
+            width={52}
+            height={52}
+            sizes="56px"
+            className="offer-card-box-art"
+          />
         </span>
         <div className="offer-card-copy">
-          <span className="offer-card-eyebrow">Free to start, no deposit</span>
+          <span className="offer-card-eyebrow">Free to start · No deposit</span>
           <p id="offer-card-title" className="offer-card-title">
             Play 3 qualifying games to earn one Mystery Box
           </p>
@@ -28,23 +37,27 @@ export function PlayOfferStrip() {
       <ol className="offer-steps" aria-hidden="true">
         {[1, 2, 3].map((game) => (
           <li key={game} className="offer-step">
-            <span className="offer-step-mark">{game}</span>
+            <span className="offer-step-mark">
+              <span className="offer-step-word">Game </span>
+              {game}
+            </span>
           </li>
         ))}
         <li className="offer-step offer-step--box">
           <span className="offer-step-mark">
-            <Icon name="gift" size={14} />
+            <Icon name="gift" size={13} />
+            <span>Mystery Box</span>
           </span>
         </li>
       </ol>
 
       <div className="offer-card-rewards">
-        <span className="offer-card-label">Reveals one</span>
+        <span className="offer-card-label">Reveals one:</span>
         <ul className="offer-rewards" aria-label="Possible rewards">
           {REWARDS.map((reward) => (
             <li key={reward.label} className="offer-reward">
-              <Icon name={reward.icon} size={16} />
-              {reward.label}
+              {reward.emblem}
+              <span>{reward.label}</span>
             </li>
           ))}
         </ul>

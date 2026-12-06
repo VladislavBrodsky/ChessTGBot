@@ -305,7 +305,7 @@
     scroll-padding-bottom: max(6rem, calc(5rem + env(safe-area-inset-bottom)));
   }
   @media (max-width: 1023px) {
-    html { scroll-padding-top: 1.25rem; }
+    html { scroll-padding-top: calc(4.25rem + env(safe-area-inset-top)); }
   }
 
   body {
@@ -335,8 +335,8 @@
   }
 
   ::selection {
-    background-color: transparent;
-    color: inherit;
+    background-color: var(--color-mint);
+    color: var(--color-black);
   }
 
   :focus-visible {

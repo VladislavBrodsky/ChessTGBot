@@ -35,7 +35,7 @@ export default function GlobalError({
           display: "grid",
           placeItems: "center",
           padding: 24,
-          background: "#e5e5e5",
+          background: "#ebebea",
           color: "#000",
           font: "400 18px/1.5 system-ui, sans-serif",
           textAlign: "center",
@@ -46,7 +46,7 @@ export default function GlobalError({
           <h1 style={{ margin: "0 0 12px", font: "800 40px/1.05 system-ui, sans-serif", letterSpacing: "-0.02em" }}>
             That move didn’t land
           </h1>
-          <p style={{ margin: "0 0 24px", color: "#444" }}>
+          <p style={{ margin: "0 0 24px", color: "#525252" }}>
             Something went wrong while loading Web3Chess. Try again in a moment.
           </p>
           <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
@@ -63,7 +63,7 @@ export default function GlobalError({
             </a>
           </div>
           {error.digest && (
-            <p style={{ marginTop: 24, color: "#444", font: "400 14px/1.4 ui-monospace, monospace" }}>
+            <p style={{ marginTop: 24, color: "#525252", font: "400 14px/1.4 ui-monospace, monospace" }}>
               Reference: {error.digest}
             </p>
           )}

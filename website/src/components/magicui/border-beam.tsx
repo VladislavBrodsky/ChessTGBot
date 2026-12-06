@@ -13,6 +13,8 @@ interface BorderBeamProps {
   delay?: number;
   /** Corner radius of the host, so the beam follows its edge instead of cutting the corner. */
   radius?: number;
+  /** Pause the CSS animation when the host showcase scrolls out of view. */
+  paused?: boolean;
 }
 
 export function BorderBeam({
@@ -21,10 +23,11 @@ export function BorderBeam({
   duration = 14,
   anchor = 90,
   borderWidth = 1.5,
-  colorFrom = "#10b981",
-  colorTo = "#f59e0b",
+  colorFrom = "var(--color-win-fill)",
+  colorTo = "var(--color-mint)",
   delay = 0,
   radius = 24,
+  paused = false,
 }: BorderBeamProps) {
   return (
     <div
@@ -48,6 +51,7 @@ export function BorderBeam({
         style={{
           width: "var(--size)",
           background: `linear-gradient(to left, var(--color-from), var(--color-to), transparent)`,
+          animationPlayState: paused ? "paused" : "running",
         }}
       />
     </div>

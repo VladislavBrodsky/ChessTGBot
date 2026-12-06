@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { Icon, type IconName } from "@/icons";
 
 const suggestions: { href: string; title: string; text: string; icon: IconName }[] = [
-  { href: "/#challenge", title: "Try a free puzzle", text: "Find the winning move in three positions.", icon: "target" },
+  { href: "/academy#challenge", title: "Try a free puzzle", text: "Find the winning move in three positions.", icon: "target" },
   { href: "/academy", title: "Chess Academy", text: "Short lessons on openings, tactics and endgames.", icon: "graduation-cap" },
   { href: "/blog", title: "The journal", text: "Ideas worth taking into your next game.", icon: "book-open-text" },
   { href: "/how-it-works", title: "How it works", text: "From a tap in Telegram to your next rival.", icon: "lightning" },

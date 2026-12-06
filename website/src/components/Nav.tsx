@@ -4,67 +4,189 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { MetaLine } from "./ui/MetaLine";
 import { PlayButton } from "./PlayButton";
 import { home } from "@/content/home";
 import { Icon } from "@/icons";
 import { BRAND } from "@/lib/brand";
 
+interface SectionAnchor {
+  id: string;
+  label: string;
+}
+
+const SECTION_LABELS: Record<string, string> = {
+  rewards: "Rewards",
+  "app-screens": "Screens",
+  play: "Arena",
+  infrastructure: "Ecosystem",
+  academy: "Academy",
+  challenge: "Puzzle",
+  wagers: "Stakes",
+  blog: "Guides",
+  faq: "FAQ",
+  "rules-overview": "Rules",
+  journey: "Steps",
+  ecosystem: "Features",
+  calculator: "Calculator",
+  flow: "Settlement",
+  openings: "Openings",
+  roadmap: "100 Levels",
+  "fair-play-rules": "Fair Play",
+  "step-by-step": "Pieces",
+  "special-moves": "Castling",
+  "checkmate-stalemate": "Checkmate",
+  "clocks-time": "Clocks",
+  stories: "Stories",
+};
+
+function labelForSection(el: HTMLElement): string {
+  if (SECTION_LABELS[el.id]) return SECTION_LABELS[el.id];
+  const heading = el.querySelector("h2, h3");
+  const raw = heading?.textContent?.trim() ?? el.id.replace(/-/g, " ");
+  return raw.split(/[:·—]/)[0].trim().slice(0, 16);
+}
+
 export function Nav() {
   const path = usePathname();
   const [stuck, setStuck] = useState(false);
   const [open, setOpen] = useState(false);
+  const [sections, setSections] = useState<SectionAnchor[]>([]);
+  const [activeSection, setActiveSection] = useState<string>("");
   const dialog = useRef<HTMLDialogElement>(null);
+  const jumpRailRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     let frame = 0;
     const heroActions = document.querySelector<HTMLElement>(
       ".hero-actions, .page-hero-details",
     );
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const update = () =>
-      setStuck(desktop.matches && (
-        heroActions
-          ? heroActions.getBoundingClientRect().bottom <= 0
-          : window.scrollY > 480
-      ));
-    const schedule = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(update);
+    const footer = document.querySelector<HTMLElement>("footer");
+    const check = () => {
+      frame = 0;
+      const pastHero = heroActions
+        ? heroActions.getBoundingClientRect().bottom < 0
+        : window.scrollY > 420;
+      const hitsFooter = footer
+        ? footer.getBoundingClientRect().top <= 88
+        : false;
+      setStuck(pastHero && !hitsFooter);
     };
-    update();
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(check);
+    };
+    check();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", schedule, { passive: true });
     return () => {
-      cancelAnimationFrame(frame);
+      if (frame) window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
   }, [path]);
+
+  // Discover in-page sections for the compact mobile section-jump rail & sync active section on scroll
+  useEffect(() => {
+    let observer: IntersectionObserver | null = null;
+    const frame = window.requestAnimationFrame(() => {
+      const nodes = Array.from(
+        document.querySelectorAll<HTMLElement>("main section[id], main div[id='challenge']"),
+      ).filter((el) => el.id && el.id !== "top");
+
+      const discovered: SectionAnchor[] = [];
+      const seen = new Set<string>();
+      for (const el of nodes) {
+        const label = labelForSection(el);
+        if (!seen.has(label)) {
+          seen.add(label);
+          discovered.push({ id: el.id, label });
+        }
+      }
+      setSections(discovered);
+      setActiveSection(discovered[0]?.id ?? "");
+
+      if (discovered.length === 0 || !("IntersectionObserver" in window)) return;
+      const targets = discovered
+        .map((item) => document.getElementById(item.id))
+        .filter((el): el is HTMLElement => el !== null);
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible[0]?.target.id) {
+            setActiveSection(visible[0].target.id);
+          }
+        },
+        { rootMargin: "-96px 0px -55% 0px", threshold: [0, 0.25] },
+      );
+
+      targets.forEach((el) => observer?.observe(el));
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
+  }, [path]);
+
+  // Keep active mobile jump pill scrolled into view horizontally without scrolling the page
+  useEffect(() => {
+    const rail = jumpRailRef.current;
+    if (!rail || !activeSection) return;
+    const activePill = rail.querySelector<HTMLElement>(`[data-jump-id="${activeSection}"]`);
+    if (!activePill) return;
+    const railRect = rail.getBoundingClientRect();
+    const pillRect = activePill.getBoundingClientRect();
+    if (pillRect.left < railRect.left || pillRect.right > railRect.right) {
+      rail.scrollBy({
+        left: pillRect.left + pillRect.width / 2 - (railRect.left + railRect.width / 2),
+        behavior: "smooth",
+      });
+    }
+  }, [activeSection]);
+
   useEffect(() => {
     const node = dialog.current;
     if (!node) return;
-    const previousOverflow = document.body.style.overflow;
-    if (open) {
+    if (open && !node.open) {
       node.showModal();
-      document.body.style.overflow = "hidden";
-    } else node.close();
+      document.documentElement.style.overflow = "hidden";
+    } else if (!open && node.open) {
+      node.close();
+      document.documentElement.style.overflow = "";
+    }
     return () => {
-      document.body.style.overflow = previousOverflow;
-      if (node.open) node.close();
+      document.documentElement.style.overflow = "";
     };
   }, [open]);
+
   const links = (mobile = false) =>
     home.nav.map((item) => {
-      const current = path === item.href || path.startsWith(item.href + "/");
-      const className = `${mobile ? "flex min-h-14 items-center rounded-media px-5 text-title" : "site-nav-link"} ${current ? "site-nav-current" : ""}`;
-      const content = <>{item.label}{mobile && <Icon name="arrow-up-right" size={18} className="ms-auto" />}</>;
-      if (path === "/" && item.href === "/#faq") {
-        return <a key={item.href} href="#faq" className={className} onClick={() => setOpen(false)}>{content}</a>;
+      const href = item.href.startsWith("#") && path !== "/" ? `/${item.href}` : item.href;
+      const active = !item.href.startsWith("#") && (path === item.href || path.startsWith(`${item.href}/`));
+      const className = mobile
+        ? `flex min-h-12 items-center justify-between rounded-control px-3 text-title font-medium ${active ? "bg-mint text-fg-win" : ""}`
+        : `site-nav-link ${active ? "site-nav-current" : ""}`;
+      const content = (
+        <>
+          {item.label}
+          {mobile && <Icon name="arrow-right" size={18} />}
+        </>
+      );
+      if (href.startsWith("#")) {
+        return (
+          <a key={item.href} href={href} onClick={() => setOpen(false)} className={className}>
+            {content}
+          </a>
+        );
       }
       return (
         <Link
           key={item.href}
-          href={item.href}
-          aria-current={current ? "page" : undefined}
+          href={href}
+          aria-current={active ? "page" : undefined}
           onClick={() => setOpen(false)}
           className={className}
         >
@@ -72,8 +194,10 @@ export function Nav() {
         </Link>
       );
     });
+
   return (
     <>
+      <div className="reading-progress" aria-hidden="true" />
       <header className="site-header shell-wide flex min-h-20 items-center justify-between gap-3">
         <Link
           href="/"
@@ -82,10 +206,7 @@ export function Nav() {
         >
           <Logo />
         </Link>
-        <nav
-          aria-label="Main"
-          className="hidden items-center gap-0.5 lg:flex"
-        >
+        <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
           {links()}
         </nav>
         <div className="flex items-center gap-3">
@@ -96,32 +217,78 @@ export function Nav() {
             aria-label="Open menu"
             aria-expanded={open}
             aria-controls="mobile-menu"
-            className="grid size-11 place-items-center rounded-control bg-surface lg:hidden"
+            className="grid size-11 place-items-center rounded-control border border-line bg-surface lg:hidden"
           >
             <Icon name="list" size={20} />
           </button>
         </div>
       </header>
+
+      {/* Unified Sticky Frosted Bar: Mobile section-jump pills (<1024px) + Desktop editorial rail (>=1024px) */}
       <div
-        inert={(!stuck || open) ? true : undefined}
+        inert={!stuck || open ? true : undefined}
         aria-hidden={!stuck || open}
-        className={`site-sticky-wrap fixed inset-x-0 z-40 hidden justify-center transition-[opacity,transform] duration-200 lg:flex ${stuck ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-3 opacity-0"}`}
+        className={`site-sticky-wrap fixed inset-x-0 z-40 transition-[opacity,transform] duration-200 ${
+          stuck ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-full opacity-0"
+        }`}
       >
+        {/* Desktop Editorial Rail */}
         <nav
           aria-label="Sticky"
-          className="site-sticky-nav flex items-center gap-1 rounded-nav border border-line bg-surface p-1.5 ps-4"
+          className="site-sticky-nav shell-wide hidden min-h-14 items-center justify-between gap-3 py-1.5 lg:flex"
         >
           <Link
             href="/"
             aria-label={`${BRAND.wordmark} home`}
-            className="inline-flex min-h-11 items-center pe-3"
+            className="inline-flex min-h-11 items-center"
           >
             <Logo compact />
           </Link>
-          {links()}
-          <PlayButton trackingLocation="nav_sticky" size="sm" className="ms-2" />
+          <div className="flex items-center gap-0.5">{links()}</div>
+          <PlayButton trackingLocation="nav_sticky" size="sm" />
         </nav>
+
+        {/* Mobile Compact Header + In-Page Section Jump Pills */}
+        <div className="shell-wide flex min-h-12 items-center justify-between gap-2 py-1 lg:hidden">
+          <Link
+            href="/"
+            aria-label={`${BRAND.wordmark} home`}
+            className="inline-flex min-h-10 shrink-0 items-center"
+          >
+            <Logo compact />
+          </Link>
+          {sections.length > 1 && (
+            <nav
+              ref={jumpRailRef}
+              aria-label="Jump to section"
+              className="mobile-jump-rail"
+            >
+              {sections.map((sec) => (
+                <a
+                  key={sec.id}
+                  href={`#${sec.id}`}
+                  data-jump-id={sec.id}
+                  aria-current={activeSection === sec.id ? "location" : undefined}
+                  className="mobile-jump-pill"
+                >
+                  {sec.label}
+                </a>
+              ))}
+            </nav>
+          )}
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            className="grid size-10 shrink-0 place-items-center rounded-control border border-line bg-surface"
+          >
+            <Icon name="list" size={18} />
+          </button>
+        </div>
       </div>
+
       <dialog
         id="mobile-menu"
         ref={dialog}
@@ -164,7 +331,7 @@ export function Nav() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close menu"
-              className="grid size-11 place-items-center rounded-control bg-surface"
+              className="grid size-11 place-items-center rounded-control border border-line bg-surface"
             >
               <Icon name="x" size={20} />
             </button>
@@ -173,9 +340,7 @@ export function Nav() {
             {links(true)}
           </nav>
           <PlayButton trackingLocation="nav_mobile_drawer" size="lg" className="w-full" />
-          <p className="mt-4 text-caption text-fg-muted">
-            No download · Free Coach practice
-          </p>
+          <MetaLine className="mt-4 text-fg-muted" items="No download · Free Coach practice" />
         </div>
       </dialog>
     </>

@@ -37,7 +37,7 @@ export function RelatedGuides({
           <Icon name="arrow-right" size={14} />
         </Link>
       </div>
-      <div className="home-story-grid grid gap-4">
+      <div className="home-story-grid sm:grid gap-4">
         {posts.map((post) => (
           <BlogCard key={post.slug} post={post} />
         ))}

@@ -10,6 +10,7 @@ import { ChessSculpture } from "@/components/ChessSculpture";
 import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/icons";
+import { Faq } from "@/components/Faq";
 import { pageMetadata, jsonLd, breadcrumbData, faqData } from "@/lib/seo";
 import { RelatedGuides } from "@/components/RelatedGuides";
 
@@ -98,17 +99,77 @@ export default function FairPlayPage() {
             Same board. Same rules
           </h2>
 
-          <DetailGrid>
-            <DetailCard span="wide" tone="accent" icon="cpu" badge="Authoritative Backend" status="Server move validation" title="The server keeps the board" meta="Deterministic server validation · Anti-tamper state">
+          <DetailGrid sliderLabel="Fair play pillars">
+            <DetailCard
+              span="wide"
+              tone="accent"
+              icon="cpu"
+              badge="Authoritative Backend"
+              status="Server move validation"
+              title="The server keeps the board"
+              meta="Deterministic server validation · Anti-tamper state"
+              visual={
+                <div className="detail-flow-strip">
+                  <span className="match-micro-tag match-micro-tag--accent">Client move</span>
+                  <Icon name="arrow-right" size={12} />
+                  <span className="match-micro-tag">FIDE rules check</span>
+                  <Icon name="arrow-right" size={12} />
+                  <span className="match-micro-tag">Signed state</span>
+                </div>
+              }
+            >
               <p>The backend validates every move against the position and maintains the authoritative game state. Your device renders the board; it cannot force an illegal position or modify the game clock.</p>
             </DetailCard>
-            <DetailCard icon="clock" badge="Clock Integrity" status="Server timestamps" title="The clock is part of the game" meta="Authoritative timers">
+            <DetailCard
+              icon="clock"
+              badge="Clock Integrity"
+              status="Server timestamps"
+              title="The clock is part of the game"
+              meta="Authoritative timers"
+              visual={
+                <div className="detail-flow-strip">
+                  <span className="match-micro-live">
+                    <i aria-hidden="true" />
+                    Server tick
+                  </span>
+                  <span className="match-micro-muted">Zero client pause</span>
+                </div>
+              }
+            >
               <p>Play strictly within your selected time control. Server-side timestamps prevent client-side clock tampering, and disconnecting does not artificially pause your match clock.</p>
             </DetailCard>
-            <DetailCard icon="users-three" badge="Skill Match" status="Fair ELO pairing" title="Rating-based matchmaking" meta="Dynamic ELO bracket pool">
+            <DetailCard
+              icon="users-three"
+              badge="Skill Match"
+              status="Fair ELO pairing"
+              title="Rating-based matchmaking"
+              meta="Dynamic ELO bracket pool"
+              visual={
+                <div className="detail-flow-strip">
+                  <span className="match-micro-tag">ELO bracket</span>
+                  <span className="match-micro-sep">·</span>
+                  <span className="match-micro-tag match-micro-tag--accent">Same stake &amp; clock</span>
+                </div>
+              }
+            >
               <p>Matchmaking pools players by dynamic rating brackets, selected time control, and exact stake amount so you are paired against opponents of comparable strength.</p>
             </DetailCard>
-            <DetailCard span="wide" tone="accent" icon="shield-check" badge="Zero Engine Tolerance" status="Banned in real matches" title="Your moves must be your own" meta="Rule enforcement · Anti-collusion pairing">
+            <DetailCard
+              span="wide"
+              tone="accent"
+              icon="shield-check"
+              badge="Zero Engine Tolerance"
+              status="Banned in real matches"
+              title="Your moves must be your own"
+              meta="Rule enforcement · Anti-collusion pairing"
+              visual={
+                <div className="detail-flow-strip">
+                  <span className="match-micro-tag">IP &amp; referral guard</span>
+                  <span className="match-micro-sep">·</span>
+                  <span className="match-micro-tag match-micro-tag--accent">Stored move audit</span>
+                </div>
+              }
+            >
               <p>Chess engines, bots, and outside assistance are prohibited in real matches. Server validation proves a move is legal, not that it was unaided, so report any game you suspect and it can be reviewed from the stored move list.</p>
             </DetailCard>
           </DetailGrid>
@@ -135,7 +196,7 @@ export default function FairPlayPage() {
             </div>
           </div>
         </section>
-        <section aria-labelledby="fair-play-faq-heading" className="space-y-6">
+        <section id="faq" aria-labelledby="fair-play-faq-heading" className="space-y-6">
           <div className="section-index">
             <span>02 / Integrity FAQs</span>
             <span>Anti-cheat, clocks &amp; disputes</span>
@@ -151,26 +212,7 @@ export default function FairPlayPage() {
               </p>
             </div>
             <Card>
-              <div>
-                {FAIR_PLAY_FAQS.map((item) => (
-                  <details
-                    key={item.question}
-                    name="fair-play-faq"
-                    className="group border-b border-line py-2 last:border-0"
-                  >
-                    <summary className="faq-question flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 text-fg marker:hidden">
-                      {item.question}
-                      <span
-                        aria-hidden="true"
-                        className="shrink-0 text-fg-muted transition-transform duration-150 group-open:rotate-45"
-                      >
-                        <Icon name="plus" size={20} />
-                      </span>
-                    </summary>
-                    <p className="pb-5 pt-1 text-body text-fg-muted">{item.answer}</p>
-                  </details>
-                ))}
-              </div>
+              <Faq items={FAIR_PLAY_FAQS} groupName="fair-play-faq" />
             </Card>
           </div>
         </section>

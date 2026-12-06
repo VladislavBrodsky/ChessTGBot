@@ -1,7 +1,8 @@
-import { Badge } from "@/components/ui/Badge";
+import { Eyebrow } from "@/components/ui/Badge";
 import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
+import { MetaLine } from "@/components/ui/MetaLine";
 import { ChessPieceIcon } from "@/components/ChessPieceIcon";
-import { InfoGrid } from "@/components/InfoGrid";
+import { Faq } from "@/components/Faq";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { PlayButton } from "@/components/PlayButton";
@@ -124,9 +125,10 @@ export default function RulesPage() {
               <Icon name="arrow-right" size={16} />
             </ButtonLink>
           </div>
-          <p className="text-caption text-fg-muted">
-            100% free rules guide · Zero paywalls · FIDE standard laws
-          </p>
+          <MetaLine
+            className="text-fg-muted"
+            items="100% free rules guide · Zero paywalls · FIDE standard laws"
+          />
         </PageHero>
 
         {/* ── Section 1: Piece Movements Step-by-Step ── */}
@@ -139,7 +141,7 @@ export default function RulesPage() {
             How each chess piece moves
           </h2>
 
-          <DetailGrid>
+          <DetailGrid sliderLabel="Chess piece movements">
             {[
               {
                 piece: "Pawn",
@@ -202,7 +204,7 @@ export default function RulesPage() {
             How to castle in chess &amp; en passant explained simply
           </h2>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <DetailGrid columns={2} sliderLabel="Special chess rules">
             <DetailCard tone="accent" icon="shield-check" badge="King Safety Move" status="Kingside & Queenside" title="How to Castle in Chess">
               <p>Castling is the only move where you move two pieces in a single turn. The king moves two squares toward a rook, and that rook hops over the king to the adjacent square.</p>
               <ul className="detail-checks">
@@ -237,7 +239,7 @@ export default function RulesPage() {
                 </li>
               </ul>
             </DetailCard>
-          </div>
+          </DetailGrid>
         </section>
 
         {/* ── Section 3: Checkmate, Stalemate & Draws ── */}
@@ -250,7 +252,7 @@ export default function RulesPage() {
             How checkmate, stalemate &amp; draws work in chess
           </h2>
 
-          <DetailGrid>
+          <DetailGrid sliderLabel="Checkmate, stalemate, and draw outcomes">
             <DetailCard tone="accent" badge="Victory (1 - 0)" title="How Checkmate Works">
               <p>Checkmate happens when a king is placed in check (under attack) and has no legal escape: it cannot move away, cannot block the checking line, and cannot capture the attacker. The game ends instantly in victory.</p>
             </DetailCard>
@@ -273,7 +275,7 @@ export default function RulesPage() {
             How chess clocks &amp; time controls work
           </h2>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <DetailGrid columns={2} sliderLabel="Chess clocks and time controls">
             <DetailCard tone="accent" icon="clock" badge="Time Controls" status="Bullet · Blitz · Rapid" title="Chess Time Controls Explained">
               <p>Each player has an individual clock that counts down only when it is their turn to move. In Web3Chess, each side gets a flat clock with no increment:</p>
               <ul className="detail-checks">
@@ -291,42 +293,53 @@ export default function RulesPage() {
                 <li><Icon name="check" size={14} /><span><strong className="text-fg">Opponent has insufficient material:</strong> The game is declared a Draw (FIDE 6.9).</span></li>
               </ul>
             </DetailCard>
-          </div>
+          </DetailGrid>
         </section>
 
         {/* ── Section 5: Frequently Asked Questions ── */}
-        <section id="faq" aria-labelledby="rules-faq-heading">
+        <section id="faq" aria-labelledby="rules-faq-heading" className="space-y-6">
           <div className="section-index">
             <span>05 / Rules FAQ</span>
             <span>Clear answers for beginners</span>
           </div>
-          <h2 id="rules-faq-heading" className="editorial-title mb-6">
-            Frequently asked chess rules questions
-          </h2>
-
-          <InfoGrid items={rulesFaqs.map(({ question, answer }) => ({ title: question, body: answer }))} />
+          <div className="grid gap-8 lg:grid-cols-[.65fr_1fr]">
+            <div className="space-y-4">
+              <span className="eyebrow">Core chess laws</span>
+              <h2 id="rules-faq-heading" className="editorial-title">
+                Frequently asked chess rules questions
+              </h2>
+              <p className="text-body text-fg-muted">
+                Checkmate, stalemate, castling, en passant, and FIDE clock-flagging rules explained cleanly.
+              </p>
+            </div>
+            <Card>
+              <Faq items={rulesFaqs} groupName="rules-faq" />
+            </Card>
+          </div>
         </section>
 
         {/* ── Section 6: Next Steps / Practice CTA ── */}
-        <section aria-label="Practise the rules">
-          <Card className="flex flex-col items-center border border-line text-center sm:p-10">
-            <Badge tone="accent" icon="graduation-cap" className="mb-4">
-              Put Rules Into Practice
-            </Badge>
-            <h2 className="poster text-heading-lg max-w-[24ch]">
-              Ready to test your chess rules knowledge?
+        <section data-surface="ink" className="statement-panel" aria-label="Practise the rules">
+          <Eyebrow>Put rules into practice</Eyebrow>
+          <div className="statement-cta">
+            <h2 className="poster text-heading-xl">
+              Learn the rules
+              <br />
+              Play your first game
             </h2>
-            <p className="mt-3 max-w-[46ch] text-body text-fg-muted">
-              Solve interactive tactical puzzles in the Academy or play unlimited free practice games with Free Coach in Telegram.
-            </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <PlayButton size="lg" pulsating trackingLocation="rules_cta" />
-              <ButtonLink href="/academy" variant="secondary">
-                Enter Tactics Academy
-                <Icon name="arrow-right" size={16} />
-              </ButtonLink>
+            <div className="statement-cta-copy">
+              <p className="text-body">
+                Solve interactive tactical puzzles in the Academy or play unlimited free practice games with Free Coach in Telegram.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <PlayButton size="lg" variant="onDark" pulsating trackingLocation="rules_cta" />
+                <ButtonLink href="/academy" variant="secondary">
+                  Enter Tactics Academy
+                  <Icon name="arrow-right" size={16} />
+                </ButtonLink>
+              </div>
             </div>
-          </Card>
+          </div>
         </section>
         <RelatedGuides
           heading="Rules in practice"

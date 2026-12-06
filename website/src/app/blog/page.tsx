@@ -6,7 +6,7 @@ import { BlogFeed } from "@/components/BlogFeed";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { MobileCta } from "@/components/MobileCta";
-import { Card } from "@/components/ui/Card";
+import { DotPattern } from "@/components/magicui/dot-pattern";
 import { buttonClass } from "@/components/ui/button-styles";
 import { SITE } from "@/lib/config";
 import { pageMetadata, jsonLd, breadcrumbData } from "@/lib/seo";
@@ -107,27 +107,33 @@ export default function BlogHubPage() {
           </h2>
           <BlogFeed posts={summaries} featuredSlug={featured.slug} />
         </section>
-        <Card className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div>
+        <section data-surface="ink" className="statement-panel relative overflow-hidden border border-line">
+          <DotPattern width={20} height={20} cr={1} className="opacity-15" />
+          <div className="relative z-10">
             <Eyebrow>Keep thinking ahead</Eyebrow>
-            <h2 className="mt-4 text-heading-sm font-medium">
-              Meet us in Telegram
-            </h2>
-            <p className="mt-2 max-w-[55ch] text-body text-fg-muted">
-              Join the community for chess conversations and updates from
-              Web3Chess.
-            </p>
+            <div className="statement-cta">
+              <h2 className="poster text-heading-xl">
+                Meet us
+                <br />
+                in Telegram
+              </h2>
+              <div className="statement-cta-copy">
+                <p className="text-body">
+                  Join the community channel for tactical puzzles, chess conversations, and updates from Web3Chess.
+                </p>
+                <a
+                  href={SITE.telegramChannel}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonClass("secondary", "shrink-0")}
+                >
+                  <Icon name="paper-plane-tilt" size={18} />
+                  Join the channel
+                </a>
+              </div>
+            </div>
           </div>
-          <a
-            href={SITE.telegramChannel}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonClass("primary", "shrink-0")}
-          >
-            <Icon name="paper-plane-tilt" size={20} />
-            Join the channel
-          </a>
-        </Card>
+        </section>
       </main>
       <Footer />
       <QrDock />

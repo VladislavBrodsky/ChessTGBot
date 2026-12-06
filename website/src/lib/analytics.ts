@@ -36,12 +36,66 @@ export function trackEvent(
   gtag("event", action, params);
 }
 
+const GTM_STORAGE_KEY = "w3c_gtm_attribution_v1";
+const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
+
+export interface GtmAttribution {
+  landing_path?: string;
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_content?: string;
+  utm_term?: string;
+}
+
+/**
+ * Captures first-touch GTM campaign UTMs + landing path into sessionStorage so
+ * downstream Telegram handoff clicks retain campaign attribution without
+ * mutating the app's `startapp` parameter.
+ */
+export function captureGtmAttribution(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const existingRaw = window.sessionStorage.getItem(GTM_STORAGE_KEY);
+    const existing: GtmAttribution = existingRaw ? (JSON.parse(existingRaw) as GtmAttribution) : {};
+    const params = new URLSearchParams(window.location.search);
+    const next: GtmAttribution = {
+      landing_path: existing.landing_path || window.location.pathname,
+      ...existing,
+    };
+    let changed = !existing.landing_path;
+    for (const key of UTM_KEYS) {
+      const value = params.get(key)?.trim().slice(0, 120);
+      if (value && next[key] !== value) {
+        next[key] = value;
+        changed = true;
+      }
+    }
+    if (changed) {
+      window.sessionStorage.setItem(GTM_STORAGE_KEY, JSON.stringify(next));
+    }
+  } catch {
+    // Ignore storage quota or private-mode restrictions.
+  }
+}
+
+export function getGtmAttribution(): GtmAttribution {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.sessionStorage.getItem(GTM_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as GtmAttribution) : {};
+  } catch {
+    return {};
+  }
+}
+
 /**
  * Tracks a website click toward Telegram. This is a handoff attempt, not a
  * confirmed Telegram arrival, registered player, game, or revenue event.
  */
 export function trackPlayClick(location: string, startapp: WebsiteLaunchParameter): void {
   const destination = telegramLink(startapp);
+  const attribution = getGtmAttribution();
 
   // Keep the established event name for trend continuity; classify its stage
   // explicitly so a click cannot be reported as an acquired player or income.
@@ -50,6 +104,7 @@ export function trackPlayClick(location: string, startapp: WebsiteLaunchParamete
     click_location: location,
     startapp_param: startapp,
     destination_url: destination,
+    ...attribution,
     device_type:
       typeof window !== "undefined" && window.innerWidth < 1024
         ? "mobile"
@@ -92,6 +147,7 @@ export function trackShareClick(
     method,
     content_type: context,
     item_id: url,
+    ...getGtmAttribution(),
   });
 }
 

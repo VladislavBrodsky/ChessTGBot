@@ -1,10 +1,20 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { color } from "../../../design-system/website/tokens";
 import { useShowcaseActivity } from "./home/useShowcaseActivity";
 import createGlobe from "cobe";
 import { Card } from "./ui/Card";
 import { ShowcaseMotionControl } from "./ui/ShowcaseMotionControl";
+
+function hexToRgb01(hex: string): [number, number, number] {
+  const n = parseInt(hex.replace("#", ""), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
+const WIN_FILL_RGB = hexToRgb01(color.winFill);
+const WIN_DARK_RGB = hexToRgb01(color.win);
+const SLATE_RGB = hexToRgb01(color.slate);
 
 // ── Complete Verified Global City Coordinates ───────────────────────────
 const CITIES: Record<string, [number, number]> = {
@@ -76,12 +86,12 @@ const BASE_MARKERS = Object.values(CITIES).map((coords) => ({
   size: 0.025,
 }));
 
-// Subtle ambient routes that give the globe permanent global activity
+// Subtle ambient routes derived directly from Concrete Poster color tokens
 const AMBIENT_ARCS = [
-  { from: CITIES["London"],        to: CITIES["New York"],  color: [16/255, 185/255, 129/255] as [number, number, number] },
-  { from: CITIES["Dubai"],         to: CITIES["Singapore"], color: [59/255, 130/255, 246/255] as [number, number, number] },
-  { from: CITIES["Tokyo"],         to: CITIES["Sydney"],    color: [16/255, 185/255, 129/255] as [number, number, number] },
-  { from: CITIES["Paris"],         to: CITIES["Tokyo"],     color: [147/255, 51/255, 234/255] as [number, number, number] },
+  { from: CITIES["London"],        to: CITIES["New York"],  color: WIN_FILL_RGB },
+  { from: CITIES["Dubai"],         to: CITIES["Singapore"], color: WIN_DARK_RGB },
+  { from: CITIES["Tokyo"],         to: CITIES["Sydney"],    color: WIN_FILL_RGB },
+  { from: CITIES["Paris"],         to: CITIES["Tokyo"],     color: SLATE_RGB },
 ];
 
 // Illustrative routes demonstrate the global play concept, not live matches.
@@ -92,7 +102,7 @@ const ROUTE_EXAMPLES = [
   { p1: "Nairobi", flag1: "🇰🇪", p2: "Berlin", flag2: "🇩🇪" },
 ];
 
-const ARC_COLOR: [number, number, number] = [16 / 255, 185 / 255, 129 / 255];
+const ARC_COLOR: [number, number, number] = WIN_FILL_RGB;
 
 const NODES = [
   { city: "Tokyo", flag: "🇯🇵" },
@@ -121,6 +131,13 @@ export function GlobeShowcase() {
   const [paused, setPaused] = useState(false);
   const [width, setWidth] = useState(280);
   const [isCrossfading, setIsCrossfading] = useState(false);
+  const pausedRef = useRef(paused);
+  const resumeLoopRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (!paused) resumeLoopRef.current?.();
+  }, [paused]);
 
   const current = ROUTE_EXAMPLES[matchIndex];
 
@@ -176,12 +193,12 @@ export function GlobeShowcase() {
       mapSamples,
       mapBrightness: 1.2,
       baseColor: [1, 1, 1],
-      markerColor: [16 / 255, 185 / 255, 129 / 255],
+      markerColor: WIN_FILL_RGB,
       glowColor: [0.94, 0.94, 0.94],
       offset: [0, 0],
       markers: BASE_MARKERS,
       arcs: AMBIENT_ARCS,
-      arcColor: [16 / 255, 185 / 255, 129 / 255],
+      arcColor: WIN_FILL_RGB,
       arcWidth: 0.32,
       arcHeight: 0.30,
       markerElevation: 0.02,
@@ -195,13 +212,12 @@ export function GlobeShowcase() {
     // COBE decodes its land map asynchronously. A paused or reduced-motion globe still draws for a short
     // warm-up so the continents appear; otherwise the single first frame shows an empty sphere.
     let warmupFrames = 60;
+    let loopActive = false;
     const animate = () => {
-      if (document.hidden) {
-        animationRef.current = requestAnimationFrame(animate);
-        return;
-      }
+      loopActive = false;
+      if (document.hidden) return;
 
-      if (pointerInteracting.current === null && !paused) {
+      if (pointerInteracting.current === null && !pausedRef.current) {
         phiRef.current += isMobile ? 0.0012 : 0.0016;
       }
 
@@ -224,7 +240,17 @@ export function GlobeShowcase() {
 
       pointerInteractionMovement.current *= 0.94;
       warmupFrames -= 1;
-      if ((!reduced && !paused) || warmupFrames > 0) animationRef.current = requestAnimationFrame(animate);
+      if ((!reduced && !pausedRef.current) || warmupFrames > 0) {
+        loopActive = true;
+        animationRef.current = requestAnimationFrame(animate);
+      }
+    };
+
+    resumeLoopRef.current = () => {
+      if (!loopActive && !reduced && !pausedRef.current) {
+        loopActive = true;
+        animationRef.current = requestAnimationFrame(animate);
+      }
     };
 
     animate();
@@ -233,11 +259,12 @@ export function GlobeShowcase() {
     canvas.style.opacity = supported ? "1" : "0";
 
     return () => {
+      resumeLoopRef.current = null;
       cancelAnimationFrame(animationRef.current);
       globe.destroy();
       sizeObserver.disconnect();
     };
-  }, [isVisible, foreground, reduced, paused]);
+  }, [isVisible, foreground, reduced]);
 
   // Rotate illustrative routes only while visible
   useEffect(() => {
