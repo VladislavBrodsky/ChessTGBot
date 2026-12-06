@@ -243,6 +243,50 @@ def ensure_tg_queue_replenished(now: datetime, render_images: bool = True, looka
     return created_total
 
 
+def ensure_yt_queue_replenished(
+    now: datetime,
+    render_videos: bool = True,
+    lookahead_days: int = 1,
+    max_new_per_tick: int = 1,
+) -> int:
+    """Proactively prepare missing YouTube Shorts slots (1 new render per tick to keep daemon ticks fast)."""
+    if not queue.enabled("youtube"):
+        return 0
+    from agents.cmo_routine import CmoDailyRoutine
+
+    yt_cfg = queue.CONFIG.get("youtube") or {}
+    slots = list(yt_cfg.get("slots_utc") or ["18:00"])
+    today = now.date()
+    created_total = 0
+
+    for offset in range(lookahead_days + 1):
+        if created_total >= max_new_per_tick:
+            break
+        target_day = today + timedelta(days=offset)
+        target_day_str = target_day.isoformat()
+        missing = [
+            idx
+            for idx in range(1, len(slots) + 1)
+            if not queue.path_for(f"{target_day_str}-yt-{idx}", target_day_str).exists()
+        ]
+        if missing:
+            budget = max_new_per_tick - created_total
+            logger.info(
+                f"Proactive Buffer: Preparing up to {budget} YouTube Short slot(s) for {target_day_str} "
+                f"({len(missing)} missing of {len(slots)})..."
+            )
+            routine = CmoDailyRoutine(target_date=target_day)
+            routine.plan_daily_short_and_reel(render=render_videos, max_new=budget)
+            still_missing = [
+                idx
+                for idx in range(1, len(slots) + 1)
+                if not queue.path_for(f"{target_day_str}-yt-{idx}", target_day_str).exists()
+            ]
+            created_total += max(0, len(missing) - len(still_missing))
+
+    return created_total
+
+
 _AI_IDLE_LOGGED_AT: Optional[datetime] = None  # throttles the "no API key" notice to once an hour
 
 
@@ -275,6 +319,7 @@ def run_tick(
         "dry_run": dry_run,
         "x_replenished": 0,
         "tg_replenished": 0,
+        "yt_replenished": 0,
         "x_dispatched": [],
         "tg_dispatched": [],
         "yt_dispatched": [],
@@ -299,7 +344,11 @@ def run_tick(
             logger.warning(f"Blog staging error: {e}")
 
     # 1b. CMO release review: in cmo mode the CMO agent approves (or refuses) each draft before the gate looks at it
-    if "cmo" in {queue.CONFIG["mode"]["telegram"], queue.CONFIG["mode"]["x"]}:
+    if "cmo" in {
+        queue.CONFIG["mode"]["telegram"],
+        queue.CONFIG["mode"]["x"],
+        queue.CONFIG["mode"].get("youtube"),
+    }:
         try:
             decisions = CmoAgent().release_day(now, dry_run=dry_run)
             results["cmo_review"] = decisions
@@ -421,6 +470,11 @@ def run_tick(
 
     # 3b. Check YouTube publication queue (Shorts and Long videos)
     if queue.enabled("youtube") and youtube_auth.is_configured():
+        if should_replenish and not dry_run:
+            try:
+                results["yt_replenished"] = ensure_yt_queue_replenished(now, render_videos=True)
+            except Exception as e:
+                logger.error(f"YouTube queue auto-replenish error: {e}", exc_info=True)
         due_yt_entries = _cleared_today({"youtube"}, today_utc, now, False, blocked)
         if due_yt_entries:
             next_yt = due_yt_entries[0]
@@ -586,7 +640,11 @@ def daemon_loop(
                 min_audit_spacing_minutes=min_audit_spacing_minutes,
                 enable_cmo_routine=enable_cmo_routine,
             )
-            dispatched_count = len(res.get("x_dispatched", [])) + len(res.get("tg_dispatched", []))
+            dispatched_count = (
+                len(res.get("x_dispatched", []))
+                + len(res.get("tg_dispatched", []))
+                + len(res.get("yt_dispatched", []))
+            )
             if dispatched_count > 0:
                 logger.info(f"Tick completed: {dispatched_count} posts dispatched.")
             if res.get("sniper") and res["sniper"].get("sniped"):

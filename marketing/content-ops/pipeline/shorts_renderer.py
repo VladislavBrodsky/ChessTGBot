@@ -321,7 +321,7 @@ def next_unposted_idea_id(exclude_ids: Optional[set] = None) -> str:
         if i.get("kind") == "puzzle" or i.get("solution") or i.get("setup")
     }
     for pid in priority:
-        if pid in available and pid not in excluded and not (STATE_SHORTS / pid / "short.mp4").exists():
+        if pid in available and pid not in excluded and not (STATE_SHORTS / pid / "manifest.json").exists():
             return pid
     for pid in available:
         if pid not in excluded:
@@ -527,7 +527,41 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         else raw_claim.replace("_", " ").title()
     )
     lesson = idea.get("lesson", "").rstrip(".")
-    hook_meta = VIRAL_HOOKS.get(idea_id, {})
+    hook_meta = dict(VIRAL_HOOKS.get(idea_id) or {})
+    if not hook_meta:
+        idea_name = idea_id.replace("-", " ").title()
+        if idea.get("kind") == "trap":
+            hook_meta = {
+                "title": f"Why Players Keep Falling for {idea_name} in Blitz",
+                "eyebrow": f"BLITZ TRAP · {idea.get('level', 'intermediate').upper()}",
+                "headline": "PUNISH THIS",
+                "accent": "BLITZ MISTAKE",
+                "narration_hook": f"{turn_label}. Watch how one greedy move walks straight into {idea_name}.",
+            }
+        elif raw_claim == "mate_in_1":
+            hook_meta = {
+                "title": f"90% Miss This {theme_title} Under Clock Pressure",
+                "eyebrow": f"SPEED DRILL · {theme_title.upper()}",
+                "headline": "3 SECONDS TO",
+                "accent": "FIND MATE IN 1",
+                "narration_hook": f"{turn_label}. Three seconds on the clock. Spot the instant {theme_title.lower()}.",
+            }
+        elif raw_claim == "mate_in_2":
+            hook_meta = {
+                "title": f"Can You Spot This Forced {theme_title} in 2 Moves?",
+                "eyebrow": f"TACTICAL PUZZLE · {theme_title.upper()}",
+                "headline": "FORCE CHECKMATE",
+                "accent": "IN TWO MOVES",
+                "narration_hook": f"{turn_label}. Pause if you need to. Find the forced mate in two.",
+            }
+        else:
+            hook_meta = {
+                "title": f"The {theme_title} Pattern Every Blitz Player Needs",
+                "eyebrow": f"{theme_title.upper()} · {idea.get('level', 'intermediate').upper()}",
+                "headline": "CRUSH THE KING",
+                "accent": theme_title.upper(),
+                "narration_hook": f"{turn_label}. Can you find the winning {theme_title.lower()} sequence?",
+            }
 
     scenes: List[Dict[str, Any]] = [
         {

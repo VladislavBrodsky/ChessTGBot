@@ -224,6 +224,20 @@ class TestAutopilot(unittest.TestCase):
             self.assertEqual(res["cmo_routine"]["status"], "success")
             self.assertEqual(res["cmo_routine"]["planned_posts"], 1)
 
+    def test_ensure_yt_queue_replenished_incremental(self):
+        test_dt = datetime(2099, 3, 1, 10, 0, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as directory, patch.object(queue, "QUEUE", Path(directory)):
+            created = autopilot.ensure_yt_queue_replenished(
+                test_dt,
+                render_videos=False,
+                lookahead_days=0,
+                max_new_per_tick=2,
+            )
+            self.assertEqual(created, 2)
+            self.assertTrue(queue.path_for("2099-03-01-yt-1", "2099-03-01").exists())
+            self.assertTrue(queue.path_for("2099-03-01-yt-2", "2099-03-01").exists())
+            self.assertFalse(queue.path_for("2099-03-01-yt-3", "2099-03-01").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

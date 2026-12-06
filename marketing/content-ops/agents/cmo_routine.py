@@ -104,6 +104,8 @@ class CmoDailyRoutine:
             "youtube_subscribers": (live_yt.get("channel") or {}).get("subscribers") if yt_available else None,
             "youtube_views_7d": yt_period.get("views") if yt_available else None,
             "youtube_shorts_views_7d": yt_shorts.get("views") if yt_available else None,
+            "youtube_shorts_avg_duration_7d": yt_shorts.get("avg_view_duration_seconds") if yt_available else None,
+            "youtube_top_videos": (live_yt.get("top_videos") or [])[:3] if yt_available else [],
             "metrics_availability": {"x": x_available, "telegram": bool(live_tg.get("available")), "youtube": yt_available},
             "kpi_benchmarks": {
                 "telegram_ctr_target": kpis.get("telegram_ctr"),
@@ -450,8 +452,9 @@ class CmoDailyRoutine:
             f"| **Telegram Channel Members** | `{audit_res['telegram_subscribers'] if audit_res['telegram_subscribers'] is not None else 'unavailable'}` | Complete-window baseline | {'Measured' if audit_res['metrics_availability']['telegram'] else 'Unavailable'} |",
             f"| **X Impressions Tracked** | `{audit_res['x_total_impressions'] if audit_res['x_total_impressions'] is not None else 'unavailable'}` | Complete-window baseline | {'Measured' if audit_res['metrics_availability']['x'] else 'Unavailable'} |",
             f"| **X Bookmark Rate** | `{audit_res['x_bookmark_rate'] if audit_res['x_bookmark_rate'] is not None else 'unavailable'}` | `{audit_res['kpi_benchmarks']['x_bookmark_rate_target']}` | {'Measured' if audit_res['metrics_availability']['x'] else 'Unavailable'} |",
-            f"| **YouTube Shorts Dispatches** | `{audit_res.get('youtube_published_count', 0)} published` | {len((queue.CONFIG.get('youtube') or {}).get('slots_utc') or ['18:00'])} daily slot | {'Active' if queue.enabled('youtube') else 'Paused'} |",
+            f"| **YouTube Shorts Dispatches** | `{audit_res.get('youtube_published_count', 0)} published` | {len((queue.CONFIG.get('youtube') or {}).get('slots_utc') or ['18:00'])} daily slots | {'Active' if queue.enabled('youtube') else 'Paused'} |",
             f"| **YouTube 7d Views (Shorts)** | `{audit_res['youtube_views_7d'] if audit_res.get('youtube_views_7d') is not None else 'unavailable'}` (`{audit_res.get('youtube_shorts_views_7d') if audit_res.get('youtube_shorts_views_7d') is not None else 'n/a'}`) | Complete-window baseline | {'Measured' if (audit_res.get('metrics_availability') or {}).get('youtube') else 'Unavailable'} |",
+            f"| **Shorts Avg Watch Duration (7d)** | `{str(audit_res.get('youtube_shorts_avg_duration_7d')) + 's' if audit_res.get('youtube_shorts_avg_duration_7d') is not None else 'unavailable'}` | `>= 18.0s` retention | {'Measured' if (audit_res.get('metrics_availability') or {}).get('youtube') else 'Unavailable'} |",
             f"| **Wager Disclosures** | `{audit_res['kpi_benchmarks']['wager_compliance']}` | Full review | Verify |",
             "",
             "### Top Content Dispatched Yesterday",
@@ -525,7 +528,12 @@ class CmoDailyRoutine:
     # =========================================================================
     # 5b. SHORTS & REELS PLANNING (CMO OWNED)
     # =========================================================================
-    def plan_daily_short_and_reel(self, render: bool = True, max_slots: Optional[int] = None) -> Optional[Dict[str, Any]]:
+    def plan_daily_short_and_reel(
+        self,
+        render: bool = True,
+        max_slots: Optional[int] = None,
+        max_new: Optional[int] = None,
+    ) -> Optional[Dict[str, Any]]:
         """Plans, renders, QA-checks, and CMO-approves today's YouTube Shorts (+ IG Reel cross-posts) across configured slots."""
         if not queue.enabled("youtube"):
             return None
@@ -542,11 +550,14 @@ class CmoDailyRoutine:
             if e.get("idea_id") and (e.get("date") or "") >= cutoff_45d
         }
         created_or_existing: List[Dict[str, Any]] = []
+        newly_created = 0
         for slot_idx, slot_hhmm in enumerate(slots, start=1):
             entry_id = f"{d_str}-yt-{slot_idx}"
             if queue.path_for(entry_id, d_str).exists():
                 created_or_existing.append(queue.load(entry_id))
                 continue
+            if max_new is not None and newly_created >= max_new:
+                break
 
             idea_id = shorts_renderer.next_unposted_idea_id(exclude_ids=used_ideas)
             used_ideas.add(idea_id)
@@ -584,6 +595,7 @@ class CmoDailyRoutine:
             queue.save(entry)
             self.cmo.release_review(entry, queue.utcnow(), dry_run=False)
             created_or_existing.append(queue.load(entry_id))
+            newly_created += 1
 
         return created_or_existing[0] if created_or_existing else None
 

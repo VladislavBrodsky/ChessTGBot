@@ -167,22 +167,33 @@ def synthesize_tts(text: str, out_wav: Path, cache_dir: Optional[Path] = None) -
         logger.warning("OpenAI TTS failed (%s), falling back", resp.status_code)
 
     # Neural Edge TTS (studio narrator + exact word boundaries, zero API key required)
-    try:
-        mp3_tmp = cached.with_suffix(".mp3")
-        words = _synthesize_edge_tts(clean, mp3_tmp)
-        if mp3_tmp.exists() and mp3_tmp.stat().st_size > 500:
-            subprocess.run(
-                [ffmpeg, "-y", "-i", str(mp3_tmp), "-ar", str(SAMPLE_RATE), "-ac", "2", str(cached)],
-                check=True, capture_output=True,
-            )
+    mp3_tmp = cached.with_suffix(".mp3")
+    last_edge_err: Optional[Exception] = None
+    for attempt in range(1, 4):
+        try:
+            words = _synthesize_edge_tts(clean, mp3_tmp)
+            if mp3_tmp.exists() and mp3_tmp.stat().st_size > 500:
+                subprocess.run(
+                    [ffmpeg, "-y", "-i", str(mp3_tmp), "-ar", str(SAMPLE_RATE), "-ac", "2", str(cached)],
+                    check=True, capture_output=True,
+                )
+                mp3_tmp.unlink(missing_ok=True)
+                words_file.write_text(json.dumps(words))
+                return cached, "edge_tts", words
+        except Exception as exc:
+            last_edge_err = exc
             mp3_tmp.unlink(missing_ok=True)
-            words_file.write_text(json.dumps(words))
-            return cached, "edge_tts", words
-    except Exception as exc:
-        logger.warning("Edge TTS failed (%s), falling back to macOS say", type(exc).__name__)
+            if attempt < 3:
+                import time as _time
+                _time.sleep(0.8 * attempt)
+    logger.warning(
+        "Edge TTS failed after 3 attempts (%s), falling back to uncached macOS say",
+        type(last_edge_err).__name__ if last_edge_err else "EmptyAudio",
+    )
 
-    # Zero-dependency macOS `say` offline fallback
-    aiff_tmp = cached.with_suffix(".aiff")
+    # Zero-dependency macOS `say` offline fallback — write to out_wav, NEVER poison cache_dir
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    aiff_tmp = out_wav.with_suffix(".aiff")
     voice = os.getenv("MACOS_TTS_VOICE", "Daniel (English (UK))")
     rate = os.getenv("MACOS_TTS_RATE", "182")
     try:
@@ -191,11 +202,11 @@ def synthesize_tts(text: str, out_wav: Path, cache_dir: Optional[Path] = None) -
         subprocess.run(["say", "-r", rate, "-o", str(aiff_tmp), clean], check=True, capture_output=True)
 
     subprocess.run(
-        [ffmpeg, "-y", "-i", str(aiff_tmp), "-ar", str(SAMPLE_RATE), "-ac", "2", str(cached)],
+        [ffmpeg, "-y", "-i", str(aiff_tmp), "-ar", str(SAMPLE_RATE), "-ac", "2", str(out_wav)],
         check=True, capture_output=True,
     )
     aiff_tmp.unlink(missing_ok=True)
-    return cached, "macos_say", []
+    return out_wav, "macos_say", []
 
 
 def generate_procedural_beat(duration_s: float, out_wav: Path, bpm: int = 122) -> Path:
