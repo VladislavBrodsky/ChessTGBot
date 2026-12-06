@@ -554,9 +554,11 @@ class CmoDailyRoutine:
             scheduled_at = f"{d_str}T{slot_hhmm}:00Z"
 
             video_path = str(shorts_renderer.STATE_SHORTS / script["id"] / "short.mp4")
+            cover_path = str(shorts_renderer.STATE_SHORTS / script["id"] / "cover.jpg")
             if render:
                 manifest = shorts_renderer.render_short(script)
                 video_path = manifest["video_path"]
+                cover_path = manifest.get("cover_path", cover_path)
 
             entry: Dict[str, Any] = {
                 "id": entry_id,
@@ -572,6 +574,7 @@ class CmoDailyRoutine:
                 "description": script["description"],
                 "tags": script["tags"],
                 "video_path": video_path,
+                "thumbnail_path": cover_path,
                 "privacy_status": yt_cfg.get("default_privacy", "public"),
                 "category_id": str(yt_cfg.get("default_category_id", "20")),
                 "scheduled_at": scheduled_at,

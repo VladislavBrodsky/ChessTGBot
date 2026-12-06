@@ -444,6 +444,34 @@ VIRAL_HOOKS: Dict[str, Dict[str, str]] = {
         "accent": "KNIGHT FINISH",
         "narration_hook": "Sacrifice the Queen on g8 to trap the King behind its own Rook, then finish with the Knight.",
     },
+    "nakhmanson-gambit-trap": {
+        "title": "The Craziest Double Sacrifice in 1.e4 Chess",
+        "eyebrow": "BLITZ GAMBIT · NAKHMANSON",
+        "headline": "SACRIFICE TWO",
+        "accent": "PIECES BY MOVE 7",
+        "narration_hook": "In the Nakhmanson Gambit, White sacrifices both a Knight and a Bishop to hunt the King.",
+    },
+    "jerome-gambit-trap": {
+        "title": "Why Blitz Players Love This Banned-Looking Gambit",
+        "eyebrow": "SPEED CHESS · JEROME GAMBIT",
+        "headline": "THE CRAZIEST",
+        "accent": "BLITZ GAMBIT",
+        "narration_hook": "Two sacrifices on f7 and e5 drag Black's King straight into a Queen fork.",
+    },
+    "evans-gambit-brilliancy": {
+        "title": "The 200-Year-Old Gambit That Still Crushes Blitz",
+        "eyebrow": "OPENING TRAP · EVANS GAMBIT",
+        "headline": "GIVE UP THE B-PAWN",
+        "accent": "OWN THE CENTER",
+        "narration_hook": "Sacrifice the b-pawn on move four to unleash unstoppable speed against f7.",
+    },
+    "underpromotion-rook-mate1": {
+        "title": "Why Grandmasters Underpromote to a Rook Here",
+        "eyebrow": "STYLE POINTS · UNDERPROMOTION",
+        "headline": "WHY NOT A QUEEN?",
+        "accent": "ROOK PROMOTION!",
+        "narration_hook": "You could promote to a Queen, but underpromoting to a Rook delivers the exact same mate.",
+    },
 }
 
 
@@ -492,7 +520,12 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
     theme_title = idea.get("theme", "chess tactic").title()
     turn_is_white = chess.Board(fen0).turn == chess.WHITE
     turn_label = "White to move" if turn_is_white else "Black to move"
-    claim = idea.get("claim", "").replace("_", " ").title()
+    raw_claim = idea.get("claim", "")
+    claim = (
+        "Find the Trap"
+        if raw_claim in ("line_legal", "line_ends_in_mate")
+        else raw_claim.replace("_", " ").title()
+    )
     lesson = idea.get("lesson", "").rstrip(".")
     hook_meta = VIRAL_HOOKS.get(idea_id, {})
 
@@ -1321,6 +1354,46 @@ window.__setTime = function(t) {{
     subWrap.style.display = "none";
   }}
 }};
+
+window.__renderCover = function() {{
+  window.__setTime(0.65);
+  const tacticSc = SCENES.find((s) => s.arrow && s.anim) || SCENES[1] || SCENES[0];
+  const arrowEl = document.getElementById("tactic-arrow");
+  if (tacticSc && tacticSc.arrow) {{
+    arrowEl.setAttribute("x1", tacticSc.arrow.x1);
+    arrowEl.setAttribute("y1", tacticSc.arrow.y1);
+    arrowEl.setAttribute("x2", tacticSc.arrow.x2);
+    arrowEl.setAttribute("y2", tacticSc.arrow.y2);
+    arrowEl.style.strokeDasharray = String(tacticSc.arrow.len || 0);
+    arrowEl.style.strokeDashoffset = "0";
+    arrowEl.style.display = "block";
+  }}
+  if (tacticSc && tacticSc.anim) {{
+    const ringEl = document.getElementById("impact-ring");
+    ringEl.setAttribute("cx", tacticSc.anim.to_x);
+    ringEl.setAttribute("cy", tacticSc.anim.to_y);
+    ringEl.setAttribute("r", "44");
+    ringEl.setAttribute("stroke", "#D1FFCA");
+    ringEl.setAttribute("stroke-opacity", "0.9");
+    ringEl.style.display = "block";
+
+    const stampEl = document.getElementById("move-stamp");
+    stampEl.textContent = "!!";
+    stampEl.className = "move-stamp brilliant";
+    stampEl.style.left = tacticSc.anim.badge_x + "px";
+    stampEl.style.top = tacticSc.anim.badge_y + "px";
+    stampEl.style.opacity = "1";
+    stampEl.style.transform = "translate(-50%, -50%) scale(1.12)";
+    stampEl.style.display = "flex";
+  }}
+  const boardCard = document.querySelector(".board-card");
+  if (boardCard) {{
+    boardCard.style.boxShadow = "0 0 110px rgba(209, 255, 202, 0.16)";
+  }}
+  document.getElementById("sub-wrap").style.display = "none";
+  document.getElementById("move-strip").style.display = "none";
+  document.getElementById("cta-banner").style.display = "flex";
+}};
 </script>
 </body>
 </html>"""
@@ -1377,9 +1450,9 @@ def render_short(
             page.evaluate(f"window.__setTime({t:.4f})")
             jpg_bytes = page.screenshot(type="jpeg", quality=JPEG_QUALITY)
             proc.stdin.write(jpg_bytes)
-            if frame_idx == int(1.0 * FPS):
-                cover_path.write_bytes(jpg_bytes)
 
+        page.evaluate("window.__renderCover()")
+        cover_path.write_bytes(page.screenshot(type="jpeg", quality=95))
         browser.close()
 
     proc.stdin.close()
