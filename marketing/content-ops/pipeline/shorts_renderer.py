@@ -14,6 +14,7 @@ import base64
 import json
 import logging
 import math
+import re
 import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -47,6 +48,64 @@ NOISE_SVG = quote(
     '<feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0"/>'
     '</filter><rect width="240" height="240" filter="url(#n)"/></svg>'
 )
+
+_PIECE_SPOKEN = {
+    "K": "King",
+    "Q": "Queen",
+    "R": "Rook",
+    "B": "Bishop",
+    "N": "Knight",
+}
+
+
+def san_to_spoken(san: str) -> str:
+    """Converts algebraic notation (e.g. 'Qxe8+', 'exf8=R#', 'O-O-O') into natural spoken English for TTS."""
+    raw = re.sub(r"[!?]+$", "", (san or "").strip())
+    suffix = ""
+    if raw.endswith("#"):
+        suffix = ", checkmate"
+        raw = raw[:-1]
+    elif raw.endswith("+"):
+        suffix = ", check"
+        raw = raw[:-1]
+
+    if raw in ("O-O", "0-0"):
+        return f"castles kingside{suffix}"
+    if raw in ("O-O-O", "0-0-0"):
+        return f"castles queenside{suffix}"
+
+    promo = ""
+    if "=" in raw:
+        raw, p_char = raw.split("=", 1)
+        promo = f", promoting to a {_PIECE_SPOKEN.get(p_char[:1].upper(), 'Queen')}"
+
+    m = re.match(r"^([KQRBN])?([a-h]?[1-8]?)(x?)([a-h][1-8])$", raw)
+    if not m:
+        return f"{raw}{promo}{suffix}"
+
+    piece_ch, disamb, cap, target = m.groups()
+    if piece_ch:
+        p_name = _PIECE_SPOKEN[piece_ch]
+        action = "takes" if cap else "to"
+        return f"{p_name} {action} {target}{promo}{suffix}"
+    if cap:
+        origin = disamb or "pawn"
+        return f"{origin} takes {target}{promo}{suffix}"
+    return f"pawn to {target}{promo}{suffix}"
+
+
+def _clean_tts_prose(text: str) -> str:
+    """Normalizes chess shorthand inside lesson prose so neural TTS speaks cleanly."""
+    out = re.sub(r"(\d+)\.\.\.\s*", "move \\1, ", text or "")
+    out = re.sub(r"\.\.\.", "", out)
+    out = out.replace("!!", "").replace("?!", "").replace("!?", "")
+    def _sub_san(m: re.Match) -> str:
+        tok = m.group(0)
+        if tok in ("In", "Be", "No", "Ng", "Na"):
+            return tok
+        return san_to_spoken(tok)
+    out = re.sub(r"\b(?:O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8][+#]?|[a-h]x[a-h][1-8](?:=[QRBN])?[+#]?)\b", _sub_san, out)
+    return re.sub(r"\s+", " ", out).strip()
 
 
 def build_seo_description_and_tags(
@@ -235,10 +294,30 @@ def build_morphy_opera_script() -> Dict[str, Any]:
             "highlight": [steps[2]["from"], steps[2]["to"]],
             "check_sq": "e8",
             "eval_pct": 95,
-            "eval_label": "M1",
+            "eval_label": "M2",
             "move_badge": "16. Qb8+!!",
-            "narration": "Now the shock move: Queen to b8 check! Black is forced to capture the Queen.",
-            "min_duration": 4.5,
+            "narration": "Now the shock move: Queen to b8, check! Black is forced to capture.",
+            "min_duration": 3.8,
+        },
+        {
+            "id": "knight_takes",
+            "kind": "move",
+            "badge": "FORCED REPLY",
+            "headline": "BLACK TAKES THE BAIT",
+            "accent": "16...Nxb8",
+            "sub": "The d7 defender is lured off the open d-file",
+            "top_player": "Duke of Brunswick",
+            "bottom_player": "Paul Morphy",
+            "clock": "02:35",
+            "fen": steps[3]["fen"],
+            "arrow": [steps[3]["from"], steps[3]["to"]],
+            "move_anim": [steps[3]["from"], steps[3]["to"]],
+            "highlight": [steps[3]["from"], steps[3]["to"]],
+            "eval_pct": 98,
+            "eval_label": "M1",
+            "move_badge": "16...Nxb8",
+            "narration": "Black plays Knight takes b8, leaving the d-file wide open.",
+            "min_duration": 2.4,
         },
         {
             "id": "checkmate",
@@ -493,7 +572,13 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         fen0 = idea_bank.position(idea)
     elif idea.get("setup"):
         setup_moves = idea["setup"].split()
-        tail_count = min(5, len(setup_moves))
+        # Always pick an odd tail_count (5, 3, or 1) so fen0 starts on the winner's turn!
+        if len(setup_moves) >= 5:
+            tail_count = 5
+        elif len(setup_moves) >= 3:
+            tail_count = 3
+        else:
+            tail_count = 1
         prefix_moves = setup_moves[:-tail_count]
         solution = setup_moves[-tail_count:]
         prefix_board, _ = chesscheck.play_line(chess.STARTING_FEN, prefix_moves)
@@ -504,12 +589,14 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
 
     steps = []
     for san in solution:
+        mover_is_white = board.turn == chess.WHITE
         move = board.parse_san(san)
         from_sq = chess.square_name(move.from_square)
         to_sq = chess.square_name(move.to_square)
         board.push(move)
         steps.append({
             "san": san,
+            "mover_is_white": mover_is_white,
             "from": from_sq,
             "to": to_sq,
             "fen": board.fen(),
@@ -577,32 +664,45 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             "fen": fen0,
             "arrow": None,
             "highlight": [],
-            "eval_pct": 65,
-            "eval_label": "+3.2",
+            "eval_pct": 65 if turn_is_white else 35,
+            "eval_label": "+3.2" if turn_is_white else "-3.2",
             "move_badge": turn_label.upper(),
-            "narration": hook_meta.get("narration_hook", f"{turn_label}. Can you find the winning {theme_title.lower()}?"),
+            "narration": _clean_tts_prose(
+                hook_meta.get("narration_hook", f"{turn_label}. Can you find the winning {theme_title.lower()}?")
+            ),
             "min_duration": 3.8,
         }
     ]
 
+    is_forced_puzzle = raw_claim.startswith("mate_")
     for idx, st in enumerate(steps):
         is_last = idx == len(steps) - 1
         is_reply = (idx % 2 == 1) and not is_last
-        eval_pct = 100 if st["is_mate"] else min(96, 72 + (idx + 1) * 7)
-        eval_lbl = "#" if st["is_mate"] else ("+" if st["is_check"] else "+5.4")
+        raw_eval = 100 if st["is_mate"] else min(96, 72 + (idx + 1) * 7)
+        eval_pct = raw_eval if turn_is_white else (100 - raw_eval)
+        if st["is_mate"]:
+            eval_lbl = "#"
+        elif turn_is_white:
+            eval_lbl = "+6.4" if st["is_check"] else "+5.4"
+        else:
+            eval_lbl = "-6.4" if st["is_check"] else "-5.4"
         after_board = chess.Board(st["fen"])
         check_sq = chess.square_name(after_board.king(after_board.turn)) if st["is_check"] else None
         move_num = (idx // 2) + 1
+        mover_name = "White" if st["mover_is_white"] else "Black"
+        spoken_move = san_to_spoken(st["san"])
+        reply_badge = "FORCED REPLY" if is_forced_puzzle else f"{mover_name.upper()} REPLIES"
+        reply_headline = "ONLY LEGAL REPLY" if is_forced_puzzle else f"{mover_name.upper()} PLAYS"
         scenes.append({
             "id": f"step_{idx+1}",
             "kind": "mate" if st["is_mate"] else "move",
-            "badge": "CHECKMATE" if st["is_mate"] else ("FORCED REPLY" if is_reply else f"MOVE {move_num}"),
-            "headline": "CHECKMATE" if st["is_mate"] else ("ONLY LEGAL REPLY" if is_reply else "THE WINNING MOVE"),
+            "badge": "CHECKMATE" if st["is_mate"] else (reply_badge if is_reply else f"MOVE {move_num}"),
+            "headline": "CHECKMATE" if st["is_mate"] else (reply_headline if is_reply else "THE WINNING MOVE"),
             "accent": st["san"],
-            "sub": lesson[:68] if is_last else (f"Forced response: {st['san']}" if is_reply else f"Move {move_num}: {st['san']}"),
+            "sub": lesson[:68] if is_last else (f"{mover_name} responds: {st['san']}" if is_reply else f"Move {move_num}: {st['san']}"),
             "top_player": "Opponent" if turn_is_white else "You (Black)",
             "bottom_player": "You (White)" if turn_is_white else "Opponent",
-            "clock": f"02:{48 - idx * 2:02d}",
+            "clock": f"02:{max(5, 48 - idx * 3):02d}",
             "fen": st["fen"],
             "arrow": [st["from"], st["to"]],
             "move_anim": [st["from"], st["to"]],
@@ -611,7 +711,11 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             "eval_pct": eval_pct,
             "eval_label": eval_lbl,
             "move_badge": f"{st['san']} · CHECKMATE" if st["is_mate"] else st["san"],
-            "narration": lesson if is_last else (f"Black plays {st['san']}." if is_reply else f"Play {st['san']}."),
+            "narration": (
+                f"Play {spoken_move}. {_clean_tts_prose(lesson)}."
+                if is_last
+                else (f"{mover_name} plays {spoken_move}." if is_reply else f"Play {spoken_move}.")
+            ),
             "min_duration": 4.2 if is_last else (2.0 if is_reply else 3.2),
         })
 
@@ -627,13 +731,13 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         "sub": "60s bullet & 3+2 blitz · Telegram & Web",
         "top_player": "Opponent",
         "bottom_player": "Web3Chess Arena",
-        "clock": "02:39",
+        "clock": "02:32",
         "fen": last_st["fen"],
         "arrow": [last_st["from"], last_st["to"]],
         "highlight": [last_st["from"], last_st["to"]],
         "check_sq": last_check_sq,
-        "eval_pct": 100,
-        "eval_label": "#" if last_st["is_mate"] else "+9.9",
+        "eval_pct": 100 if turn_is_white else 0,
+        "eval_label": "#" if last_st["is_mate"] else ("+9.9" if turn_is_white else "-9.9"),
         "move_badge": "LINK IN BIO",
         "narration": "Think you would spot it in three-minute blitz? Join our Web3Chess Telegram bot, link in the channel bio.",
         "min_duration": 4.0,

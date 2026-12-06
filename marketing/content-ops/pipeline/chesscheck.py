@@ -33,6 +33,10 @@ def play_line(fen: str, moves: list[str]):
             raise ValueError(f"illegal move {token!r}")
         sans.append(board.san(move))
         board.push(move)
+        if token.endswith("#") and not board.is_checkmate():
+            raise ValueError(f"move {token!r} claimed '#' but position is not checkmate")
+        if token.endswith("+") and not board.is_check():
+            raise ValueError(f"move {token!r} claimed '+' but position is not check")
     return board, sans
 
 def forced_mate(board, n: int) -> bool:
@@ -67,7 +71,7 @@ def verify_puzzle(fen: str, solution: list[str], claim: str | None) -> list[str]
     except (ValueError, RuntimeError) as exc:
         return [str(exc)]
     start = parse_fen(fen)
-    if claim in {"mate_in_1", "mate_in_2"} and not board.is_checkmate():
+    if claim in {"mate_in_1", "mate_in_2", "mate_in_3"} and not board.is_checkmate():
         problems.append("the listed solution line does not end in checkmate")
     if claim in {"mate_in_1", "mate_in_2"}:
         n = 1 if claim == "mate_in_1" else 2
