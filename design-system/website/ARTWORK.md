@@ -96,3 +96,9 @@ Lighting: airy softbox studio upper left, soft contact shadows confined to plint
 Palette: ivory white, charcoal black, pale mint #D1FFCA, very pale warm-gray. No gold, yellow or neon.
 Text: none.
 Constraints: truly transparent alpha background, no scene backdrop or floor outside the plinth, no words, logos or watermark, no coins, no glowing energy field, no chains or weapons. Premium chess artwork.
+
+## Showcase 3D ceramic icons (2026-12-05)
+
+- **Mystery Box 3D sculpture**: `website/public/illustrations/mystery-box-3d.webp` (640×640, alpha retained, ~24 KB). Glazed warm-ivory ceramic jewelry/vault cube with a matte charcoal seam, hovering lid revealing a soft pale-mint `#D1FFCA` interior cushion, and a sculpted pale-mint Staunton king crown finial. Used in `PlayOfferStrip`, `FirstThreeChallenge`, `RewardsBento` (`IconCloud` center), and `ArenaBento`.
+- **Arena Hub 3D medallion**: `website/public/illustrations/arena-hub-3d.webp` (640×640, alpha retained, ~22 KB). Rounded-squircle ivory ceramic frame with a recessed matte-charcoal center cradling a sculpted pale-mint `#D1FFCA` Staunton King. Used as the central hub of `ChessEcosystemOrbit`.
+- **2D Duotone Reward Emblems**: `website/src/components/RewardBadges.tsx` (`XpEmblem`, `BoostEmblem`, `BorderEmblem`, `CoachEmblem`). Multi-layered inline SVG emblems harmonized to the botanical mint (`#EEFCE9`, `#D1FFCA`, `#22A559`, `#166534`) and matte charcoal (`#171717`) Concrete Poster palette.

@@ -21,50 +21,52 @@
 @theme static {
   --color-*: initial;
 
-  /* Dayos palette */
+  /* Dayos palette — refined warm architectural neutrals + unified botanical mint family */
   --color-black: #000000;
   --color-white: #ffffff;
-  --color-canvas-gray: #e5e5e5;   /* Warm Canvas: page ground */
-  --color-mist-gray: #f3f3f3;     /* secondary surface */
-  --color-ash: #c6c6c6;           /* hairlines */
-  --color-smoke: #979797;         /* muted text on dark only */
-  --color-slate: #444444;         /* muted text on light */
-  --color-graphite: #2f2f2f;
-  --color-mint: #d1ffca;          /* tags, links, active marks */
-  --color-voltage: #fff100;       /* small brand and state accents only */
-  --color-brand-tile: #000000;    /* typographic metadata icon */
-  --color-brand-symbol: #ffffff; /* C initial on the dark icon tile */
-  --color-brand-ink: #000000;     /* text-only website lockup */
+  --color-canvas-gray: #ebebea;   /* Warm Canvas: clean gallery ground */
+  --color-mist-gray: #f6f6f5;     /* Secondary inset surface */
+  --color-ash: #dedede;           /* Crisp architectural hairlines */
+  --color-smoke: #a3a3a3;         /* Muted text on dark only */
+  --color-slate: #525252;         /* Balanced muted text on light */
+  --color-graphite: #262626;
+  --color-mint: #d1ffca;          /* Signature pastel mint tags & active marks */
+  --color-mint-tint: #eefce9;     /* Soft botanical wash for featured/winner rows */
+  --color-mint-border: #a8e89e;   /* Crisp botanical border for featured/winner rows */
+  --color-voltage: #fff100;       /* Small chess board state accents only */
+  --color-brand-tile: #000000;    /* Typographic metadata icon */
+  --color-brand-symbol: #ffffff;  /* C initial on the dark icon tile */
+  --color-brand-ink: #000000;     /* Text-only website lockup */
 
   /* Semantic aliases kept so existing pages resolve */
   --color-ink: #000000;
   --color-royal: #000000;
-  --color-steel: #444444;
-  --color-dusk: #444444;
-  --color-silver: #c6c6c6;
-  --color-hyacinth: #c6c6c6;
-  --color-mist: #f3f3f3;
-  --color-fog: #e5e5e5;
+  --color-steel: #525252;
+  --color-dusk: #525252;
+  --color-silver: #dedede;
+  --color-hyacinth: #dedede;
+  --color-mist: #f6f6f5;
+  --color-fog: #ebebea;
   --color-paper: #ffffff;
   --color-abyss: #000000;
   --color-night: #000000;
-  --color-night-raised: #181818;
+  --color-night-raised: #171717;
   --color-signal: #d1ffca;
   --color-signal-ink: #000000;
-  --color-signal-soft: #d1ffca;
+  --color-signal-soft: #eefce9;
   --color-king: #fff100;
 
-  /* Game semantics (state only, never decoration) */
-  --color-win: #047857;
-  --color-win-fill: #10b981;
-  --color-win-soft: #34d399;
+  /* Game semantics — harmonized onto the exact botanical hue of --color-mint (zero cyan/purple clash) */
+  --color-win: #166534;
+  --color-win-fill: #22a559;
+  --color-win-soft: #d1ffca;
   --color-loss: #be123c;
   --color-loss-fill: #e11d48;
-  --color-loss-soft: #fb7185;
-  --color-premium: #6d28d9;
-  --color-premium-soft: #a78bfa;
-  --color-caution: #92400e;
-  --color-caution-soft: #fbbf24;
+  --color-loss-soft: #fda4af;
+  --color-premium: #166534;
+  --color-premium-soft: #d1ffca;
+  --color-caution: #525252;
+  --color-caution-soft: #a3a3a3;
 
   /* Type scale: condensed uppercase display, 0.9 leading, -0.03em tracking.
      Each --text-X carries its own line-height, tracking and weight. */
@@ -242,7 +244,7 @@
 
   --line-hairline: var(--color-ash);
   --line-soft: var(--color-canvas-gray);
-  --line-strong: var(--color-slate);
+  --line-strong: #bdbdbd;
   --line-ghost: var(--color-ash);
   --icon-default: var(--color-slate);
   --focus-ring: var(--color-black);
