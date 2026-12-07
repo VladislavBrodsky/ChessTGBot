@@ -195,6 +195,20 @@ def _load_brand_assets() -> Dict[str, Any]:
     return {"pieces": pieces, "logo_svg": logo_svg, "font_css": font_css}
 
 
+def _load_ugc_avatars() -> Dict[str, str]:
+    """Loads UGC streamer webcam portraits as base64 data URIs if present."""
+    avatar_dir = HERE.parent / "assets" / "ugc-avatars"
+    out: Dict[str, str] = {"white": "", "black": ""}
+    for key in ("white", "black"):
+        for ext, mime in (("jpg", "image/jpeg"), ("jpeg", "image/jpeg"), ("png", "image/png")):
+            p = avatar_dir / f"streamer_{key}.{ext}"
+            if p.exists():
+                b64 = base64.b64encode(p.read_bytes()).decode("ascii")
+                out[key] = f"data:{mime};base64,{b64}"
+                break
+    return out
+
+
 def _board_pieces_payload(fen: str) -> List[Dict[str, Any]]:
     """Extracts piece list [{key, sq, file, rank}] from a FEN string."""
     board = chess.Board(fen)
@@ -621,6 +635,8 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
     """Builds a verified 9:16 Short/Reel script from any entry in idea_bank.IDEAS."""
     if not idea_id or idea_id in ("morphy-opera-finish", "morphy-opera-queen-sac"):
         return build_morphy_opera_script()
+    if idea_id == "ugc-500-match-stream":
+        return build_ugc_500_match_script()
 
     idea = next((i for i in idea_bank.IDEAS if i["id"] == idea_id), None)
     if not idea:
@@ -820,6 +836,198 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
     }
 
 
+def build_ugc_500_match_script() -> Dict[str, Any]:
+    """Builds a ~20s live-streamed $500 match ad with UGC streamer avatars, complex mate-in-3, and Web3Chess.online CTA."""
+    fen0 = "rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9"
+    solution = ["Qd8+", "Kxd8", "Bg5+", "Ke8", "Rd8#"]
+    errs = chesscheck.verify_puzzle(fen0, solution, "mate_in_3")
+    if errs:
+        raise ValueError(f"UGC match position verification failed: {errs}")
+
+    board = chess.Board(fen0)
+    steps = []
+    for san in solution:
+        move = board.parse_san(san)
+        from_sq = chess.square_name(move.from_square)
+        to_sq = chess.square_name(move.to_square)
+        board.push(move)
+        steps.append({
+            "san": san,
+            "from": from_sq,
+            "to": to_sq,
+            "fen": board.fen(),
+            "is_check": board.is_check(),
+            "is_mate": board.is_checkmate(),
+        })
+
+    scenes = [
+        {
+            "id": "hook",
+            "kind": "hook",
+            "badge": "LIVE ARENA STREAM · $500 MATCH",
+            "headline": "$500 ON THE CLOCK",
+            "accent": "SPOT THE MATE IN 3",
+            "sub": "3+0 Blitz · @AlexBlitz vs @VikaChess",
+            "top_player": "@VikaChess (2185)",
+            "bottom_player": "@AlexBlitz (2140)",
+            "clock": "00:20",
+            "fen": fen0,
+            "arrow": None,
+            "highlight": [],
+            "eval_pct": 66,
+            "eval_label": "M3",
+            "move_badge": "LIVE · 1.4K WATCHING",
+            "narration": "Twenty seconds left for five hundred dollars. Watch this insane mate in three.",
+            "min_duration": 2.8,
+        },
+        {
+            "id": "sac",
+            "kind": "move",
+            "badge": "MOVE 1 · QUEEN SACRIFICE",
+            "headline": "HE GAVE AWAY",
+            "accent": "THE QUEEN!!",
+            "sub": "Qd8+!! · Dragging the King onto d8",
+            "top_player": "@VikaChess (2185)",
+            "bottom_player": "@AlexBlitz (2140)",
+            "clock": "00:17",
+            "fen": steps[0]["fen"],
+            "arrow": [steps[0]["from"], steps[0]["to"]],
+            "move_anim": [steps[0]["from"], steps[0]["to"]],
+            "highlight": [steps[0]["from"], steps[0]["to"]],
+            "check_sq": "e8",
+            "eval_pct": 92,
+            "eval_label": "M2",
+            "move_badge": "Qd8+!! · BRILLIANT",
+            "narration": "Queen d8, check!",
+            "min_duration": 2.6,
+        },
+        {
+            "id": "reply1",
+            "kind": "move",
+            "badge": "FORCED CAPTURE",
+            "headline": "KING TAKES",
+            "accent": "THE QUEEN",
+            "sub": "Kxd8 · Walking into double check",
+            "top_player": "@VikaChess (2185)",
+            "bottom_player": "@AlexBlitz (2140)",
+            "clock": "00:15",
+            "fen": steps[1]["fen"],
+            "arrow": [steps[1]["from"], steps[1]["to"]],
+            "move_anim": [steps[1]["from"], steps[1]["to"]],
+            "highlight": [steps[1]["from"], steps[1]["to"]],
+            "eval_pct": 94,
+            "eval_label": "M2",
+            "move_badge": "Kxd8",
+            "narration": "King takes.",
+            "min_duration": 1.6,
+        },
+        {
+            "id": "dcheck",
+            "kind": "move",
+            "badge": "MOVE 2 · DOUBLE CHECK",
+            "headline": "DISCOVERED",
+            "accent": "DOUBLE CHECK!!",
+            "sub": "Bg5+!! · Rook and Bishop both check",
+            "top_player": "@VikaChess (2185)",
+            "bottom_player": "@AlexBlitz (2140)",
+            "clock": "00:12",
+            "fen": steps[2]["fen"],
+            "arrow": [steps[2]["from"], steps[2]["to"]],
+            "move_anim": [steps[2]["from"], steps[2]["to"]],
+            "highlight": [steps[2]["from"], steps[2]["to"]],
+            "check_sq": "d8",
+            "eval_pct": 97,
+            "eval_label": "M1",
+            "move_badge": "Bg5+!! · DOUBLE CHECK",
+            "narration": "Bishop g5, double check!",
+            "min_duration": 2.6,
+        },
+        {
+            "id": "reply2",
+            "kind": "move",
+            "badge": "ONLY LEGAL MOVE",
+            "headline": "FORCED BACK",
+            "accent": "TO E8",
+            "sub": "Ke8 · Nowhere left to hide",
+            "top_player": "@VikaChess (2185)",
+            "bottom_player": "@AlexBlitz (2140)",
+            "clock": "00:10",
+            "fen": steps[3]["fen"],
+            "arrow": [steps[3]["from"], steps[3]["to"]],
+            "move_anim": [steps[3]["from"], steps[3]["to"]],
+            "highlight": [steps[3]["from"], steps[3]["to"]],
+            "eval_pct": 99,
+            "eval_label": "M1",
+            "move_badge": "Ke8",
+            "narration": "King retreats.",
+            "min_duration": 1.6,
+        },
+        {
+            "id": "mate",
+            "kind": "mate",
+            "badge": "@ALEXBLITZ WINS +$500 PRIZE",
+            "headline": "CHECKMATE!",
+            "accent": "+$500 WON LIVE",
+            "sub": "Rd8# · @AlexBlitz claims the $500 prize",
+            "top_player": "@VikaChess (2185)",
+            "bottom_player": "@AlexBlitz (+$500)",
+            "clock": "00:08",
+            "fen": steps[4]["fen"],
+            "arrow": [steps[4]["from"], steps[4]["to"]],
+            "move_anim": [steps[4]["from"], steps[4]["to"]],
+            "highlight": [steps[4]["from"], steps[4]["to"]],
+            "check_sq": "e8",
+            "eval_pct": 100,
+            "eval_label": "#",
+            "move_badge": "Rd8# · +$500 PRIZE",
+            "narration": "Rook d8 checkmate! Alex Blitz takes the five hundred dollar prize live!",
+            "min_duration": 3.4,
+        },
+        {
+            "id": "cta",
+            "kind": "cta",
+            "badge": "PLAY OR STREAM ON WEB3CHESS",
+            "headline": "PLAY ON",
+            "accent": "WEB3CHESS.ONLINE",
+            "sub": "Free & USDT matches · Instant blitz arena",
+            "top_player": "@VikaChess (2185)",
+            "bottom_player": "@AlexBlitz (+$500)",
+            "clock": "00:08",
+            "fen": steps[4]["fen"],
+            "arrow": [steps[4]["from"], steps[4]["to"]],
+            "highlight": [steps[4]["from"], steps[4]["to"]],
+            "check_sq": "e8",
+            "eval_pct": 100,
+            "eval_label": "#",
+            "move_badge": "WEB3CHESS.ONLINE",
+            "narration": "Think you can win under blitz pressure? Play now on Web3Chess dot online.",
+            "min_duration": 3.4,
+        },
+    ]
+
+    desc, tags = build_seo_description_and_tags(
+        hook_summary="20-second $500 live-streamed blitz match ending in a Reti-style Qd8+!! Bg5+!! Rd8# double-check mate.",
+        move_line="1.Qd8+!! Kxd8 2.Bg5+!! Ke8 3.Rd8#",
+        theme="Blitz Chess",
+        extra_tags=["chess stream", "500 dollar chess match", "double check mate", "queen sacrifice"],
+    )
+
+    return {
+        "id": "ugc-500-match-stream",
+        "title": "$500 Live Chess Match Ends in Insane Mate in 3!",
+        "description": desc,
+        "tags": tags,
+        "cta_pill_text": "Web3Chess.online ↗",
+        "ugc_stream": {
+            "stake_label": "$500 PRIZE",
+            "viewers_label": "1.4K LIVE",
+            "white_handle": "@AlexBlitz",
+            "black_handle": "@VikaChess",
+        },
+        "scenes": scenes,
+    }
+
+
 def _square_coords(sq_name: str, board_px: int = 776) -> Tuple[float, float]:
     file_idx = ord(sq_name[0]) - ord("a")
     rank_idx = 8 - int(sq_name[1])
@@ -836,6 +1044,8 @@ def _build_html_stage(
 ) -> str:
     """Builds the Web3Chess Ink stage (1080x1920 9:16 or 1920x1080 16:9) with official fonts & motion design."""
     brand = _load_brand_assets()
+    ugc_cfg = script.get("ugc_stream")
+    ugc_avatars = _load_ugc_avatars() if ugc_cfg else {"white": "", "black": ""}
     is_landscape = aspect == "16:9"
     stage_w, stage_h = (1920, 1080) if is_landscape else (WIDTH, HEIGHT)
     board_px = 744 if is_landscape else 776
@@ -1303,6 +1513,63 @@ def _build_html_stage(
   }}
   .move-stamp.brilliant {{ background: #D1FFCA; color: #000000; }}
   .move-stamp.mate      {{ background: #E11D48; color: #FFFFFF; }}
+  /* UGC Live Streamer PiP HUD */
+  .ugc-cams {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: {board_px}px;
+    margin-left: 34px;
+    margin-bottom: 14px;
+    z-index: 6;
+  }}
+  .stage.landscape .ugc-cams {{
+    margin-left: 0;
+    width: 100%;
+    grid-column: 2;
+  }}
+  .cam-card {{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px 6px 6px;
+    border-radius: 12px;
+    background: #121212;
+    border: 1px solid rgba(255,255,255,0.16);
+  }}
+  .cam-card.active {{ border-color: #D1FFCA; box-shadow: 0 0 18px rgba(209,255,202,0.18); }}
+  .cam-avatar {{
+    width: 56px;
+    height: 56px;
+    border-radius: 9px;
+    object-fit: cover;
+    display: block;
+    background: #1F1F1F;
+  }}
+  .cam-meta {{ display: flex; flex-direction: column; gap: 2px; }}
+  .cam-handle {{ font-size: 16px; font-weight: 700; color: #F5F7FA; }}
+  .cam-role {{ font-size: 12px; font-weight: 600; color: #9AA3B2; text-transform: uppercase; letter-spacing: 0.06em; }}
+  .stream-pill {{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(225, 29, 72, 0.16);
+    border: 1px solid rgba(225, 29, 72, 0.55);
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 14px;
+    font-weight: 800;
+    color: #F5F7FA;
+    letter-spacing: 0.06em;
+  }}
+  .live-dot {{
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #E11D48;
+  }}
 </style>
 </head>
 <body>
@@ -1320,6 +1587,23 @@ def _build_html_stage(
     </div>
     <div class="subline" id="subline"></div>
   </div>
+  {"" if not ugc_cfg else f'''<div class="ugc-cams">
+    <div class="cam-card active" id="cam-white">
+      {f'<img class="cam-avatar" src="{ugc_avatars["white"]}" alt="White streamer" />' if ugc_avatars["white"] else '<div class="cam-avatar"></div>'}
+      <div class="cam-meta">
+        <span class="cam-handle">{ugc_cfg["white_handle"]}</span>
+        <span class="cam-role" id="cam-white-role">White · Streaming</span>
+      </div>
+    </div>
+    <div class="stream-pill"><span class="live-dot"></span><span>{ugc_cfg["stake_label"]} · {ugc_cfg["viewers_label"]}</span></div>
+    <div class="cam-card" id="cam-black">
+      {f'<img class="cam-avatar" src="{ugc_avatars["black"]}" alt="Black streamer" />' if ugc_avatars["black"] else '<div class="cam-avatar"></div>'}
+      <div class="cam-meta">
+        <span class="cam-handle">{ugc_cfg["black_handle"]}</span>
+        <span class="cam-role">Black · Streaming</span>
+      </div>
+    </div>
+  </div>'''}
   <div class="board-section" id="board-card">
     <div class="player-bar">
       <div class="player-info">
@@ -1506,6 +1790,15 @@ window.__setTime = function(t) {{
       arrowEl.style.display = "none";
     }}
 
+    const wRole = document.getElementById("cam-white-role");
+    const bCam = document.getElementById("cam-black");
+    if (wRole && bCam) {{
+      const won = (sc.kind === "mate" || sc.kind === "cta");
+      wRole.textContent = won ? "WINNER · +$500 PRIZE" : "White · Streaming";
+      wRole.style.color = won ? "#D1FFCA" : "#9AA3B2";
+      bCam.style.opacity = won ? "0.48" : "1";
+    }}
+
     Array.from(dotsEl.children).forEach((d, i) => {{
       d.className = "dot" + (i === sc.idx ? " active" : (i < sc.idx ? " done" : ""));
     }});
@@ -1687,7 +1980,13 @@ def render_short(
     subtitles = audio_info["subtitles"]
     total_dur = audio_info["total_duration"]
 
-    html_str = _build_html_stage(spec, scenes, subtitles, aspect=aspect, cta_pill_text=cta_pill_text)
+    html_str = _build_html_stage(
+        spec,
+        scenes,
+        subtitles,
+        aspect=aspect,
+        cta_pill_text=spec.get("cta_pill_text") or cta_pill_text,
+    )
     stage_html = target_dir / "stage.html"
     stage_html.write_text(html_str, encoding="utf-8")
 
