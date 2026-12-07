@@ -20,3 +20,4 @@ export * from "./confetti";
 export * from "./chess-grid-pattern";
 export * from "./word-rotate";
 export * from "./animated-theme-toggler";
+export * from "./hyper-text";

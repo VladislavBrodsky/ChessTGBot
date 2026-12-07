@@ -13,6 +13,7 @@ import { Footer } from "@/components/Footer";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
+import { HyperText } from "@/components/magicui/hyper-text";
 import { SnapRail } from "@/components/ui/SnapRail";
 import { Icon } from "@/icons";
 import { Marquee } from "@/components/magicui/marquee";
@@ -297,18 +298,26 @@ export default function HomePage() {
           className="shell-wide facts-section"
           aria-label="Web3Chess at a glance"
         >
-          <Card className="border border-line">
-            <dl className="facts-grid">
+          <Card className="relative overflow-hidden border border-line">
+            <DotPattern width={18} height={18} cr={1} className="opacity-30" />
+            <dl className="facts-grid relative z-10">
               <div className="fact-item">
-                <dt className="text-caption text-fg-muted">Winner pot payout</dt>
+                <dt className="flex items-center gap-2 text-caption text-fg-muted">
+                  <DuotoneIcon name="trophy" tone="accent" size="sm" />
+                  <span>Winner pot payout</span>
+                </dt>
                 <dd className="fact-value flex items-baseline gap-1.5">
                   <span className="poster fact-figure tabular-nums text-fg-win">
                     <NumberTicker value={SETTLEMENT.winnerPercent} suffix="%" />
                   </span>
+                  <HyperText className="font-mono text-caption font-semibold text-fg-muted">+90% NET</HyperText>
                 </dd>
               </div>
               <div className="fact-item">
-                <dt className="text-caption text-fg-muted">Starting stake</dt>
+                <dt className="flex items-center gap-2 text-caption text-fg-muted">
+                  <DuotoneIcon name="coins" tone="neutral" size="sm" />
+                  <span>Starting stake</span>
+                </dt>
                 <dd className="fact-value flex items-baseline gap-1.5">
                   <span className="poster fact-figure tabular-nums">
                     <NumberTicker value={MATCH_RULES.minStakeUsdt} />
@@ -317,7 +326,10 @@ export default function HomePage() {
                 </dd>
               </div>
               <div className="fact-item">
-                <dt className="text-caption text-fg-muted">Free box goal</dt>
+                <dt className="flex items-center gap-2 text-caption text-fg-muted">
+                  <DuotoneIcon name="gift" tone="accent" size="sm" />
+                  <span>Free box goal</span>
+                </dt>
                 <dd className="fact-value flex items-baseline gap-1.5">
                   <span className="poster fact-figure tabular-nums">
                     <NumberTicker value={3} />
@@ -326,7 +338,10 @@ export default function HomePage() {
                 </dd>
               </div>
               <div className="fact-item">
-                <dt className="text-caption text-fg-muted">Tactics Academy &amp; Free Coach</dt>
+                <dt className="flex items-center gap-2 text-caption text-fg-muted">
+                  <DuotoneIcon name="graduation-cap" tone="neutral" size="sm" />
+                  <span>Tactics Academy &amp; Free Coach</span>
+                </dt>
                 <dd className="fact-value flex items-baseline gap-1.5">
                   <span className="poster fact-figure tabular-nums">
                     <NumberTicker value={100} />
@@ -335,7 +350,7 @@ export default function HomePage() {
                 </dd>
               </div>
             </dl>
-            <div className="facts-summary">
+            <div className="facts-summary relative z-10">
               <MetaLine
                 className="text-fg-muted"
                 items={[

@@ -196,17 +196,17 @@ export default async function PlayPage() {
         </div>
 
         {/* Trust & Safe Space Guarantees */}
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 rounded-xl border border-line bg-inset p-3.5 text-center text-caption">
-          <div className="flex items-center justify-center gap-1.5 text-fg font-medium py-1 sm:py-0">
-            <Icon name="shield-check" size={16} className="text-fg-win shrink-0" />
+        <div className="mt-6 grid grid-cols-1 gap-2.5 rounded-xl border border-line bg-inset p-3.5 text-caption sm:grid-cols-3 sm:gap-3">
+          <div className="flex items-center justify-center gap-2.5 py-1 font-medium text-fg sm:py-0">
+            <DuotoneIcon name="shield-check" tone="accent" size="sm" />
             <span>Stakes Locked at Match Start</span>
           </div>
-          <div className="flex items-center justify-center gap-1.5 text-fg font-medium border-y sm:border-y-0 sm:border-x border-line py-2 sm:py-0">
-            <Icon name="lightning" size={16} className="text-fg-win shrink-0" />
+          <div className="flex items-center justify-center gap-2.5 border-y border-line py-2 font-medium text-fg sm:border-x sm:border-y-0 sm:py-0">
+            <DuotoneIcon name="lightning" tone="accent" size="sm" />
             <span>Bot-Confirmed Withdrawals</span>
           </div>
-          <div className="flex items-center justify-center gap-1.5 text-fg font-medium py-1 sm:py-0">
-            <Icon name="cpu" size={16} className="text-fg-muted shrink-0" />
+          <div className="flex items-center justify-center gap-2.5 py-1 font-medium text-fg sm:py-0">
+            <DuotoneIcon name="cpu" tone="neutral" size="sm" />
             <span>Server Move Validation</span>
           </div>
         </div>
