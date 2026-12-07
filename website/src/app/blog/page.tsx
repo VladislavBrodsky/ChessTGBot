@@ -79,6 +79,7 @@ export default function BlogHubPage() {
         />
         <PageHero
           eyebrow="The Web3Chess journal"
+          icon="book-open-text"
           title={
             <>
               Moves worth

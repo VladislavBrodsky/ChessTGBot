@@ -90,6 +90,7 @@ export default async function PlayPage() {
         <div className="mb-8 sm:mb-10">
           <PageHero
             eyebrow="Instant Launch · Free Coach · Optional Stakes"
+            icon="lightning"
             title={
               <>
                 Play chess online

@@ -88,6 +88,7 @@ export default function HowItWorksPage() {
         />
         <PageHero
           eyebrow="From chat to checkmate"
+          icon="telegram-logo"
           title={
             <>
               How to play chess

@@ -76,6 +76,7 @@ export default function FairPlayPage() {
         />
         <PageHero
           eyebrow="Integrity &amp; Anti-Cheat"
+          icon="shield-check"
           title={
             <>
               Fair play &amp;

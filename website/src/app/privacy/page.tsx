@@ -8,6 +8,8 @@ import { MobileCta } from "@/components/MobileCta";
 import { SITE } from "@/lib/config";
 import { Icon } from "@/icons";
 import { Card } from "@/components/ui/Card";
+import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
+import { DotPattern } from "@/components/magicui/dot-pattern";
 
 export const metadata: Metadata = {
   alternates: { canonical: `${SITE.url}/privacy` },
@@ -43,18 +45,24 @@ export default function PrivacyPage() {
         </div>
 
         {/* Header */}
-        <section className="legal-page-heading space-y-4">
-          <Eyebrow>Data Protection</Eyebrow>
-          <h1 className="poster text-heading-xl text-fg">Privacy Policy</h1>
-          <p className="text-body sm:text-lead text-fg-muted">
-            This page explains the account, game, wallet, and device information
-            used to run Web3Chess. The website does not use third-party ad trackers.
-          </p>
+        <section className="legal-page-heading relative overflow-hidden rounded-card border border-line bg-surface p-6 sm:p-8">
+          <DotPattern width={18} height={18} cr={1} className="opacity-35" />
+          <div className="relative z-10 space-y-4">
+            <div className="flex items-center gap-3">
+              <DuotoneIcon name="shield-check" tone="accent" size="md" />
+              <Eyebrow>Data Protection</Eyebrow>
+            </div>
+            <h1 className="poster text-heading-xl text-fg">Privacy Policy</h1>
+            <p className="text-body sm:text-lead text-fg-muted">
+              This page explains the account, game, wallet, and device information
+              used to run Web3Chess. The website does not use third-party ad trackers.
+            </p>
+          </div>
         </section>
 
         {/* Content Card */}
         <Card className="legal-copy space-y-6 border border-line text-body text-fg-muted">
-          <section className="space-y-3">
+          <section id="telegram-data" className="space-y-3">
             <h2 className="text-fg">
               1. TELEGRAM DATA &amp; AUTHENTICATION
             </h2>

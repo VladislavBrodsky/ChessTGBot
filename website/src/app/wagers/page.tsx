@@ -90,6 +90,7 @@ export default function WagersPage() {
         />
         <PageHero
           eyebrow="Real-Money Chess · 18+"
+          icon="coins"
           title={
             <>
               Play chess for money

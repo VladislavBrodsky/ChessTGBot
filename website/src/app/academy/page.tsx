@@ -82,6 +82,7 @@ export default function AcademyPage() {
         />
         <PageHero
           eyebrow="Free Chess Tactics Academy"
+          icon="graduation-cap"
           title={
             <>
               Free chess puzzles

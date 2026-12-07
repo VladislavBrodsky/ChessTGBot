@@ -109,6 +109,7 @@ export default function RulesPage() {
 
         <PageHero
           eyebrow="Official FIDE Rules"
+          icon="book-open-text"
           title={
             <>
               Chess rules
