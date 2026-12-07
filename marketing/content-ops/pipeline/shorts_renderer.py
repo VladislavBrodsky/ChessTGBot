@@ -161,7 +161,12 @@ def build_seo_description_and_tags(
     ]
     seen = set()
     tags: List[str] = []
-    for t in [*(extra_tags or []), *base_tags, *organic_terms]:
+    try:
+        from . import vidiq_brain
+        brain_terms = vidiq_brain.query_vidiq_keywords(theme, limit=5)
+    except Exception:
+        brain_terms = []
+    for t in [*(extra_tags or []), *base_tags, *brain_terms, *organic_terms]:
         clean = str(t).strip()
         if clean and clean.lower() not in seen:
             seen.add(clean.lower())
