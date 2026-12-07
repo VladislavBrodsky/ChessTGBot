@@ -14,6 +14,7 @@ import { Icon } from "@/icons";
 import { PageHero } from "@/components/PageHero";
 import { ChessSculpture } from "@/components/ChessSculpture";
 import { ButtonLink } from "@/components/ui/Button";
+import { PageFinalCta } from "@/components/PageFinalCta";
 
 export const metadata = pageMetadata(
   "Chess Strategy, Tactics & Opening Guides",
@@ -139,6 +140,7 @@ export default function BlogHubPage() {
             </div>
           </div>
         </section>
+        <PageFinalCta location="blog_final" title="Turn the theory into a win" body="Practise what you just read against Free Coach, then take it into a match when you are ready." secondaryHref="/academy" secondaryLabel="Open the Academy" />
       </main>
       <Footer />
       <QrDock />

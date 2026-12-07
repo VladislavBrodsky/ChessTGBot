@@ -9,6 +9,7 @@ import { PageHero } from "@/components/PageHero";
 import { ChessSculpture } from "@/components/ChessSculpture";
 import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
+import { PageFinalCta } from "@/components/PageFinalCta";
 import { Icon } from "@/icons";
 import { Faq } from "@/components/Faq";
 import { pageMetadata, jsonLd, breadcrumbData, faqData } from "@/lib/seo";
@@ -258,6 +259,7 @@ export default function FairPlayPage() {
             </div>
           </Card>
         </section>
+        <PageFinalCta location="fair_play_final" title="Same board. Same rules. Your move" body="The server validates every move and keeps both clocks. Try a free game and see it for yourself." secondaryHref="/wagers" secondaryLabel="Read settlement rules" />
         <RelatedGuides
           heading="More on fair play"
           slugs={["fair-play-in-web3-chess", "chess-cheating-scandals-and-stockfish-telemetry", "elo-xp-progression-guide"]}

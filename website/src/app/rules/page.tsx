@@ -12,6 +12,7 @@ import { PageHero } from "@/components/PageHero";
 import { ChessSculpture } from "@/components/ChessSculpture";
 import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
+import { PageFinalCta } from "@/components/PageFinalCta";
 import { Icon } from "@/icons";
 import { pageMetadata, jsonLd, breadcrumbData, faqData, howToData } from "@/lib/seo";
 import { RelatedGuides } from "@/components/RelatedGuides";
@@ -346,6 +347,7 @@ export default function RulesPage() {
             </div>
           </div>
         </section>
+        <PageFinalCta location="rules_final" title="Know the rules? Play your first game" body="Practise free against Free Coach and earn a Mystery Box after three qualifying games." secondaryHref="/academy" secondaryLabel="Solve beginner puzzles" />
         <RelatedGuides
           heading="Rules in practice"
           slugs={["what-is-blitz-chess-time-controls-and-rules", "the-5-second-pawn-endgame-rules-every-player-needs", "digital-clock-psychology-flagging-vs-increment-in-online-blitz"]}
