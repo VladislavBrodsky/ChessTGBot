@@ -1409,6 +1409,12 @@ textarea,
     color: var(--color-win);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 5px 12px -5px rgba(22, 101, 52, 0.22);
   }
+  [data-surface='ink'] .ceramic-medallion[data-tone='accent'] {
+    border-color: rgba(168, 232, 158, 0.42);
+    background: radial-gradient(circle at 50% 28%, rgba(34, 165, 89, 0.28) 0%, rgba(22, 101, 52, 0.16) 72%, rgba(255, 255, 255, 0.04) 100%);
+    color: var(--color-mint);
+    box-shadow: inset 0 1px 0 rgba(209, 255, 202, 0.18), 0 6px 14px -6px rgba(0, 0, 0, 0.45);
+  }
   .ceramic-medallion-plate { position: absolute; color: var(--color-win-fill); }
   .ceramic-medallion:not([data-tone='accent']) .ceramic-medallion-plate { color: var(--fg-muted); }
   .ceramic-medallion-glyph { position: relative; z-index: 1; }
@@ -2645,6 +2651,9 @@ textarea,
     .viral-bento-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
   }
   .viral-volt-card {
+    --surface-inverse: var(--color-black);
+    --fg-inverse: var(--color-white);
+    --focus-ring: var(--color-black);
     display: flex;
     flex-direction: column;
     padding: 1.375rem;
@@ -2652,6 +2661,42 @@ textarea,
     background: linear-gradient(155deg, #d7ff54 0%, var(--color-volt) 55%, #a3e635 100%);
     color: var(--color-black);
     box-shadow: 0 14px 34px -12px rgba(200, 255, 61, 0.35);
+  }
+  @media (hover: hover) {
+    [data-surface='ink'] .viral-volt-card .site-button-primary:hover {
+      background: var(--color-graphite);
+      color: var(--color-white);
+    }
+  }
+  .viral-bento-subgrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+  @media (max-width: 767px) {
+    .viral-bento-subgrid {
+      display: flex;
+      gap: 0.75rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--site-safe-gutter);
+      scrollbar-width: none;
+      padding-block: 2px 6px;
+      margin-inline: calc(-1 * var(--site-safe-gutter));
+      padding-inline: var(--site-safe-gutter);
+    }
+    .viral-bento-subgrid::-webkit-scrollbar { display: none; }
+    .viral-bento-subgrid > .viral-dark-card {
+      flex: 0 0 min(84vw, 20.5rem);
+      scroll-snap-align: start;
+    }
+  }
+  @media (min-width: 768px) {
+    .viral-bento-subgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .viral-bento-subgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
   }
   .viral-volt-badge {
     display: inline-flex;
