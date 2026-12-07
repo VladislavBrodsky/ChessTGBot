@@ -930,7 +930,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
     )
 
     canvas_style = select_canvas_style(idea)
-    return {
+    out_spec: Dict[str, Any] = {
         "id": idea["id"],
         "title": hook_meta.get("title") or (f"{theme_title}: {claim}" if claim else f"Can You Spot This {theme_title}?"),
         "description": desc,
@@ -938,6 +938,16 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         "canvas_style": canvas_style,
         "scenes": scenes,
     }
+    if idea_id.startswith("ugc-"):
+        stake = "$1,000 PRIZE" if "1000" in idea_id else ("$300 PRIZE" if "300" in idea_id else "$500 PRIZE")
+        out_spec["cta_pill_text"] = "Web3Chess.online ↗"
+        out_spec["ugc_stream"] = {
+            "stake_label": stake,
+            "viewers_label": "1.8K LIVE" if "1000" in idea_id else "1.2K LIVE",
+            "white_handle": "@AlexBlitz",
+            "black_handle": "@VikaChess",
+        }
+    return out_spec
 
 
 def build_ugc_500_match_script() -> Dict[str, Any]:
@@ -1122,6 +1132,7 @@ def build_ugc_500_match_script() -> Dict[str, Any]:
         "description": desc,
         "tags": tags,
         "cta_pill_text": "Web3Chess.online ↗",
+        "canvas_style": select_canvas_style({"id": "ugc-500-match-stream", "category": "Product"}),
         "ugc_stream": {
             "stake_label": "$500 PRIZE",
             "viewers_label": "1.4K LIVE",
