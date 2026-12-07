@@ -100,7 +100,8 @@ textarea,
   .site-button-lg { min-height: var(--control-lg); padding: 0.875rem 1.75rem; font-size: var(--text-body); }
   .site-button-primary { background: var(--surface-inverse); color: var(--fg-inverse); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); }
   .site-button-secondary { background: var(--surface-card); border-color: var(--line-hairline); color: var(--fg-default); }
-  [data-surface='ink'] .site-button-secondary { background: var(--surface-inset); border-color: var(--line-strong); color: var(--fg-default); }
+  [data-surface='ink'] .site-button-secondary,
+  html[data-theme='dark'] .site-button-secondary { background: var(--surface-inset); border-color: var(--line-strong); color: var(--fg-default); }
   .site-button-soft { background: var(--surface-inset); color: var(--fg-default); }
   .site-button-ghost { background: transparent; color: var(--fg-default); }
   .site-button:active:not(:disabled) { transform: scale(0.98); }
@@ -159,9 +160,11 @@ textarea,
   }
   @media (hover: hover) {
     .site-button-primary:hover { background: var(--color-graphite); }
-    [data-surface='ink'] .site-button-primary:hover { background: var(--color-mint); color: var(--color-black); }
+    [data-surface='ink'] .site-button-primary:hover,
+    html[data-theme='dark'] .site-button-primary:hover { background: var(--color-mint); color: var(--color-black); }
     .site-button-secondary:hover { background: var(--surface-inset); border-color: var(--line-strong); }
-    [data-surface='ink'] .site-button-secondary:hover { background: var(--surface-wash); border-color: var(--fg-default); }
+    [data-surface='ink'] .site-button-secondary:hover,
+    html[data-theme='dark'] .site-button-secondary:hover { background: var(--surface-wash); border-color: var(--fg-default); }
     .site-button-ghost:hover { background: var(--surface-card); }
     .site-button-soft:hover { background: var(--surface-canvas); }
     .site-button:hover:not(:disabled) svg:last-child:not(:first-child) { transform: translateX(2px); }
@@ -2279,7 +2282,8 @@ textarea,
       );
       animation: play-shimmer 3.8s var(--ease-standard) infinite;
     }
-    [data-surface='ink'] .play-shimmer::after {
+    [data-surface='ink'] .play-shimmer::after,
+    html[data-theme='dark'] .play-shimmer::after {
       background: linear-gradient(
         90deg,
         transparent,
