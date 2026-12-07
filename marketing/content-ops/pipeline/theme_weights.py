@@ -138,9 +138,10 @@ def diversity_penalty(idea: Dict[str, Any], recent: List[Dict[str, Any]]) -> flo
     theme = str(idea.get("theme", "")).strip().lower()
     cat = str(idea.get("category") or ("Openings" if idea.get("kind") == "trap" else "Tactics")).strip().lower()
     last_two = recent[-2:]
+    last_six = recent[-6:]
     penalty += THEME_REPEAT_PENALTY * sum(1 for r in last_two if str(r.get("theme", "")).strip().lower() == theme)
     penalty += CATEGORY_REPEAT_PENALTY * sum(
-        1 for r in last_two
+        1 for r in last_six
         if str(r.get("category") or ("Openings" if r.get("kind") == "trap" else "Tactics")).strip().lower() == cat
     )
     sig = tuple(idea_features(idea)[:2])
