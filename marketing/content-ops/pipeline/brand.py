@@ -20,7 +20,7 @@ CHAT = "https://t.me/chesshub_chat"
 CATEGORIES = [
     "Tactics", "Openings", "Academy", "Chess News", "Chess Culture",
     "Product", "Match Rules", "Chess Debate", "Psychology", "Engineering", "Tactical Matrix",
-    "Player Spotlight", "Leaderboard"
+    "Player Spotlight", "Leaderboard", "History", "Endgame"
 ]
 
 VIRAL_KEYWORD_CLUSTERS = {

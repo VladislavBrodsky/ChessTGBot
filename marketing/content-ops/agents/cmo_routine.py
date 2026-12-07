@@ -653,7 +653,7 @@ class CmoDailyRoutine:
             "idea_id": idea_id,
             "hook": script["title"],
             "text": caption,
-            "cta": "Play in Web3Chess Bot",
+            "cta": "play",
             "video_path": video_path,
             "thumbnail_path": cover_path,
             "scheduled_at": f"{d_str}T{slot_hhmm}:00Z",

@@ -29,7 +29,10 @@ def engine_fingerprint() -> str:
 
 
 def in_current_plan(entry: dict) -> bool:
-    """A slot of the current plan: id `<date>-tg|x-N` with N within the configured slots, scheduled at the configured UTC time for N."""
+    """A slot of the current plan: id `<date>-tg|x|yt-N` (or `tg-video-1`) at the configured UTC time."""
+    if entry.get("format") == "video_16x9":
+        tg_vid = queue.CONFIG.get("telegram_video") or {}
+        return bool(tg_vid.get("enabled")) and entry.get("scheduled_at") == f"{entry.get('date')}T{tg_vid.get('slot_utc', '20:00')}:00Z"
     match = SLOT_ID.match(entry["id"])
     if not match:
         return False

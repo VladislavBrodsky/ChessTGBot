@@ -563,6 +563,41 @@ VIRAL_HOOKS: Dict[str, Dict[str, str]] = {
         "accent": "ROOK PROMOTION!",
         "narration_hook": "You could promote to a Queen, but underpromoting to a Rook delivers the exact same mate.",
     },
+    "story-tal-smyslov-1959": {
+        "title": "Mikhail Tal's 1959 Queen-Hunt Sacrifice Against Smyslov",
+        "eyebrow": "CHESS HISTORY · BLED 1959",
+        "headline": "MIKHAIL TAL'S",
+        "accent": "1959 KING HUNT",
+        "narration_hook": "In 1959, Mikhail Tal sacrificed straight into Smyslov's castled King to prove initiative beats material.",
+    },
+    "story-morphy-opera-full": {
+        "title": "Paul Morphy's 1858 Paris Opera Game: The Full Story",
+        "eyebrow": "CHESS HISTORY · PARIS 1858",
+        "headline": "MORPHY AT THE",
+        "accent": "PARIS OPERA",
+        "narration_hook": "In 1858 at the Paris Opera, Paul Morphy turned an opening lead into the most famous Queen sacrifice ever played.",
+    },
+    "story-psychology-tunnel-vision": {
+        "title": "How Time-Trouble Tunnel Vision Costs Games",
+        "eyebrow": "CHESS PSYCHOLOGY · BLITZ",
+        "headline": "TUNNEL VISION",
+        "accent": "COSTS THE GAME",
+        "narration_hook": "Under blitz time pressure, defenders stare at one threat and walk straight into a back-rank deflection.",
+    },
+    "story-endgame-lucena-bridge": {
+        "title": "The Endgame Technique Every Blitz Player Must Know",
+        "eyebrow": "ENDGAME MASTERY · ROOKS",
+        "headline": "SHIELD YOUR KING",
+        "accent": "WIN THE ENDGAME",
+        "narration_hook": "Most blitz players draw won rook endgames. Here is how walking toward the checking rook forces promotion.",
+    },
+    "story-arena-blitz-king-hunt": {
+        "title": "How to Punish Premature Pawn Storms in 3+2 Blitz",
+        "eyebrow": "WEB3CHESS ARENA · 3+2 BLITZ",
+        "headline": "PUNISH THE",
+        "accent": "GREEDY KING STORM",
+        "narration_hook": "When your opponent over-pushes pawns in three-minute blitz, sacrifice on g5 to rip open the King.",
+    },
 }
 
 
@@ -1670,7 +1705,10 @@ def render_short(
             t = frame_idx / float(FPS)
             page.evaluate(f"window.__setTime({t:.4f})")
             jpg_bytes = page.screenshot(type="jpeg", quality=JPEG_QUALITY)
-            proc.stdin.write(jpg_bytes)
+            try:
+                proc.stdin.write(jpg_bytes)
+            except BrokenPipeError:
+                break
 
         page.evaluate("window.__renderCover()")
         cover_path.write_bytes(page.screenshot(type="jpeg", quality=95))
