@@ -364,7 +364,7 @@ IDEAS = [
      "solution": ["Ra8#"], "claim": "mate_in_1",
      "lesson": "Opposition with the King on g6 seals every flight square so the Rook delivers back-rank mate."},
     {"id": "arena-3min-blitz-fork", "kind": "puzzle", "category": "Product", "theme": "blitz speed chess", "level": "beginner",
-     "fen": "4r1k1/5ppp/8/8/8/8/4QPPP/4R1K1 w - - 0 1",
+     "fen": "1r2r1k1/5ppp/8/8/8/8/4QPPP/4R1K1 w - - 0 1",
      "solution": ["Qxe8+", "Rxe8", "Rxe8#"], "claim": "mate_in_2",
      "lesson": "In Web3Chess 3+0 blitz, a bold Queen sacrifice on e8 clears the back rank for instant victory."},
     {"id": "arena-bullet-backrank", "kind": "puzzle", "category": "Product", "theme": "bullet chess tactics", "level": "beginner",
