@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { BlogPost } from "@/content/blog";
 import { LANGUAGE_META } from "@/content/blog-i18n";
 import { Icon, type IconName } from "@/icons";
+import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
+import { ShineBorder } from "@/components/magicui/shine-border";
 import { articleArt, chessArt } from "@/lib/chess-art";
 
 export type BlogSummary = Pick<
@@ -41,9 +43,13 @@ export function BlogCard({
       lang={foreign?.tag}
       className={`site-card journal-card group min-w-0 border border-line bg-surface relative overflow-hidden ${featured ? "journal-featured" : ""}`}
     >
+      {featured && <ShineBorder duration={10} />}
       <div className={`flex flex-col ${featured ? "" : "h-full"}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Badge icon={categoryIcons[post.category]}>{post.category}</Badge>
+          <span className="inline-flex items-center gap-2">
+            <DuotoneIcon name={categoryIcons[post.category]} tone={featured ? "accent" : "neutral"} size="sm" />
+            <Badge>{post.category}</Badge>
+          </span>
           <span className="flex items-center gap-1 text-caption text-fg-muted">
             <Icon name="clock" size={16} />
             {post.readingTime}

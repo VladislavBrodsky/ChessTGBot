@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { MetaLine } from "@/components/ui/MetaLine";
+import { SnapRail } from "@/components/ui/SnapRail";
 
 /**
  * Real Mini App screens, captured at 390 × 844 @2x from the dev-mock build with sample data
@@ -63,7 +64,7 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
         <MetaLine className="app-screens-meta" items={["Sample names and balances", "Not live data"]} />
       </div>
       {/* Below 1024px the row scrolls sideways, so it is focusable for keyboard scrolling. */}
-      <ol className="app-screens-list" tabIndex={0} aria-label="Example Mini App screens">
+      <SnapRail as="ol" className="app-screens-list" label="Example Mini App screens" breakpoint="lg">
         {screens.map((key, index) => {
           const screen = APP_SCREENS[key];
           return (
@@ -89,7 +90,7 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
             </li>
           );
         })}
-      </ol>
+      </SnapRail>
     </Card>
   );
 }

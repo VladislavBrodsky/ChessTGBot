@@ -14,6 +14,7 @@ import { SITE } from "@/lib/config";
 import { trackPuzzleInteraction } from "@/lib/analytics";
 import { board } from "../../../design-system/website/tokens";
 import { Icon } from "@/icons";
+import { Confetti } from "./magicui/confetti";
 
 export function ChessChallenge() {
   const startedPuzzle = useRef<string | null>(null);
@@ -113,7 +114,8 @@ export function ChessChallenge() {
       />
       <ChallengePicker index={index} solvedIds={solvedIds} onSelect={reset} />
       <div className="challenge-board">
-        <div className="mx-auto min-w-0 w-full max-w-100">
+        <div className="relative mx-auto min-w-0 w-full max-w-100">
+          <Confetti burst={outcome === "solved" ? puzzle.id : null} />
           <div className="challenge-board-heading">
             <span>{puzzle.name}</span>
             <span>0{index + 1} / 03</span>

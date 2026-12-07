@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { chessArt, type ChessArtVariant } from "@/lib/chess-art";
 import { SculptureMotion } from "./SculptureMotion";
+import { ChessGridPattern } from "./magicui/chess-grid-pattern";
 
 export function ChessSculpture({
   variant = "home",
@@ -14,6 +15,7 @@ export function ChessSculpture({
   const art = chessArt[variant];
   return (
     <figure className="chess-stage" data-art={variant}>
+      <ChessGridPattern />
       <SculptureMotion>
         <Image
           src={`/illustrations/${art.file}.webp`}

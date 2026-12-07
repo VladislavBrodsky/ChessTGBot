@@ -13,6 +13,7 @@ import {
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { UsdtIcon } from "./UsdtIcon";
 import { Icon } from "@/icons";
+import { ShineBorder } from "./magicui/shine-border";
 
 const amount = (n: number) =>
   n.toLocaleString("en-US", {
@@ -117,6 +118,7 @@ export function WagerDemo() {
           </div>
 
           <div className="wager-ledger-winner">
+            <ShineBorder duration={8} borderWidth={1.25} />
             <dt>
               <strong>Winner claims ({SETTLEMENT.winnerPercent}% of pot)</strong>
               <span>+{SETTLEMENT.winnerNetGainPercent}% net gain on stake</span>

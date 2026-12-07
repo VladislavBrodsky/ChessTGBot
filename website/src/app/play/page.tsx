@@ -19,6 +19,7 @@ import { BRAND } from "@/lib/brand";
 import { pageMetadata, jsonLd, softwareApplicationData, breadcrumbData, faqData } from "@/lib/seo";
 import { RelatedGuides } from "@/components/RelatedGuides";
 import { Faq } from "@/components/Faq";
+import { CopyLinkButton } from "@/components/CopyLinkButton";
 
 const PLAY_FAQS = [
   {
@@ -168,8 +169,9 @@ export default async function PlayPage() {
         </div>
 
         {/* Desktop Mobile Bridge / QR Dock */}
-        <div className="mt-6 hidden items-center justify-between gap-6 rounded-2xl border border-line bg-surface p-5 md:flex">
-          <div className="flex items-center gap-5">
+        <div className="relative mt-6 hidden items-center justify-between gap-6 overflow-hidden rounded-2xl border border-line bg-surface p-5 md:flex">
+          <DotPattern width={18} height={18} cr={1} className="opacity-35" />
+          <div className="relative z-10 flex items-center gap-5">
             <div className="shrink-0 rounded-xl bg-white p-2.5 border border-line shadow-none">
               <div className="size-24 [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: svg }} role="img" aria-label="QR code that opens Web3Chess in Telegram" />
             </div>
@@ -183,11 +185,12 @@ export default async function PlayPage() {
               </p>
             </div>
           </div>
-          <div className="hidden items-center gap-4 pe-2 text-caption text-fg-muted lg:flex">
-            <div className="text-right">
+          <div className="relative z-10 flex items-center gap-4 pe-2 text-caption text-fg-muted">
+            <div className="hidden text-right lg:block">
               <span className="block font-semibold text-fg">iOS &amp; Android</span>
               <span className="text-caption">Bot API 8.0+ Ready</span>
             </div>
+            <CopyLinkButton href={telegramLink(WEBSITE_CAMPAIGNS.play)} />
           </div>
         </div>
 

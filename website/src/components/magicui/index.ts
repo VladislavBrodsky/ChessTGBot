@@ -14,3 +14,7 @@ export * from "./progressive-blur";
 export * from "./magic-card";
 export * from "./animated-beam";
 export * from "./dot-pattern";
+export * from "./aurora-text";
+export * from "./shine-border";
+export * from "./confetti";
+export * from "./chess-grid-pattern";

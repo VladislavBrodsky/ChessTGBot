@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { BorderBeam } from "@/components/magicui/border-beam";
+import { ShineBorder } from "@/components/magicui/shine-border";
 import { BorderEmblem, BoostEmblem, XpEmblem } from "./RewardBadges";
 import { Icon } from "@/icons";
 
@@ -16,7 +16,7 @@ const steps = [
 export function FirstThreeChallenge() {
   return (
     <Card className="first-three-challenge relative overflow-hidden">
-      <BorderBeam size={160} duration={16} />
+      <ShineBorder duration={11} />
       <div className="first-three-head">
         <div className="first-three-main">
           <span className="first-three-art" aria-hidden="true">

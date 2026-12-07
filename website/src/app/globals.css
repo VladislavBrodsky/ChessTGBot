@@ -1585,6 +1585,8 @@ textarea,
   .wager-ledger-row dt { color: var(--fg-muted); min-width: 0; }
   .wager-ledger-row dd { margin: 0; font-weight: 600; color: var(--fg-default); white-space: nowrap; }
   .wager-ledger-winner {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -2076,8 +2078,13 @@ textarea,
   .app-screens-list:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: var(--radius-control); }
   .app-screens-item { min-width: 0; scroll-snap-align: start; }
   .app-screens-figure { display: grid; gap: 0.875rem; max-width: 17rem; margin: 0; }
-  .app-screens-frame { position: relative; padding: 15px 6px 6px; border-radius: var(--radius-frame); background: var(--surface-inverse); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+  .app-screens-frame { position: relative; overflow: hidden; padding: 15px 6px 6px; border-radius: var(--radius-frame); background: var(--surface-inverse); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); transition: transform var(--dur-medium) var(--ease-enter), box-shadow var(--dur-medium) var(--ease-enter); }
   .app-screens-frame::before { content: ""; position: absolute; top: 5px; left: 50%; transform: translateX(-50%); z-index: 2; width: 2.5rem; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); pointer-events: none; }
+  .app-screens-frame::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; background: linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0%, transparent 42%, transparent 100%); opacity: 0.65; transition: opacity var(--dur-fast); }
+  @media (hover: hover) and (pointer: fine) {
+    .app-screens-item:hover .app-screens-frame { transform: translateY(-3px); box-shadow: inset 0 0 0 1px rgba(209, 255, 202, 0.36), 0 14px 28px -12px rgba(0, 0, 0, 0.28); }
+    .app-screens-item:hover .app-screens-frame::after { opacity: 1; }
+  }
   .app-screens-frame img { display: block; width: 100%; height: auto; border-radius: calc(var(--radius-frame) - 6px); }
   .app-screens-caption { display: grid; gap: 0.25rem; }
   .app-screens-caption-head { display: flex; align-items: center; gap: 0.5rem; }
@@ -2476,6 +2483,105 @@ textarea,
         animation-timeline: view(inline);
         animation-range: normal;
       }
+    }
+  }
+
+  /* Magic UI AuroraText (botanical emerald gradient sweep on Hero emphasis) */
+  @keyframes aurora-sweep {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .aurora-text {
+    background-image: linear-gradient(
+      115deg,
+      var(--fg-default) 0%,
+      var(--color-win) 34%,
+      var(--color-win-fill) 52%,
+      var(--color-win) 70%,
+      var(--fg-default) 100%
+    );
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .aurora-text {
+      animation: aurora-sweep 9s ease-in-out infinite;
+    }
+  }
+
+  /* Magic UI ShineBorder (rotating conic sheen clipped to host border radius) */
+  @keyframes shine-orbit {
+    0% { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+  .shine-border {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    padding: var(--shine-width, 1.5px);
+    pointer-events: none;
+    overflow: hidden;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  .shine-border::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 220%;
+    aspect-ratio: 1;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg 260deg,
+      var(--shine-from, var(--color-win-fill)) 305deg,
+      var(--shine-to, var(--color-mint-border)) 335deg,
+      transparent 360deg
+    );
+    transform: translate(-50%, -50%);
+    opacity: 0.72;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .shine-border::before {
+      animation: shine-orbit var(--shine-duration, 9s) linear infinite;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .shine-border { display: none; }
+  }
+
+  /* Magic UI AnimatedGridPattern reshaped into a 64-square chessboard stage backdrop */
+  @keyframes chess-tile-pulse {
+    0%, 100% { opacity: 0.14; }
+    50% { opacity: 0.48; }
+  }
+  .chess-grid-pattern {
+    z-index: 0;
+    opacity: 0.55;
+    -webkit-mask-image: radial-gradient(circle at 50% 45%, black 22%, transparent 74%);
+    mask-image: radial-gradient(circle at 50% 45%, black 22%, transparent 74%);
+  }
+  .chess-grid-tile {
+    fill: transparent;
+    stroke: var(--line-hairline);
+    stroke-width: 0.025;
+  }
+  .chess-grid-tile[data-dark] {
+    fill: color-mix(in srgb, var(--surface-inset) 65%, transparent);
+  }
+  .chess-grid-tile--pulse {
+    fill: var(--color-mint);
+    opacity: 0.22;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .chess-grid-tile--pulse {
+      animation: chess-tile-pulse 4.8s ease-in-out infinite;
     }
   }
 }

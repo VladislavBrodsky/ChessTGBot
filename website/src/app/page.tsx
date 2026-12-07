@@ -20,6 +20,7 @@ import { NumberTicker } from "@/components/magicui/number-ticker";
 import { PlayOfferStrip } from "@/components/PlayOfferStrip";
 import { BorderBeam } from "@/components/magicui/border-beam";
 import { DotPattern } from "@/components/magicui/dot-pattern";
+import { AuroraText } from "@/components/magicui/aurora-text";
 import { MetaLine } from "@/components/ui/MetaLine";
 import { AnimatedList } from "@/components/magicui/animated-list";
 import { UsdtIcon } from "@/components/UsdtIcon";
@@ -208,7 +209,7 @@ export default function HomePage() {
                 {" "}
                 <span className="block whitespace-normal sm:whitespace-nowrap">
                   <span className="hero-emphasis inline-block">
-                    Win real crypto
+                    <AuroraText>Win real crypto</AuroraText>
                   </span>
                 </span>
               </h1>

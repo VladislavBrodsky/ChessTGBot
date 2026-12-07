@@ -11,7 +11,7 @@ import {
 import { Icon } from "@/icons";
 
 interface SnapRailProps {
-  as?: "div" | "ul";
+  as?: "div" | "ul" | "ol";
   className?: string;
   label: string;
   /** Viewport breakpoint above which the rail becomes a grid and hides slider controls. */
@@ -31,7 +31,7 @@ export function SnapRail({
   children,
 }: SnapRailProps) {
   const count = Children.count(children);
-  const trackRef = useRef<HTMLDivElement & HTMLUListElement>(null);
+  const trackRef = useRef<HTMLDivElement & HTMLUListElement & HTMLOListElement>(null);
   const pendingIndexRef = useRef<number | null>(null);
   const settledIndexRef = useRef<number>(0);
   const [activeIndex, setActiveIndex] = useState(0);
