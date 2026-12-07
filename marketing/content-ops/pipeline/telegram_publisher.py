@@ -71,9 +71,30 @@ def _call(token: str, method: str, fields: dict, file: tuple[str, Path] | None =
             raise RuntimeError(f"Telegram {method} outcome unknown: {type(exc.reason).__name__}") from None
     raise RuntimeError("unreachable")
 
-def _deliver(token: str, channel: str, text: str, image: Path | None, markup: dict, reply_to: int | None = None) -> int:
-    """Send one message (photo+caption when an image exists, otherwise text) and return its message_id."""
+def _deliver(
+    token: str,
+    channel: str,
+    text: str,
+    image: Path | None,
+    markup: dict,
+    reply_to: int | None = None,
+    video: Path | None = None,
+) -> int:
+    """Send one message (video, photo+caption, or text) and return its message_id."""
     reply = {"reply_parameters": {"message_id": reply_to, "allow_sending_without_reply": True}} if reply_to else {}
+    if video and video.exists():
+        fields = {
+            "chat_id": channel,
+            "parse_mode": "HTML",
+            "caption": text,
+            "supports_streaming": "true",
+            "width": "1920",
+            "height": "1080",
+            "reply_markup": json.dumps(markup),
+        }
+        if reply_to:
+            fields["reply_parameters"] = json.dumps(reply["reply_parameters"])
+        return _call(token, "sendVideo", fields, ("video", video))["result"]["message_id"]
     if image and image.exists():
         fields = {"chat_id": channel, "parse_mode": "HTML", "caption": text, "reply_markup": json.dumps(markup)}
         if reply_to: fields["reply_parameters"] = json.dumps(reply["reply_parameters"])
@@ -85,6 +106,20 @@ def publish(post: dict, dry_run: bool | None = None) -> dict:
     token, channel = _credentials()
     live = bool(token and channel) and dry_run is not True
     markup = build_keyboard(post)
+    video = None
+    if post.get("video_path"):
+        vp = Path(post["video_path"])
+        if vp.is_absolute() and vp.exists():
+            video = vp
+        elif (queue.ROOT / vp).exists():
+            video = queue.ROOT / vp
+        elif (queue.HERE / vp).exists():
+            video = queue.HERE / vp
+        else:
+            video = vp
+    if post.get("format") == "video_16x9" and not (video and video.exists()):
+        raise RuntimeError("16:9 video file missing: run `daily.py youtube-render` or CMO planner first")
+
     image = None
     if post.get("image"):
         p = Path(post["image"])
@@ -104,10 +139,11 @@ def publish(post: dict, dry_run: bool | None = None) -> dict:
     if post.get("creative") and not (image and image.exists()):
         raise RuntimeError("creative image missing: run `daily.py render` (never falling back to a text-only post)")
     if not live:
-        return {"dry_run": True, "would_send": "photo" if image else "message", "chars": len(post["text"]), "buttons": markup}
+        kind = "video" if video else ("photo" if image else "message")
+        return {"dry_run": True, "would_send": kind, "chars": len(post["text"]), "buttons": markup}
     from .engagement import assert_live_offer
     assert_live_offer(post)
-    return {"dry_run": False, "message_id": _deliver(token, channel, post["text"], image, markup)}
+    return {"dry_run": False, "message_id": _deliver(token, channel, post["text"], image, markup, video=video)}
 
 def publish_post_by_id(post_id: str, dry_run: bool | None = None) -> dict:
     post = queue.load(post_id)

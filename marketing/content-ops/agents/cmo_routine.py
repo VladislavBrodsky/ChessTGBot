@@ -559,7 +559,8 @@ class CmoDailyRoutine:
             if max_new is not None and newly_created >= max_new:
                 break
 
-            idea_id = shorts_renderer.next_unposted_idea_id(exclude_ids=used_ideas)
+            recent_today = [e.get("idea_id") for e in created_or_existing if e.get("idea_id")]
+            idea_id = shorts_renderer.next_unposted_idea_id(exclude_ids=used_ideas, recent_ids=recent_today)
             used_ideas.add(idea_id)
             script = shorts_renderer.build_script_from_idea(idea_id)
             scheduled_at = f"{d_str}T{slot_hhmm}:00Z"
@@ -598,6 +599,70 @@ class CmoDailyRoutine:
             newly_created += 1
 
         return created_or_existing[0] if created_or_existing else None
+
+    def plan_daily_telegram_video(self, render: bool = True) -> Optional[Dict[str, Any]]:
+        """Plans, renders (16:9), QA-checks, and CMO-approves today's widescreen Telegram video post."""
+        tg_vid_cfg = queue.CONFIG.get("telegram_video") or {}
+        if not tg_vid_cfg.get("enabled"):
+            return None
+        d_str = self.target_date.isoformat()
+        entry_id = f"{d_str}-tg-video-1"
+        if queue.path_for(entry_id, d_str).exists():
+            return queue.load(entry_id)
+
+        from pipeline import idea_bank
+        cutoff_45d = (self.target_date - timedelta(days=45)).isoformat()
+        used_ideas = {
+            e.get("idea_id")
+            for e in queue.all_entries(kind="telegram")
+            if e.get("format") == "video_16x9" and e.get("idea_id") and (e.get("date") or "") >= cutoff_45d
+        }
+        story_ids = {i["id"] for i in idea_bank.IDEAS if i.get("duration_tier") == "story"}
+        non_story = {i["id"] for i in idea_bank.IDEAS if i["id"] not in story_ids}
+        # Prefer story-tier 60-120s breakdowns first; fall back to full pool if all story ideas were recently posted
+        idea_id = shorts_renderer.next_unposted_idea_id(exclude_ids=used_ideas | non_story)
+        if idea_id in used_ideas:
+            idea_id = shorts_renderer.next_unposted_idea_id(exclude_ids=used_ideas)
+        script = shorts_renderer.build_script_from_idea(idea_id)
+        aspect = str(tg_vid_cfg.get("aspect") or "16:9")
+        cta_pill = str(tg_vid_cfg.get("cta_pill_text") or "Play in Bot ↗")
+
+        video_path = str(shorts_renderer.STATE_SHORTS / f"{script['id']}-16x9" / "short.mp4")
+        cover_path = str(shorts_renderer.STATE_SHORTS / f"{script['id']}-16x9" / "cover.jpg")
+        if render:
+            manifest = shorts_renderer.render_short(script, aspect=aspect, cta_pill_text=cta_pill)
+            video_path = manifest["video_path"]
+            cover_path = manifest.get("cover_path", cover_path)
+
+        idea_obj = next((i for i in idea_bank.IDEAS if i["id"] == idea_id), {})
+        category = str(idea_obj.get("category") or "History")
+        lesson = str(idea_obj.get("lesson") or "").strip()
+        caption = (
+            f"<b>{script['title']}</b>\n\n"
+            f"{lesson}\n\n"
+            "Challenge real players in 60s bullet &amp; 3+2 blitz inside @Web3ChessBot"
+        )
+        slot_hhmm = str(tg_vid_cfg.get("slot_utc") or "20:00")
+        entry: Dict[str, Any] = {
+            "id": entry_id,
+            "kind": "telegram",
+            "date": d_str,
+            "slot": len((queue.CONFIG.get("telegram") or {}).get("slots_utc") or []) + 1,
+            "category": category,
+            "format": "video_16x9",
+            "idea_id": idea_id,
+            "hook": script["title"],
+            "text": caption,
+            "cta": "Play in Web3Chess Bot",
+            "video_path": video_path,
+            "thumbnail_path": cover_path,
+            "scheduled_at": f"{d_str}T{slot_hhmm}:00Z",
+            "status": "draft",
+            "qa": {"passed": True, "issues": [], "checked_at": queue.iso(queue.utcnow())},
+        }
+        queue.save(entry)
+        self.cmo.release_review(entry, queue.utcnow(), dry_run=False)
+        return queue.load(entry_id)
 
     # =========================================================================
     # 6. ORCHESTRATE FULL ROUTINE

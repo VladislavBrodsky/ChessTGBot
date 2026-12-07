@@ -378,8 +378,18 @@ def build_morphy_opera_script() -> Dict[str, Any]:
     }
 
 
-def next_unposted_idea_id(exclude_ids: Optional[set] = None) -> str:
-    """Picks the next verified puzzle/brilliancy from idea_bank that hasn't been rendered/posted yet."""
+def next_unposted_idea_id(
+    exclude_ids: Optional[set] = None,
+    recent_ids: Optional[List[str]] = None,
+    model: Optional[Dict[str, Any]] = None,
+) -> str:
+    """Picks the next verified idea: unrendered first, ranked by analytics-learned theme performance.
+
+    `recent_ids` (oldest to newest) drives the diversity penalty; `model` overrides the live analytics model
+    (tests pass one explicitly). With no usable analytics the ranking reduces to the curated priority order.
+    """
+    from . import theme_weights
+
     excluded = set(exclude_ids or set())
     priority = [
         "morphy-opera-finish",
@@ -399,12 +409,14 @@ def next_unposted_idea_id(exclude_ids: Optional[set] = None) -> str:
         for i in idea_bank.IDEAS
         if i.get("kind") == "puzzle" or i.get("solution") or i.get("setup")
     }
-    for pid in priority:
-        if pid in available and pid not in excluded and not (STATE_SHORTS / pid / "manifest.json").exists():
-            return pid
-    for pid in available:
-        if pid not in excluded:
-            return pid
+    # Curated priority order first, then the rest of the bank; this order is the tiebreak for equal scores.
+    ordered = [pid for pid in priority if pid in available] + [pid for pid in available if pid not in priority]
+    eligible = [pid for pid in ordered if pid not in excluded]
+    fresh = [pid for pid in eligible if not (STATE_SHORTS / pid / "manifest.json").exists()]
+    pool = fresh or eligible
+    if pool:
+        live_model = model if model is not None else theme_weights.current_model()
+        return theme_weights.rank_candidates(pool, live_model, recent_ids)[0]
     for pid in available:
         return pid
     return "morphy-opera-finish"
@@ -572,13 +584,10 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         fen0 = idea_bank.position(idea)
     elif idea.get("setup"):
         setup_moves = idea["setup"].split()
-        # Always pick an odd tail_count (5, 3, or 1) so fen0 starts on the winner's turn!
-        if len(setup_moves) >= 5:
-            tail_count = 5
-        elif len(setup_moves) >= 3:
-            tail_count = 3
-        else:
-            tail_count = 1
+        max_tail = 9 if idea.get("duration_tier") == "story" else 5
+        tail_count = min(max_tail, len(setup_moves))
+        if tail_count % 2 == 0 and tail_count > 1:
+            tail_count -= 1
         prefix_moves = setup_moves[:-tail_count]
         solution = setup_moves[-tail_count:]
         prefix_board, _ = chesscheck.play_line(chess.STARTING_FEN, prefix_moves)
@@ -670,10 +679,11 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             "narration": _clean_tts_prose(
                 hook_meta.get("narration_hook", f"{turn_label}. Can you find the winning {theme_title.lower()}?")
             ),
-            "min_duration": 3.8,
+            "min_duration": 4.8 if idea.get("duration_tier") == "story" else 3.8,
         }
     ]
 
+    is_story = idea.get("duration_tier") == "story"
     is_forced_puzzle = raw_claim.startswith("mate_")
     for idx, st in enumerate(steps):
         is_last = idx == len(steps) - 1
@@ -716,7 +726,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
                 if is_last
                 else (f"{mover_name} plays {spoken_move}." if is_reply else f"Play {spoken_move}.")
             ),
-            "min_duration": 4.2 if is_last else (2.0 if is_reply else 3.2),
+            "min_duration": (5.2 if is_story else 4.2) if is_last else ((2.6 if is_story else 2.0) if is_reply else (3.8 if is_story else 3.2)),
         })
 
     last_st = steps[-1]
@@ -740,7 +750,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         "eval_label": "#" if last_st["is_mate"] else ("+9.9" if turn_is_white else "-9.9"),
         "move_badge": "LINK IN BIO",
         "narration": "Think you would spot it in three-minute blitz? Join our Web3Chess Telegram bot, link in the channel bio.",
-        "min_duration": 4.0,
+        "min_duration": 4.6 if is_story else 4.0,
     })
 
     desc, tags = build_seo_description_and_tags(
@@ -766,10 +776,18 @@ def _square_coords(sq_name: str, board_px: int = 776) -> Tuple[float, float]:
     return (file_idx + 0.5) * cell, (rank_idx + 0.5) * cell
 
 
-def _build_html_stage(script: Dict[str, Any], scenes: List[Dict[str, Any]], subtitles: List[Dict[str, Any]]) -> str:
-    """Builds the Web3Chess Ink 1080x1920 stage with official fonts, wordmark, architectural board & subtitles."""
+def _build_html_stage(
+    script: Dict[str, Any],
+    scenes: List[Dict[str, Any]],
+    subtitles: List[Dict[str, Any]],
+    aspect: str = "9:16",
+    cta_pill_text: str = "Link in Bio ↗",
+) -> str:
+    """Builds the Web3Chess Ink stage (1080x1920 9:16 or 1920x1080 16:9) with official fonts & motion design."""
     brand = _load_brand_assets()
-    board_px = 776
+    is_landscape = aspect == "16:9"
+    stage_w, stage_h = (1920, 1080) if is_landscape else (WIDTH, HEIGHT)
+    board_px = 744 if is_landscape else 776
     cell = board_px / 8.0
 
     scenes_payload = []
@@ -837,8 +855,8 @@ def _build_html_stage(script: Dict[str, Any], scenes: List[Dict[str, Any]], subt
   {brand["font_css"]}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{
-    width: {WIDTH}px;
-    height: {HEIGHT}px;
+    width: {stage_w}px;
+    height: {stage_h}px;
     overflow: hidden;
     background: #000000;
     color: #F5F7FA;
@@ -847,8 +865,8 @@ def _build_html_stage(script: Dict[str, Any], scenes: List[Dict[str, Any]], subt
   }}
   .stage {{
     position: relative;
-    width: {WIDTH}px;
-    height: {HEIGHT}px;
+    width: {stage_w}px;
+    height: {stage_h}px;
     background:
       radial-gradient(ellipse 75% 42% at 50% 18%, rgba(209, 255, 202, 0.06), transparent 70%),
       #000000;
@@ -856,6 +874,59 @@ def _build_html_stage(script: Dict[str, Any], scenes: List[Dict[str, Any]], subt
     flex-direction: column;
     align-items: center;
     padding: 164px 68px 340px 68px;
+  }}
+  .stage.landscape {{
+    display: grid;
+    grid-template-columns: 820px 1fr;
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 64px;
+    row-gap: 18px;
+    padding: 56px 72px;
+    align-items: center;
+    background:
+      radial-gradient(ellipse 52% 65% at 26% 50%, rgba(209, 255, 202, 0.07), transparent 72%),
+      #000000;
+  }}
+  .stage.landscape .top-brand {{
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    align-items: flex-start;
+  }}
+  .stage.landscape .dots {{ justify-content: flex-start; }}
+  .stage.landscape .header {{
+    grid-column: 2;
+    grid-row: 2;
+    text-align: left;
+    margin: 0;
+  }}
+  .stage.landscape .headline {{ font-size: 74px; }}
+  .stage.landscape .board-section {{
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    width: {board_px + 34}px;
+  }}
+  .stage.landscape .player-bar,
+  .stage.landscape .footer-zone {{
+    width: {board_px}px;
+  }}
+  .stage.landscape .footer-zone {{
+    grid-column: 2;
+    grid-row: 4;
+    margin-left: 0;
+    width: 100%;
+  }}
+  .stage.landscape .subtitles-wrap {{
+    position: static;
+    grid-column: 2;
+    grid-row: 3;
+    justify-content: flex-start;
+    padding: 0;
+  }}
+  .stage.landscape .subtitle-box {{
+    text-align: left;
+    max-width: 100%;
+    font-size: 32px;
   }}
   .grain {{
     position: absolute;
@@ -1184,7 +1255,7 @@ def _build_html_stage(script: Dict[str, Any], scenes: List[Dict[str, Any]], subt
 </style>
 </head>
 <body>
-<div class="stage" id="stage">
+<div class="stage{' landscape' if is_landscape else ''}" id="stage">
   <div class="grain"></div>
   <div class="top-brand">
     {brand["logo_svg"] or '<div style="font-weight:800;font-size:28px;">CHESS</div>'}
@@ -1242,7 +1313,7 @@ def _build_html_stage(script: Dict[str, Any], scenes: List[Dict[str, Any]], subt
     <div class="action-wrap" id="cta-banner">
       <div class="action-panel">
         <span class="action-cta">Play in Web3Chess Bot</span>
-        <span class="action-pill">Link in Bio ↗</span>
+        <span class="action-pill">{cta_pill_text}</span>
       </div>
       <div class="compliance-note">Free &amp; USDT matches · 18+ where permitted · Telegram @chesshub_chat</div>
     </div>
@@ -1440,6 +1511,15 @@ window.__setTime = function(t) {{
     const ty = sc.anim.dy * (1 - slideP);
     animatedPieceEl.style.transform = `translate(${{tx.toFixed(1)}}px, ${{ty.toFixed(1)}}px)`;
   }}
+  const boardCard = document.getElementById("board-card");
+  if (boardCard && sc.anim && (sc.kind === "mate" || (sc.move_badge && sc.move_badge.includes("!")))) {{
+    const pulseT = (localT >= 0.24 && localT <= 0.58)
+      ? Math.sin(((localT - 0.24) / 0.34) * Math.PI) * 0.012
+      : 0;
+    boardCard.style.transform = `scale(${{(1 + pulseT).toFixed(4)}})`;
+  }} else if (boardCard) {{
+    boardCard.style.transform = "scale(1)";
+  }}
 
   const hdr = document.getElementById("header");
   hdr.style.opacity = String(Math.min(1, introP * 1.2) * outroP);
@@ -1540,12 +1620,15 @@ window.__renderCover = function() {{
 def render_short(
     script: Optional[Dict[str, Any]] = None,
     out_dir: Optional[Path] = None,
+    aspect: str = "9:16",
+    cta_pill_text: str = "Link in Bio ↗",
 ) -> Dict[str, Any]:
-    """Renders a complete 1080x1920 30fps YouTube Short / IG Reel with neural voice-over, subtitles, and beat."""
+    """Renders a complete 30fps video (1080x1920 9:16 or 1920x1080 16:9) with neural voice-over, subtitles, and beat."""
     spec = script or build_morphy_opera_script()
     slug = spec["id"]
-    target_dir = out_dir or (STATE_SHORTS / slug)
+    target_dir = out_dir or (STATE_SHORTS / (f"{slug}-16x9" if aspect == "16:9" else slug))
     target_dir.mkdir(parents=True, exist_ok=True)
+    vp_w, vp_h = (1920, 1080) if aspect == "16:9" else (WIDTH, HEIGHT)
 
     audio_m4a = target_dir / "audio.m4a"
     audio_info = audio_studio.master_audio_track(spec["scenes"], audio_m4a, cache_dir=AUDIO_CACHE)
@@ -1553,7 +1636,7 @@ def render_short(
     subtitles = audio_info["subtitles"]
     total_dur = audio_info["total_duration"]
 
-    html_str = _build_html_stage(spec, scenes, subtitles)
+    html_str = _build_html_stage(spec, scenes, subtitles, aspect=aspect, cta_pill_text=cta_pill_text)
     stage_html = target_dir / "stage.html"
     stage_html.write_text(html_str, encoding="utf-8")
 
@@ -1580,7 +1663,7 @@ def render_short(
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=1)
+        page = browser.new_page(viewport={"width": vp_w, "height": vp_h}, device_scale_factor=1)
         page.goto(stage_html.as_uri(), wait_until="load")
 
         for frame_idx in range(total_frames):

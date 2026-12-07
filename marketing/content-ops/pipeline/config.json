@@ -254,6 +254,13 @@
     "crosspost_reels": true,
     "note": "Autoposting for Shorts and long videos via pipeline/youtube_publisher.py, rendered by pipeline/shorts_renderer.py, owned by CmoAgent & CmoDailyRoutine, with optional IG Reels cross-post and YouTube Analytics integration."
   },
+  "telegram_video": {
+    "enabled": true,
+    "slot_utc": "20:00",
+    "aspect": "16:9",
+    "cta_pill_text": "Play in Bot ↗",
+    "note": "Daily 16:9 widescreen 60-120s chess story/strategy video dispatched to Telegram alongside static Tactics and Academy posts."
+  },
   "meta": {
     "enabled": true,
     "graph_version": "v25.0",

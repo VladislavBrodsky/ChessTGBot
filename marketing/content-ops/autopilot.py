@@ -212,7 +212,10 @@ def ensure_tg_queue_replenished(now: datetime, render_images: bool = True, looka
     for offset in range(lookahead_days + 1):
         target_day = today + timedelta(days=offset)
         target_day_str = target_day.isoformat()
-        day_entries = [e for e in queue.all_entries(day=target_day_str) if e.get("kind") == "telegram"]
+        day_entries = [
+            e for e in queue.all_entries(day=target_day_str)
+            if e.get("kind") == "telegram" and e.get("format") != "video_16x9"
+        ]
         # Drafts left at another plan's slot times do not fill today's plan (the CMO skips them as legacy), so count
         # only sends and in-plan slots; the batch archives and rebuilds the stale ones.
         current = [e for e in day_entries if e.get("status") in ("published", "publishing", "failed") or hygiene.in_current_plan(e)]
@@ -428,7 +431,8 @@ def run_tick(
                 logger.error(f"Telegram queue auto-replenish error: {e}", exc_info=True)
 
         last_tg = get_last_published_tg_time()
-        can_post_tg = _published_today("telegram", today_utc) < len(queue.CONFIG["telegram"]["slots_utc"])
+        tg_cap = len(queue.CONFIG["telegram"]["slots_utc"]) + (1 if (queue.CONFIG.get("telegram_video") or {}).get("enabled") else 0)
+        can_post_tg = _published_today("telegram", today_utc) < tg_cap
         if last_tg:
             spacing_elapsed_tg = (now - last_tg).total_seconds() / 60.0
             if not force_next_tg and spacing_elapsed_tg < min_tg_spacing_minutes:
@@ -475,6 +479,12 @@ def run_tick(
                 results["yt_replenished"] = ensure_yt_queue_replenished(now, render_videos=True)
             except Exception as e:
                 logger.error(f"YouTube queue auto-replenish error: {e}", exc_info=True)
+            if (queue.CONFIG.get("telegram_video") or {}).get("enabled"):
+                try:
+                    from agents.cmo_routine import CmoDailyRoutine
+                    CmoDailyRoutine(target_date=now.date()).plan_daily_telegram_video(render=True)
+                except Exception as e:
+                    logger.error(f"Telegram 16:9 video auto-replenish error: {e}", exc_info=True)
         due_yt_entries = _cleared_today({"youtube"}, today_utc, now, False, blocked)
         if due_yt_entries:
             next_yt = due_yt_entries[0]
