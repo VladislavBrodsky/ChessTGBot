@@ -33,6 +33,7 @@ EXPLORE_C = 0.15           # exploration bonus scale: C / sqrt(n + 1)
 DURATION_WEIGHT = 0.6      # retention (avg view duration) matters more than raw reach
 VIEWS_WEIGHT = 0.4
 THEME_REPEAT_PENALTY = 0.15
+CATEGORY_REPEAT_PENALTY = 0.30
 PATTERN_REPEAT_PENALTY = 0.10
 
 FEATURE_WEIGHTS = {"kind": 1.0, "claim": 1.0, "level": 0.5, "theme": 1.0, "category": 1.0}
@@ -130,13 +131,18 @@ def score_idea(idea: Dict[str, Any], model: Dict[str, Any]) -> float:
 
 
 def diversity_penalty(idea: Dict[str, Any], recent: List[Dict[str, Any]]) -> float:
-    """Penalise repeating a theme within the last two picks, or a third identical kind+claim pattern in a row."""
+    """Penalise repeating a category or theme within the last two picks, or a third identical kind+claim pattern in a row."""
     if not recent:
         return 0.0
     penalty = 0.0
     theme = str(idea.get("theme", "")).strip().lower()
+    cat = str(idea.get("category") or ("Openings" if idea.get("kind") == "trap" else "Tactics")).strip().lower()
     last_two = recent[-2:]
     penalty += THEME_REPEAT_PENALTY * sum(1 for r in last_two if str(r.get("theme", "")).strip().lower() == theme)
+    penalty += CATEGORY_REPEAT_PENALTY * sum(
+        1 for r in last_two
+        if str(r.get("category") or ("Openings" if r.get("kind") == "trap" else "Tactics")).strip().lower() == cat
+    )
     sig = tuple(idea_features(idea)[:2])
     if len(last_two) == 2 and all(tuple(idea_features(r)[:2]) == sig for r in last_two):
         penalty += PATTERN_REPEAT_PENALTY

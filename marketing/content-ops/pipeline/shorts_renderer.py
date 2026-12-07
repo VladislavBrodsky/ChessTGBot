@@ -2128,6 +2128,16 @@ def render_short(
         page = browser.new_page(viewport={"width": vp_w, "height": vp_h}, device_scale_factor=1)
         page.goto(stage_html.as_uri(), wait_until="load")
 
+        # Flash the high-contrast Brand Cover Thumbnail on the opening 2 frames (~66ms) for Shorts feed pickers
+        page.evaluate("window.__renderCover()")
+        cover_jpg = page.screenshot(type="jpeg", quality=95)
+        cover_path.write_bytes(cover_jpg)
+        for _ in range(2):
+            try:
+                proc.stdin.write(cover_jpg)
+            except BrokenPipeError:
+                break
+
         for frame_idx in range(total_frames):
             t = frame_idx / float(FPS)
             page.evaluate(f"window.__setTime({t:.4f})")
@@ -2137,8 +2147,6 @@ def render_short(
             except BrokenPipeError:
                 break
 
-        page.evaluate("window.__renderCover()")
-        cover_path.write_bytes(page.screenshot(type="jpeg", quality=95))
         browser.close()
 
     proc.stdin.close()

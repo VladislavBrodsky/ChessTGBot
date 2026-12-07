@@ -375,6 +375,10 @@ IDEAS = [
      "fen": "6k1/5p1p/5PpQ/8/8/8/8/6K1 w - - 0 1",
      "solution": ["Qg7#"], "claim": "mate_in_1",
      "lesson": "Zero-install 60s bullet inside Telegram: spot the dark-square pocket mate in one second."},
+    {"id": "ugc-500-match-stream", "kind": "puzzle", "category": "Product", "theme": "blitz speed chess", "level": "intermediate",
+     "fen": "rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9",
+     "solution": ["Qd8+", "Kxd8", "Bg5+", "Ke8", "Rd8#"], "claim": "mate_in_3",
+     "lesson": "20-second $500 live-streamed blitz match ending in a Reti-style Qd8+!! Bg5+!! Rd8# double-check mate."},
 ]
 
 def _board_for(item):
