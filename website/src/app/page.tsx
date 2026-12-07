@@ -19,6 +19,7 @@ import { Marquee } from "@/components/magicui/marquee";
 import { NumberTicker } from "@/components/magicui/number-ticker";
 import { PlayOfferStrip } from "@/components/PlayOfferStrip";
 import { BorderBeam } from "@/components/magicui/border-beam";
+import { ShineBorder } from "@/components/magicui/shine-border";
 import { DotPattern } from "@/components/magicui/dot-pattern";
 import { AuroraText } from "@/components/magicui/aurora-text";
 import { WordRotate } from "@/components/magicui/word-rotate";
@@ -472,12 +473,17 @@ export default function HomePage() {
           </div>
 
           <Card className="relative overflow-hidden border border-line">
+            <DotPattern width={18} height={18} cr={1} className="opacity-35" />
+            <ShineBorder duration={13} borderWidth={1.25} />
             <div className="grid gap-6 lg:grid-cols-[1.05fr_1fr] lg:items-start relative z-10">
               <div className="space-y-4 sm:space-y-5">
                 <div className="feature-card-meta">
-                  <Badge tone="accent" icon="lightning">
-                    {SETTLEMENT.winnerPercent}% Winner Payout
-                  </Badge>
+                  <div className="flex items-center gap-2.5">
+                    <DuotoneIcon name="coins" tone="accent" size="sm" />
+                    <Badge tone="accent">
+                      {SETTLEMENT.winnerPercent}% Winner Payout
+                    </Badge>
+                  </div>
                   <span className="feature-card-status text-fg-win font-semibold">
                     Fees shown before play
                   </span>
@@ -641,10 +647,11 @@ export default function HomePage() {
         <section className="shell-wide home-section">
           <div
             data-surface="ink"
-            className="statement-panel relative overflow-hidden border border-line text-center py-10 sm:py-14 flex flex-col items-center"
+            className="viral-bento-shell statement-panel relative overflow-hidden border border-ink-border text-center py-10 sm:py-14 flex flex-col items-center"
           >
-            <DotPattern width={20} height={20} cr={1} className="opacity-15" />
-            <BorderBeam size={360} duration={14} colorFrom="var(--color-mint)" colorTo="var(--color-win-fill)" radius={32} />
+            <div className="viral-aurora-mesh" aria-hidden="true" />
+            <DotPattern width={20} height={20} cr={1} className="opacity-20" />
+            <BorderBeam size={360} duration={12} colorFrom="var(--color-volt)" colorTo="var(--color-win-fill)" radius={32} />
             <Badge tone="accent" icon="trophy" className="mb-4 relative z-10 self-center mx-auto">
               The Board Is Set
             </Badge>

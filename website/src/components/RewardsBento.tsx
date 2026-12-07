@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { BentoGrid } from "./magicui/bento-grid";
 import { DotPattern } from "./magicui/dot-pattern";
+import { ShineBorder } from "./magicui/shine-border";
 import { Card } from "@/components/ui/Card";
 import { FeatureCardIntro } from "@/components/ui/FeatureCardIntro";
 import { Icon } from "@/icons";
@@ -43,7 +44,8 @@ export function RewardsBento() {
 
   return (
     <BentoGrid>
-      <Card className="reward-panel reward-settlements" data-interactive-workspace role="article" aria-labelledby="settlement-card-title">
+      <Card className="reward-panel reward-settlements relative overflow-hidden" data-interactive-workspace role="article" aria-labelledby="settlement-card-title">
+        <ShineBorder duration={11} borderWidth={1.25} />
         <FeatureCardIntro id="settlement-card-title" label="Settlement example" status="Illustrative math" icon="lightning" title={`${SETTLEMENT.winnerPercent}% Winner Share`} body={`Both players commit equal USDT before the match. After a decided result, the winner receives ${SETTLEMENT.winnerPercent}% of the combined pot in their app balance.`} href="/how-it-works" action="Explore payout rules" />
         <div className="reward-demo settlement-demo"><SettlementExample /></div>
       </Card>

@@ -24,6 +24,7 @@ import { fitTitle, jsonLd } from "@/lib/seo";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ArticleToc } from "@/components/ArticleToc";
+import { CopyLinkButton } from "@/components/CopyLinkButton";
 import { headingId } from "@/lib/format";
 
 interface PageProps {
@@ -460,8 +461,11 @@ export default async function BlogPostPage({ params }: PageProps) {
         </Card>
         </div>
         {toc.length > 1 && (
-          <aside className="article-rail" aria-label="Article navigation">
+          <aside className="article-rail space-y-5" aria-label="Article navigation">
             <ArticleToc items={toc} label={labels.onThisPage} />
+            <div className="border-t border-line pt-4">
+              <CopyLinkButton href={articleUrl} label="Copy guide link" />
+            </div>
           </aside>
         )}
         </div>
