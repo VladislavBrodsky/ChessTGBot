@@ -501,10 +501,10 @@ def run_tick(
                 if not dry_run and yt_outcome.get("ok"):
                     state["last_yt_post_at"] = queue.iso(now)
                     yt_cfg = queue.CONFIG.get("youtube") or {}
-                    if yt_cfg.get("crosspost_reels", True) and results["next_up_yt"]["is_short"] and meta_auth.is_configured():
+                    if yt_cfg.get("crosspost_reels", True) and results["next_up_yt"]["is_short"] and meta_auth.is_configured(require_ig=True):
                         try:
                             ig_res = meta_publisher.publish_instagram_reel(
-                                video_path=next_yt["video_path"],
+                                video=next_yt["video_path"],
                                 caption=next_yt.get("description") or next_yt.get("title") or "",
                                 share_to_feed=True,
                             )
