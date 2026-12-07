@@ -13,8 +13,6 @@ import {
   type ReactNode,
 } from "react";
 import { Icon, type IconName } from "@/icons";
-import { BorderBeam } from "@/components/magicui/border-beam";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 import { Badge } from "./Badge";
 import { Card } from "./Card";
 import { DuotoneIcon } from "./DuotoneIcon";
@@ -59,7 +57,6 @@ export function DetailCard({
   children,
   ...props
 }: DetailCardProps) {
-  const isFeaturedWide = tone === "accent" && span === "wide";
   return (
     <Card
       className={`detail-card ${className}`}
@@ -67,18 +64,6 @@ export function DetailCard({
       data-tone={tone}
       {...props}
     >
-      {tone === "accent" && (
-        <DotPattern width={18} height={18} cr={1} className="opacity-45" />
-      )}
-      {isFeaturedWide && (
-        <BorderBeam
-          size={220}
-          duration={12}
-          colorFrom="var(--color-win-fill)"
-          colorTo="var(--color-mint-border)"
-          radius={24}
-        />
-      )}
       {stepIndex !== undefined && (
         <span className="detail-card-watermark" aria-hidden="true">
           {String(stepIndex).padStart(2, "0")}

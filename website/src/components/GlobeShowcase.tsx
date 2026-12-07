@@ -129,6 +129,7 @@ export function GlobeShowcase() {
 
   const [matchIndex, setMatchIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [isDarkTheme, setIsDarkTheme] = useState(true);
   const [width, setWidth] = useState(280);
   const [isCrossfading, setIsCrossfading] = useState(false);
   const pausedRef = useRef(paused);
@@ -165,6 +166,19 @@ export function GlobeShowcase() {
     };
   }, [city1Coords, city2Coords]);
 
+  useEffect(() => {
+    const syncTheme = () => {
+      setIsDarkTheme(document.documentElement.getAttribute("data-theme") !== "light");
+    };
+    const frame = window.requestAnimationFrame(syncTheme);
+    const obs = new MutationObserver(syncTheme);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      obs.disconnect();
+    };
+  }, []);
+
   // Setup globe WebGL with cobe only when in viewport
   useEffect(() => {
     if (!isVisible || !foreground) return;
@@ -177,8 +191,8 @@ export function GlobeShowcase() {
     sizeObserver.observe(canvas);
 
     const isMobile = typeof window !== "undefined" && (window.innerWidth < 768 || (typeof navigator !== "undefined" && navigator.maxTouchPoints > 1));
-    const dpr = Math.min(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1, isMobile ? 1.4 : 1.8);
-    const mapSamples = isMobile ? 9000 : 16000;
+    const dpr = Math.min(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1, isMobile ? 1.25 : 1.5);
+    const mapSamples = isMobile ? 7500 : 12000;
 
     let globe: ReturnType<typeof createGlobe>;
     try { globe = createGlobe(canvas, {
@@ -187,14 +201,13 @@ export function GlobeShowcase() {
       height: (width || 320) * dpr,
       phi: phiRef.current,
       theta: 0.22,
-      // Light globe: low diffuse keeps the land dots legible across the face, not only at the rim.
-      dark: 0,
-      diffuse: 0.4,
+      dark: isDarkTheme ? 1 : 0,
+      diffuse: isDarkTheme ? 1.2 : 0.4,
       mapSamples,
-      mapBrightness: 1.2,
-      baseColor: [1, 1, 1],
+      mapBrightness: isDarkTheme ? 6 : 1.2,
+      baseColor: isDarkTheme ? [0.24, 0.28, 0.26] : [1, 1, 1],
       markerColor: WIN_FILL_RGB,
-      glowColor: [0.94, 0.94, 0.94],
+      glowColor: isDarkTheme ? [0.1, 0.42, 0.24] : [0.94, 0.94, 0.94],
       offset: [0, 0],
       markers: BASE_MARKERS,
       arcs: AMBIENT_ARCS,
@@ -264,7 +277,7 @@ export function GlobeShowcase() {
       globe.destroy();
       sizeObserver.disconnect();
     };
-  }, [isVisible, foreground, reduced]);
+  }, [isVisible, foreground, reduced, isDarkTheme]);
 
   // Rotate illustrative routes only while visible
   useEffect(() => {
