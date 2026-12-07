@@ -261,18 +261,18 @@
   --dur-slow: 500ms;
 }
 
-/* Black block: flat, no grain, no shadow. Max 2 per page (arena + footer). */
+/* Dark gallery theme & ink blocks: obsidian ground (#070709), crisp dark bento cards (#111114), and luminous mint/volt accents. */
 [data-surface="ink"],
 [data-surface="night"],
 [data-theme="dark"] {
-  --surface-canvas: var(--color-black);
-  --surface-card: var(--color-night-raised);
-  --surface-inset: rgb(255 255 255 / 0.05);
+  --surface-canvas: #070709;
+  --surface-card: #111114;
+  --surface-inset: #18181c;
   --surface-wash: rgb(255 255 255 / 0.06);
   --surface-chip: var(--color-mint);
   --surface-inverse: var(--color-white);
   --fg-default: var(--color-white);
-  --fg-muted: var(--color-smoke);
+  --fg-muted: #a1a1aa;
   --fg-action: var(--color-white);
   --fg-link: var(--color-mint);
   --fg-inverse: var(--color-black);
@@ -280,12 +280,15 @@
   --fg-loss: var(--color-loss-soft);
   --fg-premium: var(--color-premium-soft);
   --fg-caution: var(--color-caution-soft);
-  --line-hairline: rgb(255 255 255 / 0.14);
+  --line-hairline: #242429;
   --line-soft: rgb(255 255 255 / 0.08);
-  --line-strong: rgb(255 255 255 / 0.4);
+  --line-strong: #3f3f46;
   --line-ghost: rgb(255 255 255 / 0.24);
-  --icon-default: var(--color-smoke);
-  --focus-ring: var(--color-mint);
+  --icon-default: #a1a1aa;
+  --focus-ring: var(--color-volt);
+  --color-mint-tint: rgba(34, 165, 89, 0.16);
+  --color-mint-border: rgba(168, 232, 158, 0.36);
+  --color-win: #86efac;
 }
 
 /* Mint tile */

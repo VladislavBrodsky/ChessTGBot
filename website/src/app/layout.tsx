@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { color } from "../../../design-system/website/tokens";
 import { GA_GATEWAY_PATH, GEO_COOKIE, SITE } from "@/lib/config";
 import Script from "next/script";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
@@ -97,8 +96,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: color.warmCanvas,
-  colorScheme: "light",
+  themeColor: "#070709",
+  colorScheme: "dark light",
   viewportFit: "cover",
 };
 
@@ -109,11 +108,20 @@ export default function RootLayout({
 }) {
   return (
     <html
+      data-theme="dark"
       data-scroll-behavior="smooth"
       lang="en"
       dir="ltr"
+      suppressHydrationWarning
       className={`${onest.variable} ${condensed.variable}`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('w3c_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;}}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body>
         <Script
           id="gtag-init"

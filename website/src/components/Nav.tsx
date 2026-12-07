@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Logo } from "./Logo";
 import { MetaLine } from "./ui/MetaLine";
 import { PlayButton } from "./PlayButton";
+import { AnimatedThemeToggler } from "./magicui/animated-theme-toggler";
 import { home } from "@/content/home";
 import { Icon } from "@/icons";
 import { BRAND } from "@/lib/brand";
@@ -209,7 +210,8 @@ export function Nav() {
         <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
           {links()}
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <AnimatedThemeToggler />
           <PlayButton trackingLocation="nav_header" className="hidden! sm:inline-flex!" />
           <button
             type="button"
@@ -245,7 +247,10 @@ export function Nav() {
             <Logo compact />
           </Link>
           <div className="flex items-center gap-0.5">{links()}</div>
-          <PlayButton trackingLocation="nav_sticky" size="sm" />
+          <div className="flex items-center gap-2">
+            <AnimatedThemeToggler size="sm" />
+            <PlayButton trackingLocation="nav_sticky" size="sm" />
+          </div>
         </nav>
 
         {/* Mobile Compact Header + In-Page Section Jump Pills */}
@@ -276,16 +281,19 @@ export function Nav() {
               ))}
             </nav>
           )}
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            className="grid size-10 shrink-0 place-items-center rounded-control border border-line bg-surface"
-          >
-            <Icon name="list" size={18} />
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <AnimatedThemeToggler size="sm" />
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              className="grid size-9 shrink-0 place-items-center rounded-control border border-line bg-surface"
+            >
+              <Icon name="list" size={18} />
+            </button>
+          </div>
         </div>
       </div>
 
