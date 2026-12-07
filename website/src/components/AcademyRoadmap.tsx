@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Icon, type IconName } from "@/icons";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { BorderBeam } from "@/components/magicui/border-beam";
@@ -195,12 +196,24 @@ export function AcademyRoadmap() {
 
       {/* ── 3. Curriculum summary ── */}
       <div className="roadmap-summary">
-        <dl>
-          <div><dt>Total Levels</dt><dd>100 Levels</dd></div>
-          <div><dt>Puzzles &amp; Drills</dt><dd>275+ Tactical Drills</dd></div>
-          <div><dt>Practice Opponent</dt><dd>Free Coach · 3 Levels</dd></div>
-          <div><dt>Entry Cost</dt><dd>100% Free Practice</dd></div>
-        </dl>
+        <div className="flex items-center gap-4">
+          <span className="hidden sm:grid size-14 shrink-0 place-items-center rounded-media border border-mint-border bg-mint-tint">
+            <Image
+              src="/illustrations/arena-hub-3d.webp"
+              alt=""
+              width={48}
+              height={48}
+              sizes="48px"
+              className="size-11 object-contain"
+            />
+          </span>
+          <dl className="flex-1">
+            <div><dt>Total Levels</dt><dd>100 Levels</dd></div>
+            <div><dt>Puzzles &amp; Drills</dt><dd>275+ Tactical Drills</dd></div>
+            <div><dt>Practice Opponent</dt><dd>Free Coach · 3 Levels</dd></div>
+            <div><dt>Entry Cost</dt><dd>100% Free Practice</dd></div>
+          </dl>
+        </div>
         <a
           href={telegramLink(WEBSITE_CAMPAIGNS.academy)}
           target="_blank"

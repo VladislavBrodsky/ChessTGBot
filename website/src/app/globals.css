@@ -2979,4 +2979,18 @@ textarea,
     background: radial-gradient(circle at 50% 48%, rgba(34, 165, 89, 0.22) 0%, rgba(200, 255, 61, 0.08) 45%, transparent 72%);
     pointer-events: none;
   }
+  html[data-theme='dark'] .wager-ledger-winner {
+    background: linear-gradient(155deg, #d7ff54 0%, var(--color-volt) 60%, #a3e635 100%);
+    border-color: rgba(200, 255, 61, 0.8);
+    color: var(--color-black);
+  }
+  html[data-theme='dark'] .wager-ledger-winner dt strong,
+  html[data-theme='dark'] .wager-ledger-winner dt span,
+  html[data-theme='dark'] .wager-ledger-winner dd {
+    color: var(--color-black);
+  }
+  html[data-theme='dark'] .detail-card.site-card[data-tone='accent'] {
+    border-color: rgba(168, 232, 158, 0.34);
+    box-shadow: inset 0 1px 0 rgba(209, 255, 202, 0.12);
+  }
 }

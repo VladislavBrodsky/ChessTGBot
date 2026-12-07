@@ -132,24 +132,26 @@ export function ViralBentoShowcase() {
               </span>
             </div>
 
-            <AnimatedList delay={2800} maxItems={3}>
-              {LIVE_FEED_CARDS.map((card) => (
-                <div key={card.key} className="viral-feed-item" data-tone={card.tone}>
-                  <span className="viral-feed-icon" aria-hidden="true">
-                    <Icon name={card.icon} size={18} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <strong className="text-body-sm font-semibold leading-tight">
-                        {card.title}
-                      </strong>
-                      <span className="viral-feed-pill">{card.pill}</span>
+            <div className="overflow-hidden rounded-media">
+              <AnimatedList delay={2800} maxItems={3}>
+                {LIVE_FEED_CARDS.map((card) => (
+                  <div key={card.key} className="viral-feed-item" data-tone={card.tone}>
+                    <span className="viral-feed-icon" aria-hidden="true">
+                      <Icon name={card.icon} size={18} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <strong className="text-body-sm font-semibold leading-tight">
+                          {card.title}
+                        </strong>
+                        <span className="viral-feed-pill">{card.pill}</span>
+                      </div>
+                      <p className="mt-0.5 text-caption opacity-90">{card.body}</p>
                     </div>
-                    <p className="mt-0.5 text-caption opacity-90">{card.body}</p>
                   </div>
-                </div>
-              ))}
-            </AnimatedList>
+                ))}
+              </AnimatedList>
+            </div>
           </div>
 
         </div>
