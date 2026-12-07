@@ -390,6 +390,7 @@ def build_morphy_opera_script() -> Dict[str, Any]:
         "title": "The 1858 Queen Sacrifice Every Chess Player Should Know",
         "description": desc,
         "tags": tags,
+        "canvas_style": select_canvas_style(idea),
         "scenes": scenes,
     }
 
