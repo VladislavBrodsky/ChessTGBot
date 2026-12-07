@@ -394,6 +394,102 @@ def build_morphy_opera_script() -> Dict[str, Any]:
     }
 
 
+CANVAS_ARCHETYPES: Dict[str, Dict[str, str]] = {
+    "tactical-clash": {
+        "category": "Tactics",
+        "accent": "#D1FFCA",
+        "glow": "rgba(209, 255, 202, 0.08)",
+        "border": "rgba(209, 255, 202, 0.28)",
+        "orator_style": "High-energy tactical breakdown",
+    },
+    "trap-alert": {
+        "category": "Openings",
+        "accent": "#F59E0B",
+        "glow": "rgba(245, 158, 11, 0.08)",
+        "border": "rgba(245, 158, 11, 0.30)",
+        "orator_style": "Urgent trap warning & punishment",
+    },
+    "immortal-cinema": {
+        "category": "History",
+        "accent": "#FBBF24",
+        "glow": "rgba(251, 191, 36, 0.08)",
+        "border": "rgba(251, 191, 36, 0.28)",
+        "orator_style": "Documentary chess storytelling",
+    },
+    "psych-clock": {
+        "category": "Psychology",
+        "accent": "#FB7185",
+        "glow": "rgba(251, 113, 133, 0.09)",
+        "border": "rgba(251, 113, 133, 0.32)",
+        "orator_style": "High-pressure blitz psychology",
+    },
+    "endgame-master": {
+        "category": "Endgame",
+        "accent": "#38BDF8",
+        "glow": "rgba(56, 189, 248, 0.08)",
+        "border": "rgba(56, 189, 248, 0.28)",
+        "orator_style": "Surgical endgame precision",
+    },
+    "ugc-live-arena": {
+        "category": "Product",
+        "accent": "#D1FFCA",
+        "glow": "rgba(209, 255, 202, 0.11)",
+        "border": "rgba(209, 255, 202, 0.36)",
+        "orator_style": "Live streamer arena hype",
+    },
+    "debate-poll": {
+        "category": "Chess Debate",
+        "accent": "#A78BFA",
+        "glow": "rgba(167, 139, 250, 0.09)",
+        "border": "rgba(167, 139, 250, 0.30)",
+        "orator_style": "Provocative comment-bait debate",
+    },
+}
+
+_SPOTLIGHT_MODES = (
+    "50% 18%",   # top-center spotlight
+    "50% 52%",   # board-halo spotlight
+    "24% 32%",   # split-diagonal spotlight
+)
+_FRAME_MODES = ("glass-sharp", "mint-rim", "cinema-depth")
+_HEADER_MODES = ("impact-stack", "editorial-tight")
+
+
+def list_canvas_catalog() -> List[Dict[str, Any]]:
+    """Returns all 7 archetypes x 18 variants = 126 styled canvas presets."""
+    catalog: List[Dict[str, Any]] = []
+    for arch_id, meta in CANVAS_ARCHETYPES.items():
+        v_num = 1
+        for spot in _SPOTLIGHT_MODES:
+            for frame in _FRAME_MODES:
+                for hdr in _HEADER_MODES:
+                    catalog.append({
+                        "archetype": arch_id,
+                        "variant_id": f"{arch_id}-v{v_num:02d}",
+                        "category": meta["category"],
+                        "accent": meta["accent"],
+                        "glow": meta["glow"],
+                        "border": meta["border"],
+                        "spotlight": spot,
+                        "frame": frame,
+                        "header_mode": hdr,
+                    })
+                    v_num += 1
+    return catalog
+
+
+def select_canvas_style(idea: Dict[str, Any], variant_idx: Optional[int] = None) -> Dict[str, Any]:
+    """Selects the matching canvas archetype & variant (1..18) for any idea."""
+    cat = str(idea.get("category") or ("Openings" if idea.get("kind") == "trap" else "Tactics"))
+    arch_id = next((k for k, v in CANVAS_ARCHETYPES.items() if v["category"] == cat), "tactical-clash")
+    variants = [c for c in list_canvas_catalog() if c["archetype"] == arch_id]
+    if variant_idx is None:
+        idx = sum(ord(ch) for ch in str(idea.get("id") or "x")) % len(variants)
+    else:
+        idx = int(variant_idx) % len(variants)
+    return variants[idx]
+
+
 def next_unposted_idea_id(
     exclude_ids: Optional[set] = None,
     recent_ids: Optional[List[str]] = None,
@@ -827,11 +923,13 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         extra_tags=[theme_title.lower()],
     )
 
+    canvas_style = select_canvas_style(idea)
     return {
         "id": idea["id"],
         "title": hook_meta.get("title") or (f"{theme_title}: {claim}" if claim else f"Can You Spot This {theme_title}?"),
         "description": desc,
         "tags": tags,
+        "canvas_style": canvas_style,
         "scenes": scenes,
     }
 
@@ -1046,6 +1144,14 @@ def _build_html_stage(
     brand = _load_brand_assets()
     ugc_cfg = script.get("ugc_stream")
     ugc_avatars = _load_ugc_avatars() if ugc_cfg else {"white": "", "black": ""}
+    cstyle = script.get("canvas_style") or {
+        "accent": "#D1FFCA",
+        "glow": "rgba(209, 255, 202, 0.06)",
+        "border": "rgba(255, 255, 255, 0.18)",
+        "spotlight": "50% 18%",
+        "frame": "glass-sharp",
+        "header_mode": "impact-stack",
+    }
     is_landscape = aspect == "16:9"
     stage_w, stage_h = (1920, 1080) if is_landscape else (WIDTH, HEIGHT)
     board_px = 744 if is_landscape else 776
@@ -1129,7 +1235,7 @@ def _build_html_stage(
     width: {stage_w}px;
     height: {stage_h}px;
     background:
-      radial-gradient(ellipse 75% 42% at 50% 18%, rgba(209, 255, 202, 0.06), transparent 70%),
+      radial-gradient(ellipse 75% 42% at {cstyle["spotlight"]}, {cstyle["glow"]}, transparent 70%),
       #000000;
     display: flex;
     flex-direction: column;
