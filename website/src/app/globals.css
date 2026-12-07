@@ -2970,4 +2970,13 @@ textarea,
       radial-gradient(58% 52% at 10% 10%, rgba(34, 165, 89, 0.16) 0%, transparent 64%),
       radial-gradient(48% 44% at 92% 14%, rgba(255, 77, 79, 0.1) 0%, transparent 62%);
   }
+  html[data-theme='dark'] .chess-stage::before {
+    content: "";
+    position: absolute;
+    inset: 8% 10% 18%;
+    z-index: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 48%, rgba(34, 165, 89, 0.22) 0%, rgba(200, 255, 61, 0.08) 45%, transparent 72%);
+    pointer-events: none;
+  }
 }

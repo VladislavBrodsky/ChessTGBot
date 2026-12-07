@@ -1,11 +1,14 @@
-import { Icon } from "@/icons";
+import { DuotoneIcon } from "./ui/DuotoneIcon";
 import { CurrencyBadge } from "./ui/CurrencyBadge";
 import { MetaLine } from "./ui/MetaLine";
 
 export function HeroPaymentCaption() {
   return (
     <div className="hero-payment-support">
-      <span className="hero-payment-label"><Icon name="lightning" size={16} />Reward balances</span>
+      <span className="hero-payment-label">
+        <DuotoneIcon name="lightning" tone="accent" size="sm" />
+        <span>Reward balances</span>
+      </span>
       <span className="hero-payment-currencies">
         <CurrencyBadge asset="gram" />
         <span>&amp;</span>

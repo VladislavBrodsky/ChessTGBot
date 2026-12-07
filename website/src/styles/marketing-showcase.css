@@ -333,4 +333,9 @@
     .ecosystem-node:hover, .ecosystem-piece-button:hover { border-color: var(--color-mint-border); background: var(--color-mint-tint); transform: scale(1.06); }
   }
   @media (prefers-reduced-motion: reduce) { .feature-card-link svg, .globe-match, .globe-canvas { transition: none; } }
+  html[data-theme='dark'] .settlement-row[data-winner='true'] .settlement-icon,
+  html[data-theme='dark'] .stake-preview-list .preview-highlight,
+  html[data-theme='dark'] [data-featured] .referral-marker {
+    color: var(--color-black);
+  }
 }

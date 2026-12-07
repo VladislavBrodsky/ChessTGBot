@@ -25,6 +25,8 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ArticleToc } from "@/components/ArticleToc";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
+import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
+import { DotPattern } from "@/components/magicui/dot-pattern";
 import { headingId } from "@/lib/format";
 
 interface PageProps {
@@ -454,10 +456,16 @@ export default async function BlogPostPage({ params }: PageProps) {
             </ul>
           </Card>
         ) : null}
-        <Card className="max-w-3xl border border-line">
-          <h2 className="text-heading-sm font-semibold">{labels.practiceTitle}</h2>
-          <p className="mt-3 text-body text-fg-muted">{labels.practiceBody}</p>
-          <ButtonLink href={post.cta?.href ?? "/play"} className="mt-4">{post.cta?.label ?? "Practise free with Free Coach, a computer opponent"}<Icon name="arrow-up-right" size={18} /></ButtonLink>
+        <Card className="relative max-w-3xl overflow-hidden border border-line">
+          <DotPattern width={18} height={18} cr={1} className="opacity-35" />
+          <div className="relative z-10">
+            <div className="mb-3 flex items-center gap-3">
+              <DuotoneIcon name="graduation-cap" tone="accent" size="md" />
+              <h2 className="text-heading-sm font-semibold">{labels.practiceTitle}</h2>
+            </div>
+            <p className="text-body text-fg-muted">{labels.practiceBody}</p>
+            <ButtonLink href={post.cta?.href ?? "/play"} className="mt-4">{post.cta?.label ?? "Practise free with Free Coach, a computer opponent"}<Icon name="arrow-up-right" size={18} /></ButtonLink>
+          </div>
         </Card>
         </div>
         {toc.length > 1 && (
