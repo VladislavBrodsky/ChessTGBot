@@ -21,6 +21,8 @@ import { PlayOfferStrip } from "@/components/PlayOfferStrip";
 import { BorderBeam } from "@/components/magicui/border-beam";
 import { DotPattern } from "@/components/magicui/dot-pattern";
 import { AuroraText } from "@/components/magicui/aurora-text";
+import { WordRotate } from "@/components/magicui/word-rotate";
+import { ViralBentoShowcase } from "@/components/ViralBentoShowcase";
 import { MetaLine } from "@/components/ui/MetaLine";
 import { AnimatedList } from "@/components/magicui/animated-list";
 import { UsdtIcon } from "@/components/UsdtIcon";
@@ -218,6 +220,18 @@ export default function HomePage() {
               </p>
             </div>
             <div className="hero-details space-y-4">
+              <div className="hero-fomo-strip">
+                <span className="hero-fomo-dot" aria-hidden="true" />
+                <WordRotate
+                  className="text-caption font-semibold text-fg"
+                  words={[
+                    "95% Winner Pot · +90% Net Gain",
+                    "3 Free Coach Games → Mystery Box",
+                    "100 Free Tactics Levels Included",
+                    "1-Tap Telegram Matchmaking",
+                  ]}
+                />
+              </div>
               <div className="hero-actions flex flex-wrap gap-2.5">
                 <PlayButton size="lg" pulsating trackingLocation="hero" />
                 <ButtonLink
@@ -249,6 +263,8 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        <ViralBentoShowcase />
 
         <section id="rewards" className="shell-wide home-section" aria-labelledby="rewards-heading">
           <div className="section-index">

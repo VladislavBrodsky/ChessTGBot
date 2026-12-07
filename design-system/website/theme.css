@@ -33,6 +33,11 @@
   --color-mint: #d1ffca;          /* Signature pastel mint tags & active marks */
   --color-mint-tint: #eefce9;     /* Soft botanical wash for featured/winner rows */
   --color-mint-border: #a8e89e;   /* Crisp botanical border for featured/winner rows */
+  --color-volt: #c8ff3d;          /* High-attention electric lime for viral marketing cards */
+  --color-coral: #ff4d4f;         /* High-urgency FOMO badge / live arena accent */
+  --color-cobalt: #2563eb;        /* Telegram / secondary feature gradient accent */
+  --color-ink-card: #111113;      /* Elevated dark bento surface inside [data-surface='ink'] */
+  --color-ink-border: #26262a;    /* Crisp hairline on dark bento cards */
   --color-voltage: #fff100;       /* Small chess board state accents only */
   --color-brand-tile: #000000;    /* Typographic metadata icon */
   --color-brand-symbol: #ffffff;  /* C initial on the dark icon tile */

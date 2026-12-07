@@ -18,3 +18,4 @@ export * from "./aurora-text";
 export * from "./shine-border";
 export * from "./confetti";
 export * from "./chess-grid-pattern";
+export * from "./word-rotate";
