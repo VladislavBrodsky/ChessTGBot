@@ -1,0 +1,18 @@
+{
+  "id": "fen-vs-pgn-2026-12-10",
+  "name": "FEN or PGN",
+  "theme": "canvas",
+  "art": "academy",
+  "tag": "FEN OR PGN",
+  "headline": "POSITION SNAPSHOT\nOR FULL GAME?",
+  "body": "Use the format that keeps the context you need",
+  "proof": [
+    "FEN · one exact position",
+    "PGN · moves and game details",
+    "Replay · follow the route"
+  ],
+  "proofIcons": ["target", "book-open-text", "strategy"],
+  "cta": "Read the format guide",
+  "note": "One snapshot cannot show the whole game",
+  "destination": "https://web3chess.online/blog/fen-vs-pgn-chess-position-or-game-record"
+}

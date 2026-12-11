@@ -322,6 +322,7 @@ def run_tick(
         "dry_run": dry_run,
         "x_replenished": 0,
         "tg_replenished": 0,
+        "tg_video_replenished": None,
         "yt_replenished": 0,
         "x_dispatched": [],
         "tg_dispatched": [],
@@ -472,19 +473,24 @@ def run_tick(
         except Exception as e:
             logger.warning(f"Telegram reveals error: {e}")
 
-    # 3b. Check YouTube publication queue (Shorts and Long videos)
+    # 3b. Build the 16:9 Telegram video independently of YouTube credentials. The
+    # rendered MP4 is already a Telegram deliverable; coupling it to YouTube
+    # account setup silently prevented the video-canvas flow from running.
+    if should_replenish and not dry_run and (queue.CONFIG.get("telegram_video") or {}).get("enabled"):
+        try:
+            from agents.cmo_routine import CmoDailyRoutine
+            entry = CmoDailyRoutine(target_date=now.date()).plan_daily_telegram_video(render=True)
+            results["tg_video_replenished"] = entry.get("id") if entry else None
+        except Exception as e:
+            logger.error(f"Telegram 16:9 video auto-replenish error: {e}", exc_info=True)
+
+    # 3c. Check YouTube publication queue (Shorts and Long videos)
     if queue.enabled("youtube") and youtube_auth.is_configured():
         if should_replenish and not dry_run:
             try:
                 results["yt_replenished"] = ensure_yt_queue_replenished(now, render_videos=True)
             except Exception as e:
                 logger.error(f"YouTube queue auto-replenish error: {e}", exc_info=True)
-            if (queue.CONFIG.get("telegram_video") or {}).get("enabled"):
-                try:
-                    from agents.cmo_routine import CmoDailyRoutine
-                    CmoDailyRoutine(target_date=now.date()).plan_daily_telegram_video(render=True)
-                except Exception as e:
-                    logger.error(f"Telegram 16:9 video auto-replenish error: {e}", exc_info=True)
         due_yt_entries = _cleared_today({"youtube"}, today_utc, now, False, blocked)
         if due_yt_entries:
             next_yt = due_yt_entries[0]

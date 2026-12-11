@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-10",
+  "mode": "website-approved-social-review",
+  "articleSlug": "fen-vs-pgn-chess-position-or-game-record",
+  "feedCollection": {
+    "fetchedAt": "2026-12-11T03:02:42.006201+00:00",
+    "candidateCount": 0,
+    "sourceFailures": [
+      "FIDE: robots/access unavailable; collection script deferred to manual research",
+      "Lichess: robots/access unavailable; collection script deferred to manual research",
+      "Chess.com: robots/access unavailable; collection script deferred to manual research"
+    ],
+    "decision": "No verifiable timely event candidate; selected evergreen Academy format explainer"
+  },
+  "sourceClaims": [
+    {
+      "claim": "A PGN game record has tag-pair and movetext sections; move text uses SAN and can include comments and variations; a PGN database is a sequential collection of game scores.",
+      "url": "https://www.saremba.de/chessgml/standards/pgn/pgn-complete.htm",
+      "captureDate": "2026-12-10",
+      "status": "Primary PGN specification opened and reviewed, sections 3, 8 and 16.1"
+    },
+    {
+      "claim": "FEN consists of six fields: piece placement, active colour, castling availability, en passant target square, halfmove clock and fullmove number; field definitions and examples are in section 16.1.",
+      "url": "https://www.saremba.de/chessgml/standards/pgn/pgn-complete.htm#c16.1",
+      "captureDate": "2026-12-10",
+      "status": "Primary FEN specification opened and reviewed, section 16.1"
+    },
+    {
+      "claim": "For a nonstandard initial position, PGN uses SetUp tag value 1 and a FEN tag for the initial position.",
+      "url": "https://www.saremba.de/chessgml/standards/pgn/pgn-complete.htm#c9.7",
+      "captureDate": "2026-12-10",
+      "status": "Primary PGN specification opened and reviewed, section 9.7"
+    },
+    {
+      "claim": "The sequence 1. e4 e5 2. Nf3 Nc6 is legal and reaches the supplied FEN.",
+      "verification": "Replayed SAN with chess.js 1.4.0 from the standard initial FEN; confirmed final FEN, active colour, retained castling rights and counters. No engine evaluation asserted.",
+      "captureDate": "2026-12-10",
+      "status": "All four plies accepted and final FEN matched exactly"
+    },
+    {
+      "claim": "No Web3Chess product availability, wager, payout, audience, or earnings claim is made.",
+      "status": "Editorial scope check"
+    }
+  ],
+  "keywordAndDuplicateReview": {
+    "primaryIntent": "FEN vs PGN chess",
+    "cluster": "Notation and positions",
+    "priority": "Next / research gap in local keyword strategy; volume and difficulty unknown",
+    "existingPageCandidates": ["chess-diagram-screenshot-fen-missing-information", "how-to-read-chess-notation-move-by-move"],
+    "decision": "Distinct task: compare two file formats and choose which record to share. The screenshot-to-FEN article explains missing context in an image; notation article explains SAN reading. Maintain separate titles and internal links to avoid competing on those intents."
+  },
+  "reviewPasses": [
+    {
+      "pass": "CMO",
+      "result": "Audience: chess learners sharing positions or games. Outcome: help readers choose an accurate record format. Post-approval measure: attributed guide visits and engaged reads; baseline and search demand were not supplied. One evergreen article is the highest-confidence content slice."
+    },
+    {
+      "pass": "Research and keywords",
+      "result": "Ran the permitted feed collector. All three feed sources were blocked by robots/access policy; there were no candidates. Used the calendar's evergreen Academy direction and the local FEN/PGN research-gap query. Primary PGN specification reviewed directly."
+    },
+    {
+      "pass": "Chess editor",
+      "result": "Validated the SAN sequence from the standard initial position with chess.js 1.4.0; final board and six FEN fields match. Clarified that FEN preserves position state but not move history; avoided claiming that counters reconstruct history."
+    },
+    {
+      "pass": "SMM",
+      "result": "Prepared two hooks, one selected caption per connected-channel format, and future-platform carousel/story drafts. Academy artwork and icons align to the format explainer. Not a puzzle or performance claim. No post scheduled."
+    },
+    {
+      "pass": "SEO and performance",
+      "result": "Unique slug and title, concise metadata, accountable organization author, internal Academy CTA and primary source citation. Draft checker passed before owner approval; full site check is required before deployment. No performance metrics supplied."
+    }
+  ],
+  "distribution": "Website publication and deployment approved by the human owner on 2026-12-10. Telegram/X/future-platform copy remains review-only; no social post is authorized or scheduled."
+}

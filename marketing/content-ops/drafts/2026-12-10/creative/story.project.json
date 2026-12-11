@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "name": "FEN or PGN",
+  "format": "story",
+  "width": 1080,
+  "height": 1920,
+  "theme": "canvas",
+  "tag": "FEN OR PGN",
+  "title": "POSITION SNAPSHOT\nOR FULL GAME?",
+  "subtitle": "Use the format that keeps the context you need",
+  "proofs": [
+    "FEN · one exact position",
+    "PGN · moves and game details",
+    "Replay · follow the route"
+  ],
+  "proofIcons": [
+    "target",
+    "book-open-text",
+    "strategy"
+  ],
+  "cta": "Read the format guide",
+  "urlLabel": "web3chess.online",
+  "note": "One snapshot cannot show the whole game",
+  "layers": [
+    {
+      "id": "art-1",
+      "kind": "academy",
+      "x": 0.75,
+      "y": 0.57,
+      "size": 0.43,
+      "rotation": 0
+    }
+  ]
+}

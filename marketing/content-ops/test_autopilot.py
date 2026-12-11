@@ -238,6 +238,22 @@ class TestAutopilot(unittest.TestCase):
             self.assertTrue(queue.path_for("2099-03-01-yt-2", "2099-03-01").exists())
             self.assertFalse(queue.path_for("2099-03-01-yt-3", "2099-03-01").exists())
 
+    def test_telegram_video_canvas_replenishes_without_youtube_auth(self):
+        """Telegram's rendered 16:9 deliverable must not depend on a YouTube account."""
+        planned = {"id": "2099-03-02-tg-video-1"}
+        with patch.object(queue, "utcnow", return_value=datetime(2099, 3, 2, 6, 0, tzinfo=timezone.utc)), \
+                patch.dict(queue.CONFIG["telegram_video"], {"enabled": True}), \
+                patch.object(autopilot.site_publisher, "stage_approved", return_value=[]), \
+                patch("agents.cmo.CmoAgent.release_day", return_value=[]), \
+                patch("pipeline.ai_refill.run", return_value={"written": [], "candidates": [], "configured": False}), \
+                patch.object(autopilot, "ensure_x_queue_replenished", return_value=0), \
+                patch.object(autopilot.telegram_publisher, "_credentials", return_value=(None, None)), \
+                patch.object(autopilot.youtube_auth, "is_configured", return_value=False), \
+                patch("agents.cmo_routine.CmoDailyRoutine.plan_daily_telegram_video", return_value=planned) as plan:
+            result = autopilot.run_tick(dry_run=False, auto_replenish=True)
+        plan.assert_called_once()
+        self.assertEqual(result["tg_video_replenished"], planned["id"])
+
 
 if __name__ == "__main__":
     unittest.main()
