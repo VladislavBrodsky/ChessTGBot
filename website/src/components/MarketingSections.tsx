@@ -10,7 +10,7 @@ import { MATCH_RULES, SETTLEMENT } from "@/lib/config";
 export function ArenaSection({ visual }: { visual: ReactNode }) {
   return (
     <section id="play" className="shell-wide home-section showcase-section" aria-labelledby="play-heading">
-      <div className="section-index"><span>02 / Online chess matchmaking</span><span>Choose your pace · See the rules</span></div>
+      <div className="section-index"><span>03 / Online chess matchmaking</span><span>Choose your pace · See the rules</span></div>
       <div className="showcase-section-layout">
         <div className="showcase-section-copy">
           <div className="showcase-section-intro">
@@ -35,7 +35,7 @@ export function ArenaSection({ visual }: { visual: ReactNode }) {
 export function InfrastructureSection({ visual }: { visual: ReactNode }) {
   return (
     <section id="infrastructure" className="shell-wide home-section showcase-section" aria-labelledby="infrastructure-heading">
-      <div className="section-index"><span>03 / Telegram and wallet infrastructure</span><span>In-app balances · Separate withdrawals</span></div>
+      <div className="section-index"><span>04 / Telegram and wallet infrastructure</span><span>In-app balances · Separate withdrawals</span></div>
       <div className="showcase-section-layout">
         <div className="showcase-section-copy">
           <div className="showcase-section-intro">

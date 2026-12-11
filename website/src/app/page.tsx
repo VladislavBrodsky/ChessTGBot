@@ -270,14 +270,14 @@ export default function HomePage() {
 
         <section id="rewards" className="shell-wide home-section" aria-labelledby="rewards-heading">
           <div className="section-index">
-            <span>01 / Why players choose Web3Chess</span>
-            <span>Free practice · Clear pot split</span>
+            <span>02 / Start free, choose your match</span>
+            <span>Free practice · Optional stakes</span>
           </div>
 
           <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
             <div>
               <h2 id="rewards-heading" className="editorial-title">
-                Turn your chess rating into real crypto: 95% pot payouts
+                Start free. See the pot before you play
               </h2>
               <p className="max-w-[48ch] section-lead text-fg-muted mt-2">
                 Start with free chess practice and a three-game Mystery Box challenge. If you choose an optional USDT wager match, the winner receives 95% of the combined pot in their app balance.
@@ -310,7 +310,7 @@ export default function HomePage() {
                   <span className="poster fact-figure tabular-nums text-fg-win">
                     <NumberTicker value={SETTLEMENT.winnerPercent} suffix="%" />
                   </span>
-                  <HyperText className="font-mono text-caption font-semibold text-fg-muted">+90% NET</HyperText>
+                  <HyperText className="font-mono text-caption font-semibold text-fg-muted">{`+${SETTLEMENT.winnerNetGainPercent}% net on stake`}</HyperText>
                 </dd>
               </div>
               <div className="fact-item">
@@ -389,7 +389,7 @@ export default function HomePage() {
             <DotPattern width={20} height={20} cr={1} className="opacity-15" />
 
             <div className="relative z-10 section-index">
-              <span>04 / Pure skill. Zero pay-to-win</span>
+              <span>05 / Pure skill. Zero pay-to-win</span>
               <Icon name="shield-check" size={20} />
             </div>
             <div className="relative z-10 grid gap-8 md:grid-cols-[1.15fr_1fr] md:items-end">
@@ -428,7 +428,7 @@ export default function HomePage() {
 
         <section id="academy" className="shell-wide home-section" aria-labelledby="academy-heading">
           <div className="section-index">
-            <span>05 / Master your game</span>
+            <span>06 / Master your game</span>
             <span>Practice is 100% free</span>
           </div>
           <div className="section-split">
@@ -483,7 +483,7 @@ export default function HomePage() {
 
         <section id="wagers" className="shell-wide home-section" aria-labelledby="wagers-heading">
           <div className="section-index">
-            <span>06 / Real-stakes PvP payouts</span>
+            <span>07 / Real-stakes PvP payouts</span>
             <span>{SETTLEMENT.winnerPercent}% winner pot · 18+</span>
           </div>
 
@@ -589,7 +589,7 @@ export default function HomePage() {
 
         <section id="blog" className="shell-wide home-section" aria-labelledby="journal-heading">
           <div className="section-index">
-            <span>07 / Grandmaster tactics</span>
+            <span>08 / Grandmaster tactics</span>
             <span>Read. Think. Win</span>
           </div>
           <div className="mb-8 flex flex-wrap items-end justify-between gap-5">

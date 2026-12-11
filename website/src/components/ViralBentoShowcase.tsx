@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { Icon } from "@/icons";
 import { PlayButton } from "@/components/PlayButton";
-import { SnapRail } from "@/components/ui/SnapRail";
 import { AnimatedList } from "@/components/magicui/animated-list";
 import { NumberTicker } from "@/components/magicui/number-ticker";
-import { ShineBorder } from "@/components/magicui/shine-border";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 import { UsdtIcon } from "@/components/UsdtIcon";
 import { KingIcon, KnightIcon, QueenIcon, RookIcon } from "@/components/ChessPieceIcon";
 import { MATCH_RULES, SETTLEMENT, LARGEST_LOBBY_PRESET } from "@/lib/config";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
 
 const LIVE_FEED_CARDS = [
   {
@@ -23,7 +22,7 @@ const LIVE_FEED_CARDS = [
     key: "box",
     tone: "volt",
     icon: "gift" as const,
-    title: "Free Mystery Box Unlocked!",
+    title: "Complete 3 games to unlock a Mystery Box",
     body: "Finish 3 Free Coach games to reveal 250 XP, 24h XP boost, or Gold Border.",
     pill: "No deposit",
   },
@@ -45,12 +44,12 @@ const LIVE_FEED_CARDS = [
   },
 ] as const;
 
-const GROWTH_BARS = [28, 44, 38, 62, 54, 78, 68, 92, 84, 100];
+const STAKE_PRESETS = [MATCH_RULES.minStakeUsdt, 5, 25, 100, LARGEST_LOBBY_PRESET]
+  .map((amount) => `$${amount.toLocaleString("en-US")}`);
 
 /**
- * CMO-grade Dark Ink Viral Bento Showcase:
- * High-contrast dark gallery with Electric Volt hero tile, vibrant coral/cobalt/volt
- * AnimatedList mode stream, player circle invites, and animated equalizer progress bars.
+ * Homepage overview that introduces the product before the detailed free-play and
+ * settlement sections. Shared cards and responsive grids keep every item visible.
  */
 export function ViralBentoShowcase() {
   return (
@@ -59,53 +58,50 @@ export function ViralBentoShowcase() {
       className="shell-wide home-section"
       aria-labelledby="viral-bento-heading"
     >
-      <div
-        data-surface="ink"
-        className="viral-bento-shell relative overflow-hidden rounded-block border border-ink-border p-5 sm:p-8 lg:p-10"
-      >
-        {/* Ambient Emerald + Coral Aurora Mesh */}
-        <div className="viral-aurora-mesh" aria-hidden="true" />
-        <DotPattern width={20} height={20} cr={1} className="opacity-20" />
+      <div className="section-index">
+        <span>01 / Web3Chess at a glance</span>
+        <span>Practice · learn · choose your pace</span>
+      </div>
 
+      <Card className="viral-bento-shell relative overflow-hidden rounded-block p-4 sm:p-6 lg:p-8">
         {/* Header */}
         <div className="relative z-10 mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-2.5">
             <span className="viral-pill">
-              <i className="size-2 rounded-full bg-volt" aria-hidden="true" />
-              Why players switch to Web3Chess
+              <i className="size-2 rounded-full bg-win-fill" aria-hidden="true" />
+              A clear path from practice to play
             </span>
             <h2 id="viral-bento-heading" className="poster text-heading-lg text-fg">
-              Play fast. Win {SETTLEMENT.winnerPercent}% of the pot
+              One place to play, learn, and progress
             </h2>
           </div>
           <p className="max-w-[44ch] text-body-sm text-fg-muted">
-            Built natively for Telegram. Zero downloads, instant skill matchmaking,
-            and transparent USDT payouts on GRAM rails.
+            Start with free practice, explore the Academy, and choose an optional USDT match when you are ready.
           </p>
         </div>
 
-        {/* 3-Column Dark Bento Grid */}
+        {/* Product overview grid */}
         <div className="viral-bento-grid relative z-10">
-          {/* 1. Electric Volt Hero Card (Image 2 hero inspiration) */}
+          {/* Lead fact: settlement details are expanded in the next section. */}
           <div className="viral-volt-card">
             <div className="flex items-center justify-between gap-2">
               <span className="viral-volt-badge">
                 <UsdtIcon className="size-3.5" />
                 Top Winner Share
               </span>
-              <span className="font-mono text-caption font-bold text-black/75">
-                +{SETTLEMENT.winnerNetGainPercent}% NET
+              <span className="font-mono text-caption font-bold text-fg-muted">
+                +{SETTLEMENT.winnerNetGainPercent}% net on stake
               </span>
             </div>
 
             <div className="my-4 space-y-2">
-              <div className="poster text-display leading-none text-black">
+              <div className="poster text-display leading-none text-fg-win">
                 <NumberTicker value={SETTLEMENT.winnerPercent} suffix="%" />
               </div>
-              <h3 className="text-heading-sm font-bold tracking-tight text-black">
+              <h3 className="text-heading-sm font-bold tracking-tight text-fg">
                 Winner takes {SETTLEMENT.winnerPercent}% of every decided pot
               </h3>
-              <p className="text-body-sm text-black/80">
+              <p className="text-body-sm text-fg-muted">
                 Equal stakes locked at match start. Instant credit to your app balance the moment checkmate hits.
               </p>
             </div>
@@ -120,15 +116,15 @@ export function ViralBentoShowcase() {
             </div>
           </div>
 
-          {/* 2. Vibrant Live Mode Feed (Image 1 AnimatedList inspiration) */}
-          <div className="viral-dark-card lg:col-span-2">
+          {/* Live product modes */}
+          <Card className="viral-dark-card lg:col-span-2">
             <div className="mb-3 flex items-center justify-between gap-2">
               <span className="text-caption font-semibold text-fg">
-                What&rsquo;s live inside Telegram
+                Inside Telegram
               </span>
               <span className="viral-live-badge">
                 <i aria-hidden="true" />
-                4 Core Modes
+                4 highlights
               </span>
             </div>
 
@@ -140,11 +136,11 @@ export function ViralBentoShowcase() {
                       <Icon name={card.icon} size={18} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="viral-feed-heading">
                         <strong className="text-body-sm font-semibold leading-tight">
                           {card.title}
                         </strong>
-                        <span className="viral-feed-pill">{card.pill}</span>
+                        <Badge tone="neutral" className="viral-feed-pill">{card.pill}</Badge>
                       </div>
                       <p className="mt-0.5 text-caption opacity-90">{card.body}</p>
                     </div>
@@ -152,16 +148,15 @@ export function ViralBentoShowcase() {
                 ))}
               </AnimatedList>
             </div>
-          </div>
+          </Card>
 
         </div>
 
-        {/* Bottom 3 Bento Cards: horizontal SnapRail on mobile, 3-col grid on desktop */}
+        {/* Supporting details stay visible as a responsive card grid. */}
         <div className="relative z-10 mt-3.5 lg:mt-4">
-          <SnapRail className="viral-bento-subgrid" label="Ecosystem highlights" breakpoint="md">
+          <div className="viral-bento-subgrid" role="list" aria-label="Ways to play and progress">
             {/* 3. Invite & Earn 6-Tier Card (Image 2 AvatarCircles + cursor tag inspiration) */}
-            <div className="viral-dark-card relative overflow-hidden">
-              <ShineBorder duration={10} borderWidth={1} colorFrom="var(--color-volt)" colorTo="var(--color-win-fill)" />
+            <Card className="viral-dark-card relative overflow-hidden" role="listitem">
               <div className="relative z-10 flex h-full flex-col justify-between gap-4">
                 <div className="flex items-center justify-center py-2">
                   <div className="viral-avatar-cluster" aria-hidden="true">
@@ -172,7 +167,7 @@ export function ViralBentoShowcase() {
                       <QueenIcon className="size-5 text-fg" />
                     </span>
                     <span className="viral-avatar-ring" data-ring="volt">
-                      <KnightIcon className="size-5 text-black" />
+                      <KnightIcon className="size-5 text-fg" />
                     </span>
                     <span className="viral-avatar-ring" data-ring="emerald">
                       <RookIcon className="size-5 text-fg" />
@@ -190,22 +185,18 @@ export function ViralBentoShowcase() {
                   </p>
                 </div>
               </div>
-            </div>
+            </Card>
 
-            {/* 4. Equalizer Stake & Rating Progress Card (Image 2 Growth bars inspiration) */}
-            <div className="viral-dark-card">
+            {/* Stake options use explicit values rather than a decorative growth chart. */}
+            <Card className="viral-dark-card" role="listitem">
               <div className="mb-3 flex items-center justify-between text-caption">
-                <span className="font-semibold text-volt">Stake &amp; ELO Ladder</span>
+                <span className="font-semibold text-fg-win">Stake presets</span>
                 <span className="font-mono text-fg-muted">$1 → $1,000</span>
               </div>
 
-              <div className="viral-eq-chart" aria-hidden="true">
-                {GROWTH_BARS.map((height, idx) => (
-                  <span
-                    key={idx}
-                    className="viral-eq-bar"
-                    style={{ height: `${height}%`, animationDelay: `${idx * 0.12}s` }}
-                  />
+              <div className="viral-stake-steps" role="list" aria-label="Example stake presets from 1 to 1,000 USDT">
+                {STAKE_PRESETS.map((stake) => (
+                  <span key={stake} role="listitem">{stake}</span>
                 ))}
               </div>
 
@@ -217,10 +208,10 @@ export function ViralBentoShowcase() {
                   Start free with Free Coach, then scale from ${MATCH_RULES.minStakeUsdt} USDT micro-duels to ${LARGEST_LOBBY_PRESET.toLocaleString("en-US")} classics.
                 </p>
               </div>
-            </div>
+            </Card>
 
             {/* 5. Zero-Friction 100% Integrated Card (Image 2 icon grid inspiration) */}
-            <div className="viral-dark-card">
+            <Card className="viral-dark-card" role="listitem">
               <div className="grid grid-cols-3 gap-2 py-1" aria-hidden="true">
                 {[
                   { label: "Telegram", icon: "telegram-logo" as const, accent: true },
@@ -252,15 +243,15 @@ export function ViralBentoShowcase() {
                 <Link
                   href="/how-it-works"
                   aria-label="Explore how Web3Chess works"
-                  className="grid size-9 shrink-0 place-items-center rounded-full border border-ink-border bg-white text-black transition-transform hover:scale-105"
+                  className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-fg transition-colors hover:bg-inset"
                 >
                   <Icon name="arrow-up-right" size={16} />
                 </Link>
               </div>
-            </div>
-          </SnapRail>
+            </Card>
+          </div>
         </div>
-      </div>
+      </Card>
     </section>
   );
 }
