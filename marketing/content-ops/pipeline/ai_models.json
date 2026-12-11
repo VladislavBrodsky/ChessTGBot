@@ -1,0 +1,21 @@
+{
+  "note": "Model roster for every Claude call in content-ops (pipeline/ai_models.py). main runs first; emergency takes over when main is overloaded, rate-limited, down or retired. Refusals are handled server-side (server_fallback) and never switch to emergency. Env W3_WRITER_MODEL / W3_WRITER_EFFORT override main. Compare roles with: python3 marketing/content-ops/ai_report.py",
+  "roles": {
+    "main": {"model": "claude-opus-5-5", "effort": "high"},
+    "emergency": {"model": "claude-sonnet-5-5", "effort": "medium"},
+    "premium": {"model": "claude-fable-5-2", "effort": "high", "note": "opt-in only: most capable, 2x the price of main; use for hero campaigns via role='premium'"}
+  },
+  "server_fallback": "default",
+  "main_max_retries": 2,
+  "timeout_seconds": 300,
+  "pricing_note": "USD per million tokens, Claude API list prices cached 2026-11. cache_write = 1.25x input (5-minute cache). Update here if prices change; the report recomputes nothing retroactively.",
+  "pricing_usd_per_mtok": {
+    "claude-fable-5-2":  {"input": 8.00, "output": 40.00, "cache_read": 0.20},
+    "claude-opus-5-5":   {"input": 4.00, "output": 20.00, "cache_read": 0.20},
+    "claude-opus-5":     {"input": 5.00, "output": 25.00, "cache_read": 0.50},
+    "claude-opus-4-8":   {"input": 5.00, "output": 25.00, "cache_read": 0.50},
+    "claude-sonnet-5-5": {"input": 2.00, "output": 10.00, "cache_read": 0.10},
+    "claude-sonnet-5":   {"input": 2.00, "output": 10.00, "cache_read": 0.20},
+    "claude-haiku-5-5":  {"input": 0.10, "output": 0.50, "cache_read": 0.01}
+  }
+}
