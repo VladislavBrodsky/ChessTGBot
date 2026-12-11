@@ -21,6 +21,8 @@ jobs:
           python-version: "3.12"
       - run: pip install --require-hashes -r marketing/content-ops/requirements.txt
       - run: python3 -m unittest discover -s marketing/content-ops -p 'test_*.py'
+        env:
+          W3_THEME_WEIGHTS: "off"
 
   frontend:
     name: Frontend (build + test)
