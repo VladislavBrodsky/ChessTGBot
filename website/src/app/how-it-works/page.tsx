@@ -1,4 +1,3 @@
-import { Eyebrow } from "@/components/ui/Badge";
 import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
 import { MetaLine } from "@/components/ui/MetaLine";
 import { Nav } from "@/components/Nav";
@@ -14,12 +13,12 @@ import { EscrowFlowDiagram } from "@/components/EscrowFlowDiagram";
 import { ChessSculpture } from "@/components/ChessSculpture";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/icons";
+import { PageFinalCta } from "@/components/PageFinalCta";
 import { MATCH_RULES, SETTLEMENT } from "@/lib/config";
 import { pageMetadata, jsonLd, breadcrumbData, faqData, howToData } from "@/lib/seo";
 import { ArenaBento } from "@/components/ArenaBento";
 import { AppScreens } from "@/components/AppScreens";
 import { RelatedGuides } from "@/components/RelatedGuides";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 
 export const metadata = pageMetadata(
   "Telegram Chess Bot: How to Play in Telegram",
@@ -255,31 +254,13 @@ export default function HowItWorksPage() {
             </Card>
           </div>
         </section>
-        <section data-surface="ink" className="statement-panel relative overflow-hidden border border-line">
-          <DotPattern width={20} height={20} cr={1} className="opacity-15" />
-          <div className="relative z-10">
-            <Eyebrow>Before you sit down</Eyebrow>
-            <div className="statement-cta">
-              <h2 className="poster text-heading-xl">
-                Know the rules
-                <br />
-                Enjoy the game
-              </h2>
-              <div className="statement-cta-copy">
-                <p className="text-body">
-                  Matches run on authoritative server clocks. If your connection
-                  drops, reconnect promptly — the clock keeps ticking to guarantee
-                  fair pacing for both sides. Support is available 24/7 in the
-                  Telegram bot chat.
-                </p>
-                <ButtonLink href="/fair-play" variant="secondary">
-                  Read fair play &amp; match rules
-                  <Icon name="arrow-right" size={16} />
-                </ButtonLink>
-              </div>
-            </div>
-          </div>
-        </section>
+        <PageFinalCta
+          location="how_it_works_final"
+          title="Know the rules. Enjoy the game"
+          body="Matches run on authoritative server clocks. Reconnect promptly if a connection drops — support is available 24/7 in Telegram."
+          secondaryHref="/fair-play"
+          secondaryLabel="Read fair play & match rules"
+        />
         <RelatedGuides
           heading="Guides for your first matches"
           slugs={["why-telegram-mini-apps-for-chess", "free-ai-chess-practice-three-game-threat-drill", "bankroll-management-for-competitive-chess-wagers"]}

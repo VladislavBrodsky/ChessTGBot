@@ -1,4 +1,3 @@
-import { Eyebrow } from "@/components/ui/Badge";
 import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
@@ -10,6 +9,7 @@ import { WagerDemo } from "@/components/WagerDemo";
 import { ChessSculpture } from "@/components/ChessSculpture";
 import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
+import { PageFinalCta } from "@/components/PageFinalCta";
 import { Icon } from "@/icons";
 import { SettlementBreakdown } from "@/components/SettlementBreakdown";
 import { EscrowFlowDiagram } from "@/components/EscrowFlowDiagram";
@@ -17,7 +17,6 @@ import { Faq } from "@/components/Faq";
 import { pageMetadata, jsonLd, breadcrumbData, faqData } from "@/lib/seo";
 import { LARGEST_LOBBY_PRESET, MATCH_RULES, SETTLEMENT } from "@/lib/config";
 import { RelatedGuides } from "@/components/RelatedGuides";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 
 const STAKE_RANGE = `${MATCH_RULES.minStakeUsdt} to ${LARGEST_LOBBY_PRESET.toLocaleString("en-US")} USDT`;
 
@@ -250,30 +249,7 @@ export default function WagersPage() {
             </Card>
           </div>
         </section>
-        <section data-surface="ink" className="statement-panel relative overflow-hidden border border-line">
-          <DotPattern width={20} height={20} cr={1} className="opacity-15" />
-          <div className="relative z-10">
-            <Eyebrow>A better starting point</Eyebrow>
-            <div className="statement-cta">
-              <h2 className="poster text-heading-xl">
-                Set your limits
-                <br />
-                Keep your perspective
-              </h2>
-              <div className="statement-cta-copy">
-                <p className="text-body">
-                  Only play with a stake you can afford to lose. Never chase
-                  losses. If you want to train or try a new idea, Free Coach
-                  practice is always an option.
-                </p>
-                <ButtonLink href="/academy" variant="secondary">
-                  Explore free practice
-                  <Icon name="arrow-right" size={16} />
-                </ButtonLink>
-              </div>
-            </div>
-          </div>
-        </section>
+        <PageFinalCta location="wagers_final" title="Do the math. Then take your seat" body="Set your limits, start free with Free Coach if you want warm-ups, and only enter USDT matches with stakes you control. 18+." secondaryHref="/academy" secondaryLabel="Practise free first" />
         <RelatedGuides
           heading="Read before you stake"
           slugs={["bankroll-management-for-competitive-chess-wagers", "can-you-make-money-on-chess-com", "how-to-monetize-your-chess-rating-legally"]}

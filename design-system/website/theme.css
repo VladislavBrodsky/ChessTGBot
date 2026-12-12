@@ -331,7 +331,8 @@
     color: var(--fg-default);
   }
   [data-surface="ink"],
-  [data-surface="night"] {
+  [data-surface="night"],
+  [data-theme="dark"] {
     color-scheme: dark;
   }
 

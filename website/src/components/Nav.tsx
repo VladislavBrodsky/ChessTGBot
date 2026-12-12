@@ -168,7 +168,7 @@ export function Nav() {
       const href = item.href.startsWith("#") && path !== "/" ? `/${item.href}` : item.href;
       const active = !item.href.startsWith("#") && (path === item.href || path.startsWith(`${item.href}/`));
       const className = mobile
-        ? `flex min-h-12 items-center justify-between rounded-control px-3 text-title font-medium ${active ? "bg-mint text-fg-win" : ""}`
+        ? `flex min-h-12 items-center justify-between rounded-control px-3 text-title font-medium ${active ? "bg-mint text-black font-semibold" : "text-fg hover:bg-surface"}`
         : `site-nav-link ${active ? "site-nav-current" : ""}`;
       const content = (
         <>
@@ -323,10 +323,10 @@ export function Nav() {
         onClick={(event) => {
           if (event.target === event.currentTarget) setOpen(false);
         }}
-        className="fixed inset-0 z-[110] m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-black/60"
+        className="fixed inset-0 z-[110] m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 text-fg backdrop:bg-black/60"
       >
         <div
-          className="mx-auto max-h-full overflow-y-auto rounded-b-card bg-canvas p-6"
+          className="mx-auto max-h-full overflow-y-auto rounded-b-card bg-canvas text-fg border-b border-line p-6"
           style={{
             paddingTop: "max(1.5rem, env(safe-area-inset-top))",
             paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",

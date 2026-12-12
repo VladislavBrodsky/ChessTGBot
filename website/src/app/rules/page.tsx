@@ -1,4 +1,3 @@
-import { Eyebrow } from "@/components/ui/Badge";
 import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
 import { MetaLine } from "@/components/ui/MetaLine";
 import { ChessPieceIcon } from "@/components/ChessPieceIcon";
@@ -16,7 +15,6 @@ import { PageFinalCta } from "@/components/PageFinalCta";
 import { Icon } from "@/icons";
 import { pageMetadata, jsonLd, breadcrumbData, faqData, howToData } from "@/lib/seo";
 import { RelatedGuides } from "@/components/RelatedGuides";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 
 export const metadata = pageMetadata(
   "Chess Rules for Beginners: Step-by-Step Guide",
@@ -321,32 +319,6 @@ export default function RulesPage() {
           </div>
         </section>
 
-        {/* ── Section 6: Next Steps / Practice CTA ── */}
-        <section data-surface="ink" className="statement-panel relative overflow-hidden border border-line" aria-label="Practise the rules">
-          <DotPattern width={20} height={20} cr={1} className="opacity-15" />
-          <div className="relative z-10">
-            <Eyebrow>Put rules into practice</Eyebrow>
-            <div className="statement-cta">
-              <h2 className="poster text-heading-xl">
-                Learn the rules
-                <br />
-                Play your first game
-              </h2>
-              <div className="statement-cta-copy">
-                <p className="text-body">
-                  Solve interactive tactical puzzles in the Academy or play unlimited free practice games with Free Coach in Telegram.
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  <PlayButton size="lg" variant="onDark" pulsating trackingLocation="rules_cta" />
-                  <ButtonLink href="/academy" variant="secondary">
-                    Enter Tactics Academy
-                    <Icon name="arrow-right" size={16} />
-                  </ButtonLink>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
         <PageFinalCta location="rules_final" title="Know the rules? Play your first game" body="Practise free against Free Coach and earn a Mystery Box after three qualifying games." secondaryHref="/academy" secondaryLabel="Solve beginner puzzles" />
         <RelatedGuides
           heading="Rules in practice"

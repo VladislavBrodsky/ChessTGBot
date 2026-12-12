@@ -183,7 +183,7 @@
   .vault-asset-legend > li[data-active] button {
     border-color: var(--color-mint-border);
     background: var(--color-mint);
-    color: var(--color-win);
+    color: #14532d;
     font-weight: 600;
   }
 

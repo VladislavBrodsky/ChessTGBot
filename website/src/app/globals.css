@@ -722,7 +722,7 @@ textarea,
     .home-story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .home-story-grid > :first-child { grid-column: 1 / -1; }
     .challenge-picker { display: grid; }
-    .challenge-select { display: none; }
+    select.challenge-select { display: none; }
     .site-card {
       border-radius: var(--radius-card);
       padding: 1.5rem;
@@ -987,7 +987,8 @@ textarea,
   .hero-payment-currencies > span:last-child { color: var(--fg-default); font-weight: 500; }
   .hero-payment-note { flex-basis: 100%; }
   .hero-payment-note { container-type: inline-size; }
-  .hero-payment-note .meta-line-track { justify-content: center; }
+  .hero-payment-note .meta-line-track { justify-content: center; margin-inline-start: 0; }
+  .hero-payment-note .meta-line-item:first-child { padding-inline-start: 0; border-inline-start: 0; }
   /* Centred MetaLine cannot clip a wrapped row's leading divider, so a column too narrow for one
      line stacks the two facts without dividers instead of wrapping them. */
   @container (max-width: 21.5rem) {
@@ -2307,6 +2308,16 @@ textarea,
     border: 1px solid var(--line-hairline);
     background: radial-gradient(circle at 50% 50%, var(--surface-card) 0%, var(--surface-inset) 92%);
   }
+  @media (max-width: 639px) {
+    .escrow-players, .escrow-pot, .escrow-outcomes { grid-column: 1 / -1; min-width: 0; }
+    .escrow-players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+    .escrow-players .escrow-node { min-width: 0; justify-content: center; white-space: normal; }
+    .escrow-pot { justify-self: center; }
+    .escrow-outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.375rem; }
+    .escrow-outcomes .escrow-node { min-width: 0; justify-content: center; padding-inline: 0.375rem; text-align: center; white-space: normal; }
+    .escrow-outcomes .escrow-node strong, .escrow-outcomes .escrow-node span { overflow-wrap: anywhere; }
+    .escrow-stage > svg { display: none; }
+  }
   .escrow-token-pill {
     display: grid;
     place-items: center;
@@ -2628,6 +2639,17 @@ textarea,
   }
   .viral-aurora-mesh {
     display: none;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(58% 52% at 10% 14%, rgba(34, 165, 89, 0.2) 0%, transparent 64%),
+      radial-gradient(48% 46% at 90% 10%, rgba(200, 255, 61, 0.12) 0%, transparent 60%),
+      radial-gradient(50% 42% at 72% 92%, rgba(37, 99, 235, 0.12) 0%, transparent 64%);
+  }
+  html[data-theme='dark'] .viral-aurora-mesh,
+  [data-surface='ink'] .viral-aurora-mesh {
+    display: block;
   }
   .viral-pill {
     display: inline-flex;
@@ -2651,6 +2673,8 @@ textarea,
     .viral-bento-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
   }
   .viral-volt-card {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     padding: 1.375rem;
@@ -2658,6 +2682,14 @@ textarea,
     border: 1px solid var(--color-mint-border);
     background: var(--color-mint-tint);
     color: var(--fg-default);
+  }
+  html[data-theme='dark'] .viral-volt-card {
+    border-color: rgba(200, 255, 61, 0.38);
+    background: linear-gradient(155deg, rgba(200, 255, 61, 0.14) 0%, rgba(34, 165, 89, 0.12) 52%, var(--surface-card) 100%);
+    box-shadow: inset 0 1px 0 rgba(200, 255, 61, 0.18), 0 14px 32px -18px rgba(200, 255, 61, 0.28);
+  }
+  html[data-theme='dark'] .viral-volt-figure {
+    color: var(--color-volt);
   }
   .viral-bento-subgrid {
     display: grid;
@@ -2724,8 +2756,34 @@ textarea,
     padding: 0.75rem;
     border-radius: var(--radius-media);
     border: 1px solid var(--line-hairline);
+    border-inline-start-width: 3px;
     background: var(--surface-inset);
     color: var(--fg-default);
+    transition: border-color var(--dur-fast), transform var(--dur-fast);
+  }
+  .viral-feed-item[data-tone='coral'] {
+    border-inline-start-color: var(--color-coral);
+  }
+  .viral-feed-item[data-tone='coral'] .viral-feed-icon {
+    background: rgba(255, 77, 79, 0.14);
+    color: var(--color-loss);
+  }
+  html[data-theme='dark'] .viral-feed-item[data-tone='coral'] .viral-feed-icon {
+    color: #ff9c9e;
+  }
+  .viral-feed-item[data-tone='volt'] {
+    border-inline-start-color: var(--color-win-fill);
+    background: color-mix(in srgb, var(--color-mint-tint) 65%, var(--surface-inset));
+  }
+  .viral-feed-item[data-tone='cobalt'] {
+    border-inline-start-color: var(--color-cobalt);
+  }
+  .viral-feed-item[data-tone='cobalt'] .viral-feed-icon {
+    background: rgba(37, 99, 235, 0.14);
+    color: var(--color-cobalt);
+  }
+  html[data-theme='dark'] .viral-feed-item[data-tone='cobalt'] .viral-feed-icon {
+    color: #93c5fd;
   }
   .viral-feed-heading {
     display: grid;
@@ -2802,12 +2860,18 @@ textarea,
     display: grid;
     min-height: 2.75rem;
     place-items: center;
+    border: 1px solid transparent;
     border-radius: var(--radius-media);
     background: var(--surface-inset);
     color: var(--fg-default);
     font-size: 0.75rem;
     font-weight: 600;
     white-space: nowrap;
+  }
+  .viral-stake-steps > span[data-popular] {
+    border-color: var(--color-mint-border);
+    background: var(--color-mint-tint);
+    color: var(--color-win);
   }
 
   /* 6-tile Telegram ecosystem grid */
@@ -2894,6 +2958,9 @@ textarea,
     opacity: 0.24;
   }
   html[data-theme='dark'] .site-badge[data-tone='accent'],
+  html[data-theme='dark'] .site-nav-current,
+  html[data-theme='dark'] .mobile-jump-pill[aria-current='location'],
+  html[data-theme='dark'] .vault-asset-legend > li[data-active] button,
   html[data-theme='dark'] .app-screens-step,
   html[data-theme='dark'] .offer-step--box .offer-step-mark,
   html[data-theme='dark'] .roadmap-step[aria-pressed='true'] .roadmap-step-number,

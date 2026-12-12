@@ -2,7 +2,6 @@ import { Eyebrow } from "@/components/ui/Badge";
 import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
-import { PlayButton } from "@/components/PlayButton";
 import { QrDock } from "@/components/QrDock";
 import { MobileCta } from "@/components/MobileCta";
 import { PageHero } from "@/components/PageHero";
@@ -254,7 +253,10 @@ export default function FairPlayPage() {
               Academy.
             </p>
             <div className="mt-auto w-full pt-6">
-              <PlayButton size="lg" trackingLocation="fair_play_cta" />
+              <ButtonLink href="/academy" variant="secondary" size="lg">
+                Practise free in the Academy
+                <Icon name="arrow-right" size={16} />
+              </ButtonLink>
               <p className="mt-4 min-h-10 text-caption text-fg-muted">No stake for Free Coach practice. Choose it in the Mini App.</p>
             </div>
           </Card>

@@ -1,4 +1,3 @@
-import { Eyebrow } from "@/components/ui/Badge";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { PlayButton } from "@/components/PlayButton";
@@ -9,9 +8,9 @@ import { ChessSculpture } from "@/components/ChessSculpture";
 import { MoveOfTheDay } from "@/components/MoveOfTheDay";
 import { OpeningStepper } from "@/components/OpeningStepper";
 import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
+import { PageFinalCta } from "@/components/PageFinalCta";
 import { Icon } from "@/icons";
 import { AcademyRoadmap } from "@/components/AcademyRoadmap";
 import { Faq } from "@/components/Faq";
@@ -188,35 +187,7 @@ export default function AcademyPage() {
             </Card>
           </div>
         </section>
-        <section data-surface="ink" className="statement-panel relative overflow-hidden border border-line">
-          <DotPattern width={20} height={20} cr={1} className="opacity-15" />
-          <div className="relative z-10">
-            <Eyebrow>Your training partner</Eyebrow>
-            <div className="statement-cta">
-              <h2 className="poster text-heading-xl">
-                Try the idea
-                <br />
-                Learn from the game
-              </h2>
-              <div className="statement-cta-copy">
-                <p className="text-body">
-                  Test a new opening or tactical pattern with Free Coach, a computer opponent. Pick a
-                  difficulty in the app and learn from every move.
-                </p>
-                <PlayButton
-                  size="lg"
-                  variant="onDark"
-                  label="Start Free Coach practice"
-                  trackingLocation="academy_ai_practice"
-                />
-                <p className="statement-cta-note text-fg-muted">
-                  Choose Free Coach practice in the Mini App. Practice builds skills;
-                  it does not guarantee a result in a player match.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
+        <PageFinalCta location="academy_ai_practice" title="Try the idea. Learn from the game" body="Test a new opening or tactical pattern with Free Coach. Pick Easy, Medium, or Hard in Telegram and review every move." secondaryHref="/how-it-works" secondaryLabel="See how matches work" />
         <RelatedGuides
           heading="Tactics to study next"
           slugs={["top-5-opening-traps-every-beginner-falls-into", "how-to-calculate-candidate-moves-in-30-seconds", "the-art-of-the-in-between-move-zwischenzug"]}

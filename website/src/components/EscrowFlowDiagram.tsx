@@ -72,7 +72,7 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
 
         <div
           ref={stageRef}
-          className="escrow-stage relative flex items-center justify-between gap-2 sm:gap-6 overflow-hidden rounded-media py-3.5 px-2 sm:px-5"
+          className="escrow-stage relative grid grid-cols-1 items-center justify-items-stretch gap-3 overflow-hidden rounded-media px-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-6 sm:px-5 sm:py-3.5"
           role="img"
           aria-label={
             isDraw
@@ -89,8 +89,11 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
             toRef={escrowRef}
             reverse={isDraw}
             duration={2.6}
-            gradientStartColor="var(--color-win-fill)"
-            gradientStopColor="var(--color-win)"
+            pathWidth={2.25}
+            pathColor="var(--line-strong)"
+            pathOpacity={0.55}
+            gradientStartColor="var(--color-volt)"
+            gradientStopColor="var(--color-win-fill)"
             paused={!active}
           />
           <AnimatedBeam
@@ -100,8 +103,11 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
             reverse={isDraw}
             delay={0.35}
             duration={2.6}
-            gradientStartColor="var(--color-win-fill)"
-            gradientStopColor="var(--color-win)"
+            pathWidth={2.25}
+            pathColor="var(--line-strong)"
+            pathOpacity={0.55}
+            gradientStartColor="var(--color-volt)"
+            gradientStopColor="var(--color-win-fill)"
             paused={!active}
           />
 
@@ -112,7 +118,10 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
             toRef={winRef}
             delay={0.7}
             duration={2.8}
-            gradientStartColor="var(--color-win)"
+            pathWidth={2.5}
+            pathColor="var(--line-strong)"
+            pathOpacity={0.65}
+            gradientStartColor="var(--color-volt)"
             gradientStopColor="var(--color-win-fill)"
             paused={!active}
           />
@@ -140,7 +149,7 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
           />
 
           {/* Column 1: Two Equal Players */}
-          <div className="relative z-10 flex flex-col gap-2.5">
+          <div className="escrow-players relative z-10 flex flex-col gap-2.5">
             <div ref={p1Ref} className="escrow-node">
               <span className="escrow-token-pill">
                 <UsdtIcon className="size-3.5 text-fg-win" />
@@ -166,7 +175,7 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
           </div>
 
           {/* Column 2: Sculpted Central Locked Pot Hub */}
-          <div className="relative z-10 flex flex-col items-center">
+          <div className="escrow-pot relative z-10 flex flex-col items-center">
             <div ref={escrowRef} className="escrow-hub relative overflow-hidden">
               <BorderBeam
                 size={96}
@@ -183,7 +192,7 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
           </div>
 
           {/* Column 3: 95 / 3 / 2 Distribution */}
-          <div className="relative z-10 flex flex-col gap-2">
+          <div className="escrow-outcomes relative z-10 flex flex-col gap-2">
             <div ref={winRef} className="escrow-node escrow-node--winner">
               <Icon name={isDraw ? "scales" : "trophy"} size={15} className="shrink-0" />
               <div>

@@ -8,6 +8,7 @@ import { KingIcon, KnightIcon, QueenIcon, RookIcon } from "@/components/ChessPie
 import { MATCH_RULES, SETTLEMENT, LARGEST_LOBBY_PRESET } from "@/lib/config";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { ShineBorder } from "@/components/magicui/shine-border";
 
 const LIVE_FEED_CARDS = [
   {
@@ -44,8 +45,7 @@ const LIVE_FEED_CARDS = [
   },
 ] as const;
 
-const STAKE_PRESETS = [MATCH_RULES.minStakeUsdt, 5, 25, 100, LARGEST_LOBBY_PRESET]
-  .map((amount) => `$${amount.toLocaleString("en-US")}`);
+const STAKE_PRESETS = [MATCH_RULES.minStakeUsdt, 5, 25, 100, LARGEST_LOBBY_PRESET];
 
 /**
  * Homepage overview that introduces the product before the detailed free-play and
@@ -64,6 +64,7 @@ export function ViralBentoShowcase() {
       </div>
 
       <Card className="viral-bento-shell relative overflow-hidden rounded-block p-4 sm:p-6 lg:p-8">
+        <div className="viral-aurora-mesh" aria-hidden="true" />
         {/* Header */}
         <div className="relative z-10 mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-2.5">
@@ -84,7 +85,8 @@ export function ViralBentoShowcase() {
         <div className="viral-bento-grid relative z-10">
           {/* Lead fact: settlement details are expanded in the next section. */}
           <div className="viral-volt-card">
-            <div className="flex items-center justify-between gap-2">
+            <ShineBorder duration={10} borderWidth={1.25} colorFrom="var(--color-volt)" colorTo="var(--color-win-fill)" />
+            <div className="relative z-10 flex items-center justify-between gap-2">
               <span className="viral-volt-badge">
                 <UsdtIcon className="size-3.5" />
                 Top Winner Share
@@ -94,8 +96,8 @@ export function ViralBentoShowcase() {
               </span>
             </div>
 
-            <div className="my-4 space-y-2">
-              <div className="poster text-display leading-none text-fg-win">
+            <div className="relative z-10 my-4 space-y-2">
+              <div className="poster viral-volt-figure text-display leading-none text-fg-win">
                 <NumberTicker value={SETTLEMENT.winnerPercent} suffix="%" />
               </div>
               <h3 className="text-heading-sm font-bold tracking-tight text-fg">
@@ -195,8 +197,14 @@ export function ViralBentoShowcase() {
               </div>
 
               <div className="viral-stake-steps" role="list" aria-label="Example stake presets from 1 to 1,000 USDT">
-                {STAKE_PRESETS.map((stake) => (
-                  <span key={stake} role="listitem">{stake}</span>
+                {STAKE_PRESETS.map((amount) => (
+                  <span
+                    key={amount}
+                    role="listitem"
+                    data-popular={amount === 5 || amount === 25 ? "true" : undefined}
+                  >
+                    ${amount.toLocaleString("en-US")}
+                  </span>
                 ))}
               </div>
 
