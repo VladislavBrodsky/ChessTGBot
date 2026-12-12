@@ -219,7 +219,7 @@ export function Nav() {
             aria-label="Open menu"
             aria-expanded={open}
             aria-controls="mobile-menu"
-            className="grid size-11 place-items-center rounded-control border border-line bg-surface lg:hidden"
+            className="grid size-11 place-items-center rounded-control border border-line bg-surface text-fg transition-colors hover:bg-inset lg:hidden"
           >
             <Icon name="list" size={20} />
           </button>
@@ -289,7 +289,7 @@ export function Nav() {
               aria-label="Open menu"
               aria-expanded={open}
               aria-controls="mobile-menu"
-              className="grid size-9 shrink-0 place-items-center rounded-control border border-line bg-surface"
+              className="grid size-9 shrink-0 place-items-center rounded-control border border-line bg-surface text-fg transition-colors hover:bg-inset"
             >
               <Icon name="list" size={18} />
             </button>
@@ -339,7 +339,7 @@ export function Nav() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close menu"
-              className="grid size-11 place-items-center rounded-control border border-line bg-surface"
+              className="grid size-11 place-items-center rounded-control border border-line bg-surface text-fg transition-colors hover:bg-inset"
             >
               <Icon name="x" size={20} />
             </button>
