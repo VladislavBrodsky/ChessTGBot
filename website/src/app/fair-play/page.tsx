@@ -2,6 +2,7 @@ import { Eyebrow } from "@/components/ui/Badge";
 import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
+import { PlayButton } from "@/components/PlayButton";
 import { QrDock } from "@/components/QrDock";
 import { MobileCta } from "@/components/MobileCta";
 import { PageHero } from "@/components/PageHero";
@@ -87,10 +88,13 @@ export default function FairPlayPage() {
           lead="Great chess needs clear rules, tamper-proof clocks, and honest opponents. The server validates every move and keeps both clocks, so no client can force an illegal position."
           visual={<ChessSculpture variant="fairPlay" />}
         >
-          <ButtonLink href="#fair-play-rules" variant="secondary">
-            Read the essentials
-            <Icon name="arrow-right" size={16} />
-          </ButtonLink>
+          <div className="page-hero-actions flex flex-wrap gap-3">
+            <PlayButton size="lg" trackingLocation="fair_play_hero" />
+            <ButtonLink href="#fair-play-rules" variant="ghost">
+              Read the essentials
+              <Icon name="arrow-right" size={16} />
+            </ButtonLink>
+          </div>
         </PageHero>
         <section id="fair-play-rules" aria-labelledby="rules-heading">
           <div className="section-index">

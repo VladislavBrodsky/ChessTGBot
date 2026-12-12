@@ -13,6 +13,7 @@ import {
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { UsdtIcon } from "./UsdtIcon";
 import { Icon } from "@/icons";
+import { PlayButton } from "./PlayButton";
 import { ShineBorder } from "./magicui/shine-border";
 
 const amount = (n: number) =>
@@ -140,12 +141,20 @@ export function WagerDemo() {
         </dl>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-caption text-fg-muted">
-        <span className="flex items-center gap-1.5 font-semibold text-fg">
-          <Icon name="shield-check" size={14} className="text-fg-win" />
-          Stakes locked at match start
-        </span>
-        <span>Instant balance credit</span>
+      <div className="mt-4 space-y-3 border-t border-line pt-4">
+        <PlayButton
+          size="md"
+          label={`Play ${stake} USDT in Telegram`}
+          trackingLocation="wager_calculator_cta"
+          className="w-full"
+        />
+        <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-fg-muted">
+          <span className="flex items-center gap-1.5 font-semibold text-fg">
+            <Icon name="shield-check" size={14} className="text-fg-win" />
+            Stakes locked at match start
+          </span>
+          <span>18+ · You can lose your stake · Free Coach needs 0 USDT</span>
+        </div>
       </div>
     </Card>
   );

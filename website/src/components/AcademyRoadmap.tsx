@@ -49,7 +49,7 @@ const ROADMAP_TRACKS: RoadmapTrack[] = [
     step: "02",
     stageName: "Openings",
     levels: "Levels 26–50",
-    status: "Speed Repertoire",
+    status: "Repertoire",
     statusType: "active",
     title: "Opening Principles & Traps",
     description:
@@ -134,9 +134,10 @@ export function AcademyRoadmap() {
             <article
               key={track.id}
               id={`roadmap-${track.id}`}
-              className="roadmap-card relative overflow-hidden"
+              className={`roadmap-card relative overflow-hidden ${isSelected ? "" : "cursor-pointer"}`}
               data-selected={isSelected || undefined}
               aria-labelledby={`roadmap-${track.id}-title`}
+              onClick={() => setSelectedTrack(track.id)}
             >
               {isSelected && (
                 <>
@@ -183,7 +184,10 @@ export function AcademyRoadmap() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="roadmap-link"
-                  onClick={() => trackPlayClick(`academy_roadmap_${track.id}`, WEBSITE_CAMPAIGNS.academy)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    trackPlayClick(`academy_roadmap_${track.id}`, WEBSITE_CAMPAIGNS.academy);
+                  }}
                 >
                   <span>Practice Track {track.step}</span>
                   <Icon name="arrow-right" size={16} />

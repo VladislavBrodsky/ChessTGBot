@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Card } from "@/components/ui/Card";
 import { Eyebrow } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { FogBoard } from "@/components/FogBoard";
 import { DotPattern } from "@/components/magicui/dot-pattern";
+import { Icon } from "@/icons";
 
 const ITALIAN_STEPS = [
   {
@@ -13,6 +15,9 @@ const ITALIAN_STEPS = [
     note: "Control d5 and f5 immediately while opening lines for your bishop and queen.",
     fen: "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
     boardLabel: "Italian Game after 1. e4 e5. White to move.",
+    highlights: ["e4", "e5"] as const,
+    origin: null as string | null,
+    target: null as string | null,
   },
   {
     move: "2. Nf3 Nc6",
@@ -20,6 +25,9 @@ const ITALIAN_STEPS = [
     note: "Bring the knight to its best central square and put immediate pressure on e5.",
     fen: "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
     boardLabel: "Italian Game after 1. e4 e5 2. Nf3 Nc6. White to move.",
+    highlights: ["f3", "c6"] as const,
+    origin: "g1" as string | null,
+    target: null as string | null,
   },
   {
     move: "3. Bc4",
@@ -27,6 +35,9 @@ const ITALIAN_STEPS = [
     note: "Target the vulnerable f7 square and clear the kingside to castle early.",
     fen: "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
     boardLabel: "Italian Game after 1. e4 e5 2. Nf3 Nc6 3. Bc4. Black to move.",
+    highlights: ["c4"] as const,
+    origin: "f1" as string | null,
+    target: "f7" as string | null,
   },
 ] as const;
 
@@ -36,6 +47,16 @@ const ITALIAN_STEPS = [
 export function OpeningStepper() {
   const [stepIndex, setStepIndex] = useState(2);
   const current = ITALIAN_STEPS[stepIndex];
+  const squareStyles: Record<string, CSSProperties> = {};
+  if (current.origin) {
+    squareStyles[current.origin] = { backgroundColor: "rgba(34, 165, 89, 0.22)" };
+  }
+  for (const sq of current.highlights) {
+    squareStyles[sq] = { backgroundColor: "rgba(200, 255, 61, 0.36)" };
+  }
+  if (current.target) {
+    squareStyles[current.target] = { boxShadow: "inset 0 0 0 2px rgba(255, 77, 79, 0.65)" };
+  }
 
   return (
     <section
@@ -89,10 +110,36 @@ export function OpeningStepper() {
             position={current.fen}
             label={current.boardLabel}
             showNotation
+            squareStyles={squareStyles}
           />
           <p className="mt-4 text-caption text-fg-muted" aria-live="polite">
             <strong className="text-fg">{current.title}:</strong> {current.note}
           </p>
+          <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={stepIndex === 0}
+              onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+            >
+              <Icon name="arrow-left" size={14} />
+              Prev
+            </Button>
+            <span className="font-mono text-caption font-semibold tabular-nums text-fg-muted">
+              0{stepIndex + 1} / 0{ITALIAN_STEPS.length}
+            </span>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={stepIndex === ITALIAN_STEPS.length - 1}
+              onClick={() => setStepIndex((i) => Math.min(ITALIAN_STEPS.length - 1, i + 1))}
+            >
+              Next
+              <Icon name="arrow-right" size={14} />
+            </Button>
+          </div>
         </div>
       </Card>
     </section>

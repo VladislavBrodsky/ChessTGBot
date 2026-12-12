@@ -25,8 +25,10 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ArticleToc } from "@/components/ArticleToc";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
+import { PlayButton } from "@/components/PlayButton";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { DotPattern } from "@/components/magicui/dot-pattern";
+import { ShineBorder } from "@/components/magicui/shine-border";
 import { headingId } from "@/lib/format";
 
 interface PageProps {
@@ -429,7 +431,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                         key={i}
                         className="flex items-start gap-3.5 text-body text-fg-muted"
                       >
-                        <span className="grid size-6 shrink-0 place-items-center rounded-full border border-mint-border bg-mint font-mono text-overline font-bold text-fg-win mt-0.5">
+                        <span className="grid size-6 shrink-0 place-items-center rounded-full border border-mint-border bg-mint font-mono text-overline font-bold text-black mt-0.5">
                           {i + 1}
                         </span>
                         <span>{renderFormattedText(item)}</span>
@@ -458,13 +460,20 @@ export default async function BlogPostPage({ params }: PageProps) {
         ) : null}
         <Card className="relative max-w-3xl overflow-hidden border border-line">
           <DotPattern width={18} height={18} cr={1} className="opacity-35" />
+          <ShineBorder duration={12} borderWidth={1.25} />
           <div className="relative z-10">
             <div className="mb-3 flex items-center gap-3">
               <DuotoneIcon name="graduation-cap" tone="accent" size="md" />
               <h2 className="text-heading-sm font-semibold">{labels.practiceTitle}</h2>
             </div>
             <p className="text-body text-fg-muted">{labels.practiceBody}</p>
-            <ButtonLink href={post.cta?.href ?? "/play"} className="mt-4">{post.cta?.label ?? "Practise free with Free Coach, a computer opponent"}<Icon name="arrow-up-right" size={18} /></ButtonLink>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <PlayButton size="md" pulsating trackingLocation="article_bottom_cta" />
+              <ButtonLink href={post.cta?.href ?? "/play"} variant="secondary">
+                {post.cta?.label ?? "Practise free with Free Coach"}
+                <Icon name="arrow-up-right" size={18} />
+              </ButtonLink>
+            </div>
           </div>
         </Card>
         </div>
@@ -473,6 +482,33 @@ export default async function BlogPostPage({ params }: PageProps) {
             <ArticleToc items={toc} label={labels.onThisPage} />
             <div className="border-t border-line pt-4">
               <CopyLinkButton href={articleUrl} label="Copy guide link" />
+            </div>
+            <div className="relative space-y-3 overflow-hidden rounded-media border border-mint-border bg-surface p-4">
+              <ShineBorder duration={11} borderWidth={1} colorFrom="var(--color-volt)" colorTo="var(--color-win-fill)" />
+              <div className="relative z-10 flex items-center gap-3">
+                <Image
+                  src="/illustrations/mystery-box-3d.webp"
+                  alt=""
+                  width={36}
+                  height={36}
+                  sizes="36px"
+                  className="size-9 shrink-0 rounded-control object-contain"
+                />
+                <div className="min-w-0">
+                  <span className="block font-mono text-overline font-semibold uppercase text-fg-win">
+                    Free Coach · 95% Pot
+                  </span>
+                  <p className="text-body-sm font-semibold text-fg leading-snug">
+                    Play inside Telegram
+                  </p>
+                </div>
+              </div>
+              <p className="relative z-10 text-caption text-fg-muted">
+                Practice free or enter optional USDT matches with zero downloads.
+              </p>
+              <div className="relative z-10">
+                <PlayButton size="sm" pulsating trackingLocation="article_sticky_rail" className="w-full" />
+              </div>
             </div>
           </aside>
         )}

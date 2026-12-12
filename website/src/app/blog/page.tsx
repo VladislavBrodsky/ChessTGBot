@@ -12,6 +12,7 @@ import { SITE } from "@/lib/config";
 import { pageMetadata, jsonLd, breadcrumbData } from "@/lib/seo";
 import { Icon } from "@/icons";
 import { PageHero } from "@/components/PageHero";
+import { PlayButton } from "@/components/PlayButton";
 import { ChessSculpture } from "@/components/ChessSculpture";
 import { ButtonLink } from "@/components/ui/Button";
 import { PageFinalCta } from "@/components/PageFinalCta";
@@ -91,10 +92,13 @@ export default function BlogHubPage() {
           lead="Opening ideas, tactical patterns, and a closer look at the game we’re building. Take something useful into your next match."
           visual={<ChessSculpture variant="journal" />}
         >
-          <ButtonLink href="#stories" variant="secondary">
-            Find your next idea
-            <Icon name="arrow-right" size={16} />
-          </ButtonLink>
+          <div className="page-hero-actions flex flex-wrap gap-3">
+            <PlayButton size="lg" trackingLocation="blog_hero" />
+            <ButtonLink href="#stories" variant="ghost">
+              Find your next idea
+              <Icon name="arrow-right" size={16} />
+            </ButtonLink>
+          </div>
         </PageHero>
         <section aria-label="Featured story">
           <div className="section-index">
