@@ -296,7 +296,7 @@ export function GlobeShowcase() {
   const nodeCount = width < 340 ? 2 : 3;
   const nodes = Array.from({ length: nodeCount }, (_, i) => NODES[(matchIndex * nodeCount + i) % NODES.length]);
   return (
-    <Card className="globe-showcase showcase-panel" data-interactive-workspace>
+    <Card className="globe-showcase showcase-panel bento-canopy" data-interactive-workspace>
       <div ref={containerRef} className="globe-marketing" data-active={active && !paused}>
         <div className="showcase-panel-heading"><span>Global play illustration</span><ShowcaseMotionControl name="globe" paused={paused} onToggle={() => setPaused((value) => !value)} /></div>
         <div className="globe-match" data-changing={isCrossfading || undefined}>

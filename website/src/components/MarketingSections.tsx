@@ -10,12 +10,12 @@ import { MATCH_RULES, SETTLEMENT } from "@/lib/config";
 export function ArenaSection({ visual }: { visual: ReactNode }) {
   return (
     <section id="play" className="shell-wide home-section showcase-section" aria-labelledby="play-heading">
-      <div className="section-index"><span>03 / Online chess matchmaking</span><span>Choose your pace · See the rules</span></div>
+      <div className="section-index"><span>02 / Online chess matchmaking</span><span>Choose your pace · See the rules</span></div>
       <div className="showcase-section-layout">
         <div className="showcase-section-copy">
           <div className="showcase-section-intro">
             <div className="showcase-section-meta"><Badge tone="accent" icon="lightning">Global Arena</Badge><MetaLine items="Online opponents · optional USDT stakes" /></div>
-            <h2 id="play-heading" className="editorial-title">Challenge rivals worldwide <span>Play at your pace</span></h2>
+            <h2 id="play-heading" className="editorial-title">Challenge rivals worldwide</h2>
             <p>Choose a time control and an available stake before an optional wager match. Both stakes are held during play; the result determines a winner credit or a refund.</p>
           </div>
           <FeatureList items={[
@@ -35,7 +35,7 @@ export function ArenaSection({ visual }: { visual: ReactNode }) {
 export function InfrastructureSection({ visual }: { visual: ReactNode }) {
   return (
     <section id="infrastructure" className="shell-wide home-section showcase-section" aria-labelledby="infrastructure-heading">
-      <div className="section-index"><span>04 / Telegram and wallet infrastructure</span><span>In-app balances · Separate withdrawals</span></div>
+      <div className="section-index"><span>03 / Telegram and wallet infrastructure</span><span>In-app balances · Separate withdrawals</span></div>
       <div className="showcase-section-layout">
         <div className="showcase-section-copy">
           <div className="showcase-section-intro">

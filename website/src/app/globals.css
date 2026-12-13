@@ -2919,7 +2919,11 @@ textarea,
     fill: var(--color-win-fill);
     opacity: 0.24;
   }
-  html[data-theme='dark'] .site-badge[data-tone='accent'],
+  html[data-theme='dark'] .site-badge[data-tone='accent'] {
+    background: var(--color-mint-tint);
+    border-color: var(--color-mint-border);
+    color: var(--color-win);
+  }
   html[data-theme='dark'] .site-nav-current,
   html[data-theme='dark'] .mobile-jump-pill[aria-current='location'],
   html[data-theme='dark'] .vault-asset-legend > li[data-active] button,

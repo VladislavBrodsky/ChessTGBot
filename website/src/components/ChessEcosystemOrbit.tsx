@@ -136,7 +136,7 @@ export function ChessEcosystemOrbit() {
   );
 
   return (
-    <Card className="ecosystem-showcase showcase-panel" data-interactive-workspace>
+    <Card className="ecosystem-showcase showcase-panel bento-canopy" data-interactive-workspace>
       <div className="showcase-panel-heading">
         <div className="ecosystem-heading-group">
           <span>Arena ecosystem</span>

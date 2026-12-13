@@ -18,7 +18,7 @@ export function HomeWagersSection() {
   return (
     <section id="wagers" className="shell-wide home-section" aria-labelledby="wagers-heading">
       <div className="section-index">
-        <span>07 / Real-stakes PvP payouts</span>
+        <span>06 / Real-stakes PvP payouts</span>
         <span>{SETTLEMENT.winnerPercent}% winner pot · 18+</span>
       </div>
 

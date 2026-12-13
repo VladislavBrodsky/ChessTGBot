@@ -13,7 +13,7 @@ export function HomeFairPlaySection() {
         <DotPattern width={20} height={20} cr={1} className="opacity-15" />
 
         <div className="relative z-10 section-index">
-          <span>05 / Pure skill. Zero pay-to-win</span>
+          <span>04 / Pure skill. Zero pay-to-win</span>
           <Icon name="shield-check" size={20} />
         </div>
         <div className="relative z-10 grid gap-8 md:grid-cols-[1.15fr_1fr] md:items-end">
