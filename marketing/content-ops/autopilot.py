@@ -518,6 +518,9 @@ def run_tick(
                         except Exception as ig_err:
                             logger.warning(f"IG Reel cross-post failed for {next_yt['id']}: {ig_err}")
             except Exception as e:
+                err_s = str(e)
+                if "oauth2.googleapis.com/token" in err_s or "invalid_grant" in err_s:
+                    blocked[next_yt["id"]] = ["YouTube OAuth token expired/revoked — run `daily.py youtube-auth --local`"]
                 logger.error(f"YouTube dispatch error for {next_yt['id']}: {e}")
         else:
             logger.info("No due approved YouTube uploads waiting in queue.")

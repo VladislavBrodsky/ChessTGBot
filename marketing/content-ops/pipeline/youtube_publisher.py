@@ -467,6 +467,9 @@ def publish_entry_by_id(entry_id: str, dry_run: bool = False, due: bool = True) 
         )
         return {"id": entry_id, "ok": True, **res}
 
+    # Verify OAuth token BEFORE claiming "publishing" so an expired/revoked grant never burns queued entries
+    youtube_auth.get_access_token()
+
     # Claim before network call so a crash cannot double-upload
     queue.set_status(entry, "publishing")
     try:
