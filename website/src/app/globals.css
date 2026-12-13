@@ -1263,15 +1263,16 @@ textarea,
     .facts-grid .fact-figure { font-size: 2rem; line-height: 1; }
   }
   @media (max-width: 639px) {
-    .hero-section, .page-hero { gap: 1.125rem; }
+    .hero-section, .page-hero { gap: 0.625rem; }
     .hero-section > .hero-visual, .page-hero > .hero-visual { order: 0; }
-    .hero-section .hero-intro, .page-hero .hero-intro { order: 1; align-items: center; text-align: center; }
+    .hero-section .chess-sculpture { max-width: 11rem; margin-inline: auto; }
+    .hero-section .hero-intro, .page-hero .hero-intro { order: 1; gap: 0.375rem; align-items: center; text-align: center; }
     .hero-section .hero-details, .page-hero .hero-details { order: 2; align-items: center; text-align: center; }
     .hero-intro > .site-badge { align-self: center; }
     .hero-title, .page-title { width: 100%; }
-    .hero-visual .stage-caption { font-size: var(--text-caption); }
+    .hero-visual .stage-caption { margin-block-start: 0.5rem; font-size: var(--text-caption); }
     .hero-qualifications { justify-items: center; }
-    .hero-lead { max-width: 36ch; margin-inline: auto; }
+    .hero-lead { max-width: 36ch; margin-inline: auto; font-size: 0.9375rem; line-height: 1.45; }
     .academy-handoff > .site-button { width: 100%; }
   }
 }
@@ -2611,28 +2612,6 @@ textarea,
     .chess-grid-tile--pulse {
       animation: chess-tile-pulse 4.8s ease-in-out infinite;
     }
-  }
-
-  /* Hero rotating FOMO value hook */
-  .hero-fomo-strip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.3125rem 0.75rem;
-    border: 1px solid var(--color-mint-border);
-    border-radius: var(--radius-pill);
-    background: linear-gradient(90deg, var(--color-mint-tint) 0%, var(--surface-card) 100%);
-  }
-  .hero-fomo-dot {
-    width: 7px;
-    height: 7px;
-    flex: none;
-    border-radius: 999px;
-    background: var(--color-win-fill);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-win-fill) 24%, transparent);
-  }
-  @media (max-width: 639px) {
-    .hero-fomo-strip { justify-content: center; }
   }
 
   /* Homepage overview: shared Fog surfaces, restrained mint accents, no isolated theme. */

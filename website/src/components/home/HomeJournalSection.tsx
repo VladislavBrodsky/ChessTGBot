@@ -29,7 +29,7 @@ export function HomeJournalSection() {
         ))}
       </SnapRail>
 
-      <Card className="mt-5 border border-line">
+      <Card className="mt-5 hidden border border-line sm:block">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <span className="eyebrow">Trending Guides &amp; Opening Weapons</span>
           <Link href="/blog" className="link-inline inline-flex min-h-11 items-center gap-1.5 text-caption font-semibold">

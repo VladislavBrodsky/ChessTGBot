@@ -7,6 +7,7 @@ import { PageHero } from "@/components/PageHero";
 import { ChessSculpture } from "@/components/ChessSculpture";
 import { MoveOfTheDay } from "@/components/MoveOfTheDay";
 import { OpeningStepper } from "@/components/OpeningStepper";
+import { AcademyPracticeTabs } from "@/components/AcademyPracticeTabs";
 import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
 import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
@@ -81,18 +82,22 @@ export default function AcademyPage() {
             Free lessons, puzzles, and Free Coach practice. Choose Academy after opening the Mini App.
           </p>
         </PageHero>
-        <section id="challenge" aria-label="Try a chess challenge">
-          <div className="section-index">
-            <span>01 / Test your board vision</span>
-            <span>A preview of tactical practice</span>
-          </div>
-          <MoveOfTheDay />
-          <p className="mt-4 text-caption text-fg-muted">
-            These website challenges are practice examples. Open the Mini App
-            for the daily puzzle and your saved progress.
-          </p>
-        </section>
-        <OpeningStepper />
+        <AcademyPracticeTabs
+          challengeSection={
+            <section id="challenge" aria-label="Try a chess challenge">
+              <div className="section-index">
+                <span>01 / Test your board vision</span>
+                <span>A preview of tactical practice</span>
+              </div>
+              <MoveOfTheDay />
+              <p className="mt-4 text-caption text-fg-muted">
+                These website challenges are practice examples. Open the Mini App
+                for the daily puzzle and your saved progress.
+              </p>
+            </section>
+          }
+          openingSection={<OpeningStepper />}
+        />
         <section id="roadmap" aria-labelledby="tracks-heading">
           <div className="section-index">
             <span>02 / Tactical mastery roadmap</span>

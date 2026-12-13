@@ -107,22 +107,7 @@ export default function HomePage() {
 
         <ViralBentoShowcase />
 
-        <section id="rewards" className="shell-wide home-section" aria-labelledby="rewards-heading">
-          <div className="section-index">
-            <span>02 / Start free, choose your match</span>
-            <span>Free practice · Optional stakes</span>
-          </div>
-
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <h2 id="rewards-heading" className="editorial-title">
-              Start free. Unlock your first Mystery Box
-            </h2>
-            <ButtonLink href="/how-it-works" variant="secondary">
-              Explore game ecosystem
-              <Icon name="arrow-right" size={18} />
-            </ButtonLink>
-          </div>
-
+        <section id="rewards" className="shell-wide home-section" aria-label="Free first-three Mystery Box challenge">
           <FirstThreeChallenge />
         </section>
 

@@ -15,7 +15,7 @@ export function HeroPaymentCaption() {
         <CurrencyBadge asset="usdt" />
         <span>in app</span>
       </span>
-      <MetaLine className="hero-payment-note" items="Withdrawals are separate · No download required" />
+      <MetaLine className="hero-payment-note hidden sm:flex" items="Withdrawals are separate · No download required" />
     </div>
   );
 }
