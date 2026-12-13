@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../../../design-system/website/theme.css";
 @import "../styles/marketing-showcase.css";
+@import "../styles/bento-modals.css";
 
 /* Tailwind scans this app's source for utility usage. */
 @source "../";

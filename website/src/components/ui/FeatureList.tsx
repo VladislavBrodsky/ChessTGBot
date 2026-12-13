@@ -1,21 +1,49 @@
+"use client";
+
+import { useState } from "react";
 import { Card } from "./Card";
-import { type IconName } from "@/icons";
+import { Icon, type IconName } from "@/icons";
 import { DuotoneIcon } from "./DuotoneIcon";
 import { MetaLine } from "./MetaLine";
 
-export function FeatureList({ items }: { items: { icon: IconName; title: string; body: string; status?: string }[] }) {
+export function FeatureList({
+  items,
+}: {
+  items: { icon: IconName; title: string; body: string; status?: string }[];
+}) {
+  const [expanded, setExpanded] = useState(0);
+
   return (
     <Card className="feature-list">
-      <ul>{items.map((item, index) => (
-        <li key={item.title}>
-          <DuotoneIcon name={item.icon} tone={index === 0 ? "accent" : "neutral"} size="sm" />
-          <div className="feature-list-content">
-            <h3>{item.title}</h3>
-            {item.status && <MetaLine className="feature-list-status" items={item.status} />}
-            <p>{item.body}</p>
-          </div>
-        </li>
-      ))}</ul>
+      <ul>
+        {items.map((item, index) => {
+          const isOpen = expanded === index;
+          return (
+            <li key={item.title}>
+              <DuotoneIcon name={item.icon} tone={index === 0 ? "accent" : "neutral"} size="sm" />
+              <div className="feature-list-content">
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setExpanded(isOpen ? -1 : index)}
+                    className="feature-list-trigger"
+                  >
+                    <span>{item.title}</span>
+                    <Icon
+                      name="caret-right"
+                      size={16}
+                      className={`mt-1 shrink-0 text-fg-muted transition-transform duration-150 md:hidden ${isOpen ? "rotate-90" : ""}`}
+                    />
+                  </button>
+                </h3>
+                {item.status && <MetaLine className="feature-list-status" items={item.status} />}
+                <p className={isOpen ? "block" : "hidden md:block"}>{item.body}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </Card>
   );
 }

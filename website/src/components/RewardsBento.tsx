@@ -34,22 +34,60 @@ const VAULT_ITEMS = [
   { id: "coach", label: "Free Coach", detail: "Qualify in 3 practice games", emblem: <CoachEmblem className="size-6" /> },
 ] as const;
 
+const MOBILE_REWARD_TABS = [
+  { id: "settlement", label: "95% Payout" },
+  { id: "vault", label: "Mystery Box" },
+  { id: "stakes", label: "Stakes" },
+  { id: "referrals", label: "2% Rake" },
+  { id: "economics", label: "Pot Split" },
+] as const;
+
+type RewardTabId = (typeof MOBILE_REWARD_TABS)[number]["id"];
+
 // The ladder spans the app lobby's presets; a custom stake can go higher, so TOP_PRESET is never a cap.
 const MIN_STAKE = `$${MATCH_RULES.minStakeUsdt}`;
 const TOP_PRESET = `$${LARGEST_LOBBY_PRESET.toLocaleString("en-US")}`;
 
 export function RewardsBento() {
   const [activeVaultId, setActiveVaultId] = useState<string>("xp");
+  const [mobileTab, setMobileTab] = useState<RewardTabId>("settlement");
   const activeVault = VAULT_ITEMS.find((item) => item.id === activeVaultId) ?? VAULT_ITEMS[0];
 
   return (
-    <BentoGrid>
-      <Card className="reward-panel reward-settlements relative overflow-hidden" data-interactive-workspace role="article" aria-labelledby="settlement-card-title">
+    <div>
+      <div className="rewards-mobile-tabs" role="tablist" aria-label="Choose reward highlight">
+        {MOBILE_REWARD_TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === tab.id}
+            onClick={() => setMobileTab(tab.id)}
+            className="rewards-mobile-tab"
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      <BentoGrid>
+      <Card
+        className="reward-panel reward-settlements bento-canopy relative overflow-hidden"
+        data-mobile-active={mobileTab === "settlement" ? "true" : undefined}
+        data-interactive-workspace
+        role="article"
+        aria-labelledby="settlement-card-title"
+      >
         <ShineBorder duration={11} borderWidth={1.25} />
         <FeatureCardIntro id="settlement-card-title" label="Settlement example" status="Illustrative math" icon="lightning" title={`${SETTLEMENT.winnerPercent}% Winner Share`} body={`Both players commit equal USDT before the match. After a decided result, the winner receives ${SETTLEMENT.winnerPercent}% of the combined pot in their app balance.`} href="/how-it-works" action="Explore payout rules" />
         <div className="reward-demo settlement-demo"><SettlementExample /></div>
       </Card>
-      <Card className="reward-panel reward-vault" data-interactive-workspace role="article" aria-labelledby="vault-card-title">
+      <Card
+        className="reward-panel reward-vault bento-canopy"
+        data-mobile-active={mobileTab === "vault" ? "true" : undefined}
+        data-interactive-workspace
+        role="article"
+        aria-labelledby="vault-card-title"
+      >
         <FeatureCardIntro id="vault-card-title" label="Free Mystery Box" status="One per account" icon="gift" title="Play 3 games, earn a box" body="Finish three qualifying games to claim one free box. The current box awards XP, a 24-hour XP boost, or a profile border." href="/how-it-works" action="Explore box rules" />
         <div className="reward-demo vault-demo">
           <DotPattern width={16} height={16} cr={1} />
@@ -98,7 +136,12 @@ export function RewardsBento() {
           </ul>
         </div>
       </Card>
-      <Card className="reward-panel" role="article" aria-labelledby="stakes-card-title">
+      <Card
+        className="reward-panel bento-canopy"
+        data-mobile-active={mobileTab === "stakes" ? "true" : undefined}
+        role="article"
+        aria-labelledby="stakes-card-title"
+      >
         <FeatureCardIntro id="stakes-card-title" label="Stake Ladder" status={`From ${MIN_STAKE}`} icon="lightning" title="Play Any Stake Level" body={`Lobby presets from ${MIN_STAKE} micro-duels to ${TOP_PRESET} classics, or set your own stake. Winner receives ${SETTLEMENT.winnerPercent}% in their app balance.`} href="/wagers" action="View stakes" />
         <div className="reward-demo">
           <div className="demo-heading"><span>Stake Ladder</span><span>{MIN_STAKE}–{TOP_PRESET} presets</span></div>
@@ -109,7 +152,12 @@ export function RewardsBento() {
           <div className="stake-preview-rail"><span>{MIN_STAKE} Micro</span><span className="stake-preview-track" aria-hidden="true"><i /></span><span>{TOP_PRESET} Whale</span></div>
         </div>
       </Card>
-      <Card className="reward-panel" role="article" aria-labelledby="referrals-card-title">
+      <Card
+        className="reward-panel bento-canopy"
+        data-mobile-active={mobileTab === "referrals" ? "true" : undefined}
+        role="article"
+        aria-labelledby="referrals-card-title"
+      >
         <FeatureCardIntro id="referrals-card-title" label="Affiliate Engine" status="2.0% Total" icon="users-three" title="2% Lifetime Match Rake" body="Invite friends once. Earn passive USDT commissions across 6 referral tiers." href="/how-it-works" action="Referral rules" />
         <div className="reward-demo">
           <div className="demo-heading"><span>Referral Rake</span><span>2.0% Pool</span></div>
@@ -124,7 +172,12 @@ export function RewardsBento() {
           <p className="demo-note">Instant credit when referrals compete</p>
         </div>
       </Card>
-      <Card className="reward-panel" role="article" aria-labelledby="economics-card-title">
+      <Card
+        className="reward-panel bento-canopy"
+        data-mobile-active={mobileTab === "economics" ? "true" : undefined}
+        role="article"
+        aria-labelledby="economics-card-title"
+      >
         <FeatureCardIntro id="economics-card-title" label="Pot Split" status="Decided Matches" icon="lightning" title="Know the Pot Before You Play" body={`For an eligible, decided USDT match, the winner receives ${SETTLEMENT.winnerPercent}% of the combined pot in their app balance. The remaining ${SETTLEMENT.platformFeePercent + SETTLEMENT.referralFeePercent}% covers platform and referral fees.`} href="/wagers" action="See payout math" />
         <div className="reward-demo">
           <div className="demo-heading"><span>Combined pot</span><span>{SETTLEMENT.winnerPercent}% / {SETTLEMENT.platformFeePercent}% / {SETTLEMENT.referralFeePercent}%</span></div>
@@ -137,5 +190,6 @@ export function RewardsBento() {
         </div>
       </Card>
     </BentoGrid>
+    </div>
   );
 }

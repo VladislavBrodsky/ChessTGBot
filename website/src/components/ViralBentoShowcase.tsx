@@ -8,6 +8,7 @@ import { KingIcon, KnightIcon, QueenIcon, RookIcon } from "@/components/ChessPie
 import { MATCH_RULES, SETTLEMENT, LARGEST_LOBBY_PRESET } from "@/lib/config";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { SnapRail } from "@/components/ui/SnapRail";
 import { ShineBorder } from "@/components/magicui/shine-border";
 
 const LIVE_FEED_CARDS = [
@@ -154,11 +155,11 @@ export function ViralBentoShowcase() {
 
         </div>
 
-        {/* Supporting details stay visible as a responsive card grid. */}
+        {/* Supporting details stay visible on desktop and compact swipe-rail on mobile. */}
         <div className="relative z-10 mt-3.5 lg:mt-4">
-          <div className="viral-bento-subgrid" role="list" aria-label="Ways to play and progress">
-            {/* 3. Invite & Earn 6-Tier Card (Image 2 AvatarCircles + cursor tag inspiration) */}
-            <Card className="viral-dark-card relative overflow-hidden" role="listitem">
+          <SnapRail className="viral-bento-subgrid" label="Ways to play and progress" breakpoint="md">
+            {/* 3. Invite & Earn 6-Tier Card */}
+            <Card className="viral-dark-card bento-canopy relative overflow-hidden">
               <div className="relative z-10 flex h-full flex-col justify-between gap-4">
                 <div className="flex items-center justify-center py-2">
                   <div className="viral-avatar-cluster" aria-hidden="true">
@@ -190,7 +191,7 @@ export function ViralBentoShowcase() {
             </Card>
 
             {/* Stake options use explicit values rather than a decorative growth chart. */}
-            <Card className="viral-dark-card" role="listitem">
+            <Card className="viral-dark-card bento-canopy">
               <div className="mb-3 flex items-center justify-between text-caption">
                 <span className="font-semibold text-fg-win">Stake presets</span>
                 <span className="font-mono text-fg-muted">$1 → $1,000</span>
@@ -218,8 +219,8 @@ export function ViralBentoShowcase() {
               </div>
             </Card>
 
-            {/* 5. Zero-Friction 100% Integrated Card (Image 2 icon grid inspiration) */}
-            <Card className="viral-dark-card" role="listitem">
+            {/* 5. Zero-Friction 100% Integrated Card */}
+            <Card className="viral-dark-card bento-canopy">
               <div className="grid grid-cols-3 gap-2 py-1" aria-hidden="true">
                 {[
                   { label: "Telegram", icon: "telegram-logo" as const, accent: true },
@@ -257,7 +258,7 @@ export function ViralBentoShowcase() {
                 </Link>
               </div>
             </Card>
-          </div>
+          </SnapRail>
         </div>
       </Card>
     </section>

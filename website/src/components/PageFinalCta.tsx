@@ -8,19 +8,23 @@ import { Icon } from "@/icons";
 /** Shared closing conversion block for subpages: aurora ink panel, Play CTA, one secondary path. */
 export function PageFinalCta({
   location,
+  badgeText = "Free to start · Telegram Mini App",
   title = "Your next rival is waiting in Telegram",
   body = "Start with a free practice game. When you are ready, review the rules and choose whether to enter an eligible USDT match.",
   secondaryHref = "/how-it-works",
   secondaryLabel = "See how it works",
+  className = "",
 }: {
   location: string;
+  badgeText?: string;
   title?: string;
   body?: string;
   secondaryHref?: string;
   secondaryLabel?: string;
+  className?: string;
 }) {
   return (
-    <section aria-label="Start playing">
+    <section aria-label="Start playing" className={className || undefined}>
       <div
         data-surface="ink"
         className="viral-bento-shell statement-panel relative overflow-hidden border border-ink-border text-center py-10 sm:py-14 flex flex-col items-center"
@@ -29,7 +33,7 @@ export function PageFinalCta({
         <DotPattern width={20} height={20} cr={1} className="opacity-20" />
         <BorderBeam size={360} duration={12} colorFrom="var(--color-volt)" colorTo="var(--color-win-fill)" radius={32} />
         <Badge tone="accent" icon="trophy" className="mb-4 relative z-10 self-center mx-auto">
-          Free to start · Telegram Mini App
+          {badgeText}
         </Badge>
         <h2 className="poster text-heading-xl max-w-[20ch] relative z-10">{title}</h2>
         <p className="mt-4 max-w-[46ch] text-body text-fg-muted relative z-10">{body}</p>

@@ -1,0 +1,125 @@
+import Link from "next/link";
+import { Badge } from "@/components/ui/Badge";
+import { ButtonLink } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
+import { MetaLine } from "@/components/ui/MetaLine";
+import { AnimatedList } from "@/components/magicui/animated-list";
+import { DotPattern } from "@/components/magicui/dot-pattern";
+import { ShineBorder } from "@/components/magicui/shine-border";
+import { UsdtIcon } from "@/components/UsdtIcon";
+import { Icon } from "@/icons";
+import { MATCH_RULES, SETTLEMENT, winnerReceives } from "@/lib/config";
+import { STAKE_LADDER } from "@/content/home-sections";
+
+const usd = (value: number) => `$${value.toFixed(2)}`;
+
+export function HomeWagersSection() {
+  return (
+    <section id="wagers" className="shell-wide home-section" aria-labelledby="wagers-heading">
+      <div className="section-index">
+        <span>07 / Real-stakes PvP payouts</span>
+        <span>{SETTLEMENT.winnerPercent}% winner pot · 18+</span>
+      </div>
+
+      <Card className="bento-canopy relative overflow-hidden border border-line">
+        <DotPattern width={18} height={18} cr={1} className="opacity-35" />
+        <ShineBorder duration={13} borderWidth={1.25} />
+        <div className="grid gap-6 lg:grid-cols-[1.05fr_1fr] lg:items-start relative z-10">
+          <div className="space-y-4 sm:space-y-5">
+            <div className="feature-card-meta">
+              <div className="flex items-center gap-2.5">
+                <DuotoneIcon name="coins" tone="accent" size="sm" />
+                <Badge tone="accent">
+                  {SETTLEMENT.winnerPercent}% Winner Payout
+                </Badge>
+              </div>
+              <span className="feature-card-status text-fg-win font-semibold">
+                Fees shown before play
+              </span>
+            </div>
+
+            <h2 id="wagers-heading" className="editorial-title">
+              Play chess for money: USDT stakes and {SETTLEMENT.winnerPercent}% winner pot
+            </h2>
+
+            <p className="max-w-[44ch] section-lead text-fg-muted">
+              Both players stake equal USDT. No luck or pay-to-win cards — only tactical chess. After a decided result, the winner receives {SETTLEMENT.winnerPercent}% of the combined pot in their app balance.
+            </p>
+
+            <dl className="showcase-facts">
+              <div>
+                <dd>{MATCH_RULES.minStakeUsdt} USDT</dd>
+                <dt>minimum stake</dt>
+              </div>
+              <div>
+                <dd className="text-fg-win">{SETTLEMENT.winnerPercent}%</dd>
+                <dt>winner pot</dt>
+              </div>
+              <div>
+                <dd>0%</dd>
+                <dt>draw fee</dt>
+              </div>
+            </dl>
+
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <ButtonLink href="/wagers" variant="secondary" className="w-full sm:w-auto">
+                Calculate your match winnings
+                <Icon name="arrow-right" size={18} />
+              </ButtonLink>
+              <ButtonLink href="/fair-play" variant="ghost" className="w-full sm:w-auto">
+                Settlement rules
+                <Icon name="shield-check" size={16} />
+              </ButtonLink>
+            </div>
+
+            <p className="text-caption text-fg-muted">
+              Wager matches involve real crypto. You can lose your stake. Play within your limits. 18+.
+            </p>
+          </div>
+
+          {/* Stake ladder: amounts derive from SETTLEMENT */}
+          <div className="grid gap-3 rounded-media border border-line bg-inset p-3.5 sm:p-5">
+            <div className="stake-stream-heading">
+              <span className="flex flex-wrap items-center gap-2">
+                <strong>Popular Stakes &amp; Payouts</strong>
+                <Badge tone="accent">Payout examples</Badge>
+              </span>
+              <MetaLine items={`Win: +${SETTLEMENT.winnerPercent * 2 - 100}% of your stake · Loss: the full stake`} />
+            </div>
+            <div className="home-payout-stream relative w-full">
+              <AnimatedList delay={2600} maxItems={4}>
+                {STAKE_LADDER.map((item) => {
+                  const win = winnerReceives(item.stake);
+                  return (
+                    <div key={item.tier} className="stake-row">
+                      <span className="stake-row-mark"><UsdtIcon /></span>
+                      <div className="stake-row-main">
+                        <div className="stake-row-title">
+                          <strong>${item.stake} USDT</strong>
+                          <span>{item.tier}</span>
+                        </div>
+                        <MetaLine items={[`Pace: ${item.pace}`, item.tag]} />
+                      </div>
+                      <div className="stake-row-value">
+                        <strong>{usd(win)} USDT</strong>
+                        <span>Net: +{usd(win - item.stake)}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </AnimatedList>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3 text-caption text-fg-muted">
+              <MetaLine items={["Fee split: " + SETTLEMENT.platformFeePercent + "% platform", SETTLEMENT.referralFeePercent + "% affiliate"]} />
+              <Link href="/wagers" className="link-inline inline-flex min-h-11 items-center gap-1.5 font-semibold text-fg">
+                Full math breakdown
+                <Icon name="arrow-right" size={14} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </Card>
+    </section>
+  );
+}
