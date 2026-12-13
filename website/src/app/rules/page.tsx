@@ -1,4 +1,5 @@
 import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
+import { PieceMovementExplorer } from "@/components/PieceMovementExplorer";
 import { MetaLine } from "@/components/ui/MetaLine";
 import { ChessPieceIcon } from "@/components/ChessPieceIcon";
 import { Faq } from "@/components/Faq";
@@ -15,6 +16,7 @@ import { PageFinalCta } from "@/components/PageFinalCta";
 import { Icon } from "@/icons";
 import { pageMetadata, jsonLd, breadcrumbData, faqData, howToData } from "@/lib/seo";
 import { RelatedGuides } from "@/components/RelatedGuides";
+import { RULES_FAQS } from "@/content/subpages";
 
 export const metadata = pageMetadata(
   "Chess Rules for Beginners: Step-by-Step Guide",
@@ -34,33 +36,7 @@ export const metadata = pageMetadata(
   ],
 );
 
-const rulesFaqs = [
-  {
-    question: "How does checkmate work in chess?",
-    answer:
-      "Checkmate occurs when a player's king is under direct attack (in check) and there are no legal moves to escape. Escape options are: moving the king to an unattacked square, capturing the attacking piece, or blocking the attack with another piece. If none are possible, it is checkmate and the game immediately ends in victory.",
-  },
-  {
-    question: "How does stalemate work in chess?",
-    answer:
-      "Stalemate occurs when the player whose turn it is to move is NOT in check, but has zero legal moves remaining anywhere on the board. Stalemate immediately ends the game in a draw (half a point for each player), regardless of how many pieces the opponent still has.",
-  },
-  {
-    question: "How do you castle in chess?",
-    answer:
-      "Castling is a special move where the king moves two squares toward a rook, and the rook hops over to the square the king skipped. Requirements: neither piece has moved yet, all squares between them are empty, the king is not in check, and the king does not pass through or land on an attacked square.",
-  },
-  {
-    question: "How does en passant work in chess?",
-    answer:
-      "En passant ('in passing') allows a pawn to capture an enemy pawn that moves forward two squares from its starting square, landing adjacent to yours. You capture it diagonally as if it had only moved forward one square. The capture must be made on the very next turn, or the right to capture en passant is permanently lost.",
-  },
-  {
-    question: "What happens when a chess clock runs out?",
-    answer:
-      "When a player's clock reaches 0:00 (called 'flagging'), they lose the match on time—provided the opponent has sufficient material to deliver checkmate. If the opponent has insufficient material (such as a bare king or king and knight), the game ends in a draw according to FIDE Article 6.9.",
-  },
-] as const;
+const rulesFaqs = RULES_FAQS;
 
 export default function RulesPage() {
   return (
@@ -141,6 +117,8 @@ export default function RulesPage() {
           <h2 id="movement-heading" className="editorial-title mb-6">
             How each chess piece moves
           </h2>
+
+          <PieceMovementExplorer />
 
           <DetailGrid sliderLabel="Chess piece movements">
             {[

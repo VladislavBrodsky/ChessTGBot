@@ -44,7 +44,7 @@ export default function TermsPage() {
         </div>
 
         {/* Header */}
-        <section className="legal-page-heading relative overflow-hidden rounded-card border border-line bg-surface p-6 sm:p-8">
+        <section className="legal-page-heading bento-canopy relative overflow-hidden rounded-card border border-line bg-surface p-6 sm:p-8">
           <DotPattern width={18} height={18} cr={1} className="opacity-35" />
           <div className="relative z-10 space-y-4">
             <div className="flex items-center gap-3">
@@ -56,6 +56,37 @@ export default function TermsPage() {
               By accessing Web3Chess via the Telegram Mini App or web interface,
               you agree to comply with these terms.
             </p>
+            <div className="grid gap-2.5 pt-2 sm:grid-cols-3">
+              <div className="rounded-control border border-line bg-inset px-3.5 py-2.5 text-caption">
+                <strong className="block text-fg">18+ Optional Stakes</strong>
+                <span className="text-fg-muted">Free Coach is open to all</span>
+              </div>
+              <div className="rounded-control border border-line bg-inset px-3.5 py-2.5 text-caption">
+                <strong className="block text-fg">{SETTLEMENT.winnerPercent}% Winner Pot</strong>
+                <span className="text-fg-muted">0% fee on drawn games</span>
+              </div>
+              <div className="rounded-control border border-line bg-inset px-3.5 py-2.5 text-caption">
+                <strong className="block text-fg">Own Moves Only</strong>
+                <span className="text-fg-muted">Zero engines or outside aid</span>
+              </div>
+            </div>
+            <nav aria-label="Terms sections" className="flex flex-wrap gap-1.5 pt-1">
+              {[
+                { href: "#eligibility", label: "Eligibility" },
+                { href: "#fair-play", label: "Fair Play" },
+                { href: "#wagers", label: "Wagers" },
+                { href: "#withdrawals", label: "Withdrawals" },
+                { href: "#responsible", label: "Responsible Play" },
+              ].map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="inline-flex min-h-9 items-center rounded-full border border-line bg-inset px-3 text-caption font-medium text-fg-muted hover:text-fg"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
           </div>
         </section>
 
@@ -73,7 +104,7 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section className="space-y-3">
+          <section id="fair-play" className="space-y-3">
             <h2 className="text-fg">
               2. FAIR PLAY
             </h2>
@@ -87,7 +118,7 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section className="space-y-3">
+          <section id="wagers" className="space-y-3">
             <h2 className="text-fg">
               3. WAGERS &amp; SETTLEMENT RULES
             </h2>
@@ -103,7 +134,7 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section className="space-y-3">
+          <section id="withdrawals" className="space-y-3">
             <h2 className="text-fg">
               4. PLATFORM BALANCE &amp; WITHDRAWALS
             </h2>
@@ -117,7 +148,7 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section className="space-y-3">
+          <section id="responsible" className="space-y-3">
             <h2 className="text-fg">
               5. RESPONSIBLE GAMING SAFEGUARDS
             </h2>

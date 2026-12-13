@@ -45,7 +45,7 @@ export default function PrivacyPage() {
         </div>
 
         {/* Header */}
-        <section className="legal-page-heading relative overflow-hidden rounded-card border border-line bg-surface p-6 sm:p-8">
+        <section className="legal-page-heading bento-canopy relative overflow-hidden rounded-card border border-line bg-surface p-6 sm:p-8">
           <DotPattern width={18} height={18} cr={1} className="opacity-35" />
           <div className="relative z-10 space-y-4">
             <div className="flex items-center gap-3">
@@ -57,6 +57,36 @@ export default function PrivacyPage() {
               This page explains the account, game, wallet, and device information
               used to run Web3Chess. The website does not use third-party ad trackers.
             </p>
+            <div className="grid gap-2.5 pt-2 sm:grid-cols-3">
+              <div className="rounded-control border border-line bg-inset px-3.5 py-2.5 text-caption">
+                <strong className="block text-fg">Zero Ad Trackers</strong>
+                <span className="text-fg-muted">No data brokers or ad pixels</span>
+              </div>
+              <div className="rounded-control border border-line bg-inset px-3.5 py-2.5 text-caption">
+                <strong className="block text-fg">No Seed Phrases</strong>
+                <span className="text-fg-muted">Never requested by Web3Chess</span>
+              </div>
+              <div className="rounded-control border border-line bg-inset px-3.5 py-2.5 text-caption">
+                <strong className="block text-fg">Telegram Auth</strong>
+                <span className="text-fg-muted">Signed login only, no passwords</span>
+              </div>
+            </div>
+            <nav aria-label="Privacy sections" className="flex flex-wrap gap-1.5 pt-1">
+              {[
+                { href: "#telegram-data", label: "Telegram Auth" },
+                { href: "#wallet-records", label: "Wallets" },
+                { href: "#game-data", label: "Game Data" },
+                { href: "#storage-tracking", label: "Cookies & Analytics" },
+              ].map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="inline-flex min-h-9 items-center rounded-full border border-line bg-inset px-3 text-caption font-medium text-fg-muted hover:text-fg"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
           </div>
         </section>
 
@@ -75,7 +105,7 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section className="space-y-3">
+          <section id="wallet-records" className="space-y-3">
             <h2 className="text-fg">
               2. WALLET ADDRESSES &amp; TRANSACTION RECORDS
             </h2>
@@ -88,7 +118,7 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section className="space-y-3">
+          <section id="game-data" className="space-y-3">
             <h2 className="text-fg">
               3. GAME DATA &amp; ABUSE PREVENTION
             </h2>
@@ -102,7 +132,7 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section className="space-y-3">
+          <section id="storage-tracking" className="space-y-3">
             <h2 className="text-fg">
               4. STORAGE &amp; THIRD-PARTY TRACKING
             </h2>

@@ -4,7 +4,8 @@ import { Footer } from "@/components/Footer";
 import { PlayButton } from "@/components/PlayButton";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Icon, type IconName } from "@/icons";
+import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
+import { type IconName } from "@/icons";
 
 const suggestions: { href: string; title: string; text: string; icon: IconName }[] = [
   { href: "/academy#challenge", title: "Try a free puzzle", text: "Find the winning move in three positions.", icon: "target" },
@@ -34,8 +35,8 @@ export default function NotFound() {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {suggestions.map((item) => (
               <li key={item.href}>
-                <Card className="journal-card h-full">
-                  <Icon name={item.icon} size={24} />
+                <Card className="journal-card bento-canopy h-full">
+                  <DuotoneIcon name={item.icon} tone="accent" size="md" />
                   <h3 className="journal-title mt-4 font-medium">
                     <Link href={item.href} className="journal-link">{item.title}</Link>
                   </h3>

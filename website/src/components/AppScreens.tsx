@@ -1,8 +1,15 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { MetaLine } from "@/components/ui/MetaLine";
+import { Modal } from "@/components/ui/Modal";
 import { SnapRail } from "@/components/ui/SnapRail";
+import { PlayButton } from "@/components/PlayButton";
+import { Icon } from "@/icons";
 
 /**
  * Real Mini App screens, captured at 390 × 844 @2x from the dev-mock build with sample data
@@ -54,43 +61,110 @@ const SCREEN_WIDTH = 780;
 const SCREEN_HEIGHT = 1688;
 
 export function AppScreens({ screens, className = "" }: { screens: readonly AppScreenKey[]; className?: string }) {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const activeKey = activeIndex !== null ? screens[activeIndex] : null;
+  const activeScreen = activeKey ? APP_SCREENS[activeKey] : null;
+
   return (
-    <Card className={`app-screens ${className}`}>
-      <div className="app-screens-head">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Badge tone="accent" icon="device-mobile">Mini App Preview</Badge>
-          <p className="app-screens-label">Example screens from the Mini App</p>
+    <>
+      <Card className={`app-screens ${className}`}>
+        <div className="app-screens-head">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Badge tone="accent" icon="device-mobile">Mini App Preview</Badge>
+            <p className="app-screens-label">Example screens from the Mini App · Tap any screen to zoom</p>
+          </div>
+          <MetaLine className="app-screens-meta" items={["Sample names and balances", "Not live data"]} />
         </div>
-        <MetaLine className="app-screens-meta" items={["Sample names and balances", "Not live data"]} />
-      </div>
-      {/* Below 1024px the row scrolls sideways, so it is focusable for keyboard scrolling. */}
-      <SnapRail as="ol" className="app-screens-list" label="Example Mini App screens" breakpoint="lg">
-        {screens.map((key, index) => {
-          const screen = APP_SCREENS[key];
-          return (
-            <li key={key} className="app-screens-item">
-              <figure className="app-screens-figure">
-                <div className="app-screens-frame">
-                  <Image
-                    src={`/app-screens/${key}.webp`}
-                    width={SCREEN_WIDTH}
-                    height={SCREEN_HEIGHT}
-                    sizes="(min-width: 1024px) 17rem, 15rem"
-                    alt={screen.alt}
-                  />
-                </div>
-                <figcaption className="app-screens-caption">
-                  <div className="app-screens-caption-head">
-                    <span className="app-screens-step" aria-hidden="true">0{index + 1}</span>
-                    <strong>{screen.title}</strong>
-                  </div>
-                  <span>{screen.note}</span>
-                </figcaption>
-              </figure>
-            </li>
-          );
-        })}
-      </SnapRail>
-    </Card>
+        {/* Below 1024px the row scrolls sideways, so it is focusable for keyboard scrolling. */}
+        <SnapRail as="ol" className="app-screens-list" label="Example Mini App screens" breakpoint="lg">
+          {screens.map((key, index) => {
+            const screen = APP_SCREENS[key];
+            return (
+              <li key={key} className="app-screens-item">
+                <figure className="app-screens-figure">
+                  <button
+                    type="button"
+                    onClick={() => setActiveIndex(index)}
+                    aria-label={`Inspect ${screen.title} Mini App screen`}
+                    className="app-screens-frame block w-full cursor-pointer border-0 text-start"
+                  >
+                    <Image
+                      src={`/app-screens/${key}.webp`}
+                      width={SCREEN_WIDTH}
+                      height={SCREEN_HEIGHT}
+                      sizes="(min-width: 1024px) 17rem, 15rem"
+                      alt={screen.alt}
+                    />
+                  </button>
+                  <figcaption className="app-screens-caption">
+                    <div className="app-screens-caption-head">
+                      <span className="app-screens-step" aria-hidden="true">0{index + 1}</span>
+                      <strong>{screen.title}</strong>
+                    </div>
+                    <span>{screen.note}</span>
+                  </figcaption>
+                </figure>
+              </li>
+            );
+          })}
+        </SnapRail>
+      </Card>
+
+      <Modal
+        open={activeIndex !== null && activeScreen !== null}
+        onClose={() => setActiveIndex(null)}
+        eyebrow="Mini App Preview · Sample Data"
+        title={activeScreen?.title ?? "Mini App Screen"}
+        icon="device-mobile"
+        footer={
+          <PlayButton
+            size="md"
+            trackingLocation="app_screen_modal"
+            className="w-full"
+          />
+        }
+      >
+        {activeKey && activeScreen && activeIndex !== null && (
+          <div className="grid gap-4">
+            <div className="mx-auto w-full max-w-[16rem] rounded-frame bg-black p-1.5 border border-line">
+              <Image
+                src={`/app-screens/${activeKey}.webp`}
+                width={SCREEN_WIDTH}
+                height={SCREEN_HEIGHT}
+                sizes="16rem"
+                alt={activeScreen.alt}
+                className="block h-auto w-full rounded-media"
+              />
+            </div>
+            <p className="text-center text-body-sm text-fg">{activeScreen.note}</p>
+            <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={activeIndex === 0}
+                onClick={() => setActiveIndex((i) => (i !== null ? Math.max(0, i - 1) : 0))}
+              >
+                <Icon name="arrow-left" size={14} />
+                Prev
+              </Button>
+              <span className="font-mono text-caption font-semibold tabular-nums text-fg-muted">
+                0{activeIndex + 1} / 0{screens.length}
+              </span>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={activeIndex === screens.length - 1}
+                onClick={() => setActiveIndex((i) => (i !== null ? Math.min(screens.length - 1, i + 1) : 0))}
+              >
+                Next
+                <Icon name="arrow-right" size={14} />
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </>
   );
 }

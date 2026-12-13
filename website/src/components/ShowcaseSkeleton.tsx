@@ -10,7 +10,7 @@ import { Icon } from "@/icons";
 export function ShowcaseSkeleton({ kind }: { kind: "globe" | "ecosystem" }) {
   return (
     <Card
-      className="showcase-panel showcase-skeleton"
+      className="showcase-panel showcase-skeleton bento-canopy relative overflow-hidden"
       data-interactive-workspace
       role="status"
       aria-busy="true"
@@ -30,7 +30,10 @@ export function ShowcaseSkeleton({ kind }: { kind: "globe" | "ecosystem" }) {
           </div>
         </div>
       )}
-      <div className="showcase-loading-stage loading-sheen" aria-hidden="true">
+      <div className="showcase-loading-stage loading-sheen relative" aria-hidden="true">
+        {kind === "ecosystem" && (
+          <span className="pointer-events-none absolute inset-4 rounded-full border border-dashed border-line" />
+        )}
         <div>
           <Icon name={kind === "globe" ? "globe" : "cpu"} size={28} />
         </div>

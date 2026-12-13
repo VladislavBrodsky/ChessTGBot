@@ -19,6 +19,7 @@ import { pageMetadata, jsonLd, breadcrumbData, faqData, howToData } from "@/lib/
 import { ArenaBento } from "@/components/ArenaBento";
 import { AppScreens } from "@/components/AppScreens";
 import { RelatedGuides } from "@/components/RelatedGuides";
+import { HOW_IT_WORKS_FAQS } from "@/content/subpages";
 
 export const metadata = pageMetadata(
   "Telegram Chess Bot: How to Play in Telegram",
@@ -35,24 +36,6 @@ export const metadata = pageMetadata(
   ],
 );
 
-const questions = [
-  {
-    question: "Can I play chess inside Telegram without another download?",
-    answer: "Yes. Web3Chess launches directly inside Telegram as a lightweight Mini App. Tap Play in chat and the full interactive board opens instantly with your Telegram profile — no separate app to install and zero password friction.",
-  },
-  {
-    question: "Can I practise chess for free?",
-    answer: `Yes. Interactive board vision puzzles, opening trainers, and Free Coach games are 100% free with unlimited games. Real-money player matches use optional USDT stakes starting from ${MATCH_RULES.minStakeUsdt} USDT.`,
-  },
-  {
-    question: "How do I play chess with a friend?",
-    answer: "Open the game lobby and tap Create Invite Link, then share it directly in any Telegram chat. Your friend taps the link to enter the match table with matching stakes and real-time synchronized clocks.",
-  },
-  {
-    question: "Can I play on a computer?",
-    answer: "Yes. Play on any desktop browser using Telegram Web authentication, or scan the desktop QR code with your mobile camera to launch the board immediately.",
-  },
-] as const;
 export default function HowItWorksPage() {
   return (
     <div>
@@ -71,7 +54,7 @@ export default function HowItWorksPage() {
                   { name: "Home", path: "" },
                   { name: "How to Play Chess in Telegram", path: "/how-it-works" },
                 ]),
-                faqData(questions),
+                faqData(HOW_IT_WORKS_FAQS),
                 howToData({
                   name: "How to Play Chess in Telegram",
                   description: "Step-by-step guide to starting a chess match in Telegram using Web3Chess",
@@ -250,7 +233,7 @@ export default function HowItWorksPage() {
               </ButtonLink>
             </div>
             <Card>
-              <Faq items={questions} groupName="how-it-works-faq" />
+              <Faq items={HOW_IT_WORKS_FAQS} groupName="how-it-works-faq" />
             </Card>
           </div>
         </section>

@@ -3,6 +3,7 @@ import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { PlayButton } from "@/components/PlayButton";
+import { FairPlayAuditButton } from "@/components/FairPlayAuditButton";
 import { QrDock } from "@/components/QrDock";
 import { MobileCta } from "@/components/MobileCta";
 import { PageHero } from "@/components/PageHero";
@@ -15,29 +16,7 @@ import { Faq } from "@/components/Faq";
 import { pageMetadata, jsonLd, breadcrumbData, faqData } from "@/lib/seo";
 import { RelatedGuides } from "@/components/RelatedGuides";
 import { DotPattern } from "@/components/magicui/dot-pattern";
-
-const FAIR_PLAY_FAQS = [
-  {
-    question: "How does Web3Chess validate legal chess moves?",
-    answer:
-      "Every move is sent to the backend, which checks it against the current position with a chess rules library before applying it. Client WebViews only render display boards—no client code can modify pieces, execute illegal moves, or manipulate clock state.",
-  },
-  {
-    question: "How does Web3Chess handle chess bots and external engines?",
-    answer:
-      "Engines, bots, and outside help are banned in real matches. There is no automated engine detection today: server validation proves a move is legal, not that it was unaided. Wager matchmaking never pairs two accounts on the same IP address, a referrer with their own referral, or your last five wager opponents. If you suspect an opponent, report the game so it can be reviewed.",
-  },
-  {
-    question: "What happens if a player disconnects during a match?",
-    answer:
-      "The server keeps both clocks, with no lag compensation and no pause for a dropped connection. If a player disconnects, their clock continues ticking down. If they reconnect before time expires, the match resumes from the current position. If their clock reaches 0:00, the game ends on time: a loss, or a draw if the opponent has too little material to checkmate.",
-  },
-  {
-    question: "How do I report suspected cheating or unfair play?",
-    answer:
-      "Note the match ID and contact platform support directly via the Telegram bot. The server stores the full move list and result of every finished game, so a reported game can be reviewed move by move.",
-  },
-] as const;
+import { FAIR_PLAY_FAQS } from "@/content/subpages";
 
 export const metadata = pageMetadata(
   "Fair Play & Anti-Cheat Rules: Server Move Validation",
@@ -90,6 +69,7 @@ export default function FairPlayPage() {
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
             <PlayButton size="lg" trackingLocation="fair_play_hero" />
+            <FairPlayAuditButton />
             <ButtonLink href="#fair-play-rules" variant="ghost">
               Read the essentials
               <Icon name="arrow-right" size={16} />

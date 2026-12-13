@@ -16,29 +16,7 @@ import { AcademyRoadmap } from "@/components/AcademyRoadmap";
 import { Faq } from "@/components/Faq";
 import { pageMetadata, jsonLd, breadcrumbData, faqData } from "@/lib/seo";
 import { RelatedGuides } from "@/components/RelatedGuides";
-
-const ACADEMY_FAQS = [
-  {
-    question: "Are all 100 tactical puzzles completely free?",
-    answer:
-      "Yes. The entire 100-level Academy tactical curriculum is 100% free with zero paywalls, timers, or subscription requirements. You can solve puzzles at your own pace with instant move-validation feedback.",
-  },
-  {
-    question: "Can I practice unlimited games against the computer?",
-    answer:
-      "Yes. Both the Telegram Mini App and the desktop web client include Free Coach, a computer opponent with three levels: Easy, Medium, and Hard. Practice needs zero stakes or deposit. After any game, a free review runs the Stockfish engine on your own device to check your moves.",
-  },
-  {
-    question: "How do chess puzzles help improve blitz and speed chess?",
-    answer:
-      "Pattern recognition is the foundation of speed chess. Solving tactical puzzles ingrains common forks, pins, skewers, back-rank mates, and deflection patterns into intuition, allowing you to calculate winning tactics in seconds during time scrambles.",
-  },
-  {
-    question: "Do I need to download an app or register an account?",
-    answer:
-      "No. You can solve puzzles directly on this website, or launch the Telegram Mini App with one tap using your existing Telegram account—zero downloads, zero passwords, and zero friction.",
-  },
-] as const;
+import { ACADEMY_FAQS } from "@/content/subpages";
 
 export const metadata = pageMetadata(
   "Free Chess Puzzles Online & Tactics Trainer",

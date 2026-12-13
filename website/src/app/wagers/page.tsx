@@ -17,36 +17,9 @@ import { Faq } from "@/components/Faq";
 import { pageMetadata, jsonLd, breadcrumbData, faqData } from "@/lib/seo";
 import { LARGEST_LOBBY_PRESET, MATCH_RULES, SETTLEMENT } from "@/lib/config";
 import { RelatedGuides } from "@/components/RelatedGuides";
+import { WAGERS_FAQS } from "@/content/subpages";
 
 const STAKE_RANGE = `${MATCH_RULES.minStakeUsdt} to ${LARGEST_LOBBY_PRESET.toLocaleString("en-US")} USDT`;
-
-const WAGERS_FAQS = [
-  {
-    question: "Is playing chess for real money legal?",
-    answer:
-      "Rules for real-money chess vary by location. Check the platform's eligibility terms and the requirements that apply where you live before joining a USDT match.",
-  },
-  {
-    question: "How do USDT match stakes and 95% pot payouts work?",
-    answer:
-      `Both players commit equal USDT stakes from their app balances before play. The lobby offers presets from ${STAKE_RANGE} or a custom amount, and a friend challenge takes any stake from ${MATCH_RULES.minStakeUsdt} USDT, up to your balance. In decided matches, 95% of the combined pot is credited to the winner's app balance (+90% net gain on the winner's stake).`,
-  },
-  {
-    question: "What happens if a match ends in a draw or stalemate?",
-    answer:
-      "In decided draws (by stalemate, threefold repetition, 50-move rule, or mutual agreement), both players receive 100% of their staked capital returned to their balance. There is zero house fee deduction on drawn matches.",
-  },
-  {
-    question: "How fast are crypto withdrawals on GRAM rails?",
-    answer:
-      "Withdrawal timing depends on processing and network confirmation. Follow the status in Wallet; eligible requests may require a confirmation step in the Telegram bot before payout.",
-  },
-  {
-    question: "Can I practice for free before wagering real stakes?",
-    answer:
-      "Yes. The Web3Chess Academy offers 100 tactical puzzle levels and unlimited practice matches against Free Coach, a computer opponent with three levels (Easy, Medium, and Hard), completely free with zero deposit requirement.",
-  },
-] as const;
 
 export const metadata = pageMetadata(
   "Play Chess for Money: Real USDT Stakes",

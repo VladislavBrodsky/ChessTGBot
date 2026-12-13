@@ -21,6 +21,7 @@ type SimMode = (typeof SIM_MODES)[number];
 export function MatchRules() {
   const [simStake, setSimStake] = useState<SimMode>(5);
   const [activeClock, setActiveClock] = useState<number>(3);
+  const [mobileGroup, setMobileGroup] = useState<"all" | "stakes" | "clocks">("all");
 
   const isFree = simStake === 0;
   const payout = isFree ? 0 : winnerReceives(simStake);
@@ -151,7 +152,7 @@ export function MatchRules() {
   ];
 
   return (
-    <Card className="match-sheet">
+    <Card className="match-sheet bento-canopy">
       <div className="match-sheet-head">
         <div className="match-sheet-title">
           <Badge tone="accent" icon="shield-check">
@@ -174,13 +175,42 @@ export function MatchRules() {
         </div>
       </div>
 
-      <dl className="match-rules">
-        {rules.map((rule) => (
-          <div
-            key={rule.label}
-            className="match-rule"
-            data-featured={rule.featured ? "" : undefined}
+      <div className="flex gap-1.5 border-b border-line bg-inset px-4 py-2 sm:hidden" role="group" aria-label="Filter match rules">
+        {(
+          [
+            { id: "all", label: "All 6" },
+            { id: "stakes", label: "Stakes & Pot" },
+            { id: "clocks", label: "Clocks" },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            aria-pressed={mobileGroup === tab.id}
+            onClick={() => setMobileGroup(tab.id)}
+            className={`min-h-9 rounded-full border px-3 text-caption font-semibold cursor-pointer ${
+              mobileGroup === tab.id
+                ? "border-mint-border bg-mint text-black"
+                : "border-line bg-surface text-fg-muted"
+            }`}
           >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <dl className="match-rules">
+        {rules.map((rule, idx) => {
+          const isStakeRule = idx >= 1 && idx <= 3;
+          const hiddenOnMobile =
+            (mobileGroup === "stakes" && !isStakeRule) ||
+            (mobileGroup === "clocks" && isStakeRule);
+          return (
+            <div
+              key={rule.label}
+              className={`match-rule ${hiddenOnMobile ? "hidden sm:block" : ""}`}
+              data-featured={rule.featured ? "" : undefined}
+            >
             {rule.featured && <DotPattern width={16} height={16} cr={1} className="opacity-45" />}
             <dt className="relative z-10">
               <div className="match-rule-head">
@@ -197,7 +227,8 @@ export function MatchRules() {
               <div className="match-rule-visual">{rule.visual}</div>
             </dd>
           </div>
-        ))}
+          );
+        })}
       </dl>
     </Card>
   );
