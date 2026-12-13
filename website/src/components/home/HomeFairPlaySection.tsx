@@ -17,9 +17,8 @@ export function HomeFairPlaySection() {
           <Icon name="shield-check" size={20} />
         </div>
         <div className="relative z-10 grid gap-8 md:grid-cols-[1.15fr_1fr] md:items-end">
-          <h2 id="fair-heading" className="poster text-heading-xl">
-            You can’t buy
-            <br />a better bishop
+          <h2 id="fair-heading" className="editorial-title text-fg">
+            You can’t buy a better bishop
           </h2>
           <p className="max-w-[42ch] section-lead text-fg-muted">
             Every piece follows identical rules. No pay-to-win cards, no unfair boosts. Only your preparation, your clock management, and your board vision determine who takes the pot.

@@ -2647,9 +2647,8 @@ textarea,
     inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(58% 52% at 10% 14%, rgba(34, 165, 89, 0.2) 0%, transparent 64%),
-      radial-gradient(48% 46% at 90% 10%, rgba(200, 255, 61, 0.12) 0%, transparent 60%),
-      radial-gradient(50% 42% at 72% 92%, rgba(37, 99, 235, 0.12) 0%, transparent 64%);
+      radial-gradient(58% 52% at 10% 14%, rgba(34, 165, 89, 0.16) 0%, transparent 64%),
+      radial-gradient(48% 46% at 90% 10%, rgba(200, 255, 61, 0.1) 0%, transparent 60%);
   }
   html[data-theme='dark'] .viral-aurora-mesh,
   [data-surface='ink'] .viral-aurora-mesh {
@@ -2752,7 +2751,7 @@ textarea,
     background: var(--color-win-fill);
   }
 
-  /* A calm, consistent information feed */
+  /* A calm, consistent information feed unified on botanical mint */
   .viral-feed-item {
     display: flex;
     align-items: flex-start;
@@ -2760,34 +2759,14 @@ textarea,
     padding: 0.75rem;
     border-radius: var(--radius-media);
     border: 1px solid var(--line-hairline);
-    border-inline-start-width: 3px;
+    border-inline-start-width: 2px;
     background: var(--surface-inset);
     color: var(--fg-default);
     transition: border-color var(--dur-fast), transform var(--dur-fast);
   }
-  .viral-feed-item[data-tone='coral'] {
-    border-inline-start-color: var(--color-coral);
-  }
-  .viral-feed-item[data-tone='coral'] .viral-feed-icon {
-    background: rgba(255, 77, 79, 0.14);
-    color: var(--color-loss);
-  }
-  html[data-theme='dark'] .viral-feed-item[data-tone='coral'] .viral-feed-icon {
-    color: #ff9c9e;
-  }
   .viral-feed-item[data-tone='volt'] {
     border-inline-start-color: var(--color-win-fill);
     background: color-mix(in srgb, var(--color-mint-tint) 65%, var(--surface-inset));
-  }
-  .viral-feed-item[data-tone='cobalt'] {
-    border-inline-start-color: var(--color-cobalt);
-  }
-  .viral-feed-item[data-tone='cobalt'] .viral-feed-icon {
-    background: rgba(37, 99, 235, 0.14);
-    color: var(--color-cobalt);
-  }
-  html[data-theme='dark'] .viral-feed-item[data-tone='cobalt'] .viral-feed-icon {
-    color: #93c5fd;
   }
   .viral-feed-heading {
     display: grid;
@@ -2913,11 +2892,11 @@ textarea,
     }
   }
 
-  /* Global Dark Theme atmospheric aurora & surface harmony (matching Viral Bento aesthetic) */
+  /* Global Dark Theme atmospheric aurora & surface harmony */
   html[data-theme='dark'] body {
     background-image:
-      radial-gradient(65% 42% at 15% 0%, rgba(34, 165, 89, 0.14) 0%, transparent 65%),
-      radial-gradient(50% 35% at 88% 4%, rgba(255, 77, 79, 0.08) 0%, transparent 62%);
+      radial-gradient(65% 42% at 15% 0%, rgba(34, 165, 89, 0.12) 0%, transparent 65%),
+      radial-gradient(48% 34% at 88% 4%, rgba(200, 255, 61, 0.05) 0%, transparent 62%);
     background-attachment: scroll;
   }
   html[data-theme='dark'] .hero-emphasis::after {
@@ -2988,8 +2967,8 @@ textarea,
   .statement-panel,
   .site-footer-panel {
     background-image:
-      radial-gradient(58% 52% at 10% 10%, rgba(34, 165, 89, 0.16) 0%, transparent 64%),
-      radial-gradient(48% 44% at 92% 14%, rgba(255, 77, 79, 0.1) 0%, transparent 62%);
+      radial-gradient(58% 52% at 10% 10%, rgba(34, 165, 89, 0.14) 0%, transparent 64%),
+      radial-gradient(48% 44% at 92% 14%, rgba(200, 255, 61, 0.06) 0%, transparent 62%);
   }
   html[data-theme='dark'] .chess-stage::before {
     content: "";

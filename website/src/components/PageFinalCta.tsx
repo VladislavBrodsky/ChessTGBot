@@ -35,7 +35,7 @@ export function PageFinalCta({
         <Badge tone="accent" icon="trophy" className="mb-4 relative z-10 self-center mx-auto">
           {badgeText}
         </Badge>
-        <h2 className="poster text-heading-xl max-w-[20ch] relative z-10">{title}</h2>
+        <h2 className="editorial-title max-w-[24ch] relative z-10">{title}</h2>
         <p className="mt-4 max-w-[46ch] text-body text-fg-muted relative z-10">{body}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3 relative z-10">
           <PlayButton size="lg" pulsating trackingLocation={location} />

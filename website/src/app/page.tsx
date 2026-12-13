@@ -10,7 +10,6 @@ import { HeroPaymentCaption } from "@/components/HeroPaymentCaption";
 import { ChessSculpture } from "@/components/ChessSculpture";
 import { Faq } from "@/components/Faq";
 import { Footer } from "@/components/Footer";
-import { PlayOfferStrip } from "@/components/PlayOfferStrip";
 import { ViralBentoShowcase } from "@/components/ViralBentoShowcase";
 import { ShowcaseSkeleton } from "@/components/ShowcaseSkeleton";
 import { ArenaSection, InfrastructureSection } from "@/components/MarketingSections";
@@ -22,11 +21,9 @@ import { HomeFairPlaySection } from "@/components/home/HomeFairPlaySection";
 import { HomeAcademySection } from "@/components/home/HomeAcademySection";
 import { HomeWagersSection } from "@/components/home/HomeWagersSection";
 import { HomeJournalSection } from "@/components/home/HomeJournalSection";
-import { Marquee } from "@/components/magicui/marquee";
 import { AuroraText } from "@/components/magicui/aurora-text";
-import { WordRotate } from "@/components/magicui/word-rotate";
 import { Icon } from "@/icons";
-import { FEATURE_STRIP, buildHomeStructuredData } from "@/content/home-sections";
+import { buildHomeStructuredData } from "@/content/home-sections";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 
 const ChessEcosystemOrbit = dynamic(
@@ -97,18 +94,6 @@ export default function HomePage() {
               </p>
             </div>
             <div className="hero-details space-y-4">
-              <div className="hero-fomo-strip">
-                <span className="hero-fomo-dot" aria-hidden="true" />
-                <WordRotate
-                  className="text-caption font-semibold text-fg"
-                  words={[
-                    "95% Winner Pot · +90% Net Gain",
-                    "3 Free Coach Games → Mystery Box",
-                    "100 Free Tactics Levels Included",
-                    "1-Tap Telegram Matchmaking",
-                  ]}
-                />
-              </div>
               <div className="hero-actions flex flex-wrap gap-2.5">
                 <PlayButton size="lg" pulsating trackingLocation="hero" />
                 <ButtonLink href="/how-it-works" variant="ghost">
@@ -116,24 +101,6 @@ export default function HomePage() {
                   <Icon name="arrow-right" size={18} />
                 </ButtonLink>
               </div>
-
-              <PlayOfferStrip />
-            </div>
-          </div>
-        </section>
-
-        <section className="shell-wide my-3" aria-label="Ways to play Web3Chess">
-          <div className="relative rounded-full border border-line bg-surface/70 px-3 py-2 backdrop-blur-md">
-            <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%-20px),transparent)] sm:[mask-image:linear-gradient(to_right,transparent,black_64px,black_calc(100%-64px),transparent)]">
-              <Marquee duration={35} pauseOnHover>
-                {FEATURE_STRIP.map((item) => (
-                  <span key={item.text} className="live-strip-item">
-                    <i className={item.dot} aria-hidden="true" />
-                    <strong className={item.tone}>{item.amount}</strong>
-                    <span>{item.text}</span>
-                  </span>
-                ))}
-              </Marquee>
             </div>
           </div>
         </section>
@@ -146,15 +113,10 @@ export default function HomePage() {
             <span>Free practice · Optional stakes</span>
           </div>
 
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
-            <div>
-              <h2 id="rewards-heading" className="editorial-title">
-                Start free. See the pot before you play
-              </h2>
-              <p className="max-w-[48ch] section-lead text-fg-muted mt-2">
-                Start with free chess practice and a three-game Mystery Box challenge. If you choose an optional USDT wager match, the winner receives 95% of the combined pot in their app balance.
-              </p>
-            </div>
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <h2 id="rewards-heading" className="editorial-title">
+              Start free. Unlock your first Mystery Box
+            </h2>
             <ButtonLink href="/how-it-works" variant="secondary">
               Explore game ecosystem
               <Icon name="arrow-right" size={18} />
@@ -188,16 +150,6 @@ export default function HomePage() {
         <HomeWagersSection />
         <HomeJournalSection />
 
-        <aside id="philosophy" className="shell-wide home-section" aria-labelledby="break-heading">
-          <div className="responsible-note">
-            <div className="grid gap-2">
-              <Badge tone="neutral" icon="scales">Responsible Play · 18+</Badge>
-              <h2 id="break-heading">A grandmaster knows when to take a break</h2>
-            </div>
-            <p>Set limits before you play, never chase losses, and return with a clear head. Free Coach practice is always there for a game without a stake.</p>
-          </div>
-        </aside>
-
         <section id="faq" className="shell-wide home-section" aria-labelledby="faq-heading">
           <div className="grid gap-8 lg:grid-cols-[.65fr_1fr]">
             <div className="space-y-4">
@@ -208,6 +160,12 @@ export default function HomePage() {
               <p className="text-body text-fg-muted">
                 The essentials on practice, stakes, deposits, and fair play.
               </p>
+              <div className="rounded-media border border-line bg-inset p-4 space-y-2">
+                <Badge tone="neutral" icon="scales">Responsible Play · 18+</Badge>
+                <p className="text-caption text-fg-muted">
+                  Set limits before you play and never chase losses. Free Coach practice is always available without a stake.
+                </p>
+              </div>
             </div>
             <Card>
               <Faq />

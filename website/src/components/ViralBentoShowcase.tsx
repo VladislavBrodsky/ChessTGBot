@@ -73,7 +73,7 @@ export function ViralBentoShowcase() {
               <i className="size-2 rounded-full bg-win-fill" aria-hidden="true" />
               A clear path from practice to play
             </span>
-            <h2 id="viral-bento-heading" className="poster text-heading-lg text-fg">
+            <h2 id="viral-bento-heading" className="editorial-title text-fg">
               One place to play, learn, and progress
             </h2>
           </div>
