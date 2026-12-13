@@ -92,7 +92,7 @@ export function BlogFeed({
           ))}
         </div>
       ) : (
-        <Card className="text-center">
+        <Card className="bento-canopy text-center">
           <Icon name="book-open-text" size={32} className="mx-auto" />
           <h3 className="mt-4 text-title">No stories in this position</h3>
           <p className="mt-2 text-body text-fg-muted">

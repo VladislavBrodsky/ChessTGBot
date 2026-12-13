@@ -150,7 +150,7 @@ export function PieceMovementExplorer() {
                   onClick={() => setSelectedId(piece.id)}
                   className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1.5 text-caption font-semibold transition-colors cursor-pointer ${
                     active
-                      ? "border-mint-border bg-mint text-black"
+                      ? "border-mint-border bg-mint-tint text-fg-win"
                       : "border-line bg-inset text-fg-muted hover:text-fg"
                   }`}
                 >

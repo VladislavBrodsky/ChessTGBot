@@ -112,6 +112,7 @@ export function ViralBentoShowcase() {
             <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
               <PlayButton
                 size="md"
+                pulsating
                 label="Enter Arena"
                 trackingLocation="viral_volt_cta"
                 className="w-full sm:w-auto"
@@ -120,7 +121,7 @@ export function ViralBentoShowcase() {
           </div>
 
           {/* Live product modes */}
-          <Card className="viral-dark-card lg:col-span-2">
+          <Card className="viral-dark-card bento-canopy lg:col-span-2">
             <div className="mb-3 flex items-center justify-between gap-2">
               <span className="text-caption font-semibold text-fg">
                 Inside Telegram

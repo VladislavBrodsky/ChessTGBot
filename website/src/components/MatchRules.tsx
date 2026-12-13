@@ -190,7 +190,7 @@ export function MatchRules() {
             onClick={() => setMobileGroup(tab.id)}
             className={`min-h-9 rounded-full border px-3 text-caption font-semibold cursor-pointer ${
               mobileGroup === tab.id
-                ? "border-mint-border bg-mint text-black"
+                ? "border-mint-border bg-mint-tint text-fg-win"
                 : "border-line bg-surface text-fg-muted"
             }`}
           >

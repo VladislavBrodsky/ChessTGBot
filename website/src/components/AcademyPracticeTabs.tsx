@@ -23,8 +23,8 @@ export function AcademyPracticeTabs({
           role="tab"
           aria-selected={tab === "puzzle"}
           onClick={() => setTab("puzzle")}
-          className={`min-h-10 rounded-control px-3 text-caption font-semibold transition-colors cursor-pointer ${
-            tab === "puzzle" ? "bg-mint text-black" : "text-fg-muted"
+          className={`min-h-10 rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
+            tab === "puzzle" ? "border-mint-border bg-mint-tint text-fg-win" : "border-transparent text-fg-muted"
           }`}
         >
           Daily Puzzle
@@ -34,8 +34,8 @@ export function AcademyPracticeTabs({
           role="tab"
           aria-selected={tab === "opening"}
           onClick={() => setTab("opening")}
-          className={`min-h-10 rounded-control px-3 text-caption font-semibold transition-colors cursor-pointer ${
-            tab === "opening" ? "bg-mint text-black" : "text-fg-muted"
+          className={`min-h-10 rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
+            tab === "opening" ? "border-mint-border bg-mint-tint text-fg-win" : "border-transparent text-fg-muted"
           }`}
         >
           Italian Opening

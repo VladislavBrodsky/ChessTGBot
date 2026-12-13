@@ -19,8 +19,8 @@ export function PlayCardsGrid({
           role="tab"
           aria-selected={platform === "telegram"}
           onClick={() => setPlatform("telegram")}
-          className={`min-h-10 rounded-control px-3 text-caption font-semibold transition-colors cursor-pointer ${
-            platform === "telegram" ? "bg-mint text-black" : "text-fg-muted"
+          className={`min-h-10 rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
+            platform === "telegram" ? "border-mint-border bg-mint-tint text-fg-win" : "border-transparent text-fg-muted"
           }`}
         >
           Telegram App
@@ -30,8 +30,8 @@ export function PlayCardsGrid({
           role="tab"
           aria-selected={platform === "browser"}
           onClick={() => setPlatform("browser")}
-          className={`min-h-10 rounded-control px-3 text-caption font-semibold transition-colors cursor-pointer ${
-            platform === "browser" ? "bg-mint text-black" : "text-fg-muted"
+          className={`min-h-10 rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
+            platform === "browser" ? "border-mint-border bg-mint-tint text-fg-win" : "border-transparent text-fg-muted"
           }`}
         >
           Desktop Browser

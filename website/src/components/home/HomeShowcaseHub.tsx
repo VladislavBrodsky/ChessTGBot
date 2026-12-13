@@ -57,8 +57,8 @@ export function HomeShowcaseHub({
               role="tab"
               aria-selected={tab === "arena"}
               onClick={() => setTab("arena")}
-              className={`min-h-9 rounded-control px-3 text-caption font-semibold transition-colors cursor-pointer ${
-                tab === "arena" ? "bg-mint text-black" : "text-fg-muted hover:text-fg"
+              className={`min-h-9 rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
+                tab === "arena" ? "border-mint-border bg-mint-tint text-fg-win" : "border-transparent text-fg-muted hover:text-fg"
               }`}
             >
               Global Matchmaking
@@ -68,8 +68,8 @@ export function HomeShowcaseHub({
               role="tab"
               aria-selected={tab === "rails"}
               onClick={() => setTab("rails")}
-              className={`min-h-9 rounded-control px-3 text-caption font-semibold transition-colors cursor-pointer ${
-                tab === "rails" ? "bg-mint text-black" : "text-fg-muted hover:text-fg"
+              className={`min-h-9 rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
+                tab === "rails" ? "border-mint-border bg-mint-tint text-fg-win" : "border-transparent text-fg-muted hover:text-fg"
               }`}
             >
               Telegram &amp; Wallet
