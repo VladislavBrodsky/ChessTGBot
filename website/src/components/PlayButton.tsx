@@ -70,6 +70,7 @@ export function PlayButton({
       onClick={handleClick}
       data-analytics-label={trackingLocation}
       data-track-cta="play_in_telegram"
+      data-vibrant={pulsating && variant !== "ghost" ? "true" : undefined}
       className={`relative overflow-hidden cursor-pointer ${buttonClass(variant === "ghost" ? "secondary" : "primary", className, size)}`}
     >
       <TelegramIcon className={`relative z-10 ${size === "lg" ? "size-5" : "size-4"}`} />

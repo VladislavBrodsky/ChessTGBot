@@ -10,7 +10,7 @@ import { ShineBorder } from "@/components/magicui/shine-border";
 import { UsdtIcon } from "@/components/UsdtIcon";
 import { Icon } from "@/icons";
 import { MATCH_RULES, SETTLEMENT, winnerReceives } from "@/lib/config";
-import { STAKE_LADDER } from "@/content/home-sections";
+import { FAIR_PILLARS, STAKE_LADDER } from "@/content/home-sections";
 
 const usd = (value: number) => `$${value.toFixed(2)}`;
 
@@ -18,7 +18,7 @@ export function HomeWagersSection() {
   return (
     <section id="wagers" className="shell-wide home-section" aria-labelledby="wagers-heading">
       <div className="section-index">
-        <span>06 / Real-stakes PvP payouts</span>
+        <span>04 / Real-stakes PvP payouts &amp; fair play</span>
         <span>{SETTLEMENT.winnerPercent}% winner pot · 18+</span>
       </div>
 
@@ -118,6 +118,37 @@ export function HomeWagersSection() {
               </Link>
             </div>
           </div>
+        </div>
+
+        {/* Integrated Compact Fair Play Assurance Bar */}
+        <div className="relative z-10 mt-6 border-t border-line pt-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Badge tone="neutral" icon="shield-check">Pure Skill · Zero Pay-to-Win</Badge>
+              <span className="text-caption text-fg-muted hidden sm:inline">You can’t buy a better bishop</span>
+            </div>
+            <ButtonLink href="/fair-play" variant="ghost" size="sm">
+              Read our fair play approach
+              <Icon name="arrow-up-right" size={15} />
+            </ButtonLink>
+          </div>
+          <ul className="grid gap-3 md:grid-cols-3">
+            {FAIR_PILLARS.map((item) => (
+              <li
+                key={item.title}
+                className="flex flex-col gap-1.5 rounded-media border border-line bg-inset p-3.5"
+              >
+                <div className="flex items-center gap-2.5">
+                  <DuotoneIcon name={item.icon} tone="accent" size="sm" />
+                  <span className="text-body-sm font-semibold text-fg">{item.title}</span>
+                </div>
+                <p className="text-caption text-fg-muted">{item.body}</p>
+                <span className="mt-auto pt-1 font-mono text-overline font-semibold text-fg-win">
+                  {item.metric}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </Card>
     </section>

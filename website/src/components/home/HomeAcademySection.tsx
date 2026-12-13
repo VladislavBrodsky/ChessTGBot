@@ -11,7 +11,7 @@ export function HomeAcademySection() {
   return (
     <section id="academy" className="shell-wide home-section" aria-labelledby="academy-heading">
       <div className="section-index">
-        <span>05 / Master your game</span>
+        <span>03 / Master your game</span>
         <span>Practice is 100% free</span>
       </div>
       <div className="section-split">

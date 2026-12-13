@@ -165,7 +165,7 @@ export default function AcademyPage() {
                 How our 100 tactical levels, Free Coach practice games, Stockfish post-game review, and mobile puzzle modes operate.
               </p>
             </div>
-            <Card>
+            <Card className="bento-canopy">
               <Faq items={ACADEMY_FAQS} groupName="academy-faq" />
             </Card>
           </div>

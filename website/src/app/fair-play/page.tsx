@@ -200,7 +200,7 @@ export default function FairPlayPage() {
                 How server-side move validation, anti-collusion pairing, and tamper-proof clocks protect players.
               </p>
             </div>
-            <Card>
+            <Card className="bento-canopy">
               <Faq items={FAIR_PLAY_FAQS} groupName="fair-play-faq" />
             </Card>
           </div>

@@ -232,7 +232,7 @@ export default function HowItWorksPage() {
                 <Icon name="arrow-right" size={16} />
               </ButtonLink>
             </div>
-            <Card>
+            <Card className="bento-canopy">
               <Faq items={HOW_IT_WORKS_FAQS} groupName="how-it-works-faq" />
             </Card>
           </div>

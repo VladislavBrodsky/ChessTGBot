@@ -11,7 +11,7 @@ export function HomeJournalSection() {
   return (
     <section id="blog" className="shell-wide home-section" aria-labelledby="journal-heading">
       <div className="section-index">
-        <span>07 / Grandmaster tactics</span>
+        <span>05 / Grandmaster tactics</span>
         <span>Read. Think. Win</span>
       </div>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-5">

@@ -217,7 +217,7 @@ export default function WagersPage() {
                 How pot settlements, local eligibility rules, and Telegram-confirmed crypto withdrawals work.
               </p>
             </div>
-            <Card>
+            <Card className="bento-canopy">
               <Faq items={WAGERS_FAQS} groupName="wagers-faq" />
             </Card>
           </div>

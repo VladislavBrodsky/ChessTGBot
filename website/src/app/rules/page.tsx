@@ -280,7 +280,7 @@ export default function RulesPage() {
                 Checkmate, stalemate, castling, en passant, and FIDE clock-flagging rules explained cleanly.
               </p>
             </div>
-            <Card>
+            <Card className="bento-canopy">
               <Faq items={rulesFaqs} groupName="rules-faq" />
             </Card>
           </div>

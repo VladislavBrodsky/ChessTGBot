@@ -59,7 +59,7 @@ export function DetailCard({
 }: DetailCardProps) {
   return (
     <Card
-      className={`detail-card ${className}`}
+      className={`detail-card ${tone === "accent" ? "bento-canopy" : ""} ${className}`}
       data-span={span}
       data-tone={tone}
       {...props}

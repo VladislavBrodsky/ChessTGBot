@@ -12,12 +12,11 @@ import { Faq } from "@/components/Faq";
 import { Footer } from "@/components/Footer";
 import { ViralBentoShowcase } from "@/components/ViralBentoShowcase";
 import { ShowcaseSkeleton } from "@/components/ShowcaseSkeleton";
-import { ArenaSection, InfrastructureSection } from "@/components/MarketingSections";
 import { FirstThreeChallenge } from "@/components/FirstThreeChallenge";
 import { AppScreens } from "@/components/AppScreens";
 import { PageFinalCta } from "@/components/PageFinalCta";
 import { HomeFactsCard } from "@/components/home/HomeFactsCard";
-import { HomeFairPlaySection } from "@/components/home/HomeFairPlaySection";
+import { HomeShowcaseHub } from "@/components/home/HomeShowcaseHub";
 import { HomeAcademySection } from "@/components/home/HomeAcademySection";
 import { HomeWagersSection } from "@/components/home/HomeWagersSection";
 import { HomeJournalSection } from "@/components/home/HomeJournalSection";
@@ -105,13 +104,13 @@ export default function HomePage() {
           </div>
         </section>
 
+        <HomeFactsCard />
+
         <ViralBentoShowcase />
 
         <section id="rewards" className="shell-wide home-section" aria-label="Free first-three Mystery Box challenge">
           <FirstThreeChallenge />
         </section>
-
-        <HomeFactsCard />
 
         {/* Real Mini App screens with sample data, always labelled as examples (see AppScreens). */}
         <section id="app-screens" className="shell-wide home-section" aria-labelledby="app-screens-heading">
@@ -127,10 +126,11 @@ export default function HomePage() {
           <AppScreens screens={["lobby", "game", "result", "academy"]} />
         </section>
 
-        <ArenaSection visual={<GlobeShowcase />} />
-        <InfrastructureSection visual={<ChessEcosystemOrbit />} />
+        <HomeShowcaseHub
+          globeVisual={<GlobeShowcase />}
+          orbitVisual={<ChessEcosystemOrbit />}
+        />
 
-        <HomeFairPlaySection />
         <HomeAcademySection />
         <HomeWagersSection />
         <HomeJournalSection />
@@ -152,7 +152,7 @@ export default function HomePage() {
                 </p>
               </div>
             </div>
-            <Card>
+            <Card className="bento-canopy">
               <Faq />
             </Card>
           </div>
