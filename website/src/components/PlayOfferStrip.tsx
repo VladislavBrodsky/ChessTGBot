@@ -36,7 +36,7 @@ export function PlayOfferStrip() {
         </div>
       </div>
 
-      <ol className="offer-steps" aria-hidden="true">
+      <ol className="offer-steps hidden sm:flex" aria-hidden="true">
         {[1, 2, 3].map((game) => (
           <li key={game} className="offer-step">
             <span className="offer-step-mark">

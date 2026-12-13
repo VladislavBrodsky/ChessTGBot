@@ -13,7 +13,6 @@ import { Footer } from "@/components/Footer";
 import { PlayOfferStrip } from "@/components/PlayOfferStrip";
 import { ViralBentoShowcase } from "@/components/ViralBentoShowcase";
 import { ShowcaseSkeleton } from "@/components/ShowcaseSkeleton";
-import { RewardsBento } from "@/components/RewardsBento";
 import { ArenaSection, InfrastructureSection } from "@/components/MarketingSections";
 import { FirstThreeChallenge } from "@/components/FirstThreeChallenge";
 import { AppScreens } from "@/components/AppScreens";
@@ -94,7 +93,7 @@ export default function HomePage() {
                 </span>
               </h1>
               <p className="hero-lead max-w-[42ch] text-fg-muted">
-                Play chess inside Telegram. Practice free against the Free Coach computer opponent, work through 100 Academy levels, and earn one Mystery Box after three qualifying games. Optional USDT matches pay 95% of the combined pot to the winner’s app balance.
+                Play free against Free Coach and 100 tactics levels, or enter optional equal-stake USDT matches in Telegram.
               </p>
             </div>
             <div className="hero-details space-y-4">
@@ -163,7 +162,6 @@ export default function HomePage() {
           </div>
 
           <FirstThreeChallenge />
-          <RewardsBento />
         </section>
 
         <HomeFactsCard />

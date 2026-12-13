@@ -12,16 +12,16 @@ export async function Footer() {
   const footerQr = await qrSvg(telegramLink(WEBSITE_CAMPAIGNS.qr));
 
   return (
-    <footer className="shell-wide pb-8 pt-8 sm:pb-12 sm:pt-10">
+    <footer className="shell-wide pb-6 pt-4 sm:pb-8 sm:pt-6">
       <div data-surface="ink" className="site-footer-panel">
         {/* Top Header Row with Logo and Play Button */}
-        <div className="flex flex-wrap items-center justify-between gap-5 border-b border-line pb-6 sm:pb-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
           <Logo inverse />
-          <PlayButton variant="primary" trackingLocation="footer_header" className="w-full sm:w-auto" />
+          <PlayButton variant="primary" size="md" trackingLocation="footer_header" className="w-full sm:w-auto" />
         </div>
 
         {/* ── Community & Channels Interactive macOS Dock ── */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 py-5 border-b border-line">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 py-3.5 border-b border-line">
           <div>
             <span className="font-mono text-overline font-semibold uppercase text-fg-muted tracking-wider block">
               Official Channels &amp; Ecosystem
@@ -99,17 +99,17 @@ export async function Footer() {
         </div>
 
         {/* Footer Navigation Columns & QR Box */}
-        <div className="grid items-start gap-8 py-6 sm:py-8 lg:grid-cols-[1fr_auto] lg:gap-12">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+        <div className="grid items-start gap-6 py-4 sm:py-5 lg:grid-cols-[1fr_auto] lg:gap-10">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
             {home.footer.columns.map((col, index) => (
               <div
                 key={col.title}
-                className={`space-y-2 ${index === 2 ? "col-span-2 sm:col-span-1" : ""}`}
+                className={`space-y-1.5 ${index === 2 ? "col-span-2 sm:col-span-1" : ""}`}
               >
                 <p className="font-mono text-overline font-semibold uppercase text-fg-muted tracking-wider">
                   {col.title}
                 </p>
-                <ul className={`grid gap-1 ${index === 2 ? "grid-cols-2 gap-x-6 sm:grid-cols-1" : ""}`}>
+                <ul className={`grid gap-0.5 ${index === 2 ? "grid-cols-2 gap-x-6 sm:grid-cols-1" : ""}`}>
                   {col.links.map((l) => {
                     const isExternal = l.href.startsWith("http");
 
@@ -118,7 +118,7 @@ export async function Footer() {
                         {isExternal ? (
                           <a
                             href={l.href}
-                            className="link inline-flex min-h-11 min-w-11 items-center text-body text-fg-muted hover:text-fg transition-colors"
+                            className="link inline-flex min-h-10 min-w-10 items-center text-body-sm text-fg-muted hover:text-fg transition-colors"
                             target="_blank"
                             rel="noopener noreferrer"
                           >
@@ -127,7 +127,7 @@ export async function Footer() {
                         ) : (
                           <Link
                             href={l.href}
-                            className="link inline-flex min-h-11 min-w-11 items-center text-body text-fg-muted hover:text-fg transition-colors"
+                            className="link inline-flex min-h-10 min-w-10 items-center text-body-sm text-fg-muted hover:text-fg transition-colors"
                           >
                             {l.label}
                           </Link>
@@ -139,24 +139,21 @@ export async function Footer() {
               </div>
             ))}
           </div>
-          <div className="hidden max-w-44 text-center lg:block">
-            <div className="inline-block rounded-media bg-white border border-line p-3 shadow-none">
+          <div className="hidden max-w-40 text-center lg:block">
+            <div className="inline-block rounded-media bg-white border border-line p-2.5 shadow-none">
               <div
-                className="size-28 [&>svg]:size-full"
+                className="size-24 [&>svg]:size-full"
                 dangerouslySetInnerHTML={{ __html: footerQr }}
                 role="img"
                 aria-label="QR code that opens Web3Chess in Telegram"
               />
             </div>
-            <p className="mt-3 text-caption font-medium text-fg">Scan to play</p>
-            <p className="mt-1 text-caption text-fg-muted">
-              Opens in Telegram
-            </p>
+            <p className="mt-2 text-caption font-medium text-fg">Scan to play in Telegram</p>
           </div>
         </div>
 
         {/* Legal Disclaimers & Copyright */}
-        <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
+        <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
           <Badge tone="outline">18+ wager matches</Badge>
           <p className="max-w-[85ch] text-caption text-fg-muted">
             {`${home.footer.legal} © ${new Date().getFullYear()} ${SITE.name}.`}

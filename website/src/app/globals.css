@@ -182,9 +182,9 @@ textarea,
   }
   .page-flow {
     display: grid;
-    gap: clamp(1.75rem, 4vw, 3.5rem);
-    padding-block: clamp(1.25rem, 2.5vw, 2.25rem);
-    padding-bottom: clamp(4.5rem, 10vw, 6.5rem);
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    padding-block: clamp(1rem, 2vw, 1.75rem);
+    padding-bottom: clamp(4rem, 8vw, 5rem);
   }
   .page-flow > script { display: none; }
   .page-flow > * {
@@ -356,10 +356,10 @@ textarea,
   .wager-result { display: flex; align-items: baseline; gap: 0.5rem; font-size: clamp(2.25rem, 6vw, 3rem); }
   .wager-result-unit { font-family: var(--font-sans); font-size: var(--text-caption); font-weight: 600; }
   .home-main {
-    padding-bottom: clamp(4.5rem, 10vw, 6.5rem);
+    padding-bottom: clamp(4rem, 8vw, 5rem);
   }
   .home-main > .home-section {
-    padding-block: clamp(1.125rem, 2.5vw, 2.25rem);
+    padding-block: clamp(0.875rem, 2vw, 1.75rem);
   }
   /* Subtle architectural chess-coordinate backdrop on hero stages */
   .hero-section,
@@ -1242,8 +1242,8 @@ textarea,
   .site-dock-icon { display: grid; place-items: center; width: var(--control-sm); height: var(--control-sm); border: 1px solid var(--line-hairline); border-radius: var(--radius-control); background: var(--surface-inset); transition: transform var(--dur-base), background-color var(--dur-base); }
   .site-footer-panel { padding: 1.25rem; }
   @media (hover: hover) { .site-dock > a:hover .site-dock-icon { transform: translateY(-2px); background: var(--surface-card); } }
-  @media (min-width: 640px) { .site-footer-panel { padding: 2rem; } }
-  @media (min-width: 1024px) { .site-footer-panel { padding: 3rem; } }
+  @media (min-width: 640px) { .site-footer-panel { padding: 1.5rem; } }
+  @media (min-width: 1024px) { .site-footer-panel { padding: 1.75rem 2rem; } }
 }
 
 /* Artwork-first mobile headers, shared by every marketing hero. */
