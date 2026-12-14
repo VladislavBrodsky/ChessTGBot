@@ -45,7 +45,7 @@ const ITALIAN_STEPS = [
  * Interactive opening trainer preview: tapping any move step updates the live FogBoard.
  */
 export function OpeningStepper() {
-  const [stepIndex, setStepIndex] = useState(2);
+  const [stepIndex, setStepIndex] = useState(0);
   const current = ITALIAN_STEPS[stepIndex];
   const squareStyles: Record<string, CSSProperties> = {};
   if (current.origin) {

@@ -917,4 +917,31 @@
       opacity: 0.85;
     }
   }
+
+  /* 11. Anchor Clearance, Pot-Split Contrast & Mobile Leaf Fit */
+  main section[id],
+  main div[id='challenge'] {
+    scroll-margin-top: 5.5rem;
+  }
+  @media (min-width: 1024px) {
+    main section[id],
+    main div[id='challenge'] {
+      scroll-margin-top: 6rem;
+    }
+  }
+  .pot-mini-bar > span:nth-child(2) {
+    min-width: 12px;
+    opacity: 0.85;
+  }
+  .pot-mini-bar > span:nth-child(3) {
+    min-width: 10px;
+    opacity: 0.82;
+  }
+  @media (max-width: 420px) {
+    .ref-tree-row--3 .ref-tree-node {
+      gap: 0.1875rem;
+      padding: 0.1875rem 0.25rem;
+      font-size: 0.625rem;
+    }
+  }
 }

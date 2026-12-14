@@ -302,7 +302,7 @@ export function ViralBentoShowcase() {
                       className="ref-tree-node"
                     >
                       <PawnIcon className="size-3.5 shrink-0" />
-                      <span>L3–6 · 0.75%</span>
+                      <span>L3+ · 0.75%</span>
                     </button>
                   </div>
                 </div>

@@ -46,13 +46,16 @@ export function QrDockClient({
         aria-label="Open Telegram QR code and launch options"
         aria-hidden={!visible}
         tabIndex={visible ? 0 : -1}
-        className={`fixed bottom-5 end-5 z-50 hidden items-center gap-2 rounded-full border border-mint-border bg-surface/95 px-4 py-2.5 text-caption font-semibold text-fg backdrop-blur-md transition-[opacity,transform,background-color] duration-200 hover:bg-inset min-[1024px]:flex min-[1600px]:hidden ${
+        className={`group fixed bottom-5 end-5 z-50 hidden items-center gap-1.5 rounded-full border border-mint-border bg-surface/95 px-3 py-2 text-caption font-semibold text-fg backdrop-blur-md transition-[opacity,transform,background-color] duration-200 hover:bg-inset min-[1024px]:flex min-[1600px]:hidden ${
           visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
         }`}
       >
         <i className="size-1.5 rounded-full bg-win-fill" aria-hidden="true" />
         <Icon name="qr-code" size={16} className="text-fg-win" />
-        <span>Scan QR · Play</span>
+        <span>QR</span>
+        <span className="max-w-0 overflow-hidden whitespace-nowrap transition-all duration-200 group-hover:max-w-16 group-focus-visible:max-w-16">
+          · Play
+        </span>
       </button>
 
       {/* Wide-screen side-gutter QR dock (1600px+) */}
