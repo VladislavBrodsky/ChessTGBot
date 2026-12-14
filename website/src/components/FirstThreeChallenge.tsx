@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/Badge";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
 import { PlayButton } from "@/components/PlayButton";
@@ -17,7 +17,7 @@ const steps = [
   { number: "03", short: "Reward", title: "Open your box", body: "Claim one in-app reward. See the exact odds in the app before you play." },
 ] as const;
 
-/** Compact 3-step Mystery Box challenge with interactive mobile stepper and rules modal. */
+/** Compact 3-step Mystery Box challenge with unified mobile stepper, Volt CTA, and rules modal. */
 export function FirstThreeChallenge() {
   const [activeStep, setActiveStep] = useState(0);
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -25,6 +25,12 @@ export function FirstThreeChallenge() {
   return (
     <Card className="first-three-challenge bento-canopy relative overflow-hidden">
       <ShineBorder duration={11} />
+
+      <div className="first-three-top relative z-10">
+        <Badge tone="accent" icon="gift">Free Challenge</Badge>
+        <span className="font-mono text-caption text-fg-muted">3 Games · 0 USDT</span>
+      </div>
+
       <div className="first-three-head relative z-10">
         <div className="first-three-main">
           <div className="first-three-title-row">
@@ -37,14 +43,13 @@ export function FirstThreeChallenge() {
                 sizes="80px"
               />
             </span>
-            <div className="flex flex-col items-start gap-1.5 min-w-0">
-              <Badge tone="accent" icon="gift">Free Challenge</Badge>
-              <h3 className="text-heading-sm font-semibold tracking-tight">Three games. One mystery box</h3>
-            </div>
+            <h3 className="text-heading-sm font-semibold tracking-tight text-fg">
+              Three games. One mystery box
+            </h3>
           </div>
           <div className="first-three-intro">
             <p className="text-body-sm text-fg-muted">
-              Start for free with Free Coach, a computer opponent. Complete three qualifying games to reveal XP, a 24-hour XP boost, or a gold profile border. No deposit is needed.
+              Start for free against Free Coach, a computer opponent. Complete three qualifying games to unlock XP, a 24-hour XP boost, or a gold profile border—no deposit needed.
             </p>
             <div className="first-three-rewards" aria-hidden="true">
               <span><XpEmblem className="size-4" />250 XP</span>
@@ -54,9 +59,13 @@ export function FirstThreeChallenge() {
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2.5 w-full sm:flex sm:w-auto sm:items-center">
-          <ButtonLink href="/play" variant="primary" size="md" className="whitespace-nowrap px-3!">
-            Start playing <Icon name="arrow-right" size={16} />
-          </ButtonLink>
+          <PlayButton
+            size="md"
+            pulsating
+            label="Start playing"
+            trackingLocation="mystery_box_card"
+            className="w-full sm:w-auto whitespace-nowrap px-3!"
+          />
           <Button
             type="button"
             variant="secondary"
@@ -70,34 +79,36 @@ export function FirstThreeChallenge() {
         </div>
       </div>
 
-      {/* Compact 3-segment step strip on mobile (<768px) to save vertical height */}
-      <div className="first-three-rail relative z-10" role="tablist" aria-label="Mystery Box steps">
-        {steps.map((step, idx) => (
-          <button
-            key={step.number}
-            type="button"
-            role="tab"
-            className="first-three-pill"
-            aria-selected={activeStep === idx}
-            onClick={() => setActiveStep(idx)}
-          >
-            <span className="first-three-tab-idx">{step.number}</span>
-            <span>{step.short}</span>
-          </button>
-        ))}
-      </div>
+      {/* Unified Surface-2 Stepper Module (eliminates stacked double-border clutter on mobile) */}
+      <div className="first-three-stepper relative z-10">
+        <div className="first-three-rail" role="tablist" aria-label="Mystery Box steps">
+          {steps.map((step, idx) => (
+            <button
+              key={step.number}
+              type="button"
+              role="tab"
+              className="first-three-pill"
+              aria-selected={activeStep === idx}
+              onClick={() => setActiveStep(idx)}
+            >
+              <span className="first-three-tab-idx">{step.number}</span>
+              <span>{step.short}</span>
+            </button>
+          ))}
+        </div>
 
-      <ol className="first-three-steps relative z-10">
-        {steps.map((step, idx) => (
-          <li key={step.number} data-active={activeStep === idx ? "true" : undefined}>
-            <span className="first-three-num">{step.number}</span>
-            <div className="min-w-0">
-              <p className="text-body-sm font-semibold leading-snug">{step.title}</p>
-              <p className="text-caption text-fg-muted mt-0.5 leading-relaxed">{step.body}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+        <ol className="first-three-steps">
+          {steps.map((step, idx) => (
+            <li key={step.number} data-active={activeStep === idx ? "true" : undefined}>
+              <span className="first-three-num">{step.number}</span>
+              <div className="min-w-0">
+                <p className="text-body-sm font-semibold leading-snug text-fg">{step.title}</p>
+                <p className="text-caption text-fg-muted mt-0.5 leading-relaxed">{step.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
 
       <Modal
         open={rulesOpen}
@@ -108,6 +119,7 @@ export function FirstThreeChallenge() {
         footer={
           <PlayButton
             size="md"
+            pulsating
             trackingLocation="mystery_box_modal"
             className="w-full"
           />

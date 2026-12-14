@@ -84,7 +84,7 @@ export function HomeWagersSection() {
           <div className="grid gap-3 rounded-media border border-line bg-inset p-3.5 sm:p-5">
             <div className="flex items-center justify-between gap-2 border-b border-line pb-2.5 text-caption">
               <strong className="font-semibold text-fg">Popular Stakes &amp; Payouts</strong>
-              <Badge tone="accent">{SETTLEMENT.winnerPercent}% pot</Badge>
+              <span className="font-mono text-fg-muted">{SETTLEMENT.platformFeePercent}% + {SETTLEMENT.referralFeePercent}% split</span>
             </div>
             <div className="home-payout-stream relative w-full">
               <AnimatedList delay={2600} maxItems={4}>
@@ -96,13 +96,13 @@ export function HomeWagersSection() {
                       <div className="stake-row-main">
                         <div className="stake-row-title">
                           <strong>${item.stake} USDT</strong>
-                          <span>{item.tier}</span>
+                          <span className="truncate">{item.tier}</span>
                         </div>
-                        <MetaLine items={[`Pace: ${item.pace}`, item.tag]} />
+                        <MetaLine items={[item.pace, item.tag]} />
                       </div>
                       <div className="stake-row-value">
-                        <strong>{usd(win)} USDT</strong>
-                        <span>Net: +{usd(win - item.stake)}</span>
+                        <strong>{usd(win)}</strong>
+                        <span>+{usd(win - item.stake)} net</span>
                       </div>
                     </div>
                   );

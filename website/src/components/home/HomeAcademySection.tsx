@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
@@ -21,22 +20,17 @@ export function HomeAcademySection() {
           <p className="max-w-[42ch] section-lead text-fg-muted">
             Master opening principles. Spot game-ending forks and pins. Calculate endgame conversions. Train against Free Coach, our computer opponent, anytime without risking crypto.
           </p>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <ButtonLink href="/academy" variant="secondary" className="w-full sm:w-auto">
-              Enter the Academy
-              <Icon name="arrow-right" size={18} />
-            </ButtonLink>
-            <ButtonLink href="/academy#challenge" variant="ghost" className="w-full sm:w-auto">
-              Try a Mate-in-1 puzzle
-              <Icon name="target" size={16} />
-            </ButtonLink>
-          </div>
+          <ButtonLink href="/academy" variant="secondary" className="w-full sm:w-auto">
+            Enter the Academy
+            <Icon name="arrow-right" size={18} />
+          </ButtonLink>
         </div>
         <Card className="academy-preview bento-canopy border border-line">
           <div className="academy-preview-head">
-            <Badge tone="accent" icon="graduation-cap">
-              100 Tactical Levels
-            </Badge>
+            <span className="inline-flex items-center gap-2 font-semibold text-fg">
+              <Icon name="graduation-cap" size={18} className="shrink-0 text-fg-win" />
+              <span>100 Tactical Levels</span>
+            </span>
             <span className="academy-free-pill">100% Free</span>
           </div>
           <ul className="academy-preview-list">
@@ -61,7 +55,7 @@ export function HomeAcademySection() {
               <span className="text-caption font-medium text-fg-muted">Free Coach AI</span>
               <div className="flex items-center gap-1.5">
                 {["Easy", "Medium", "Hard"].map((lvl) => (
-                  <span key={lvl} className="match-micro-tag match-micro-tag--accent">
+                  <span key={lvl} className="match-micro-tag">
                     {lvl}
                   </span>
                 ))}

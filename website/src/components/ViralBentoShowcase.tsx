@@ -258,7 +258,7 @@ export function ViralBentoShowcase() {
                       className="ref-tree-node"
                     >
                       <QueenIcon className="size-4 shrink-0" />
-                      <span>L1 · 0.80%</span>
+                      <span>L1 0.80%</span>
                     </button>
                     <button
                       type="button"
@@ -267,7 +267,7 @@ export function ViralBentoShowcase() {
                       className="ref-tree-node"
                     >
                       <KnightIcon className="size-4 shrink-0" />
-                      <span>L1 · 0.80%</span>
+                      <span>L1 0.80%</span>
                     </button>
                   </div>
 
@@ -284,7 +284,7 @@ export function ViralBentoShowcase() {
                       className="ref-tree-node"
                     >
                       <RookIcon className="size-3.5 shrink-0" />
-                      <span>L2 · 0.45%</span>
+                      <span>L2 0.45%</span>
                     </button>
                     <button
                       type="button"
@@ -293,7 +293,7 @@ export function ViralBentoShowcase() {
                       className="ref-tree-node"
                     >
                       <BishopIcon className="size-3.5 shrink-0" />
-                      <span>L2 · 0.45%</span>
+                      <span>L2 0.45%</span>
                     </button>
                     <button
                       type="button"
@@ -302,7 +302,7 @@ export function ViralBentoShowcase() {
                       className="ref-tree-node"
                     >
                       <PawnIcon className="size-3.5 shrink-0" />
-                      <span>L3+ · 0.75%</span>
+                      <span>L3+ 0.75%</span>
                     </button>
                   </div>
                 </div>

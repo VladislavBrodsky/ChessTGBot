@@ -1,11 +1,9 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { FeatureList } from "@/components/ui/FeatureList";
-import { MetaLine } from "@/components/ui/MetaLine";
 import { PlayButton } from "@/components/PlayButton";
 import { DotPattern } from "@/components/magicui/dot-pattern";
 import { ShineBorder } from "@/components/magicui/shine-border";
@@ -32,22 +30,8 @@ export function HomeShowcaseHub({
         <DotPattern width={18} height={18} cr={1} className="opacity-30" />
         <ShineBorder duration={14} borderWidth={1.25} />
 
-        {/* Tab Bar Header */}
-        <div className="relative z-10 mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Badge tone="accent" icon={tab === "arena" ? "globe" : "cpu"}>
-              {tab === "arena" ? "Global Matchmaking" : "Telegram & Wallet Rails"}
-            </Badge>
-            <MetaLine
-              className="hidden sm:block"
-              items={
-                tab === "arena"
-                  ? "Online opponents · optional USDT stakes"
-                  : "No separate app download · 1-tap launch"
-              }
-            />
-          </div>
-
+        {/* Single-source Tab Bar Header (no duplicate mode badge stacked above tabs) */}
+        <div className="relative z-10 mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
           <div
             className="grid w-full grid-cols-2 gap-1 rounded-control border border-line bg-inset p-1 sm:inline-grid sm:w-auto"
             role="tablist"
@@ -58,24 +42,32 @@ export function HomeShowcaseHub({
               role="tab"
               aria-selected={tab === "arena"}
               onClick={() => setTab("arena")}
-              className={`min-h-9 whitespace-nowrap rounded-control border px-2.5 text-caption font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
                 tab === "arena" ? "border-mint-border bg-mint-tint text-fg-win" : "border-transparent text-fg-muted hover:text-fg"
               }`}
             >
-              Matchmaking
+              <Icon name="globe" size={14} className="shrink-0" />
+              <span>Matchmaking</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={tab === "rails"}
               onClick={() => setTab("rails")}
-              className={`min-h-9 whitespace-nowrap rounded-control border px-2.5 text-caption font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
                 tab === "rails" ? "border-mint-border bg-mint-tint text-fg-win" : "border-transparent text-fg-muted hover:text-fg"
               }`}
             >
-              Telegram Rails
+              <Icon name="telegram-logo" size={14} className="shrink-0" />
+              <span>Telegram Rails</span>
             </button>
           </div>
+
+          <span className="hidden text-caption font-medium text-fg-muted sm:inline">
+            {tab === "arena"
+              ? "Online opponents · Optional USDT stakes"
+              : "1-tap Telegram launch · Unique deposit reference"}
+          </span>
         </div>
 
         <div className="showcase-section-layout relative z-10">

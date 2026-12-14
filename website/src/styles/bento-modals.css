@@ -787,7 +787,12 @@
   .home-payout-stream .stake-row {
     grid-template-columns: 2rem minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.5rem 0.625rem;
+    padding: 0.625rem 0.75rem;
+  }
+  .home-payout-stream .stake-row-title {
+    flex-wrap: nowrap;
+    min-width: 0;
   }
   .home-payout-stream .stake-row-value {
     grid-column: auto;
@@ -1008,5 +1013,80 @@
     background-image:
       radial-gradient(62% 56% at 50% 0%, rgba(200, 255, 61, 0.1) 0%, rgba(34, 165, 89, 0.14) 45%, transparent 74%),
       radial-gradient(50% 44% at 88% 92%, rgba(34, 165, 89, 0.12) 0%, transparent 64%);
+  }
+
+  /* 13. Opaque Surface-2 Obsidian Z-Stack (Zero DotPattern Bleed), Unified FirstThree Stepper & Mobile Secondary Framing */
+  html[data-theme='dark'] .feature-list--embedded,
+  html[data-theme='dark'] .showcase-section-copy > dl.showcase-facts > div,
+  html[data-theme='dark'] .home-section dl.showcase-facts > div,
+  html[data-theme='dark'] .academy-track-row,
+  html[data-theme='dark'] .wager-ledger-panel,
+  html[data-theme='dark'] .allocation-list {
+    background: #141419;
+    border-color: rgba(255, 255, 255, 0.09);
+  }
+  html[data-theme='dark'] .first-three-rewards > span {
+    border-color: rgba(255, 255, 255, 0.07);
+    background: #141419;
+    color: var(--fg-muted);
+    box-shadow: none;
+  }
+  .first-three-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .first-three-stepper {
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (max-width: 767px) {
+    .first-three-stepper {
+      gap: 0;
+      border: 1px solid var(--line-hairline);
+      border-radius: var(--radius-media);
+      background: var(--surface-inset);
+      overflow: hidden;
+    }
+    html[data-theme='dark'] .first-three-stepper {
+      background: #141419;
+      border-color: rgba(255, 255, 255, 0.09);
+    }
+    .first-three-stepper .first-three-rail {
+      gap: 0;
+      padding: 0.25rem;
+      border-bottom: 1px solid var(--line-hairline);
+      background: var(--surface-card);
+    }
+    html[data-theme='dark'] .first-three-stepper .first-three-rail {
+      background: #0d0d11;
+    }
+    .first-three-stepper .first-three-pill {
+      border-color: transparent;
+      background: transparent;
+      min-height: 2.375rem;
+    }
+    .first-three-stepper .first-three-pill[aria-selected='true'] {
+      border-color: var(--color-mint-border);
+      background: var(--color-mint-tint);
+    }
+    .first-three-stepper .first-three-steps > li {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      padding: 0.875rem 1rem;
+    }
+  }
+  @media (max-width: 639px) {
+    :is(.hero-actions, .page-hero-actions, .showcase-actions) > .site-button-ghost {
+      min-height: var(--control-md);
+      border-color: var(--line-hairline);
+      background: var(--surface-inset);
+    }
+    html[data-theme='dark'] :is(.hero-actions, .page-hero-actions, .showcase-actions) > .site-button-ghost {
+      border-color: rgba(255, 255, 255, 0.11);
+      background: #141419;
+    }
   }
 }
