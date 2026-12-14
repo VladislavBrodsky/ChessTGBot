@@ -11,10 +11,8 @@ import { Icon } from "@/icons";
 import { MATCH_RULES, SETTLEMENT } from "@/lib/config";
 
 export function HomeShowcaseHub({
-  globeVisual,
   orbitVisual,
 }: {
-  globeVisual: ReactNode;
   orbitVisual: ReactNode;
 }) {
   const [tab, setTab] = useState<"arena" | "rails">("arena");
@@ -171,10 +169,8 @@ export function HomeShowcaseHub({
             </div>
           </div>
 
-          {/* Keep both visual panels mounted to prevent WebGL teardown on tab switch */}
           <div className="showcase-section-visual">
-            <div className={tab === "arena" ? "block w-full" : "hidden"}>{globeVisual}</div>
-            <div className={tab === "rails" ? "block w-full" : "hidden"}>{orbitVisual}</div>
+            {orbitVisual}
           </div>
         </div>
       </Card>

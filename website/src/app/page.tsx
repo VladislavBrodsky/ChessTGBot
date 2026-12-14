@@ -26,11 +26,7 @@ import { jsonLd, pageMetadata } from "@/lib/seo";
 
 const ChessEcosystemOrbit = dynamic(
   () => import("@/components/ChessEcosystemOrbit").then((m) => m.ChessEcosystemOrbit),
-  { loading: () => <ShowcaseSkeleton kind="ecosystem" /> },
-);
-const GlobeShowcase = dynamic(
-  () => import("@/components/GlobeShowcase").then((m) => m.GlobeShowcase),
-  { loading: () => <ShowcaseSkeleton kind="globe" /> },
+  { loading: () => <ShowcaseSkeleton /> },
 );
 
 export const metadata = pageMetadata(
@@ -144,10 +140,7 @@ export default function HomePage() {
           <AppScreens screens={["lobby", "game", "result", "academy"]} />
         </section>
 
-        <HomeShowcaseHub
-          globeVisual={<GlobeShowcase />}
-          orbitVisual={<ChessEcosystemOrbit />}
-        />
+        <HomeShowcaseHub orbitVisual={<ChessEcosystemOrbit />} />
 
         <HomeAcademySection />
         <HomeWagersSection />
