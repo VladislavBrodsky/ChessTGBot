@@ -120,14 +120,21 @@ export default function HomePage() {
         <ViralBentoShowcase />
 
         <section id="rewards" className="shell-wide home-section" aria-label="Free first-three Mystery Box challenge">
+          <div className="section-index">
+            <span>Free Starter Challenge</span>
+            <span>3 games · 0 USDT</span>
+          </div>
           <FirstThreeChallenge />
         </section>
 
         {/* Real Mini App screens with sample data, always labelled as examples (see AppScreens). */}
         <section id="app-screens" className="shell-wide home-section" aria-labelledby="app-screens-heading">
+          <div className="section-index">
+            <span>Inside the Mini App</span>
+            <span>4 interactive views</span>
+          </div>
           <div className="mb-8">
-            <span className="eyebrow">Inside the Mini App</span>
-            <h2 id="app-screens-heading" className="editorial-title mt-4">
+            <h2 id="app-screens-heading" className="editorial-title">
               What you see when you tap Play
             </h2>
             <p className="max-w-[48ch] section-lead text-fg-muted mt-2">

@@ -1,5 +1,7 @@
 import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
 import { PieceMovementExplorer } from "@/components/PieceMovementExplorer";
+import { OutcomeRulesExplorer } from "@/components/OutcomeRulesExplorer";
+import { TimeControlsCard } from "@/components/TimeControlsCard";
 import { MetaLine } from "@/components/ui/MetaLine";
 import { Faq } from "@/components/Faq";
 import { Nav } from "@/components/Nav";
@@ -178,17 +180,7 @@ export default function RulesPage() {
             How checkmate, stalemate &amp; draws work in chess
           </h2>
 
-          <DetailGrid sliderLabel="Checkmate, stalemate, and draw outcomes">
-            <DetailCard tone="accent" badge="Victory (1 - 0)" title="How Checkmate Works">
-              <p>Checkmate happens when a king is placed in check (under attack) and has no legal escape: it cannot move away, cannot block the checking line, and cannot capture the attacker. The game ends instantly in victory.</p>
-            </DetailCard>
-            <DetailCard badge="Draw (½ - ½)" title="How Stalemate Works">
-              <p>Stalemate occurs when the player whose turn it is is NOT in check, but has zero legal moves anywhere on the board. Stalemate is a draw. Be careful not to accidentally stalemate an opponent when up material!</p>
-            </DetailCard>
-            <DetailCard badge="Draw Conditions" title="What is a Draw in Chess">
-              <p>Draws also occur via threefold repetition (same position occurs 3 times), the 50-move rule (50 moves without a capture or pawn push), mutual agreement, or insufficient mating material (e.g. King vs King).</p>
-            </DetailCard>
-          </DetailGrid>
+          <OutcomeRulesExplorer />
         </section>
 
         {/* ── Section 4: Chess Clocks & Time Controls ── */}
@@ -201,25 +193,7 @@ export default function RulesPage() {
             How chess clocks &amp; time controls work
           </h2>
 
-          <DetailGrid columns={2} sliderLabel="Chess clocks and time controls">
-            <DetailCard tone="accent" icon="clock" badge="Time Controls" status="Bullet · Blitz · Rapid" title="Chess Time Controls Explained">
-              <p>Each player has an individual clock that counts down only when it is their turn to move. In Web3Chess, each side gets a flat clock with no increment:</p>
-              <ul className="detail-checks">
-                <li><Icon name="clock" size={14} /><span><strong className="text-fg">1 min Bullet:</strong> 1 minute total per player. Lightning pace.</span></li>
-                <li><Icon name="clock" size={14} /><span><strong className="text-fg">3 min Blitz:</strong> 3 minutes per player, with no time added per move. Standard competitive format.</span></li>
-                <li><Icon name="clock" size={14} /><span><strong className="text-fg">5 min Blitz:</strong> 5 minutes flat. High tactical intensity.</span></li>
-                <li><Icon name="clock" size={14} /><span><strong className="text-fg">10 min Rapid:</strong> 10 minutes total. Strategic room for calculation.</span></li>
-                <li><Icon name="clock" size={14} /><span><strong className="text-fg">15, 30, or 60 min:</strong> Longer Rapid and Classical games with room for deep planning.</span></li>
-              </ul>
-            </DetailCard>
-            <DetailCard icon="lightning" badge="Flagging" status="0:00 Timeout" title="What Happens When Clock Runs Out">
-              <p>When your timer hits 0:00, you are &quot;flagged&quot;. The match result depends on the remaining board material:</p>
-              <ul className="detail-checks">
-                <li><Icon name="x" size={14} className="text-fg-loss" /><span><strong className="text-fg">Opponent has mating material:</strong> You lose the game on time.</span></li>
-                <li><Icon name="check" size={14} /><span><strong className="text-fg">Opponent has insufficient material:</strong> The game is declared a Draw (FIDE 6.9).</span></li>
-              </ul>
-            </DetailCard>
-          </DetailGrid>
+          <TimeControlsCard />
         </section>
 
         {/* ── Section 5: Frequently Asked Questions ── */}
@@ -244,11 +218,11 @@ export default function RulesPage() {
           </div>
         </section>
 
-        <PageFinalCta location="rules_final" title="Know the rules? Play your first game" body="Practise free against Free Coach and earn a Mystery Box after three qualifying games." secondaryHref="/academy" secondaryLabel="Solve beginner puzzles" />
         <RelatedGuides
           heading="Rules in practice"
           slugs={["what-is-blitz-chess-time-controls-and-rules", "the-5-second-pawn-endgame-rules-every-player-needs", "digital-clock-psychology-flagging-vs-increment-in-online-blitz"]}
         />
+        <PageFinalCta location="rules_final" title="Know the rules? Play your first game" body="Practise free against Free Coach and earn a Mystery Box after three qualifying games." secondaryHref="/academy" secondaryLabel="Solve beginner puzzles" />
       </main>
       <Footer />
       <QrDock />

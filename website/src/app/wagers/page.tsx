@@ -105,7 +105,7 @@ export default function WagersPage() {
             </div>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2 items-stretch" data-interactive-workspace>
+          <div className="grid gap-6 lg:grid-cols-2 items-stretch">
             <WagerDemo />
             <SettlementBreakdown />
           </div>
@@ -222,11 +222,11 @@ export default function WagersPage() {
             </Card>
           </div>
         </section>
-        <PageFinalCta location="wagers_final" title="Do the math. Then take your seat" body="Set your limits, start free with Free Coach if you want warm-ups, and only enter USDT matches with stakes you control. 18+." secondaryHref="/academy" secondaryLabel="Practise free first" />
         <RelatedGuides
           heading="Read before you stake"
           slugs={["bankroll-management-for-competitive-chess-wagers", "can-you-make-money-on-chess-com", "how-to-monetize-your-chess-rating-legally"]}
         />
+        <PageFinalCta location="wagers_final" title="Do the math. Then take your seat" body="Set your limits, start free with Free Coach if you want warm-ups, and only enter USDT matches with stakes you control. 18+." secondaryHref="/academy" secondaryLabel="Practise free first" />
       </main>
       <Footer />
       <QrDock />

@@ -1222,80 +1222,33 @@
     }
   }
 
-  .wagers-cta-row {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-    width: 100%;
-  }
-  .wagers-cta-row > a {
-    min-width: 0;
-    padding-inline: 0.5rem;
-    font-size: 0.78125rem;
-    white-space: nowrap;
-  }
-  .wagers-cta-row > .site-button-ghost {
-    border-color: var(--line-hairline);
-    background: var(--surface-inset);
-  }
-  html[data-theme='dark'] .wagers-cta-row > .site-button-ghost {
-    border-color: rgba(255, 255, 255, 0.11);
-    background: #141419;
-  }
-  @media (min-width: 640px) {
-    .wagers-cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      width: auto;
-    }
-    .wagers-cta-row > a {
-      flex: 0 0 auto;
-      padding-inline: 0.875rem;
-      font-size: var(--text-caption);
-    }
-  }
-  .wager-sim-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    min-width: 0;
-    width: 100%;
-    gap: 0.875rem;
-    padding: 0.875rem;
-    border: 1px solid var(--line-hairline);
-    border-radius: var(--radius-media);
-    background: var(--surface-inset);
-  }
-  @media (min-width: 640px) {
-    .wager-sim-card {
-      padding: 1.125rem;
-    }
-  }
-  html[data-theme='dark'] .wager-sim-card {
-    background: #141419;
-    border-color: rgba(255, 255, 255, 0.1);
-  }
-  .wager-preset-grid {
+  .wager-segmented-rail {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.375rem;
-    min-width: 0;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line-hairline);
+    border-radius: var(--radius-control);
+    background: var(--surface-inset);
   }
-  @media (min-width: 480px) {
-    .wager-preset-grid {
+  @media (min-width: 460px) {
+    .wager-segmented-rail {
       grid-template-columns: repeat(6, minmax(0, 1fr));
     }
   }
-  .wager-preset-btn {
+  html[data-theme='dark'] .wager-segmented-rail {
+    background: #0d0d11;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+  .wager-segmented-pill {
     display: inline-flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
     min-height: 2.75rem;
     padding: 0.25rem 0.375rem;
-    border: 1px solid var(--line-hairline);
-    border-radius: var(--radius-control);
-    background: var(--surface-card);
+    border: 1px solid transparent;
+    border-radius: calc(var(--radius-control) - 2px);
+    background: transparent;
     color: var(--fg-muted);
     font-family: var(--font-mono);
     font-size: 0.8125rem;
@@ -1303,37 +1256,21 @@
     font-variant-numeric: tabular-nums;
     cursor: pointer;
     touch-action: manipulation;
-    transition: border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast), transform var(--dur-instant);
+    transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
   }
-  html[data-theme='dark'] .wager-preset-btn {
-    background: #0d0d11;
-    border-color: rgba(255, 255, 255, 0.08);
+  .wager-segmented-pill:hover {
+    color: var(--fg-default);
   }
-  .wager-preset-btn:active {
-    transform: scale(0.97);
-  }
-  .wager-preset-btn[aria-pressed='true'] {
+  .wager-segmented-pill[aria-pressed='true'] {
     border-color: var(--color-mint-border);
-    background: var(--color-mint-tint);
-    color: var(--fg-win);
-    box-shadow: inset 0 1px 0 rgba(209, 255, 202, 0.16);
-  }
-  .wager-sim-readout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    min-width: 0;
-    gap: 0.75rem;
-    padding: 0.875rem;
-    border: 1px solid var(--line-hairline);
-    border-radius: var(--radius-control);
     background: var(--surface-card);
+    color: var(--fg-win);
   }
-  html[data-theme='dark'] .wager-sim-readout {
-    background: #0d0d11;
-    border-color: rgba(255, 255, 255, 0.09);
+  html[data-theme='dark'] .wager-segmented-pill[aria-pressed='true'] {
+    background: var(--color-mint-tint);
   }
   .wager-sim-figure {
-    font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+    font-size: clamp(1.75rem, 1.35rem + 1.25vw, 2.375rem);
     font-weight: 800;
     line-height: 1.05;
     letter-spacing: -0.03em;
@@ -1343,7 +1280,7 @@
   .wager-net-pill {
     display: inline-flex;
     align-items: center;
-    padding: 0.1875rem 0.5rem;
+    padding: 0.1875rem 0.5625rem;
     border: 1px solid var(--color-mint-border);
     border-radius: var(--radius-pill);
     background: var(--color-mint-tint);
@@ -1358,7 +1295,6 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.5rem;
-    padding-top: 0.125rem;
   }
   .wager-sim-split-cell {
     min-width: 0;
@@ -1375,73 +1311,6 @@
     font-size: 0.75rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-  }
-
-  .fair-strip-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.375rem 0.75rem;
-    min-width: 0;
-    margin-bottom: 0.875rem;
-  }
-  .fair-strip-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    min-width: 0;
-    width: 100%;
-    border: 1px solid var(--line-hairline);
-    border-radius: var(--radius-media);
-    background: var(--surface-inset);
-    overflow: hidden;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  html[data-theme='dark'] .fair-strip-grid {
-    background: #141419;
-    border-color: rgba(255, 255, 255, 0.09);
-  }
-  .fair-strip-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.6875rem;
-    min-width: 0;
-    width: 100%;
-    padding: 0.8125rem 0.875rem;
-    border-bottom: 1px solid var(--line-hairline);
-  }
-  .fair-strip-item:last-child {
-    border-bottom: 0;
-  }
-  @media (min-width: 768px) {
-    .fair-strip-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.75rem;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      overflow: visible;
-    }
-    html[data-theme='dark'] .fair-strip-grid {
-      background: transparent;
-      border: 0;
-    }
-    .fair-strip-item {
-      border: 1px solid var(--line-hairline);
-      border-radius: var(--radius-media);
-      background: var(--surface-inset);
-      padding: 0.875rem;
-    }
-    .fair-strip-item:last-child {
-      border-bottom: 1px solid var(--line-hairline);
-    }
-    html[data-theme='dark'] .fair-strip-item,
-    html[data-theme='dark'] .fair-strip-item:last-child {
-      background: #141419;
-      border-color: rgba(255, 255, 255, 0.09);
-    }
   }
 
   .home-journal-grid {

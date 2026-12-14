@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { UsdtIcon } from "@/components/UsdtIcon";
+import { MagicCard } from "@/components/magicui/magic-card";
 import { Icon } from "@/icons";
 import { MATCH_RULES, SETTLEMENT, winnerReceives } from "@/lib/config";
 import { STAKE_LADDER } from "@/content/home-sections";
@@ -12,7 +13,7 @@ const DEFAULT_STAKE = 50;
 
 const usd = (value: number) => `$${value.toFixed(2)}`;
 
-/** Compact interactive stake preset selector & live 95% / 3% / 2% pot breakdown. */
+/** Single-container interactive fintech payout estimator (zero nested card borders). */
 export function WagersQuickSimulator() {
   const [selectedStake, setSelectedStake] = useState<number>(DEFAULT_STAKE);
   const current =
@@ -25,56 +26,33 @@ export function WagersQuickSimulator() {
   const referralFee = (pot * SETTLEMENT.referralFeePercent) / 100;
 
   return (
-    <div className="wager-sim-card" aria-label="Interactive stake payout preview">
-      <div className="flex items-center justify-between gap-2 text-caption">
+    <MagicCard
+      className="bento-canopy flex min-w-0 flex-col justify-between gap-5 border border-line bg-surface"
+      aria-label="Interactive stake payout preview"
+    >
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 text-caption">
         <span className="inline-flex items-center gap-2 font-semibold text-fg">
           <UsdtIcon />
-          <span>Interactive Payout Preview</span>
+          <span>Match Payout Estimator</span>
         </span>
-        <span className="font-mono font-semibold text-fg-win">
-          {SETTLEMENT.winnerPercent}% winner pot
+        <span className="font-mono text-caption font-semibold text-fg-win">
+          {current.tier} · {current.pace}
         </span>
       </div>
 
-      <div
-        className="wager-preset-grid"
-        role="group"
-        aria-label="Select sample match stake"
-      >
-        {SIMULATOR_PRESETS.map((item) => {
-          const active = item.stake === current.stake;
-          return (
-            <button
-              key={item.stake}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setSelectedStake(item.stake)}
-              className="wager-preset-btn"
-            >
-              <span>${item.stake}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="wager-sim-readout" aria-live="polite">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-caption">
-          <span className="font-semibold text-fg">
-            {current.tier} · {current.pace}
+      {/* Hero Tabular Payout Readout (directly on card surface) */}
+      <div className="space-y-4" aria-live="polite">
+        <div className="space-y-1">
+          <span className="block font-mono text-overline font-semibold uppercase text-fg-muted">
+            Winner credit · 2 × ${current.stake} = ${pot} pot
           </span>
-          <span className="font-mono text-fg-muted">
-            2 × ${current.stake} = ${pot} pot
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <span className="block text-overline font-semibold uppercase text-fg-muted">
-              Winner credit
-            </span>
-            <strong className="wager-sim-figure">{usd(win)} USDT</strong>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <strong className="wager-sim-figure">
+              {usd(win)} <span className="text-body font-semibold text-fg">USDT</span>
+            </strong>
+            <span className="wager-net-pill">+{usd(netGain)} net</span>
           </div>
-          <span className="wager-net-pill">+{usd(netGain)} net</span>
         </div>
 
         <div className="pot-mini-bar" aria-hidden="true">
@@ -83,7 +61,7 @@ export function WagersQuickSimulator() {
           <span />
         </div>
 
-        <div className="wager-sim-split-grid">
+        <div className="wager-sim-split-grid border-t border-line pt-3">
           <div className="wager-sim-split-cell">
             <span>{SETTLEMENT.winnerPercent}% Winner</span>
             <strong className="text-fg-win">{usd(win)}</strong>
@@ -99,16 +77,40 @@ export function WagersQuickSimulator() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-fg-muted">
-        <span>0% draw fee · From {MATCH_RULES.minStakeUsdt} USDT</span>
-        <Link
-          href="/wagers"
-          className="link-inline inline-flex min-h-10 items-center gap-1 font-semibold text-fg-win"
+      {/* Single Segmented Preset Rail */}
+      <div className="space-y-3">
+        <div
+          className="wager-segmented-rail"
+          role="group"
+          aria-label="Select sample match stake"
         >
-          Full calculator
-          <Icon name="arrow-right" size={14} />
-        </Link>
+          {SIMULATOR_PRESETS.map((item) => {
+            const active = item.stake === current.stake;
+            return (
+              <button
+                key={item.stake}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSelectedStake(item.stake)}
+                className="wager-segmented-pill"
+              >
+                ${item.stake}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-caption text-fg-muted">
+          <span>0% draw fee · From {MATCH_RULES.minStakeUsdt} USDT</span>
+          <Link
+            href="/wagers"
+            className="inline-flex min-h-11 items-center gap-1 font-semibold text-fg-win transition-colors hover:text-fg"
+          >
+            <span>Full calculator</span>
+            <Icon name="arrow-right" size={14} />
+          </Link>
+        </div>
       </div>
-    </div>
+    </MagicCard>
   );
 }

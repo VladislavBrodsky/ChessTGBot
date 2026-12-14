@@ -10,6 +10,16 @@ import { Icon } from "@/icons";
 import { BLOG_CATEGORIES } from "@/content/blog-taxonomy";
 
 const ALL = "All stories";
+const PAGE_SIZE = 9;
+
+const LANG_OPTIONS = [
+  { id: "en", label: "English" },
+  { id: "es", label: "Español" },
+  { id: "ru", label: "Русский" },
+  { id: "all", label: "All languages" },
+] as const;
+
+type LangFilter = (typeof LANG_OPTIONS)[number]["id"];
 
 export function BlogFeed({
   posts,
@@ -20,26 +30,69 @@ export function BlogFeed({
   featuredSlug?: string;
 }) {
   const [category, setCategory] = useState(ALL);
+  const [lang, setLang] = useState<LangFilter>("en");
   const [query, setQuery] = useState("");
-  const categories = [ALL, ...BLOG_CATEGORIES.filter((item) => posts.some((post) => post.category === item))];
+  const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
+
+  const langScoped = posts.filter((post) => {
+    const postLang = post.lang ?? "en";
+    return lang === "all" || postLang === lang;
+  });
+
+  const categories = [
+    ALL,
+    ...BLOG_CATEGORIES.filter((item) => langScoped.some((post) => post.category === item)),
+  ];
   const needle = query.trim().toLowerCase();
-  const filtering = category !== ALL || needle !== "";
-  const filtered = posts.filter(
+  const filtering = category !== ALL || needle !== "" || lang !== "en";
+  const filtered = langScoped.filter(
     (p) =>
       (filtering || p.slug !== featuredSlug) &&
       (category === ALL || p.category === category) &&
       (p.title + " " + p.excerpt).toLowerCase().includes(needle),
   );
+  const shown = filtered.slice(0, visibleLimit);
+  const remaining = Math.max(0, filtered.length - shown.length);
+
   const reset = () => {
     setQuery("");
     setCategory(ALL);
+    setLang("en");
+    setVisibleLimit(PAGE_SIZE);
   };
+
   return (
     <div>
+      <div className="mb-4 flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter articles by language">
+        {LANG_OPTIONS.map((opt) => (
+          <Button
+            key={opt.id}
+            variant={lang === opt.id ? "primary" : "secondary"}
+            size="sm"
+            aria-pressed={lang === opt.id}
+            className="min-h-11"
+            onClick={() => {
+              setLang(opt.id);
+              setCategory(ALL);
+              setVisibleLimit(PAGE_SIZE);
+            }}
+          >
+            {opt.label}
+          </Button>
+        ))}
+      </div>
+
       <div className="blog-toolbar">
         <label className="blog-category-select text-caption font-semibold">
           Topic
-          <Select value={category} onChange={(event) => setCategory(event.target.value)} className="mt-2">
+          <Select
+            value={category}
+            onChange={(event) => {
+              setCategory(event.target.value);
+              setVisibleLimit(PAGE_SIZE);
+            }}
+            className="mt-2"
+          >
             {categories.map((item) => <option key={item}>{item}</option>)}
           </Select>
         </label>
@@ -51,7 +104,11 @@ export function BlogFeed({
                 key={item}
                 variant={category === item ? "primary" : "secondary"}
                 aria-pressed={category === item}
-                onClick={() => setCategory(item)}
+                className="min-h-11 py-2.5"
+                onClick={() => {
+                  setCategory(item);
+                  setVisibleLimit(PAGE_SIZE);
+                }}
                 size="sm"
               >
                 {item}
@@ -65,7 +122,10 @@ export function BlogFeed({
             <Icon name="magnifying-glass" size={18} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-fg-muted" />
             <Input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setVisibleLimit(PAGE_SIZE);
+              }}
               type="search"
               placeholder="Openings, tactics, Telegram…"
               className="ps-11"
@@ -80,17 +140,30 @@ export function BlogFeed({
           {filtering ? " found" : " to explore"}
         </p>
         {filtering && (
-          <Button variant="ghost" size="sm" className="-me-3.5" onClick={reset}>
+          <Button variant="ghost" size="sm" className="-me-3.5 min-h-11" onClick={reset}>
             Clear filters
           </Button>
         )}
       </div>
-      {filtered.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((post) => (
-            <BlogCard key={post.slug} post={post} />
-          ))}
-        </div>
+      {shown.length ? (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {shown.map((post) => (
+              <BlogCard key={post.slug} post={post} />
+            ))}
+          </div>
+          {remaining > 0 && (
+            <div className="mt-6 flex justify-center">
+              <Button
+                variant="secondary"
+                className="min-h-11"
+                onClick={() => setVisibleLimit((prev) => prev + PAGE_SIZE)}
+              >
+                Show {Math.min(PAGE_SIZE, remaining)} more stories ({remaining} left)
+              </Button>
+            </div>
+          )}
+        </>
       ) : (
         <Card className="bento-canopy text-center">
           <Icon name="book-open-text" size={32} className="mx-auto" />
