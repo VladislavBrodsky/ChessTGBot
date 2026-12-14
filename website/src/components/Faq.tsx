@@ -46,9 +46,9 @@ export function Faq({
             )}
             <span
               aria-hidden="true"
-              className="shrink-0 text-fg-muted transition-transform duration-150 group-open:rotate-45"
+              className="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-inset text-fg-muted transition-all duration-150 group-open:rotate-45 group-open:border-mint-border group-open:bg-mint-tint group-open:text-fg-win"
             >
-              <Icon name="plus" size={compact ? 18 : 20} />
+              <Icon name="plus" size={compact ? 16 : 18} />
             </span>
           </summary>
           <p

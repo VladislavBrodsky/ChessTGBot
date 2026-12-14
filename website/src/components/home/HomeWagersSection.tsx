@@ -9,7 +9,7 @@ import { DotPattern } from "@/components/magicui/dot-pattern";
 import { ShineBorder } from "@/components/magicui/shine-border";
 import { UsdtIcon } from "@/components/UsdtIcon";
 import { Icon } from "@/icons";
-import { MATCH_RULES, SETTLEMENT, winnerReceives } from "@/lib/config";
+import { SETTLEMENT, winnerReceives } from "@/lib/config";
 import { FAIR_PILLARS, STAKE_LADDER } from "@/content/home-sections";
 
 const usd = (value: number) => `$${value.toFixed(2)}`;
@@ -47,20 +47,22 @@ export function HomeWagersSection() {
               Both players stake equal USDT. No luck or pay-to-win cards — only tactical chess. After a decided result, the winner receives {SETTLEMENT.winnerPercent}% of the combined pot in their app balance.
             </p>
 
-            <dl className="showcase-facts">
-              <div>
-                <dd>{MATCH_RULES.minStakeUsdt} USDT</dd>
-                <dt>minimum stake</dt>
+            <div className="rounded-media border border-line bg-inset p-3.5 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-caption">
+                <span className="font-semibold text-fg">Combined pot breakdown</span>
+                <span className="font-mono font-semibold text-fg-win">0% draw fee (full refund)</span>
               </div>
-              <div>
-                <dd className="text-fg-win">{SETTLEMENT.winnerPercent}%</dd>
-                <dt>winner pot</dt>
+              <div className="pot-mini-bar" aria-hidden="true">
+                <span />
+                <span />
+                <span />
               </div>
-              <div>
-                <dd>0%</dd>
-                <dt>draw fee</dt>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-fg-muted">
+                <span className="font-semibold text-fg-win">{SETTLEMENT.winnerPercent}% Winner</span>
+                <span>{SETTLEMENT.platformFeePercent}% Platform</span>
+                <span>{SETTLEMENT.referralFeePercent}% 6-Tier Referral</span>
               </div>
-            </dl>
+            </div>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <ButtonLink href="/wagers" variant="secondary" className="w-full sm:w-auto">

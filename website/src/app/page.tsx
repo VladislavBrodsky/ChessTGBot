@@ -15,7 +15,6 @@ import { ShowcaseSkeleton } from "@/components/ShowcaseSkeleton";
 import { FirstThreeChallenge } from "@/components/FirstThreeChallenge";
 import { AppScreens } from "@/components/AppScreens";
 import { PageFinalCta } from "@/components/PageFinalCta";
-import { HomeFactsCard } from "@/components/home/HomeFactsCard";
 import { HomeShowcaseHub } from "@/components/home/HomeShowcaseHub";
 import { HomeAcademySection } from "@/components/home/HomeAcademySection";
 import { HomeWagersSection } from "@/components/home/HomeWagersSection";
@@ -103,8 +102,6 @@ export default function HomePage() {
             </div>
           </div>
         </section>
-
-        <HomeFactsCard />
 
         <ViralBentoShowcase />
 
