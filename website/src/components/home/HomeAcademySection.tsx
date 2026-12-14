@@ -33,41 +33,37 @@ export function HomeAcademySection() {
             </span>
             <span className="academy-free-pill">100% Free</span>
           </div>
-          <ul className="academy-preview-list">
+          <ul className="academy-bento-grid">
             {ACADEMY_TRACKS.map((track) => (
-              <li key={track.name}>
-                <Link href="/academy#roadmap" className="academy-track-row">
-                  <DuotoneIcon name={track.icon} tone="accent" size="sm" />
-                  <div className="min-w-0">
-                    <strong>{track.name}</strong>
-                    <span className="academy-track-desc">{track.desc}</span>
-                  </div>
-                  <div className="academy-track-meta">
+              <li key={track.name} className="min-w-0">
+                <Link href="/academy#roadmap" className="academy-bento-tile h-full">
+                  <div className="academy-bento-top">
+                    <DuotoneIcon name={track.icon} tone="accent" size="sm" />
                     <span className="academy-level-pill">{track.levels}</span>
-                    <Icon name="caret-right" size={14} className="academy-track-chevron" />
+                  </div>
+                  <div className="min-w-0">
+                    <strong className="academy-bento-title">{track.name}</strong>
+                    <span className="academy-track-desc">{track.desc}</span>
                   </div>
                 </Link>
               </li>
             ))}
           </ul>
           <div className="academy-preview-foot">
-            <div className="academy-coach-row">
-              <span className="text-caption font-medium text-fg-muted">Free Coach AI</span>
-              <div className="flex items-center gap-1.5">
-                {["Easy", "Medium", "Hard"].map((lvl) => (
-                  <span key={lvl} className="match-micro-tag">
-                    {lvl}
+            <Link href="/academy#challenge" className="academy-challenge-dock">
+              <div className="flex min-w-0 items-center gap-2">
+                <DuotoneIcon name="target" tone="accent" size="sm" />
+                <div className="min-w-0">
+                  <strong className="block truncate text-body-sm font-semibold text-fg">
+                    Mate-in-1 Puzzle
+                  </strong>
+                  <span className="block truncate text-caption text-fg-muted">
+                    Free Coach · 3 tiers
                   </span>
-                ))}
+                </div>
               </div>
-            </div>
-            <Link href="/academy#challenge" className="academy-puzzle-cta">
-              <span className="flex items-center gap-2 min-w-0">
-                <Icon name="target" size={16} className="shrink-0 text-fg-win" />
-                <span className="truncate font-semibold text-fg">Mate-in-1 Challenge</span>
-              </span>
-              <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-fg-win">
-                Try free
+              <span className="academy-dock-cta">
+                <span>Try free</span>
                 <Icon name="arrow-right" size={14} />
               </span>
             </Link>

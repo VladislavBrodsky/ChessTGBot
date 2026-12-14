@@ -29,6 +29,18 @@ const categoryIcons: Record<BlogPost["category"], IconName> = {
   "Chess Culture": "chats-circle",
   "Match Rules": "scales",
 };
+const SHORT_DATE = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function formatCardDate(isoDate: string): string {
+  const parsed = new Date(`${isoDate}T00:00:00Z`);
+  return Number.isNaN(parsed.getTime()) ? isoDate : SHORT_DATE.format(parsed);
+}
+
 export function BlogCard({
   post,
   featured = false,
@@ -69,14 +81,16 @@ export function BlogCard({
             </Link>
           </h3>
         )}
-        <p className="mt-3 text-body-sm text-fg-muted">{post.excerpt}</p>
+        <p className="journal-excerpt mt-3 text-body-sm text-fg-muted">{post.excerpt}</p>
         <div className="journal-foot">
-          <span className="text-caption text-fg-muted">{post.author.name}</span>
+          <time dateTime={post.publishedAt} className="text-caption text-fg-muted">
+            {formatCardDate(post.publishedAt)}
+          </time>
           <span
             aria-hidden="true"
-            className="journal-read inline-flex min-h-11 items-center gap-1.5 text-caption font-semibold"
+            className="journal-read inline-flex min-h-11 items-center gap-1.5 text-caption font-semibold text-fg-win"
           >
-            Read story
+            Read guide
             <Icon name="arrow-up-right" size={16} />
           </span>
         </div>

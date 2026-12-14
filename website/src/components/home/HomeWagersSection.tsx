@@ -4,15 +4,12 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { MetaLine } from "@/components/ui/MetaLine";
-import { AnimatedList } from "@/components/magicui/animated-list";
 import { DotPattern } from "@/components/magicui/dot-pattern";
 import { ShineBorder } from "@/components/magicui/shine-border";
-import { UsdtIcon } from "@/components/UsdtIcon";
+import { WagersQuickSimulator } from "@/components/home/WagersQuickSimulator";
 import { Icon } from "@/icons";
-import { SETTLEMENT, winnerReceives } from "@/lib/config";
-import { FAIR_PILLARS, STAKE_LADDER } from "@/content/home-sections";
-
-const usd = (value: number) => `$${value.toFixed(2)}`;
+import { MATCH_RULES, SETTLEMENT } from "@/lib/config";
+import { FAIR_PILLARS } from "@/content/home-sections";
 
 export function HomeWagersSection() {
   return (
@@ -25,8 +22,8 @@ export function HomeWagersSection() {
       <Card className="bento-canopy relative overflow-hidden border border-line">
         <DotPattern width={18} height={18} cr={1} className="opacity-35" />
         <ShineBorder duration={13} borderWidth={1.25} />
-        <div className="grid gap-6 lg:grid-cols-[1.05fr_1fr] lg:items-start relative z-10">
-          <div className="space-y-4 sm:space-y-5">
+        <div className="relative z-10 grid gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
+          <div className="min-w-0 space-y-4">
             <div className="feature-card-meta">
               <div className="flex items-center gap-2.5">
                 <DuotoneIcon name="coins" tone="accent" size="sm" />
@@ -44,106 +41,54 @@ export function HomeWagersSection() {
             </h2>
 
             <p className="max-w-[44ch] section-lead text-fg-muted">
-              Both players stake equal USDT. No luck or pay-to-win cards — only tactical chess. After a decided result, the winner receives {SETTLEMENT.winnerPercent}% of the combined pot in their app balance.
+              Both players lock equal USDT from {MATCH_RULES.minStakeUsdt} USDT before play begins. No luck or pay-to-win boosts — decided winners receive {SETTLEMENT.winnerPercent}% of the combined pot directly in their app balance.
             </p>
 
-            <div className="rounded-media border border-line bg-inset p-3.5 space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-caption">
-                <span className="font-semibold text-fg">Combined pot breakdown</span>
-                <span className="font-mono font-semibold text-fg-win">0% draw fee (full refund)</span>
-              </div>
-              <div className="pot-mini-bar" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-fg-muted">
-                <span className="font-semibold text-fg-win">{SETTLEMENT.winnerPercent}% Winner</span>
-                <span>{SETTLEMENT.platformFeePercent}% Platform</span>
-                <span>{SETTLEMENT.referralFeePercent}% 6-Tier Referral</span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <ButtonLink href="/wagers" variant="secondary" className="w-full sm:w-auto">
-                Calculate your match winnings
-                <Icon name="arrow-right" size={18} />
-              </ButtonLink>
-              <ButtonLink href="/fair-play" variant="secondary" className="w-full sm:w-auto">
-                Settlement rules
-                <Icon name="shield-check" size={16} />
-              </ButtonLink>
-            </div>
-
-            <p className="text-caption text-fg-muted">
-              Wager matches involve real crypto. You can lose your stake. Play within your limits. 18+.
-            </p>
-          </div>
-
-          {/* Stake ladder: amounts derive from SETTLEMENT */}
-          <div className="grid gap-3 rounded-media border border-line bg-inset p-3.5 sm:p-5">
-            <div className="flex items-center justify-between gap-2 border-b border-line pb-2.5 text-caption">
-              <strong className="font-semibold text-fg">Popular Stakes &amp; Payouts</strong>
-              <span className="font-mono text-fg-muted">{SETTLEMENT.platformFeePercent}% + {SETTLEMENT.referralFeePercent}% split</span>
-            </div>
-            <div className="home-payout-stream relative w-full">
-              <AnimatedList delay={2600} maxItems={4}>
-                {STAKE_LADDER.map((item) => {
-                  const win = winnerReceives(item.stake);
-                  return (
-                    <div key={item.tier} className="stake-row">
-                      <span className="stake-row-mark"><UsdtIcon /></span>
-                      <div className="stake-row-main">
-                        <div className="stake-row-title">
-                          <strong>${item.stake} USDT</strong>
-                        </div>
-                        <MetaLine items={[item.tier, item.pace]} />
-                      </div>
-                      <div className="stake-row-value">
-                        <strong>{usd(win)}</strong>
-                        <span>+{usd(win - item.stake)} net</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </AnimatedList>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3 text-caption text-fg-muted">
-              <MetaLine items={["Fee split: " + SETTLEMENT.platformFeePercent + "% platform", SETTLEMENT.referralFeePercent + "% affiliate"]} />
-              <Link href="/wagers" className="link-inline inline-flex min-h-11 items-center gap-1.5 font-semibold text-fg">
-                Full math breakdown
+            <div className="wagers-cta-row pt-1">
+              <ButtonLink href="/wagers" variant="secondary" size="sm">
+                <span>Payout math</span>
                 <Icon name="arrow-right" size={14} />
-              </Link>
+              </ButtonLink>
+              <ButtonLink href="/fair-play" variant="ghost" size="sm">
+                <span>Settlement rules</span>
+                <Icon name="shield-check" size={14} />
+              </ButtonLink>
             </div>
+
+            <MetaLine
+              className="text-fg-muted"
+              items="18+ only · You can lose your stake · Draws refund 100%"
+            />
           </div>
+
+          <WagersQuickSimulator />
         </div>
 
-        {/* Integrated Compact Fair Play Assurance Bar */}
-        <div className="relative z-10 mt-6 border-t border-line pt-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Badge tone="neutral" icon="shield-check">Pure Skill · Zero Pay-to-Win</Badge>
-              <span className="text-caption text-fg-muted hidden sm:inline">You can’t buy a better bishop</span>
-            </div>
-            <ButtonLink href="/fair-play" variant="ghost" size="sm">
-              Read our fair play approach
-              <Icon name="arrow-up-right" size={15} />
-            </ButtonLink>
+        {/* Integrated Compact Fair-Play Assurance Bar */}
+        <div className="relative z-10 mt-6 min-w-0 border-t border-line pt-5">
+          <div className="fair-strip-head">
+            <Badge tone="neutral" icon="shield-check">Pure Skill Only</Badge>
+            <Link
+              href="/fair-play"
+              className="link-inline inline-flex min-h-10 shrink-0 items-center gap-1 text-caption font-semibold text-fg-win"
+            >
+              <span>Fair play rules</span>
+              <Icon name="arrow-up-right" size={14} />
+            </Link>
           </div>
-          <ul className="grid gap-3 md:grid-cols-3">
+          <ul className="fair-strip-grid">
             {FAIR_PILLARS.map((item) => (
-              <li
-                key={item.title}
-                className="flex flex-col gap-1.5 rounded-media border border-line bg-inset p-3.5"
-              >
-                <div className="flex items-center gap-2.5">
-                  <DuotoneIcon name={item.icon} tone="accent" size="sm" />
-                  <span className="text-body-sm font-semibold text-fg">{item.title}</span>
+              <li key={item.title} className="fair-strip-item">
+                <DuotoneIcon name={item.icon} tone="accent" size="sm" />
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <span className="block font-mono text-overline font-semibold text-fg-win">
+                    {item.metric}
+                  </span>
+                  <strong className="block text-body-sm font-semibold text-fg leading-snug">
+                    {item.title}
+                  </strong>
+                  <p className="text-caption text-fg-muted leading-snug">{item.body}</p>
                 </div>
-                <p className="text-caption text-fg-muted">{item.body}</p>
-                <span className="mt-auto pt-1 font-mono text-overline font-semibold text-fg-win">
-                  {item.metric}
-                </span>
               </li>
             ))}
           </ul>

@@ -1,6 +1,5 @@
+import Link from "next/link";
 import { BlogCard } from "@/components/BlogCard";
-import { ButtonLink } from "@/components/ui/Button";
-import { SnapRail } from "@/components/ui/SnapRail";
 import { Icon } from "@/icons";
 import { getPublishedEnglishPosts } from "@/content/blog";
 
@@ -11,20 +10,23 @@ export function HomeJournalSection() {
         <span>05 / Grandmaster tactics</span>
         <span>Read. Think. Win</span>
       </div>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <h2 id="journal-heading" className="editorial-title">
           Online chess tactics &amp; opening guides
         </h2>
-        <ButtonLink href="/blog" variant="secondary" size="sm">
-          All stories
-          <Icon name="arrow-up-right" size={16} />
-        </ButtonLink>
+        <Link
+          href="/blog"
+          className="link-inline inline-flex min-h-11 shrink-0 items-center gap-1.5 text-caption font-semibold text-fg-win"
+        >
+          <span>All stories</span>
+          <Icon name="arrow-up-right" size={15} />
+        </Link>
       </div>
-      <SnapRail className="home-story-grid sm:grid gap-4" label="Stories and guides" breakpoint="sm">
+      <div className="home-journal-grid">
         {getPublishedEnglishPosts().slice(0, 3).map((post) => (
           <BlogCard key={post.slug} post={post} />
         ))}
-      </SnapRail>
+      </div>
     </section>
   );
 }

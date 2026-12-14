@@ -147,25 +147,28 @@ export default function HomePage() {
         <HomeJournalSection />
 
         <section id="faq" className="shell-wide home-section" aria-labelledby="faq-heading">
-          <div className="grid gap-8 lg:grid-cols-[.65fr_1fr]">
-            <div className="space-y-4">
-              <span className="eyebrow">Before your first move</span>
+          <div className="section-index">
+            <span>06 / Before your first move</span>
+            <span>Answers &amp; Responsible Play</span>
+          </div>
+          <div className="faq-layout">
+            <div className="faq-intro space-y-3">
               <h2 id="faq-heading" className="editorial-title">
                 Good questions. Clear answers
               </h2>
               <p className="text-body text-fg-muted">
                 The essentials on practice, stakes, deposits, and fair play.
               </p>
-              <div className="rounded-media border border-line bg-inset p-4 space-y-2">
-                <Badge tone="neutral" icon="scales">Responsible Play · 18+</Badge>
-                <p className="text-caption text-fg-muted">
-                  Set limits before you play and never chase losses. Free Coach practice is always available without a stake.
-                </p>
-              </div>
             </div>
-            <Card className="bento-canopy">
+            <Card className="faq-card bento-canopy">
               <Faq />
             </Card>
+            <div className="faq-compliance rounded-media border border-line bg-inset p-4 space-y-2">
+              <Badge tone="neutral" icon="scales">Responsible Play · 18+</Badge>
+              <p className="text-caption text-fg-muted">
+                Set limits before you play and never chase losses. Free Coach practice is always available without a stake.
+              </p>
+            </div>
           </div>
         </section>
 

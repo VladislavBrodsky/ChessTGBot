@@ -1,5 +1,5 @@
 import { home } from "@/content/home";
-import { BOT_USERNAME, SETTLEMENT, SITE } from "@/lib/config";
+import { BOT_USERNAME, SITE } from "@/lib/config";
 
 export const FEATURE_STRIP = [
   { amount: "Free Coach", text: "Practice against the computer", dot: "bg-win-fill", tone: "text-fg-win" },
@@ -14,22 +14,22 @@ export const FAIR_PILLARS = [
     icon: "cpu" as const,
     tag: "Server game state",
     title: "Authoritative server moves",
-    body: "The game server validates moves and records match results, keeping the authoritative state outside the browser.",
-    metric: "Server-validated moves",
+    body: "The server validates every move and clock tick outside the browser.",
+    metric: "Server-verified",
   },
   {
     icon: "users-three" as const,
     tag: "Rated opponents",
     title: "Fair ELO matchmaking",
-    body: "Choose a time control and a stake before entering an online match. Check the match terms before committing a stake.",
-    metric: "Time controls · Stakes · Results",
+    body: "Time control, rating band, and stake terms match before play starts.",
+    metric: "Equal terms",
   },
   {
     icon: "scales" as const,
-    tag: "Clear pot split",
-    title: "Instant 95% pot settlement",
-    body: "Both players commit equal USDT before play. After a decided result, the winner receives 95% of the combined pot in their app balance.",
-    metric: `${SETTLEMENT.winnerPercent}% Victor · ${SETTLEMENT.platformFeePercent}% Platform · ${SETTLEMENT.referralFeePercent}% Affiliate`,
+    tag: "Draw protection",
+    title: "100% draw stake refund",
+    body: "Drawn matches return both locked stakes cleanly with zero platform fee.",
+    metric: "0% fee on draws",
   },
 ];
 
