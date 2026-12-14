@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 export function AcademyPracticeTabs({
   challengeSection,
@@ -10,6 +10,22 @@ export function AcademyPracticeTabs({
   openingSection: ReactNode;
 }) {
   const [tab, setTab] = useState<"puzzle" | "opening">("puzzle");
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      if (window.location.hash === "#openings") {
+        setTab("opening");
+        requestAnimationFrame(() => {
+          document.getElementById("openings")?.scrollIntoView({ behavior: "smooth" });
+        });
+      } else if (window.location.hash === "#challenge") {
+        setTab("puzzle");
+      }
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -23,7 +39,7 @@ export function AcademyPracticeTabs({
           role="tab"
           aria-selected={tab === "puzzle"}
           onClick={() => setTab("puzzle")}
-          className={`min-h-10 rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
+          className={`min-h-11 rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
             tab === "puzzle" ? "border-mint-border bg-mint-tint text-fg-win" : "border-transparent text-fg-muted"
           }`}
         >
@@ -34,7 +50,7 @@ export function AcademyPracticeTabs({
           role="tab"
           aria-selected={tab === "opening"}
           onClick={() => setTab("opening")}
-          className={`min-h-10 rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
+          className={`min-h-11 rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
             tab === "opening" ? "border-mint-border bg-mint-tint text-fg-win" : "border-transparent text-fg-muted"
           }`}
         >

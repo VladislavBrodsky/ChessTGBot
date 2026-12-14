@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { Icon } from "@/icons";
@@ -13,17 +12,22 @@ export function HomeAcademySection() {
         <span>Practice is 100% free</span>
       </div>
       <div className="section-split">
-        <div className="space-y-5">
+        <div className="space-y-4">
           <h2 id="academy-heading" className="editorial-title">
             Free chess puzzles online &amp; Free Coach practice
           </h2>
           <p className="max-w-[42ch] section-lead text-fg-muted">
             Master opening principles. Spot game-ending forks and pins. Calculate endgame conversions. Train against Free Coach, our computer opponent, anytime without risking crypto.
           </p>
-          <ButtonLink href="/academy" variant="secondary" className="w-full sm:w-auto">
-            Enter the Academy
-            <Icon name="arrow-right" size={18} />
-          </ButtonLink>
+          <div className="pt-1">
+            <Link
+              href="/academy"
+              className="link-inline inline-flex min-h-11 items-center gap-1.5 text-body-sm font-semibold text-fg-win"
+            >
+              <span>Enter the Academy</span>
+              <Icon name="arrow-right" size={16} />
+            </Link>
+          </div>
         </div>
         <Card className="academy-preview bento-canopy border border-line">
           <div className="academy-preview-head">

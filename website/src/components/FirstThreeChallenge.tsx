@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
 import { PlayButton } from "@/components/PlayButton";
@@ -27,8 +26,18 @@ export function FirstThreeChallenge() {
       <ShineBorder duration={11} />
 
       <div className="first-three-top relative z-10">
-        <Badge tone="accent" icon="gift">Free Challenge</Badge>
-        <span className="font-mono text-caption text-fg-muted">3 Games · 0 USDT</span>
+        <div className="flex items-center gap-2 min-w-0">
+          <Badge tone="accent" icon="gift">Free Challenge</Badge>
+          <span className="hidden font-mono text-caption text-fg-muted whitespace-nowrap sm:inline">3 Games · 0 USDT</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setRulesOpen(true)}
+          className="link-inline inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap text-caption font-semibold text-fg-win cursor-pointer bg-transparent border-0 p-0"
+        >
+          <Icon name="info" size={15} />
+          <span>Rules &amp; odds</span>
+        </button>
       </div>
 
       <div className="first-three-head relative z-10">
@@ -49,7 +58,7 @@ export function FirstThreeChallenge() {
           </div>
           <div className="first-three-intro">
             <p className="text-body-sm text-fg-muted">
-              Start for free against Free Coach, a computer opponent. Complete three qualifying games to unlock XP, a 24-hour XP boost, or a gold profile border—no deposit needed.
+              Start free against Free Coach. Finish three qualifying games to unlock XP, a 24-hour XP boost, or a gold profile border—no deposit needed.
             </p>
             <div className="first-three-rewards" aria-hidden="true">
               <span><XpEmblem className="size-4" />250 XP</span>
@@ -58,37 +67,20 @@ export function FirstThreeChallenge() {
             </div>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 w-full sm:flex sm:w-auto sm:items-center">
-          <PlayButton
-            size="md"
-            pulsating
-            label="Start playing"
-            trackingLocation="mystery_box_card"
-            className="w-full sm:w-auto whitespace-nowrap px-3!"
-          />
-          <Button
-            type="button"
-            variant="secondary"
-            size="md"
-            className="whitespace-nowrap px-3!"
-            onClick={() => setRulesOpen(true)}
-          >
-            <Icon name="info" size={16} />
-            Box rules
-          </Button>
-        </div>
       </div>
 
-      {/* Unified Surface-2 Stepper Module (eliminates stacked double-border clutter on mobile) */}
+      {/* Unified Stepper Above Primary Dock (reading -> understanding -> CTA) */}
       <div className="first-three-stepper relative z-10">
         <div className="first-three-rail" role="tablist" aria-label="Mystery Box steps">
           {steps.map((step, idx) => (
             <button
               key={step.number}
+              id={`ftc-tab-${step.number}`}
               type="button"
               role="tab"
               className="first-three-pill"
               aria-selected={activeStep === idx}
+              aria-controls={`ftc-panel-${step.number}`}
               onClick={() => setActiveStep(idx)}
             >
               <span className="first-three-tab-idx">{step.number}</span>
@@ -99,7 +91,11 @@ export function FirstThreeChallenge() {
 
         <ol className="first-three-steps">
           {steps.map((step, idx) => (
-            <li key={step.number} data-active={activeStep === idx ? "true" : undefined}>
+            <li
+              key={step.number}
+              id={`ftc-panel-${step.number}`}
+              data-active={activeStep === idx ? "true" : undefined}
+            >
               <span className="first-three-num">{step.number}</span>
               <div className="min-w-0">
                 <p className="text-body-sm font-semibold leading-snug text-fg">{step.title}</p>
@@ -108,6 +104,19 @@ export function FirstThreeChallenge() {
             </li>
           ))}
         </ol>
+      </div>
+
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-1">
+        <PlayButton
+          size="md"
+          pulsating
+          label="Start 3 free games"
+          trackingLocation="mystery_box_card"
+          className="w-full sm:w-auto whitespace-nowrap"
+        />
+        <span className="text-caption text-fg-muted hidden sm:inline">
+          1 free Mystery Box per account · Zero deposit required
+        </span>
       </div>
 
       <Modal

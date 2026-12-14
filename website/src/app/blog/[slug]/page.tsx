@@ -16,6 +16,8 @@ import { ArticleBody } from "@/components/blog/ArticleBody";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { MobileCta } from "@/components/MobileCta";
+import { QrDock } from "@/components/QrDock";
+import { SnapRail } from "@/components/ui/SnapRail";
 import { SITE } from "@/lib/config";
 import { Icon } from "@/icons";
 import { fitTitle, jsonLd } from "@/lib/seo";
@@ -434,17 +436,17 @@ export default async function BlogPostPage({ params }: PageProps) {
               </Link>
             </div>
 
-            <div className="home-story-grid sm:grid gap-4">
+            <SnapRail className="home-story-grid sm:grid gap-4" label={labels.related} breakpoint="sm">
               {relatedPosts.map((related) => (
                 <BlogCard key={related.slug} post={related} />
               ))}
-            </div>
+            </SnapRail>
           </section>
         )}
       </main>
 
       <Footer />
-
+      <QrDock />
       <MobileCta />
     </div>
   );

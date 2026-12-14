@@ -29,7 +29,7 @@ export default function PrivacyPage() {
     <div className="min-h-screen bg-canvas text-fg">
       <Nav />
 
-      <main id="main" className="shell-prose space-y-12 py-8 md:py-14">
+      <main id="main" className="shell-prose page-flow space-y-12 py-8 md:py-14">
         {/* Top Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
         <section className="legal-page-heading bento-canopy relative overflow-hidden rounded-card border border-line bg-surface p-6 sm:p-8">
           <DotPattern width={18} height={18} cr={1} className="opacity-35" />
           <div className="relative z-10 space-y-4">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center justify-center gap-3 sm:justify-start">
               <DuotoneIcon name="shield-check" tone="accent" size="md" />
               <Eyebrow>Data Protection</Eyebrow>
             </div>
@@ -81,7 +81,7 @@ export default function PrivacyPage() {
                 <a
                   key={item.href}
                   href={item.href}
-                  className="inline-flex min-h-9 items-center rounded-full border border-line bg-inset px-3 text-caption font-medium text-fg-muted hover:text-fg"
+                  className="inline-flex min-h-11 items-center rounded-full border border-line bg-inset px-3.5 text-caption font-medium text-fg-muted hover:text-fg"
                 >
                   {item.label}
                 </a>

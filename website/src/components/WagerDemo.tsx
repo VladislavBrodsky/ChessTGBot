@@ -97,7 +97,8 @@ export function WagerDemo() {
                 step="any"
                 value={customInput}
                 onChange={(e) => handleCustomChange(e.target.value)}
-                className="w-24 rounded-control border border-line bg-surface px-2.5 py-1 text-right text-body-sm font-semibold tabular-nums text-fg focus-visible:outline-2 focus-visible:outline-offset-1"
+                onBlur={() => setCustomInput(String(stake))}
+                className="min-h-11 w-24 rounded-control border border-line bg-surface px-2.5 py-2 text-right text-body-sm font-semibold tabular-nums text-fg focus-visible:outline-2 focus-visible:outline-offset-1"
               />
               <span className="text-caption font-semibold text-fg-muted">USDT</span>
             </div>

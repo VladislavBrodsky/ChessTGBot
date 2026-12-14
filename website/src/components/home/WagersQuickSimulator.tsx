@@ -100,7 +100,7 @@ export function WagersQuickSimulator() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-fg-muted">
-        <span>0% draw fee · Custom stakes from {MATCH_RULES.minStakeUsdt} USDT</span>
+        <span>0% draw fee · From {MATCH_RULES.minStakeUsdt} USDT</span>
         <Link
           href="/wagers"
           className="link-inline inline-flex min-h-10 items-center gap-1 font-semibold text-fg-win"

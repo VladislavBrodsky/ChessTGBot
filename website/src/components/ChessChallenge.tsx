@@ -141,8 +141,10 @@ export function ChessChallenge() {
             }
             onSquareClick={({ square }) => {
               if (outcome !== "playing") return;
-              if (square === puzzle.from) {
-                setSelected(square);
+              const game = new Chess(puzzle.fen);
+              const piece = game.get(square as Parameters<typeof game.get>[0]);
+              if (piece && piece.color === game.turn()) {
+                setSelected(square === selected ? null : square);
                 return;
               }
               if (selected) {

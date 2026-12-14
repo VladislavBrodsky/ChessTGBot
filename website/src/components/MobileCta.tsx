@@ -90,11 +90,13 @@ export function MobileCta() {
         paddingInline: "var(--site-safe-gutter)",
       }}
     >
-      <div className="mb-1.5 flex items-center justify-center gap-2 text-caption font-medium text-fg-muted">
-        <span className="inline-block size-1.5 rounded-full bg-win-fill" aria-hidden="true" />
-        <span>Free Coach · 95% Pot · Telegram</span>
+      <div className="mx-auto max-w-md">
+        <div className="mb-1.5 flex items-center justify-center gap-2 text-caption font-medium text-fg-muted">
+          <span className="inline-block size-1.5 rounded-full bg-win-fill" aria-hidden="true" />
+          <span>Free Coach · 95% Pot · Telegram</span>
+        </div>
+        <PlayButton trackingLocation="sticky_mobile_dock" size="md" pulsating className="w-full" />
       </div>
-      <PlayButton trackingLocation="sticky_mobile_dock" size="md" pulsating className="w-full" />
     </div>
   );
 }

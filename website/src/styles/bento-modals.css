@@ -311,15 +311,7 @@
     opacity: 0.55;
   }
 
-  @keyframes chess-hero-float {
-    0%, 100% { transform: translate3d(0, 0, 0); }
-    50% { transform: translate3d(0, -5px, 0); }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .chess-stage .chess-sculpture {
-      animation: chess-hero-float 6.5s ease-in-out infinite;
-    }
-  }
+  /* Hero sculpture relies on pointer-driven tilt without idle animation loops */
 
   /* ───── 24-Point Z-Stack, Radial Dot Mask, Micro-Widgets & Compaction Overrides ───── */
 
@@ -342,10 +334,13 @@
     box-shadow: none;
   }
 
-  /* 2. Radial Vignette Mask on Card DotPattern SVGs */
+  /* 2. Soft Upper-Corner Atmospheric Mask on DotPattern SVGs (Zero Body Prose Collisions) */
   .site-card > svg.pointer-events-none {
-    -webkit-mask-image: radial-gradient(ellipse 78% 68% at 50% 28%, #000 18%, transparent 82%);
-    mask-image: radial-gradient(ellipse 78% 68% at 50% 28%, #000 18%, transparent 82%);
+    -webkit-mask-image: radial-gradient(ellipse 72% 46% at 68% 8%, #000 0%, transparent 72%);
+    mask-image: radial-gradient(ellipse 72% 46% at 68% 8%, #000 0%, transparent 72%);
+  }
+  html[data-theme='dark'] .site-card > svg.pointer-events-none {
+    opacity: 0.2;
   }
 
   /* 3. Live Pulsing Emerald Status Beacon */
@@ -524,15 +519,16 @@
     }
   }
 
-  /* 6. Embedded FeatureList & Opaque Showcase KPI Tiles */
+  /* 6. Hairline Flat Embedded FeatureList (Linear/Vercel anti-card-bloat) & Showcase KPI Strip */
   .feature-list--embedded {
-    padding: 0 0.9375rem;
-    border: 1px solid var(--line-hairline);
-    border-radius: var(--radius-media);
-    background: var(--surface-inset);
+    padding: 0;
+    border-inline: 0;
+    border-radius: 0;
+    border-block: 1px solid var(--line-hairline);
+    background: transparent;
   }
   html[data-theme='dark'] .feature-list--embedded {
-    background: rgba(255, 255, 255, 0.03);
+    background: transparent;
     border-color: rgba(255, 255, 255, 0.09);
   }
   .showcase-section-copy > dl.showcase-facts,
@@ -961,9 +957,15 @@
   @media (max-width: 420px) {
     .ref-tree-row--3 .ref-tree-node {
       gap: 0.1875rem;
-      padding: 0.1875rem 0.25rem;
-      font-size: 0.625rem;
+      padding: 0.25rem;
+      font-size: 0.6875rem;
     }
+  }
+  .ref-tree-node--tier {
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0.375rem 0.25rem;
+    line-height: 1.15;
   }
 
   /* 12. Flagship Obsidian Specular Depth, Studio Lighting & Architectural Craft */
@@ -1032,7 +1034,6 @@
   }
 
   /* 13. Opaque Surface-2 Obsidian Z-Stack (Zero DotPattern Bleed), Unified FirstThree Stepper & Mobile Secondary Framing */
-  html[data-theme='dark'] .feature-list--embedded,
   html[data-theme='dark'] .showcase-section-copy > dl.showcase-facts > div,
   html[data-theme='dark'] .home-section dl.showcase-facts > div,
   html[data-theme='dark'] .academy-track-row,
@@ -1040,6 +1041,9 @@
   html[data-theme='dark'] .allocation-list {
     background: #141419;
     border-color: rgba(255, 255, 255, 0.09);
+  }
+  .mobile-jump-pill {
+    min-height: 2.375rem;
   }
   html[data-theme='dark'] .first-three-rewards > span {
     border-color: rgba(255, 255, 255, 0.07);

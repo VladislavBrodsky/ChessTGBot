@@ -4,14 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/icons";
 import { PlayButton } from "@/components/PlayButton";
-import { AnimatedList } from "@/components/magicui/animated-list";
 import { NumberTicker } from "@/components/magicui/number-ticker";
 import { UsdtIcon } from "@/components/UsdtIcon";
-import { KingIcon, KnightIcon, QueenIcon, RookIcon, BishopIcon, PawnIcon } from "@/components/ChessPieceIcon";
-import { MATCH_RULES, SETTLEMENT, LARGEST_LOBBY_PRESET, winnerReceives } from "@/lib/config";
+import { KingIcon, KnightIcon, RookIcon, PawnIcon } from "@/components/ChessPieceIcon";
+import { MATCH_RULES, SETTLEMENT, LARGEST_LOBBY_PRESET } from "@/lib/config";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { SnapRail } from "@/components/ui/SnapRail";
 import { ShineBorder } from "@/components/magicui/shine-border";
 
 const LIVE_FEED_CARDS = [
@@ -49,8 +47,6 @@ const LIVE_FEED_CARDS = [
   },
 ] as const;
 
-const STAKE_PRESETS = [MATCH_RULES.minStakeUsdt, 5, 25, 100, LARGEST_LOBBY_PRESET];
-
 const CAPABILITY_TILES = [
   {
     label: "Telegram",
@@ -86,39 +82,36 @@ const CAPABILITY_TILES = [
 
 const REFERRAL_LEVELS = [
   {
-    level: "L1 · Direct",
+    level: "Tier 1 · Direct",
+    code: "L1",
     rate: "0.80%",
-    detail: "Direct friends: Earn 0.80% of every wagered pot they play",
+    icon: KnightIcon,
+    detail: "Earn 0.80% of every wagered pot played by friends you invite directly.",
   },
   {
-    level: "L2 · Circle",
+    level: "Tier 2 · Circle",
+    code: "L2",
     rate: "0.45%",
-    detail: "2nd-degree circle: Earn 0.45% when your friends invite rivals",
+    icon: RookIcon,
+    detail: "Earn 0.45% when players invited by your friends compete in matches.",
   },
   {
-    level: "L3–6 · Club",
+    level: "Tiers 3–6 · Club",
+    code: "L3–6",
     rate: "0.75%",
-    detail: "Deep network: Earn 0.75% across Telegram group & club tiers",
+    icon: PawnIcon,
+    detail: "Earn 0.75% combined across deeper group & club tiers up to level 6.",
   },
 ] as const;
 
-const fmtUsd = (amount: number) =>
-  amount.toLocaleString("en-US", {
-    minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
-    maximumFractionDigits: 2,
-  });
-
 /**
  * Homepage overview that introduces the product before the detailed free-play and
- * settlement sections. Shared cards and responsive grids keep every item visible.
+ * settlement sections. Clean single-container bento layout without mobile slicing.
  */
 export function ViralBentoShowcase() {
-  const [selectedStake, setSelectedStake] = useState<number>(25);
   const [activeCapability, setActiveCapability] = useState<number>(0);
   const [activeRefLevel, setActiveRefLevel] = useState<0 | 1 | 2>(0);
 
-  const winnerPot = winnerReceives(selectedStake);
-  const netProfit = winnerPot - selectedStake;
   const activeTile = CAPABILITY_TILES[activeCapability];
   const activeReferral = REFERRAL_LEVELS[activeRefLevel];
 
@@ -201,109 +194,67 @@ export function ViralBentoShowcase() {
               </span>
             </div>
 
-            <div className="overflow-hidden rounded-media">
-              <AnimatedList delay={2800} maxItems={3}>
-                {LIVE_FEED_CARDS.map((card) => (
-                  <div key={card.key} className="viral-feed-item" data-tone={card.tone}>
-                    <span className="viral-feed-icon" aria-hidden="true">
-                      <Icon name={card.icon} size={18} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="viral-feed-heading">
-                        <strong className="text-body-sm font-semibold leading-tight">
-                          {card.title}
-                        </strong>
-                        <Badge tone="neutral" className="viral-feed-pill">{card.pill}</Badge>
-                      </div>
-                      <p className="mt-0.5 text-caption opacity-90">{card.body}</p>
+            <div className="divide-y divide-line">
+              {LIVE_FEED_CARDS.map((card) => (
+                <div key={card.key} className="viral-feed-row flex items-start gap-3 py-2.5 first:pt-0 last:pb-0" data-tone={card.tone}>
+                  <span className="viral-feed-icon" aria-hidden="true">
+                    <Icon name={card.icon} size={18} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="viral-feed-heading">
+                      <strong className="text-body-sm font-semibold leading-tight text-fg">
+                        {card.title}
+                      </strong>
+                      <Badge tone="neutral" className="viral-feed-pill">{card.pill}</Badge>
                     </div>
+                    <p className="mt-0.5 text-caption text-fg-muted">{card.body}</p>
                   </div>
-                ))}
-              </AnimatedList>
+                </div>
+              ))}
             </div>
           </Card>
 
         </div>
 
-        {/* Supporting details stay visible on desktop and compact swipe-rail on mobile. */}
+        {/* Supporting bento modules stack cleanly on mobile (zero sliced side-peek) & span 2 cols on tablet+ */}
         <div className="relative z-10 mt-3.5 lg:mt-4">
-          <SnapRail className="viral-bento-subgrid" label="Ways to play and progress" breakpoint="md">
-            {/* 3. Invite & Earn 3-Level Chess Referral Tree Card */}
+          <div className="viral-bento-pair grid gap-3.5 md:grid-cols-2">
+            {/* 1. Interactive 3-Step Referral Tree */}
             <Card className="viral-dark-card bento-canopy relative overflow-hidden">
               <div className="relative z-10 flex h-full flex-col justify-between gap-3">
                 <div className="flex items-center justify-between text-caption">
-                  <span className="font-semibold text-fg-win">3-Level Chess Tree</span>
+                  <span className="font-semibold text-fg-win">6-Tier Affiliate Tree</span>
                   <span className="font-mono font-bold text-fg-win">+{SETTLEMENT.referralFeePercent}% Rake</span>
                 </div>
 
-                <div className="ref-tree" role="group" aria-label="3-level chess referral tree">
-                  {/* Level 0: Root (You) */}
+                <div className="ref-tree" role="group" aria-label="6-tier chess referral payout breakdown">
                   <div className="ref-tree-root">
                     <span className="ref-tree-node ref-tree-node--root">
                       <KingIcon className="size-4 shrink-0" />
-                      <span>You</span>
+                      <span>Your Invite Link</span>
                     </span>
                   </div>
-
-                  {/* Connector stem + branch */}
-                  <div className="ref-tree-stem" aria-hidden="true" />
-                  <div className="ref-tree-bar" aria-hidden="true" />
-
-                  {/* Level 1: Direct Invites (0.80%) */}
-                  <div className="ref-tree-row ref-tree-row--2">
-                    <button
-                      type="button"
-                      aria-pressed={activeRefLevel === 0}
-                      onClick={() => setActiveRefLevel(0)}
-                      className="ref-tree-node"
-                    >
-                      <QueenIcon className="size-4 shrink-0" />
-                      <span>L1 0.80%</span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={activeRefLevel === 0}
-                      onClick={() => setActiveRefLevel(0)}
-                      className="ref-tree-node"
-                    >
-                      <KnightIcon className="size-4 shrink-0" />
-                      <span>L1 0.80%</span>
-                    </button>
-                  </div>
-
-                  {/* Connector stem + branch */}
                   <div className="ref-tree-stem" aria-hidden="true" />
                   <div className="ref-tree-bar ref-tree-bar--wide" aria-hidden="true" />
-
-                  {/* Level 2 & 3–6: Circle (0.45%) & Network (0.75%) */}
                   <div className="ref-tree-row ref-tree-row--3">
-                    <button
-                      type="button"
-                      aria-pressed={activeRefLevel === 1}
-                      onClick={() => setActiveRefLevel(1)}
-                      className="ref-tree-node"
-                    >
-                      <RookIcon className="size-3.5 shrink-0" />
-                      <span>L2 0.45%</span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={activeRefLevel === 1}
-                      onClick={() => setActiveRefLevel(1)}
-                      className="ref-tree-node"
-                    >
-                      <BishopIcon className="size-3.5 shrink-0" />
-                      <span>L2 0.45%</span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={activeRefLevel === 2}
-                      onClick={() => setActiveRefLevel(2)}
-                      className="ref-tree-node"
-                    >
-                      <PawnIcon className="size-3.5 shrink-0" />
-                      <span>L3+ 0.75%</span>
-                    </button>
+                    {REFERRAL_LEVELS.map((tier, idx) => {
+                      const TierIcon = tier.icon;
+                      return (
+                        <button
+                          key={tier.code}
+                          type="button"
+                          aria-pressed={activeRefLevel === idx}
+                          onClick={() => setActiveRefLevel(idx as 0 | 1 | 2)}
+                          className="ref-tree-node ref-tree-node--tier min-h-11"
+                        >
+                          <span className="inline-flex items-center gap-1">
+                            <TierIcon className="size-3.5 shrink-0" />
+                            <span>{tier.code}</span>
+                          </span>
+                          <span className="text-fg-win">{tier.rate}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -316,53 +267,19 @@ export function ViralBentoShowcase() {
                     Invite friends, earn {SETTLEMENT.referralFeePercent}%
                   </h3>
                   <p className="mt-1 text-caption text-fg-muted">
-                    Share one invite link in any Telegram group and collect lifetime rewards across 6 tiers.
+                    Share one invite link in Telegram and earn lifetime rewards across 6 referral tiers.
                   </p>
                 </div>
               </div>
             </Card>
 
-            {/* Interactive Stake Preset Micro-Calculator */}
+            {/* 2. Platform Architecture Inspector */}
             <Card className="viral-dark-card bento-canopy">
               <div className="mb-2.5 flex items-center justify-between text-caption">
-                <span className="font-semibold text-fg-win">Stake presets</span>
-                <span className="font-mono text-fg-muted">$1 → $1,000</span>
+                <span className="font-semibold text-fg-win">Core Capabilities</span>
+                <span className="font-mono text-fg-muted">Instant Mini App</span>
               </div>
 
-              <div className="viral-stake-steps" role="group" aria-label="Select example stake preset in USDT">
-                {STAKE_PRESETS.map((amount) => (
-                  <button
-                    key={amount}
-                    type="button"
-                    aria-pressed={selectedStake === amount}
-                    onClick={() => setSelectedStake(amount)}
-                  >
-                    ${amount.toLocaleString("en-US")}
-                  </button>
-                ))}
-              </div>
-
-              <div className="viral-stake-readout" aria-live="polite">
-                <span className="text-caption font-mono tabular-nums text-fg-muted whitespace-nowrap">
-                  ${fmtUsd(selectedStake)} stake
-                </span>
-                <span className="text-caption font-mono tabular-nums text-fg-win font-semibold whitespace-nowrap">
-                  ${fmtUsd(winnerPot)} (+${fmtUsd(netProfit)})
-                </span>
-              </div>
-
-              <div className="mt-3">
-                <h3 className="text-title font-semibold text-fg">
-                  Climb ranks &amp; stakes
-                </h3>
-                <p className="mt-1 text-caption text-fg-muted">
-                  Start free with Free Coach, then scale from ${MATCH_RULES.minStakeUsdt} USDT micro-duels to ${LARGEST_LOBBY_PRESET.toLocaleString("en-US")} classics. 18+.
-                </p>
-              </div>
-            </Card>
-
-            {/* 5. Zero-Friction 100% Integrated Interactive Inspector */}
-            <Card className="viral-dark-card bento-canopy">
               <div className="grid grid-cols-3 gap-2 py-1" role="group" aria-label="Platform capabilities">
                 {CAPABILITY_TILES.map((cell, idx) => (
                   <button
@@ -393,14 +310,14 @@ export function ViralBentoShowcase() {
                 </div>
                 <Link
                   href="/how-it-works"
-                  className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-pill border border-line bg-inset px-3 text-caption font-semibold text-fg transition-colors hover:border-mint-border hover:text-fg-win"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-pill border border-line bg-inset px-3.5 text-caption font-semibold text-fg transition-colors hover:border-mint-border hover:text-fg-win"
                 >
                   Explore
                   <Icon name="arrow-up-right" size={14} />
                 </Link>
               </div>
             </Card>
-          </SnapRail>
+          </div>
         </div>
       </Card>
     </section>

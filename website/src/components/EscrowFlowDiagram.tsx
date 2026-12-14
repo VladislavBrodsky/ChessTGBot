@@ -73,13 +73,14 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
         <div
           ref={stageRef}
           className="escrow-stage relative grid grid-cols-1 items-center justify-items-stretch gap-3 overflow-hidden rounded-media px-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-6 sm:px-5 sm:py-3.5"
-          role="img"
-          aria-label={
-            isDraw
-              ? `In a drawn ${stake} USDT match, both players receive their ${stake} USDT stake back with zero fee.`
-              : `Two ${stake} USDT stakes form a ${pot} USDT locked pot, settling ${winAmount.toFixed(2)} USDT (${SETTLEMENT.winnerPercent}%) to the winner, ${platformFee.toFixed(2)} USDT (${SETTLEMENT.platformFeePercent}%) to platform infrastructure, and ${affiliateFee.toFixed(2)} USDT (${SETTLEMENT.referralFeePercent}%) to affiliates.`
-          }
+          role="region"
+          aria-label="Live escrow and payout settlement flow"
         >
+          <p className="sr-only" aria-live="polite">
+            {isDraw
+              ? `In a drawn ${stake} USDT match, both players receive their ${stake} USDT stake back with zero fee.`
+              : `Two ${stake} USDT stakes form a ${pot} USDT locked pot, settling ${winAmount.toFixed(2)} USDT (${SETTLEMENT.winnerPercent}%) to the winner, ${platformFee.toFixed(2)} USDT (${SETTLEMENT.platformFeePercent}%) to platform infrastructure, and ${affiliateFee.toFixed(2)} USDT (${SETTLEMENT.referralFeePercent}%) to affiliates.`}
+          </p>
           <DotPattern width={16} height={16} cr={1} className="opacity-70" />
 
           {/* Left fan-in S-curve beams (reverse in Draw mode to visualize refund!) */}

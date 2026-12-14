@@ -69,6 +69,7 @@ export function QrDockClient({
         <ShineBorder duration={12} borderWidth={1} />
         <button
           type="button"
+          tabIndex={visible ? 0 : -1}
           onClick={() => setOpen(true)}
           aria-label="Expand Web3Chess Telegram QR code"
           className="relative z-10 flex cursor-pointer flex-col items-center bg-transparent border-0 p-0"

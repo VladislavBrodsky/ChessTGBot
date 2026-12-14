@@ -1107,7 +1107,7 @@ textarea,
   @media (hover: hover) {
     .article-toc a:hover { color: var(--fg-default); }
   }
-  @media (min-width: 1120px) {
+  @media (min-width: 1024px) {
     .article-layout { grid-template-columns: minmax(0, 48rem) 16rem; column-gap: clamp(2rem, 5vw, 4.5rem); }
     .article-rail { display: block; position: sticky; inset-block-start: 6.5rem; }
   }

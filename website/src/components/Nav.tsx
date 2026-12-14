@@ -178,8 +178,17 @@ export function Nav() {
 
   const links = (mobile = false) =>
     home.nav.map((item) => {
-      const href = item.href.startsWith("#") && path !== "/" ? `/${item.href}` : item.href;
-      const active = !item.href.startsWith("#") && (path === item.href || path.startsWith(`${item.href}/`));
+      const normalized = item.href.startsWith("/#")
+        ? path === "/"
+          ? item.href.slice(1)
+          : item.href
+        : item.href.startsWith("#") && path !== "/"
+          ? `/${item.href}`
+          : item.href;
+      const isHash = normalized.startsWith("#");
+      const active =
+        !item.href.includes("#") &&
+        (path === item.href || path.startsWith(`${item.href}/`));
       const className = mobile
         ? `flex min-h-12 items-center justify-between rounded-control px-3 text-title font-medium ${active ? "border border-mint-border bg-mint-tint text-fg-win font-semibold" : "text-fg hover:bg-surface"}`
         : `site-nav-link ${active ? "site-nav-current" : ""}`;
@@ -189,9 +198,9 @@ export function Nav() {
           {mobile && <Icon name="arrow-right" size={18} />}
         </>
       );
-      if (href.startsWith("#")) {
+      if (isHash) {
         return (
-          <a key={item.href} href={href} onClick={() => setOpen(false)} className={className}>
+          <a key={item.href} href={normalized} onClick={() => setOpen(false)} className={className}>
             {content}
           </a>
         );
@@ -199,7 +208,7 @@ export function Nav() {
       return (
         <Link
           key={item.href}
-          href={href}
+          href={normalized}
           aria-current={active ? "page" : undefined}
           onClick={() => setOpen(false)}
           className={className}
@@ -284,7 +293,7 @@ export function Nav() {
                 aria-label="Open menu"
                 aria-expanded={open}
                 aria-controls="mobile-menu"
-                className="grid size-9 shrink-0 place-items-center rounded-control border border-line bg-surface text-fg transition-colors hover:bg-inset"
+                className="grid size-10 shrink-0 place-items-center rounded-control border border-line bg-surface text-fg transition-colors hover:bg-inset"
               >
                 <Icon name="list" size={18} />
               </button>

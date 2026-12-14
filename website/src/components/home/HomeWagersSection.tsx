@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
-import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { MetaLine } from "@/components/ui/MetaLine";
@@ -20,7 +19,7 @@ export function HomeWagersSection() {
       </div>
 
       <Card className="bento-canopy relative overflow-hidden border border-line">
-        <DotPattern width={18} height={18} cr={1} className="opacity-35" />
+        <DotPattern width={18} height={18} cr={1} className="opacity-20" />
         <ShineBorder duration={13} borderWidth={1.25} />
         <div className="relative z-10 grid gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
           <div className="min-w-0 space-y-4">
@@ -44,15 +43,21 @@ export function HomeWagersSection() {
               Both players lock equal USDT from {MATCH_RULES.minStakeUsdt} USDT before play begins. No luck or pay-to-win boosts — decided winners receive {SETTLEMENT.winnerPercent}% of the combined pot directly in their app balance.
             </p>
 
-            <div className="wagers-cta-row pt-1">
-              <ButtonLink href="/wagers" variant="secondary" size="sm">
-                <span>Payout math</span>
-                <Icon name="arrow-right" size={14} />
-              </ButtonLink>
-              <ButtonLink href="/fair-play" variant="ghost" size="sm">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-0.5">
+              <Link
+                href="/wagers"
+                className="link-inline inline-flex min-h-11 items-center gap-1.5 text-body-sm font-semibold text-fg-win"
+              >
+                <span>Open payout calculator</span>
+                <Icon name="arrow-right" size={15} />
+              </Link>
+              <Link
+                href="/fair-play"
+                className="link-inline inline-flex min-h-11 items-center gap-1.5 text-body-sm font-medium text-fg-muted hover:text-fg"
+              >
+                <Icon name="shield-check" size={15} />
                 <span>Settlement rules</span>
-                <Icon name="shield-check" size={14} />
-              </ButtonLink>
+              </Link>
             </div>
 
             <MetaLine

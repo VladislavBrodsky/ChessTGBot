@@ -24,17 +24,18 @@ export function FeatureList({
             <DuotoneIcon name={item.icon} tone={index === 0 ? "accent" : "neutral"} size="sm" />
             <div className="feature-list-content">
               <h3>
+                <span className="hidden font-semibold text-fg md:inline">{item.title}</span>
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setExpanded(isOpen ? -1 : index)}
-                  className="feature-list-trigger"
+                  className="feature-list-trigger md:hidden"
                 >
                   <span>{item.title}</span>
                   <Icon
                     name="caret-right"
                     size={16}
-                    className={`mt-1 shrink-0 text-fg-muted transition-transform duration-150 md:hidden ${isOpen ? "rotate-90" : ""}`}
+                    className={`mt-1 shrink-0 text-fg-muted transition-transform duration-150 ${isOpen ? "rotate-90" : ""}`}
                   />
                 </button>
               </h3>

@@ -31,7 +31,7 @@ export function DotPattern({
   return (
     <svg
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 h-full w-full fill-current text-fg-muted opacity-25 [mask-image:radial-gradient(circle_at_center,black_38%,transparent_80%)] ${className}`}
+      className={`pointer-events-none absolute inset-0 h-full w-full fill-current text-fg-muted opacity-20 ${className}`}
       {...props}
     >
       <defs>

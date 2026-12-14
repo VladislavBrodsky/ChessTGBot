@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ButtonLink } from "@/components/ui/Button";
+import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { FeatureList } from "@/components/ui/FeatureList";
 import { PlayButton } from "@/components/PlayButton";
@@ -27,10 +27,10 @@ export function HomeShowcaseHub({
       </div>
 
       <Card className="bento-canopy relative overflow-hidden border border-line">
-        <DotPattern width={18} height={18} cr={1} className="opacity-30" />
+        <DotPattern width={18} height={18} cr={1} className="opacity-25" />
         <ShineBorder duration={14} borderWidth={1.25} />
 
-        {/* Single-source Tab Bar Header (no duplicate mode badge stacked above tabs) */}
+        {/* Single-source Tab Bar Header */}
         <div className="relative z-10 mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
           <div
             className="grid w-full grid-cols-2 gap-1 rounded-control border border-line bg-inset p-1 sm:inline-grid sm:w-auto"
@@ -42,7 +42,7 @@ export function HomeShowcaseHub({
               role="tab"
               aria-selected={tab === "arena"}
               onClick={() => setTab("arena")}
-              className={`inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
                 tab === "arena" ? "border-mint-border bg-mint-tint text-fg-win" : "border-transparent text-fg-muted hover:text-fg"
               }`}
             >
@@ -54,7 +54,7 @@ export function HomeShowcaseHub({
               role="tab"
               aria-selected={tab === "rails"}
               onClick={() => setTab("rails")}
-              className={`inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
                 tab === "rails" ? "border-mint-border bg-mint-tint text-fg-win" : "border-transparent text-fg-muted hover:text-fg"
               }`}
             >
@@ -71,15 +71,15 @@ export function HomeShowcaseHub({
         </div>
 
         <div className="showcase-section-layout relative z-10">
-          {tab === "arena" ? (
-            <>
-              <div className="showcase-section-copy">
+          <div className="showcase-section-copy">
+            {tab === "arena" ? (
+              <>
                 <div className="showcase-section-intro">
                   <h2 id="play-heading" className="editorial-title">
                     Challenge rivals worldwide
                   </h2>
                   <p>
-                    Choose a time control and an available stake before an optional wager match. Both stakes are held during play; the result determines a winner credit or a refund.
+                    Choose a time control and equal USDT stake before entering a match. Both stakes lock cleanly during play until a result or full refund.
                   </p>
                 </div>
                 <FeatureList
@@ -102,39 +102,15 @@ export function HomeShowcaseHub({
                     },
                   ]}
                 />
-                <dl className="showcase-facts">
-                  <div>
-                    <dd>{MATCH_RULES.minStakeUsdt} USDT</dd>
-                    <dt>min stake</dt>
-                  </div>
-                  <div>
-                    <dd>{SETTLEMENT.winnerPercent}%</dd>
-                    <dt>winner share</dt>
-                  </div>
-                  <div>
-                    <dd>Free</dd>
-                    <dt>Free Coach</dt>
-                  </div>
-                </dl>
-                <div className="showcase-actions">
-                  <PlayButton size="md" pulsating trackingLocation="facts_banner" />
-                  <ButtonLink href="/how-it-works" variant="secondary">
-                    How matchmaking works
-                    <Icon name="arrow-right" size={18} />
-                  </ButtonLink>
-                </div>
-              </div>
-              <div className="showcase-section-visual">{globeVisual}</div>
-            </>
-          ) : (
-            <>
-              <div className="showcase-section-copy">
+              </>
+            ) : (
+              <>
                 <div className="showcase-section-intro">
                   <h2 id="play-heading" className="editorial-title">
                     Play in Telegram, track rewards in app
                   </h2>
                   <p>
-                    Open Web3Chess in Telegram without a separate download. Follow the wallet instructions for USDT deposits; match settlement updates your app balance, while withdrawals use a separate confirmation flow.
+                    Open Web3Chess in Telegram without a separate download. Wallet deposits use your unique reference; withdrawals follow a bot-confirmed flow.
                   </p>
                 </div>
                 <FeatureList
@@ -143,34 +119,63 @@ export function HomeShowcaseHub({
                     {
                       icon: "lightning",
                       title: "USDT deposits",
-                      status: "Follow the reference instructions",
-                      body: "Send the supported asset with the unique reference shown in Wallet so the platform can identify your deposit.",
+                      status: "Unique reference",
+                      body: "Copy your personal ref_ memo from Wallet so transfers credit your app balance automatically.",
                     },
                     {
                       icon: "telegram-logo",
                       title: "Telegram access",
-                      status: "No separate app download",
-                      body: "Open the chess Mini App from Telegram and start with Free Coach practice.",
+                      status: "Zero downloads",
+                      body: "Open the Mini App straight inside Telegram and start with Free Coach practice.",
                     },
                     {
                       icon: "shield-check",
-                      title: "Withdrawal confirmation",
-                      status: "Check status in Wallet",
-                      body: "Withdrawals follow a separate request and confirmation process; an in-app winner credit is not an on-chain transfer.",
+                      title: "Bot-confirmed payouts",
+                      status: "Owner sign-off",
+                      body: "Withdrawals follow a confirmation step in bot chat; in-app balance credits stay separated.",
                     },
                   ]}
                 />
-                <div className="showcase-actions">
-                  <PlayButton size="md" pulsating trackingLocation="infrastructure" />
-                  <ButtonLink href="/how-it-works" variant="secondary">
-                    See how it works
-                    <Icon name="arrow-right" size={18} />
-                  </ButtonLink>
-                </div>
+              </>
+            )}
+
+            <dl className="showcase-facts">
+              <div>
+                <dd>{MATCH_RULES.minStakeUsdt} USDT</dd>
+                <dt>min stake</dt>
               </div>
-              <div className="showcase-section-visual">{orbitVisual}</div>
-            </>
-          )}
+              <div>
+                <dd>{SETTLEMENT.winnerPercent}%</dd>
+                <dt>winner share</dt>
+              </div>
+              <div>
+                <dd>Free</dd>
+                <dt>Free Coach</dt>
+              </div>
+            </dl>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <PlayButton
+                size="md"
+                pulsating
+                trackingLocation={tab === "arena" ? "facts_banner" : "infrastructure"}
+                className="w-full sm:w-auto"
+              />
+              <Link
+                href="/how-it-works"
+                className="link-inline inline-flex min-h-11 items-center gap-1.5 text-caption font-semibold text-fg-win"
+              >
+                <span>{tab === "arena" ? "How matchmaking works" : "See how it works"}</span>
+                <Icon name="arrow-right" size={14} />
+              </Link>
+            </div>
+          </div>
+
+          {/* Keep both visual panels mounted to prevent WebGL teardown on tab switch */}
+          <div className="showcase-section-visual">
+            <div className={tab === "arena" ? "block w-full" : "hidden"}>{globeVisual}</div>
+            <div className={tab === "rails" ? "block w-full" : "hidden"}>{orbitVisual}</div>
+          </div>
         </div>
       </Card>
     </section>
