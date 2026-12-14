@@ -70,7 +70,7 @@ export function HomeAcademySection() {
             <Link href="/academy#challenge" className="academy-puzzle-cta">
               <span className="flex items-center gap-2 min-w-0">
                 <Icon name="target" size={16} className="shrink-0 text-fg-win" />
-                <span className="truncate font-semibold text-fg">Mate-in-1 Board Challenge</span>
+                <span className="truncate font-semibold text-fg">Mate-in-1 Challenge</span>
               </span>
               <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-fg-win">
                 Try free

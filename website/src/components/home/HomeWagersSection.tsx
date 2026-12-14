@@ -80,12 +80,9 @@ export function HomeWagersSection() {
 
           {/* Stake ladder: amounts derive from SETTLEMENT */}
           <div className="grid gap-3 rounded-media border border-line bg-inset p-3.5 sm:p-5">
-            <div className="stake-stream-heading">
-              <span className="flex flex-wrap items-center gap-2">
-                <strong>Popular Stakes &amp; Payouts</strong>
-                <Badge tone="accent">Payout examples</Badge>
-              </span>
-              <MetaLine items={`Win: +${SETTLEMENT.winnerPercent * 2 - 100}% of your stake · Loss: the full stake`} />
+            <div className="flex items-center justify-between gap-2 border-b border-line pb-2.5 text-caption">
+              <strong className="font-semibold text-fg">Popular Stakes &amp; Payouts</strong>
+              <Badge tone="accent">{SETTLEMENT.winnerPercent}% pot</Badge>
             </div>
             <div className="home-payout-stream relative w-full">
               <AnimatedList delay={2600} maxItems={4}>

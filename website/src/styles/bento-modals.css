@@ -776,7 +776,32 @@
     color: var(--fg-loss);
   }
 
-  /* 9. Frosted Emerald Mobile Sticky Jump Pill & Solid Backdrop */
+  /* 9. Frosted Emerald Mobile Sticky Jump Pill, Solid Backdrop, Hidden AppScreens Scrollbar & 2-Line Stake Row */
+  .app-screens .app-screens-list {
+    scrollbar-width: none;
+    padding-bottom: 0.25rem;
+  }
+  .app-screens .app-screens-list::-webkit-scrollbar {
+    display: none;
+  }
+  .home-payout-stream .stake-row {
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.625rem;
+  }
+  .home-payout-stream .stake-row-value {
+    grid-column: auto;
+    display: grid;
+    justify-items: end;
+    text-align: end;
+    gap: 0.125rem;
+  }
+  .viral-bento-shell .viral-stake-readout {
+    flex-wrap: nowrap;
+  }
+  .first-three-rail .first-three-pill {
+    white-space: nowrap;
+  }
   body .site-sticky-wrap {
     z-index: 50;
   }

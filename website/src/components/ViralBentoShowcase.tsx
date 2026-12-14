@@ -27,7 +27,7 @@ const LIVE_FEED_CARDS = [
     key: "box",
     tone: "volt",
     icon: "gift" as const,
-    title: "Unlock a free Mystery Box",
+    title: "Free Mystery Box",
     body: "Finish 3 Free Coach games to reveal 250 XP, 24h XP boost, or Gold Border.",
     pill: "No deposit",
   },
@@ -211,7 +211,7 @@ export function ViralBentoShowcase() {
             {/* 3. Invite & Earn 6-Tier Card */}
             <Card className="viral-dark-card bento-canopy relative overflow-hidden">
               <div className="relative z-10 flex h-full flex-col justify-between gap-4">
-                <div className="flex flex-col items-center justify-center gap-3 py-1">
+                <div className="my-auto flex flex-col items-center justify-center gap-3.5 py-2">
                   <div className="viral-avatar-cluster" aria-hidden="true">
                     <span className="viral-avatar-ring" data-ring="coral">
                       <KingIcon className="size-5 text-fg" />
@@ -272,11 +272,11 @@ export function ViralBentoShowcase() {
               </div>
 
               <div className="viral-stake-readout" aria-live="polite">
-                <span className="text-caption font-mono tabular-nums text-fg-muted">
+                <span className="text-caption font-mono tabular-nums text-fg-muted whitespace-nowrap">
                   ${fmtUsd(selectedStake)} stake
                 </span>
-                <span className="text-caption font-mono tabular-nums text-fg-win font-semibold">
-                  ${fmtUsd(winnerPot)} pot · +${fmtUsd(netProfit)} net
+                <span className="text-caption font-mono tabular-nums text-fg-win font-semibold whitespace-nowrap">
+                  ${fmtUsd(winnerPot)} (+${fmtUsd(netProfit)})
                 </span>
               </div>
 

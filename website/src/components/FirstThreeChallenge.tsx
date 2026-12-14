@@ -14,7 +14,7 @@ import { Icon } from "@/icons";
 const steps = [
   { number: "01", short: "Join", title: "Join the free challenge", body: "Open Web3Chess in Telegram and join before starting a game." },
   { number: "02", short: "3 Games", title: "Finish three Free Coach games", body: "Each free game needs at least 10 moves per side. Wins, losses and draws count." },
-  { number: "03", short: "Open Box", title: "Open your box", body: "Claim one in-app reward. See the exact odds in the app before you play." },
+  { number: "03", short: "Reward", title: "Open your box", body: "Claim one in-app reward. See the exact odds in the app before you play." },
 ] as const;
 
 /** Compact 3-step Mystery Box challenge with interactive mobile stepper and rules modal. */
@@ -38,7 +38,7 @@ export function FirstThreeChallenge() {
               />
             </span>
             <div className="flex flex-col items-start gap-1.5 min-w-0">
-              <Badge tone="accent" icon="gift">Free first-three challenge</Badge>
+              <Badge tone="accent" icon="gift">Free Challenge</Badge>
               <h3 className="text-heading-sm font-semibold tracking-tight">Three games. One mystery box</h3>
             </div>
           </div>
