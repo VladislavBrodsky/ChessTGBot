@@ -347,13 +347,20 @@ def cues_from_word_timings(
 
 
 def generate_chess_sfx(kind: str, out_wav: Path) -> Path:
-    """Synthesizes crisp tactile wooden chess move click or checkmate harmonic chime."""
-    dur = 0.25 if kind == "move" else 0.75
+    """Synthesizes crisp tactile wooden chess move click, clock tick, or checkmate harmonic chime."""
+    dur = 0.08 if kind == "tick" else (0.25 if kind == "move" else 0.75)
     n_samples = int(dur * SAMPLE_RATE)
     buf = array.array("h")
     for i in range(n_samples):
         t = i / SAMPLE_RATE
-        if kind == "move":
+        if kind == "tick":
+            # Crisp mechanical blitz-clock tick
+            env = math.exp(-t * 85.0) * min(1.0, t / 0.002)
+            val = 0.42 * env * (
+                0.65 * math.sin(2.0 * math.pi * 2350.0 * t)
+                + 0.35 * math.sin(2.0 * math.pi * 1180.0 * t)
+            )
+        elif kind == "move":
             # Tactile wooden board thud + crisp click
             thud = 0.65 * math.exp(-t * 48.0) * math.sin(2.0 * math.pi * 165.0 * t)
             click = 0.35 * math.exp(-t * 140.0) * math.sin(2.0 * math.pi * 920.0 * t)
@@ -400,6 +407,7 @@ def master_audio_track(
 
     move_sfx = generate_chess_sfx("move", work_dir / "sfx_move.wav")
     mate_sfx = generate_chess_sfx("mate", work_dir / "sfx_mate.wav")
+    tick_sfx = generate_chess_sfx("tick", work_dir / "sfx_tick.wav")
 
     cursor_s = 0.0
     updated_scenes: List[Dict[str, Any]] = []
@@ -411,6 +419,11 @@ def master_audio_track(
             sfx_files.append((move_sfx, (cursor_s + 0.22) * 1000.0))
         elif sc_copy.get("kind") == "mate":
             sfx_files.append((mate_sfx, (cursor_s + 0.22) * 1000.0))
+        elif sc_copy.get("kind") == "countdown":
+            for tick_offset in (0.05, 1.05, 2.05):
+                sfx_files.append((tick_sfx, (cursor_s + tick_offset) * 1000.0))
+        if sc_copy.get("low_time") and sc_copy.get("kind") not in ("cta", "countdown"):
+            sfx_files.append((tick_sfx, (cursor_s + 0.05) * 1000.0))
 
         if narration:
             vo_wav, provider, word_timings = synthesize_tts(narration, work_dir / f"vo_{idx}.wav", cache_dir=cache_dir)

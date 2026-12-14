@@ -525,7 +525,7 @@ def next_unposted_idea_id(
     available = {
         i["id"]: i
         for i in idea_bank.IDEAS
-        if i.get("kind") == "puzzle" or i.get("solution") or i.get("setup")
+        if i.get("kind") in ("puzzle", "guess_elo", "time_scramble") or i.get("solution") or i.get("setup")
     }
     # Curated priority order first, then the rest of the bank; this order is the tiebreak for equal scores.
     ordered = [pid for pid in priority if pid in available] + [pid for pid in available if pid not in priority]
@@ -793,9 +793,32 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
     )
     lesson = idea.get("lesson", "").rstrip(".")
     hook_meta = dict(VIRAL_HOOKS.get(idea_id) or {})
+    idea_kind = idea.get("kind", "puzzle")
+    elo_choices = str(idea.get("elo_choices") or "800 or 2100")
+    elo_verdict = str(idea.get("elo_verdict") or f"{idea.get('elo_actual', 950)} ELO")
+    start_clock = int(idea.get("start_clock_sec") or 8)
+    is_guess_elo = idea_kind == "guess_elo"
+    is_time_scramble = idea_kind == "time_scramble"
+
     if not hook_meta:
         idea_name = idea_id.replace("-", " ").title()
-        if idea.get("kind") == "trap":
+        if is_guess_elo:
+            hook_meta = {
+                "title": f"Guess the Elo: {elo_choices}? ({idea_name}) #Shorts",
+                "eyebrow": f"GUESS THE ELO · {elo_choices.upper()}",
+                "headline": f"{elo_choices.upper()}?",
+                "accent": "GUESS THE ELO",
+                "narration_hook": f"{turn_label} in blitz. Is this {elo_choices} Elo? Watch the next move.",
+            }
+        elif is_time_scramble:
+            hook_meta = {
+                "title": f"{start_clock} Seconds Left: Insane Bullet Scramble ({idea_name}) #Shorts",
+                "eyebrow": f"00:{start_clock:02d} CLOCK SCRAMBLE",
+                "headline": f"{start_clock} SECONDS LEFT",
+                "accent": "NO TIME TO THINK",
+                "narration_hook": f"Only {start_clock} seconds on the clock. {turn_label}. Every premove decides the game.",
+            }
+        elif idea_kind == "trap":
             hook_meta = {
                 "title": f"Why Players Keep Falling for {idea_name} in Blitz",
                 "eyebrow": f"BLITZ TRAP · {idea.get('level', 'intermediate').upper()}",
@@ -828,6 +851,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
                 "narration_hook": f"{turn_label}. Can you find the winning {theme_title.lower()} sequence?",
             }
 
+    hook_clock = f"00:{start_clock:02d}" if is_time_scramble else ("01:42" if is_guess_elo else "02:51")
     scenes: List[Dict[str, Any]] = [
         {
             "id": "hook",
@@ -838,19 +862,42 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             "sub": f"{turn_label} · {claim}" if claim else turn_label,
             "top_player": "Opponent" if turn_is_white else "You (Black)",
             "bottom_player": "You (White)" if turn_is_white else "Opponent",
-            "clock": "02:51",
+            "clock": hook_clock,
+            "low_time": is_time_scramble,
             "fen": fen0,
             "arrow": None,
             "highlight": [],
-            "eval_pct": 65 if turn_is_white else 35,
-            "eval_label": "+3.2" if turn_is_white else "-3.2",
-            "move_badge": turn_label.upper(),
+            "eval_pct": 50 if is_guess_elo else (65 if turn_is_white else 35),
+            "eval_label": "0.0" if is_guess_elo else ("+3.2" if turn_is_white else "-3.2"),
+            "move_badge": f"00:{start_clock:02d} LEFT" if is_time_scramble else turn_label.upper(),
             "narration": _clean_tts_prose(
                 hook_meta.get("narration_hook", f"{turn_label}. Can you find the winning {theme_title.lower()}?")
             ),
-            "min_duration": 4.8 if idea.get("duration_tier") == "story" else 3.8,
+            "min_duration": 3.0 if is_time_scramble else (4.8 if idea.get("duration_tier") == "story" else 3.8),
         }
     ]
+
+    if is_guess_elo:
+        scenes.append({
+            "id": "countdown",
+            "kind": "countdown",
+            "countdown_from": 3,
+            "badge": "LOCK IN YOUR GUESS",
+            "headline": "3 SECONDS...",
+            "accent": "COMMENT THE ELO",
+            "sub": f"{elo_choices} Elo · Comment before the reveal",
+            "top_player": "Opponent" if turn_is_white else "You (Black)",
+            "bottom_player": "You (White)" if turn_is_white else "Opponent",
+            "clock": "00:03",
+            "fen": fen0,
+            "arrow": None,
+            "highlight": [],
+            "eval_pct": 50,
+            "eval_label": "??",
+            "move_badge": "GUESS NOW · 3s",
+            "narration": "Three, two, one. Lock in your guess.",
+            "min_duration": 3.3,
+        })
 
     is_story = idea.get("duration_tier") == "story"
     is_forced_puzzle = raw_claim.startswith("mate_")
@@ -872,16 +919,39 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         spoken_move = san_to_spoken(st["san"])
         reply_badge = "FORCED REPLY" if is_forced_puzzle else f"{mover_name.upper()} REPLIES"
         reply_headline = "ONLY LEGAL REPLY" if is_forced_puzzle else f"{mover_name.upper()} PLAYS"
+
+        if is_time_scramble:
+            step_clock = f"00:{max(1, start_clock - (idx + 1)):02d}"
+            step_min_dur = 3.2 if is_last else (1.35 if is_reply else 1.65)
+        elif is_guess_elo:
+            step_clock = f"01:{max(5, 39 - idx * 4):02d}"
+            step_min_dur = (4.6 if is_last else (2.0 if is_reply else 3.0))
+        else:
+            step_clock = f"02:{max(5, 48 - idx * 3):02d}"
+            step_min_dur = (5.2 if is_story else 4.2) if is_last else ((2.6 if is_story else 2.0) if is_reply else (3.8 if is_story else 3.2))
+
+        step_badge = "CHECKMATE" if st["is_mate"] else (reply_badge if is_reply else f"MOVE {move_num}")
+        step_headline = "CHECKMATE" if st["is_mate"] else (reply_headline if is_reply else "THE WINNING MOVE")
+        step_move_badge = f"{st['san']} · CHECKMATE" if st["is_mate"] else st["san"]
+        if is_guess_elo and is_last:
+            step_badge = elo_verdict
+            step_headline = elo_verdict
+            if "BLUNDER" in elo_verdict.upper():
+                step_move_badge = f"{st['san']}?? · {elo_verdict}"
+            elif not st["is_mate"]:
+                step_move_badge = f"{st['san']}!! · {elo_verdict}"
+
         scenes.append({
             "id": f"step_{idx+1}",
             "kind": "mate" if st["is_mate"] else "move",
-            "badge": "CHECKMATE" if st["is_mate"] else (reply_badge if is_reply else f"MOVE {move_num}"),
-            "headline": "CHECKMATE" if st["is_mate"] else (reply_headline if is_reply else "THE WINNING MOVE"),
+            "badge": step_badge,
+            "headline": step_headline,
             "accent": st["san"],
             "sub": lesson[:68] if is_last else (f"{mover_name} responds: {st['san']}" if is_reply else f"Move {move_num}: {st['san']}"),
             "top_player": "Opponent" if turn_is_white else "You (Black)",
             "bottom_player": "You (White)" if turn_is_white else "Opponent",
-            "clock": f"02:{max(5, 48 - idx * 3):02d}",
+            "clock": step_clock,
+            "low_time": is_time_scramble,
             "fen": st["fen"],
             "arrow": [st["from"], st["to"]],
             "move_anim": [st["from"], st["to"]],
@@ -889,28 +959,44 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             "check_sq": check_sq,
             "eval_pct": eval_pct,
             "eval_label": eval_lbl,
-            "move_badge": f"{st['san']} · CHECKMATE" if st["is_mate"] else st["san"],
+            "move_badge": step_move_badge,
             "narration": (
-                f"Play {spoken_move}. {_clean_tts_prose(lesson)}."
-                if is_last
-                else (f"{mover_name} plays {spoken_move}." if is_reply else f"Play {spoken_move}.")
+                f"{elo_verdict.title()}. Play {spoken_move}. {_clean_tts_prose(lesson)}."
+                if (is_guess_elo and is_last)
+                else (
+                    f"Play {spoken_move}. {_clean_tts_prose(lesson)}."
+                    if is_last
+                    else (f"{mover_name} plays {spoken_move}." if is_reply else f"Play {spoken_move}.")
+                )
             ),
-            "min_duration": (5.2 if is_story else 4.2) if is_last else ((2.6 if is_story else 2.0) if is_reply else (3.8 if is_story else 3.2)),
+            "min_duration": step_min_dur,
         })
 
     last_st = steps[-1]
     last_after = chess.Board(last_st["fen"])
     last_check_sq = chess.square_name(last_after.king(last_after.turn)) if last_st["is_check"] else None
+    cta_headline = "FASTER UNDER" if is_time_scramble else ("TEST YOUR ELO" if is_guess_elo else "SPOT TACTICS UNDER")
+    cta_accent = "60S BULLET?" if is_time_scramble else ("IN REAL BLITZ" if is_guess_elo else "BLITZ PRESSURE")
+    cta_narration = (
+        "Think you are faster under sixty-second bullet pressure? Play real players in our Web3Chess Telegram bot, link in the channel bio."
+        if is_time_scramble
+        else (
+            "Did you guess the right rating? Prove your own Elo in sixty-second bullet and three-minute blitz inside our Web3Chess Telegram bot, link in the channel bio."
+            if is_guess_elo
+            else "Think you would spot it in three-minute blitz? Join our Web3Chess Telegram bot, link in the channel bio."
+        )
+    )
     scenes.append({
         "id": "cta",
         "kind": "cta",
         "badge": "YOUR TURN ON THE CLOCK",
-        "headline": "SPOT TACTICS UNDER",
-        "accent": "BLITZ PRESSURE",
+        "headline": cta_headline,
+        "accent": cta_accent,
         "sub": "60s bullet & 3+2 blitz · Telegram & Web",
         "top_player": "Opponent",
         "bottom_player": "Web3Chess Arena",
-        "clock": "02:32",
+        "clock": "00:01" if is_time_scramble else "02:32",
+        "low_time": is_time_scramble,
         "fen": last_st["fen"],
         "arrow": [last_st["from"], last_st["to"]],
         "highlight": [last_st["from"], last_st["to"]],
@@ -918,8 +1004,8 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         "eval_pct": 100 if turn_is_white else 0,
         "eval_label": "#" if last_st["is_mate"] else ("+9.9" if turn_is_white else "-9.9"),
         "move_badge": "LINK IN BIO",
-        "narration": "Think you would spot it in three-minute blitz? Join our Web3Chess Telegram bot, link in the channel bio.",
-        "min_duration": 4.6 if is_story else 4.0,
+        "narration": cta_narration,
+        "min_duration": 3.8 if is_time_scramble else (4.6 if is_story else 4.0),
     })
 
     desc, tags = build_seo_description_and_tags(
@@ -1438,6 +1524,18 @@ def _build_html_stage(
     border-color: rgba(255,255,255,0.14);
     color: #9AA3B2;
   }}
+  .clock-pill.low-time {{
+    background: rgba(225, 29, 72, 0.18);
+    border-color: rgba(225, 29, 72, 0.72);
+    color: #FDA4AF;
+    box-shadow: 0 0 14px rgba(225, 29, 72, 0.28);
+  }}
+  .clock-pill.countdown {{
+    background: rgba(250, 204, 21, 0.16);
+    border-color: rgba(250, 204, 21, 0.72);
+    color: #FDE047;
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+  }}
   .board-row {{
     display: flex;
     align-items: stretch;
@@ -1887,7 +1985,10 @@ window.__setTime = function(t) {{
     document.getElementById("subline").textContent = sc.sub;
     document.getElementById("top-player").textContent = sc.top_player;
     document.getElementById("bottom-player").textContent = sc.bottom_player;
-    document.getElementById("clock-pill").textContent = sc.clock;
+    const clockPillEl = document.getElementById("clock-pill");
+    clockPillEl.textContent = sc.clock;
+    clockPillEl.classList.toggle("low-time", Boolean(sc.low_time));
+    clockPillEl.classList.toggle("countdown", sc.kind === "countdown");
     document.getElementById("eval-score").textContent = "EVAL " + sc.eval_label;
     document.getElementById("move-pill").textContent = sc.move_badge;
     document.getElementById("cta-banner").style.display = (sc.kind === "cta") ? "flex" : "none";
@@ -1927,9 +2028,15 @@ window.__setTime = function(t) {{
     }});
   }}
 
-  const baseSec = parseClock(sc.clock);
-  if (baseSec !== null) {{
-    document.getElementById("clock-pill").textContent = fmtClock(baseSec - Math.floor(localT));
+  if (sc.kind === "countdown") {{
+    const rem = Math.max(1, (sc.countdown_from || 3) - Math.floor(localT));
+    document.getElementById("clock-pill").textContent = "00:0" + rem;
+    document.getElementById("move-pill").textContent = "GUESS NOW · " + rem + "s";
+  }} else {{
+    const baseSec = parseClock(sc.clock);
+    if (baseSec !== null) {{
+      document.getElementById("clock-pill").textContent = fmtClock(baseSec - Math.floor(localT));
+    }}
   }}
 
   const arrowEl = document.getElementById("tactic-arrow");
@@ -1959,9 +2066,10 @@ window.__setTime = function(t) {{
   }}
 
   const stampEl = document.getElementById("move-stamp");
-  if (sc.anim && (sc.kind === "mate" || (sc.move_badge && sc.move_badge.includes("!")))) {{
-    stampEl.textContent = sc.kind === "mate" ? "#" : "!!";
-    stampEl.className = "move-stamp " + (sc.kind === "mate" ? "mate" : "brilliant");
+  const isBlunder = Boolean(sc.move_badge && sc.move_badge.includes("??"));
+  if (sc.anim && (sc.kind === "mate" || isBlunder || (sc.move_badge && sc.move_badge.includes("!")))) {{
+    stampEl.textContent = sc.kind === "mate" ? "#" : (isBlunder ? "??" : "!!");
+    stampEl.className = "move-stamp " + ((sc.kind === "mate" || isBlunder) ? "mate" : "brilliant");
     stampEl.style.left = sc.anim.badge_x + "px";
     stampEl.style.top = sc.anim.badge_y + "px";
     const stT = Math.max(0, Math.min(1, (localT - 0.24) / 0.22));

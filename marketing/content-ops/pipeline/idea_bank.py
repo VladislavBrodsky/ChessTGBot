@@ -447,6 +447,37 @@ IDEAS = [
      "fen": "1r2r1k1/5ppp/8/8/8/8/4QPPP/4R1K1 w - - 0 1",
      "solution": ["Qxe8+", "Rxe8", "Rxe8#"], "claim": "mate_in_2",
      "lesson": "Live $1,000 Web3Chess Arena final: sacrificing the Queen on e8 seals the back-rank victory."},
+
+    # Guess the Elo (interactive 3s countdown + rating reveal)
+    {"id": "guess-elo-fools-blitz", "kind": "guess_elo", "category": "Psychology", "theme": "guess the elo", "level": "beginner",
+     "setup": "e4 e5 Qh5 Nc6 Bc4 Nf6",
+     "solution": ["Qxf7#"], "claim": "mate_in_1",
+     "elo_choices": "700 or 1800", "elo_actual": 720, "elo_verdict": "720 ELO BLUNDER",
+     "lesson": "Black develops Nf6 right into Scholar's Mate on f7 — classic 700 Elo tunnel vision."},
+    {"id": "guess-elo-smothered-sac", "kind": "guess_elo", "category": "Chess Debate", "theme": "guess the elo", "level": "intermediate",
+     "fen": "6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1",
+     "solution": ["Nf7#"], "claim": "mate_in_1",
+     "elo_choices": "1100 or 2100", "elo_actual": 2050, "elo_verdict": "2050 ELO FIND",
+     "lesson": "Spotting the smothered knight mate instantly with zero hesitation separates 2000+ blitz players."},
+    {"id": "guess-elo-greek-gift", "kind": "guess_elo", "category": "Psychology", "theme": "guess the elo", "level": "intermediate",
+     "fen": "r1bq1rk1/pppn1ppp/4pn2/3p4/1b1P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 8",
+     "solution": ["Bxh7+", "Kxh7", "Ng5+"], "claim": "line_legal",
+     "elo_choices": "950 or 2150", "elo_actual": 2150, "elo_verdict": "2150 ELO BRILLIANCY",
+     "lesson": "Launching the classic Greek Gift sacrifice Bxh7+ followed by Ng5+ shows 2150 Elo attacking instinct."},
+
+    # 00:08 Clock Scramble / Buzzer-Beater Finish
+    {"id": "scramble-8s-back-rank", "kind": "time_scramble", "category": "Product", "theme": "bullet time scramble", "level": "beginner",
+     "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+     "solution": ["Ra8#"], "claim": "mate_in_1", "start_clock_sec": 8,
+     "lesson": "With 8 seconds left, one instant rook premove to a8 ends the game before Black can blink."},
+    {"id": "scramble-7s-anastasia-clutch", "kind": "time_scramble", "category": "Endgame", "theme": "bullet time scramble", "level": "intermediate",
+     "fen": "2r1r1k1/5ppp/8/8/8/8/4QPPP/4R1K1 w - - 0 1",
+     "solution": ["Qxe8+", "Rxe8", "Rxe8#"], "claim": "mate_in_2", "start_clock_sec": 7,
+     "lesson": "In a 7-second bullet scramble, sacrificing the queen on e8 forces an instant back-rank premove mate."},
+    {"id": "scramble-6s-ladder-clutch", "kind": "time_scramble", "category": "Tactics", "theme": "bullet time scramble", "level": "beginner",
+     "fen": "7k/1R6/8/8/8/8/8/R5K1 w - - 0 1",
+     "solution": ["Ra8#"], "claim": "mate_in_1", "start_clock_sec": 6,
+     "lesson": "Six seconds left on the clock: sliding the second rook to a8 delivers an instant buzzer-beater mate."},
 ]
 
 def _board_for(item):
@@ -457,15 +488,15 @@ def _board_for(item):
 
 def position(item: dict) -> str:
     """FEN of the puzzle start (or the position after the full trap line)."""
-    if item["kind"] == "puzzle" and "setup" in item:
+    if item["kind"] in ("puzzle", "guess_elo", "time_scramble") and "setup" in item:
         return _board_for(item).fen()
-    if item["kind"] == "puzzle":
+    if item["kind"] in ("puzzle", "guess_elo", "time_scramble"):
         return item["fen"]
     return _board_for(item).fen()
 
 def verify(item: dict) -> list[str]:
     try:
-        if item["kind"] == "puzzle":
+        if item["kind"] == "puzzle" or (item["kind"] in ("guess_elo", "time_scramble") and item.get("claim", "").startswith("mate_")):
             return chesscheck.verify_puzzle(position(item), item["solution"], item["claim"])
         board = _board_for(item)
         if item.get("solution"):
