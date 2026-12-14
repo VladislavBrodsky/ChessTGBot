@@ -96,9 +96,8 @@ export function HomeWagersSection() {
                       <div className="stake-row-main">
                         <div className="stake-row-title">
                           <strong>${item.stake} USDT</strong>
-                          <span className="truncate">{item.tier}</span>
                         </div>
-                        <MetaLine items={[item.pace, item.tag]} />
+                        <MetaLine items={[item.tier, item.pace]} />
                       </div>
                       <div className="stake-row-value">
                         <strong>{usd(win)}</strong>

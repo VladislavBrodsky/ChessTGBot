@@ -95,7 +95,7 @@ export default function RulesPage() {
           visual={<ChessSculpture variant="academy" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
-            <PlayButton size="lg" label="Practise free in Telegram" trackingLocation="rules_hero" />
+            <PlayButton size="lg" pulsating label="Practise free in Telegram" trackingLocation="rules_hero" />
             <ButtonLink href="/academy" variant="secondary">
               Solve beginner puzzles
               <Icon name="arrow-right" size={16} />

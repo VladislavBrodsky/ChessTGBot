@@ -135,7 +135,7 @@ export function PieceMovementExplorer() {
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2">
             <Badge tone="accent" icon="strategy">Interactive 8×8 Board</Badge>
-            <span className="truncate font-mono text-overline text-fg-muted">{current.tag}</span>
+            <span className="hidden sm:inline font-mono text-overline text-fg-muted">{current.tag}</span>
           </div>
 
           <div className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap" role="tablist" aria-label="Select a chess piece or special rule">
@@ -155,17 +155,27 @@ export function PieceMovementExplorer() {
                   }`}
                 >
                   <ChessPieceIcon piece={piece.glyph} className="size-4 shrink-0" />
-                  <span className="truncate max-w-full">{piece.label}</span>
+                  <span className="truncate max-w-full">
+                    {piece.id === "en-passant" ? (
+                      <>
+                        <span className="sm:hidden">Passant</span>
+                        <span className="hidden sm:inline">{piece.label}</span>
+                      </>
+                    ) : (
+                      piece.label
+                    )}
+                  </span>
                 </button>
               );
             })}
           </div>
 
           <div className="rounded-media border border-line bg-inset p-4 space-y-2">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-title font-semibold text-fg">{current.label}</h3>
               <span className="text-caption font-medium text-fg-win">{current.targets.length} legal squares shown</span>
             </div>
+            <p className="font-mono text-overline text-fg-muted sm:hidden">{current.tag}</p>
             <p className="text-body-sm text-fg-muted">{current.summary}</p>
             <p className="text-caption font-medium text-fg pt-1 border-t border-line">{current.tip}</p>
           </div>

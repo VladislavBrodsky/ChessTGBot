@@ -266,47 +266,51 @@ export function Nav() {
           </div>
         </nav>
 
-        {/* Mobile Compact Header + In-Page Section Jump Pills */}
-        <div className="shell-wide flex min-h-12 items-center justify-between gap-2 py-1 lg:hidden">
-          <Link
-            href="/"
-            aria-label={`${BRAND.wordmark} home`}
-            className="inline-flex min-h-10 shrink-0 items-center border-r border-line pr-2.5"
-          >
-            <Logo compact />
-          </Link>
-          {sections.length > 1 && (
-            <nav
-              ref={jumpRailRef}
-              aria-label="Jump to section"
-              className="mobile-jump-rail"
+        {/* Mobile Compact Header + Full-Width Section Jump Sub-Row */}
+        <div className="lg:hidden">
+          <div className="shell-wide flex min-h-12 items-center justify-between gap-2 py-1">
+            <Link
+              href="/"
+              aria-label={`${BRAND.wordmark} home`}
+              className="inline-flex min-h-10 shrink-0 items-center"
             >
-              {sections.map((sec) => (
-                <a
-                  key={sec.id}
-                  href={`#${sec.id}`}
-                  data-jump-id={sec.id}
-                  aria-current={activeSection === sec.id ? "location" : undefined}
-                  className="mobile-jump-pill"
-                >
-                  {sec.label}
-                </a>
-              ))}
-            </nav>
-          )}
-          <div className="flex shrink-0 items-center gap-1.5">
-            <AnimatedThemeToggler size="sm" />
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              aria-label="Open menu"
-              aria-expanded={open}
-              aria-controls="mobile-menu"
-              className="grid size-9 shrink-0 place-items-center rounded-control border border-line bg-surface text-fg transition-colors hover:bg-inset"
-            >
-              <Icon name="list" size={18} />
-            </button>
+              <Logo compact />
+            </Link>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <AnimatedThemeToggler size="sm" />
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                aria-label="Open menu"
+                aria-expanded={open}
+                aria-controls="mobile-menu"
+                className="grid size-9 shrink-0 place-items-center rounded-control border border-line bg-surface text-fg transition-colors hover:bg-inset"
+              >
+                <Icon name="list" size={18} />
+              </button>
+            </div>
           </div>
+          {sections.length > 1 && (
+            <div className="border-t border-line">
+              <nav
+                ref={jumpRailRef}
+                aria-label="Jump to section"
+                className="mobile-jump-rail"
+              >
+                {sections.map((sec) => (
+                  <a
+                    key={sec.id}
+                    href={`#${sec.id}`}
+                    data-jump-id={sec.id}
+                    aria-current={activeSection === sec.id ? "location" : undefined}
+                    className="mobile-jump-pill"
+                  >
+                    {sec.label}
+                  </a>
+                ))}
+              </nav>
+            </div>
+          )}
         </div>
       </div>
 

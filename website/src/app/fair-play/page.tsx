@@ -68,7 +68,7 @@ export default function FairPlayPage() {
           visual={<ChessSculpture variant="fairPlay" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
-            <PlayButton size="lg" trackingLocation="fair_play_hero" />
+            <PlayButton size="lg" pulsating trackingLocation="fair_play_hero" />
             <FairPlayAuditButton />
             <ButtonLink href="#fair-play-rules" variant="ghost">
               Read the essentials

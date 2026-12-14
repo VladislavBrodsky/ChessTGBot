@@ -135,10 +135,15 @@ export default async function BlogPostPage({ params }: PageProps) {
     takenIds.add(id);
     headingIds.set(index, id);
   });
-  const toc = post.content.flatMap((block, index) => {
-    const id = headingIds.get(index);
-    return id && block.text ? [{ id, text: block.text }] : [];
-  });
+  const sourcesId = post.sources?.length ? headingId(labels.sources, takenIds) : null;
+  if (sourcesId) takenIds.add(sourcesId);
+  const toc = [
+    ...post.content.flatMap((block, index) => {
+      const id = headingIds.get(index);
+      return id && block.text ? [{ id, text: block.text }] : [];
+    }),
+    ...(sourcesId ? [{ id: sourcesId, text: labels.sources }] : []),
+  ];
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -290,10 +295,14 @@ export default async function BlogPostPage({ params }: PageProps) {
         <div className="article-layout">
         <div className="article-column space-y-8 md:space-y-12">
         {toc.length > 1 && (
-          <details className="rounded-media border border-line bg-surface p-4 lg:hidden">
+          <details className="group rounded-media border border-line bg-surface p-4 lg:hidden">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-body-sm font-semibold text-fg marker:hidden">
               <span>{labels.onThisPage}</span>
-              <Icon name="caret-right" size={16} className="text-fg-muted" />
+              <Icon
+                name="caret-right"
+                size={16}
+                className="text-fg-muted transition-transform duration-150 group-open:rotate-90"
+              />
             </summary>
             <ol className="mt-3 grid gap-1.5 border-t border-line pt-3 text-caption text-fg-muted">
               {toc.map((entry, idx) => (
@@ -302,7 +311,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                     href={`#${entry.id}`}
                     className="flex min-h-10 items-center gap-2 rounded-control px-2 hover:bg-inset hover:text-fg"
                   >
-                    <span className="font-mono text-fg-win">0{idx + 1}</span>
+                    <span className="font-mono text-fg-win">{String(idx + 1).padStart(2, "0")}</span>
                     <span>{entry.text}</span>
                   </a>
                 </li>
@@ -342,8 +351,8 @@ export default async function BlogPostPage({ params }: PageProps) {
           shareLabels={lang === "en" ? undefined : labels.share}
         />
 
-        {post.sources?.length ? (
-          <Card className="bento-canopy max-w-3xl border border-line">
+        {post.sources?.length && sourcesId ? (
+          <Card id={sourcesId} className="bento-canopy max-w-3xl border border-line">
             <h2 className="text-heading-sm font-semibold">{labels.sources}</h2>
             <ul className="mt-4 space-y-3 text-body">
               {post.sources.map((source) => <li key={source.url}><a href={source.url} className="link-inline" rel="noopener noreferrer">{source.title}</a></li>)}
@@ -375,9 +384,8 @@ export default async function BlogPostPage({ params }: PageProps) {
             <div className="border-t border-line pt-4">
               <CopyLinkButton href={articleUrl} label="Copy guide link" />
             </div>
-            <div className="relative space-y-3 overflow-hidden rounded-media border border-mint-border bg-surface p-4">
-              <ShineBorder duration={11} borderWidth={1} colorFrom="var(--color-volt)" colorTo="var(--color-win-fill)" />
-              <div className="relative z-10 flex items-center gap-3">
+            <div className="space-y-3 rounded-media border border-line bg-surface p-4">
+              <div className="flex items-center gap-3">
                 <Image
                   src="/illustrations/mystery-box-3d.webp"
                   alt=""
@@ -395,12 +403,10 @@ export default async function BlogPostPage({ params }: PageProps) {
                   </p>
                 </div>
               </div>
-              <p className="relative z-10 text-caption text-fg-muted">
+              <p className="text-caption text-fg-muted">
                 Practice free or enter optional USDT matches with zero downloads.
               </p>
-              <div className="relative z-10">
-                <PlayButton size="sm" pulsating trackingLocation="article_sticky_rail" className="w-full" />
-              </div>
+              <PlayButton size="sm" variant="ghost" trackingLocation="article_sticky_rail" className="w-full" />
             </div>
           </aside>
         )}

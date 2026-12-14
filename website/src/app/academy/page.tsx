@@ -72,7 +72,7 @@ export default function AcademyPage() {
           visual={<ChessSculpture variant="academy" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
-            <PlayButton size="lg" label="Train in Telegram" trackingLocation="academy_hero" />
+            <PlayButton size="lg" pulsating label="Train in Telegram" trackingLocation="academy_hero" />
             <ButtonLink href="#challenge" variant="ghost">
               Solve a free puzzle
               <Icon name="arrow-right" size={16} />
