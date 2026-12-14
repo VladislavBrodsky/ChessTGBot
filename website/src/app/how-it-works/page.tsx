@@ -1,4 +1,4 @@
-import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
+import { PlayerJourneyStepper } from "@/components/PlayerJourneyStepper";
 import { MetaLine } from "@/components/ui/MetaLine";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
@@ -14,7 +14,7 @@ import { ChessSculpture } from "@/components/ChessSculpture";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/icons";
 import { PageFinalCta } from "@/components/PageFinalCta";
-import { MATCH_RULES, SETTLEMENT } from "@/lib/config";
+import { MATCH_RULES } from "@/lib/config";
 import { pageMetadata, jsonLd, breadcrumbData, faqData, howToData } from "@/lib/seo";
 import { ArenaBento } from "@/components/ArenaBento";
 import { AppScreens } from "@/components/AppScreens";
@@ -116,79 +116,7 @@ export default function HowItWorksPage() {
           <h2 id="journey-heading" className="editorial-title mb-6">
             An opening anyone can learn
           </h2>
-          <DetailGrid sliderLabel="Player journey steps">
-            <DetailCard
-              span="wide"
-              tone="accent"
-              icon="telegram-logo"
-              badge="Step 01"
-              status="Instant onboarding"
-              title="Open your new arena"
-              meta="One-tap Telegram launch · Zero friction"
-              visual={
-                <div className="detail-flow-strip">
-                  <span className="match-micro-tag match-micro-tag--accent">@chess_matbot</span>
-                  <Icon name="arrow-right" size={12} />
-                  <span className="match-micro-tag">Mini App Ready</span>
-                  <span className="match-micro-muted">Zero installs</span>
-                </div>
-              }
-            >
-              <p>Tap Play in Telegram. Web3Chess opens as a Mini App, with your Telegram profile ready to get started. No passwords, seed phrases, or separate app downloads required.</p>
-            </DetailCard>
-            <DetailCard
-              icon="coins"
-              badge="Step 02"
-              status="Sub-cent fees"
-              title="Pick your pace"
-              meta="Free Coach or USDT on GRAM"
-              visual={
-                <div className="detail-flow-strip">
-                  <span className="match-micro-tag">Free Coach AI</span>
-                  <span className="match-micro-sep">or</span>
-                  <span className="match-micro-tag match-micro-tag--accent">From {MATCH_RULES.minStakeUsdt} USDT</span>
-                </div>
-              }
-            >
-              <p>Choose your time control and match stake. Practise for free with Free Coach, a computer opponent, or join a real-money player match with a USDT stake on GRAM rails.</p>
-            </DetailCard>
-            <DetailCard
-              icon="clock"
-              badge="Step 03"
-              status="Bullet · Blitz · Rapid"
-              title="Meet your next rival"
-              meta="Smart ELO matchmaking"
-              visual={
-                <div className="detail-flow-strip">
-                  <span className="match-micro-tag">1m · 3m · 5m · 10m</span>
-                  <span className="match-micro-live">
-                    <i aria-hidden="true" />
-                    Chat ping
-                  </span>
-                </div>
-              }
-            >
-              <p>Matchmaking considers your rating, time control, and stake. You can close the Mini App while you wait; the bot notifies you in chat the second an opponent is paired.</p>
-            </DetailCard>
-            <DetailCard
-              span="wide"
-              tone="accent"
-              icon="shield-check"
-              badge="Step 04"
-              status={`${SETTLEMENT.winnerPercent}% winner payout`}
-              title="Make every move count"
-              meta="Instant pot credit · Bot confirmed withdrawal"
-              visual={
-                <div className="detail-flow-strip">
-                  <span className="match-micro-tag match-micro-tag--accent">{SETTLEMENT.winnerPercent}% Winner Pot</span>
-                  <Icon name="arrow-right" size={12} />
-                  <span className="match-micro-tag">1-Tap Bot Confirm</span>
-                </div>
-              }
-            >
-              <p>Play on the board while the backend engine validates legal moves and tracks the clock. Decided matches immediately settle {SETTLEMENT.winnerPercent}% of the pot to your balance. Confirm each withdrawal with one tap in bot chat.</p>
-            </DetailCard>
-          </DetailGrid>
+          <PlayerJourneyStepper />
           {/* The same steps as real Mini App screens with sample data. */}
           <AppScreens className="mt-6" screens={["lobby", "matchmaking", "game", "result"]} />
         </section>
@@ -237,16 +165,16 @@ export default function HowItWorksPage() {
             </Card>
           </div>
         </section>
+        <RelatedGuides
+          heading="Guides for your first matches"
+          slugs={["why-telegram-mini-apps-for-chess", "free-ai-chess-practice-three-game-threat-drill", "bankroll-management-for-competitive-chess-wagers"]}
+        />
         <PageFinalCta
           location="how_it_works_final"
           title="Know the rules. Enjoy the game"
           body="Matches run on authoritative server clocks. Reconnect promptly if a connection drops — support is available 24/7 in Telegram."
           secondaryHref="/fair-play"
           secondaryLabel="Read fair play & match rules"
-        />
-        <RelatedGuides
-          heading="Guides for your first matches"
-          slugs={["why-telegram-mini-apps-for-chess", "free-ai-chess-practice-three-game-threat-drill", "bankroll-management-for-competitive-chess-wagers"]}
         />
       </main>
       <Footer />

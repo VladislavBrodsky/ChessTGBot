@@ -1,5 +1,5 @@
 import { Eyebrow } from "@/components/ui/Badge";
-import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
+import { FairPlayVerifier } from "@/components/FairPlayVerifier";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { PlayButton } from "@/components/PlayButton";
@@ -85,80 +85,7 @@ export default function FairPlayPage() {
             Same board. Same rules
           </h2>
 
-          <DetailGrid sliderLabel="Fair play pillars">
-            <DetailCard
-              span="wide"
-              tone="accent"
-              icon="cpu"
-              badge="Authoritative Backend"
-              status="Server move validation"
-              title="The server keeps the board"
-              meta="Deterministic server validation · Anti-tamper state"
-              visual={
-                <div className="detail-flow-strip">
-                  <span className="match-micro-tag match-micro-tag--accent">Client move</span>
-                  <Icon name="arrow-right" size={12} />
-                  <span className="match-micro-tag">FIDE rules check</span>
-                  <Icon name="arrow-right" size={12} />
-                  <span className="match-micro-tag">Signed state</span>
-                </div>
-              }
-            >
-              <p>The backend validates every move against the position and maintains the authoritative game state. Your device renders the board; it cannot force an illegal position or modify the game clock.</p>
-            </DetailCard>
-            <DetailCard
-              icon="clock"
-              badge="Clock Integrity"
-              status="Server timestamps"
-              title="The clock is part of the game"
-              meta="Authoritative timers"
-              visual={
-                <div className="detail-flow-strip">
-                  <span className="match-micro-live">
-                    <i aria-hidden="true" />
-                    Server tick
-                  </span>
-                  <span className="match-micro-muted">Zero client pause</span>
-                </div>
-              }
-            >
-              <p>Play strictly within your selected time control. Server-side timestamps prevent client-side clock tampering, and disconnecting does not artificially pause your match clock.</p>
-            </DetailCard>
-            <DetailCard
-              icon="users-three"
-              badge="Skill Match"
-              status="Fair ELO pairing"
-              title="Rating-based matchmaking"
-              meta="Dynamic ELO bracket pool"
-              visual={
-                <div className="detail-flow-strip">
-                  <span className="match-micro-tag">ELO bracket</span>
-                  <span className="match-micro-sep">·</span>
-                  <span className="match-micro-tag match-micro-tag--accent">Same stake &amp; clock</span>
-                </div>
-              }
-            >
-              <p>Matchmaking pools players by dynamic rating brackets, selected time control, and exact stake amount so you are paired against opponents of comparable strength.</p>
-            </DetailCard>
-            <DetailCard
-              span="wide"
-              tone="accent"
-              icon="shield-check"
-              badge="Zero Engine Tolerance"
-              status="Banned in real matches"
-              title="Your moves must be your own"
-              meta="Rule enforcement · Anti-collusion pairing"
-              visual={
-                <div className="detail-flow-strip">
-                  <span className="match-micro-tag">IP &amp; referral guard</span>
-                  <span className="match-micro-sep">·</span>
-                  <span className="match-micro-tag match-micro-tag--accent">Stored move audit</span>
-                </div>
-              }
-            >
-              <p>Chess engines, bots, and outside assistance are prohibited in real matches. Server validation proves a move is legal, not that it was unaided, so report any game you suspect and it can be reviewed from the stored move list.</p>
-            </DetailCard>
-          </DetailGrid>
+          <FairPlayVerifier />
         </section>
         <section data-surface="ink" className="statement-panel relative overflow-hidden border border-line">
           <DotPattern width={20} height={20} cr={1} className="opacity-15" />
@@ -205,51 +132,45 @@ export default function FairPlayPage() {
             </Card>
           </div>
         </section>
-        <section className="grid gap-4 md:grid-cols-2">
-          <Card className="flex flex-col items-start">
-            <Eyebrow>Match results</Eyebrow>
-            <h2 className="mt-5 text-heading-sm font-medium">
+        <section className="grid gap-8 border-t border-line pt-8 md:grid-cols-2">
+          <div className="flex flex-col items-start gap-3">
+            <span className="eyebrow">Match results</span>
+            <h2 className="text-heading-sm font-medium tracking-tight text-fg">
               Understand the outcome
             </h2>
-            <p className="mt-3 text-body text-fg-muted">
-              Checkmate, resignation, timeout, and draw rules determine the
-              result. Wager settlement is recorded in your platform balance. A
-              withdrawal to your wallet is a separate request.
+            <p className="text-body-sm text-fg-muted leading-relaxed">
+              Checkmate, resignation, timeout, and draw rules determine the result. Wager settlement records in your platform balance; wallet withdrawals are separate.
             </p>
-            <div className="mt-auto w-full pt-6">
-            <ButtonLink href="/wagers" variant="secondary" size="lg">
+            <ButtonLink href="/wagers" variant="secondary" size="sm">
               Read settlement &amp; withdrawals
-              <Icon name="arrow-right" size={16} />
+              <Icon name="arrow-right" size={14} />
             </ButtonLink>
-            <p className="mt-4 min-h-10 text-caption text-fg-muted">
+            <p className="text-caption text-fg-muted">
               Wager matches involve real money. You can lose your stake. 18+.
             </p>
-            </div>
-          </Card>
-          <Card className="flex flex-col items-start">
-            <Eyebrow>Your next game</Eyebrow>
-            <h2 className="mt-5 text-heading-sm font-medium">
+          </div>
+          <div className="flex flex-col items-start gap-3">
+            <span className="eyebrow">Your next game</span>
+            <h2 className="text-heading-sm font-medium tracking-tight text-fg">
               Play with a clear head
             </h2>
-            <p className="mt-3 text-body text-fg-muted">
-              Set your limits before you join a wager match. If you want to
-              experiment or learn without a stake, choose Free Coach practice or the
-              Academy.
+            <p className="text-body-sm text-fg-muted leading-relaxed">
+              Set your limits before you join a wager match. If you want to experiment or warm up without a stake, choose Free Coach practice or the Academy.
             </p>
-            <div className="mt-auto w-full pt-6">
-              <ButtonLink href="/academy" variant="secondary" size="lg">
-                Practise free in the Academy
-                <Icon name="arrow-right" size={16} />
-              </ButtonLink>
-              <p className="mt-4 min-h-10 text-caption text-fg-muted">No stake for Free Coach practice. Choose it in the Mini App.</p>
-            </div>
-          </Card>
+            <ButtonLink href="/academy" variant="secondary" size="sm">
+              Practise free in the Academy
+              <Icon name="arrow-right" size={14} />
+            </ButtonLink>
+            <p className="text-caption text-fg-muted">
+              No stake for Free Coach practice. Choose it inside the Mini App.
+            </p>
+          </div>
         </section>
-        <PageFinalCta location="fair_play_final" title="Same board. Same rules. Your move" body="The server validates every move and keeps both clocks. Try a free game and see it for yourself." secondaryHref="/wagers" secondaryLabel="Read settlement rules" />
         <RelatedGuides
           heading="More on fair play"
           slugs={["fair-play-in-web3-chess", "chess-cheating-scandals-and-stockfish-telemetry", "elo-xp-progression-guide"]}
         />
+        <PageFinalCta location="fair_play_final" title="Same board. Same rules. Your move" body="The server validates every move and keeps both clocks. Try a free game and see it for yourself." secondaryHref="/wagers" secondaryLabel="Read settlement rules" />
       </main>
       <Footer />
       <QrDock />

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { PlayButton } from "@/components/PlayButton";
@@ -8,9 +9,9 @@ import { ChessSculpture } from "@/components/ChessSculpture";
 import { MoveOfTheDay } from "@/components/MoveOfTheDay";
 import { OpeningStepper } from "@/components/OpeningStepper";
 import { AcademyPracticeTabs } from "@/components/AcademyPracticeTabs";
-import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
 import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
+import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { PageFinalCta } from "@/components/PageFinalCta";
 import { Icon } from "@/icons";
 import { AcademyRoadmap } from "@/components/AcademyRoadmap";
@@ -116,39 +117,60 @@ export default function AcademyPage() {
           <h2 id="guides-heading" className="editorial-title mb-6">
             Learn it. Then try it
           </h2>
-          <DetailGrid columns={2} sliderLabel="Beginner study guides">
-            <DetailCard
-              tone="accent"
-              icon="book-open-text"
-              badge="Openings"
-              status="6 min read"
-              title="Opening principles for beginners"
-              meta="Center control · Early castling"
-              visual={
-                <ButtonLink href="/blog/opening-mastery-tactics" variant="secondary">
-                  Read the opening guide
-                  <Icon name="arrow-right" size={16} />
-                </ButtonLink>
-              }
-            >
-              <p>Control the center, develop with purpose, and keep your king safe before memorizing long variations.</p>
-            </DetailCard>
-            <DetailCard
-              icon="clock"
-              badge="Time Management"
-              status="7 min read"
-              title="Blitz chess time management"
-              meta="3 min Blitz · Clock discipline"
-              visual={
-                <ButtonLink href="/blog/the-3-minute-blitz-blueprint-tactics-time-management" variant="secondary">
-                  Read the blitz guide
-                  <Icon name="arrow-right" size={16} />
-                </ButtonLink>
-              }
-            >
-              <p>Learn when to calculate deeply and when to choose a sound move quickly under a three-minute clock.</p>
-            </DetailCard>
-          </DetailGrid>
+          <ul className="divide-y divide-line border-y border-line">
+            <li>
+              <Link
+                href="/blog/opening-mastery-tactics"
+                className="flex min-h-11 flex-col gap-3 py-4 transition-colors sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="flex items-start gap-3">
+                  <DuotoneIcon name="book-open-text" tone="accent" size="sm" />
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <strong className="text-body font-medium text-fg">
+                        Opening principles for beginners
+                      </strong>
+                      <span className="font-mono text-overline font-semibold text-fg-win">
+                        6 min read
+                      </span>
+                    </div>
+                    <p className="mt-1 text-caption text-fg-muted">
+                      Control the center, develop with purpose, and keep your king safe before memorizing long variations.
+                    </p>
+                  </div>
+                </div>
+                <span className="link-inline inline-flex shrink-0 items-center gap-1.5 text-caption font-semibold text-fg-win">
+                  Read guide <Icon name="arrow-right" size={14} />
+                </span>
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/blog/the-3-minute-blitz-blueprint-tactics-time-management"
+                className="flex min-h-11 flex-col gap-3 py-4 transition-colors sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="flex items-start gap-3">
+                  <DuotoneIcon name="clock" tone="neutral" size="sm" />
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <strong className="text-body font-medium text-fg">
+                        Blitz chess time management
+                      </strong>
+                      <span className="font-mono text-overline font-semibold text-fg-muted">
+                        7 min read
+                      </span>
+                    </div>
+                    <p className="mt-1 text-caption text-fg-muted">
+                      Learn when to calculate deeply and when to choose a sound move quickly under a three-minute clock.
+                    </p>
+                  </div>
+                </div>
+                <span className="link-inline inline-flex shrink-0 items-center gap-1.5 text-caption font-semibold text-fg-win">
+                  Read guide <Icon name="arrow-right" size={14} />
+                </span>
+              </Link>
+            </li>
+          </ul>
         </section>
         <section id="faq" aria-labelledby="academy-faq-heading" className="space-y-6">
           <div className="section-index">
@@ -170,11 +192,11 @@ export default function AcademyPage() {
             </Card>
           </div>
         </section>
-        <PageFinalCta location="academy_ai_practice" title="Try the idea. Learn from the game" body="Test a new opening or tactical pattern with Free Coach. Pick Easy, Medium, or Hard in Telegram and review every move." secondaryHref="/how-it-works" secondaryLabel="See how matches work" />
         <RelatedGuides
           heading="Tactics to study next"
           slugs={["top-5-opening-traps-every-beginner-falls-into", "how-to-calculate-candidate-moves-in-30-seconds", "the-art-of-the-in-between-move-zwischenzug"]}
         />
+        <PageFinalCta location="academy_ai_practice" title="Try the idea. Learn from the game" body="Test a new opening or tactical pattern with Free Coach. Pick Easy, Medium, or Hard in Telegram and review every move." secondaryHref="/how-it-works" secondaryLabel="See how matches work" />
       </main>
       <Footer />
       <QrDock />
