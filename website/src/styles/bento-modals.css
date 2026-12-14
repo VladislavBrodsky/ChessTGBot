@@ -896,4 +896,17 @@
     border-color: var(--color-mint-border);
     color: var(--color-win);
   }
+  html[data-theme='dark'] .viral-volt-badge {
+    border: 1px solid var(--color-mint-border);
+    background: var(--color-mint-tint);
+    color: var(--color-win);
+  }
+  .shine-border::before {
+    opacity: 0;
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :is(.site-card, .offer-card, .viral-dark-card, .viral-volt-card, .wager-ledger-winner):hover > .shine-border::before {
+      opacity: 0.85;
+    }
+  }
 }

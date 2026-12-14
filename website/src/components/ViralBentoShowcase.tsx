@@ -161,8 +161,8 @@ export function ViralBentoShowcase() {
                 <UsdtIcon className="size-3.5" />
                 Top Winner Share
               </span>
-              <span className="font-mono text-caption font-bold text-fg-muted">
-                +{SETTLEMENT.winnerNetGainPercent}% net on stake
+              <span className="font-mono text-caption font-bold whitespace-nowrap text-fg-win">
+                +{SETTLEMENT.winnerNetGainPercent}% NET
               </span>
             </div>
 
