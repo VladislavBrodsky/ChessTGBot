@@ -27,7 +27,7 @@ export function PageFinalCta({
     <section aria-label="Start playing" className={className || undefined}>
       <div
         data-surface="ink"
-        className="viral-bento-shell statement-panel relative overflow-hidden border border-ink-border text-center py-10 sm:py-14 flex flex-col items-center"
+        className="viral-bento-shell statement-panel relative overflow-hidden border border-ink-border text-center px-5 py-10 sm:px-10 sm:py-14 flex flex-col items-center"
       >
         <div className="viral-aurora-mesh" aria-hidden="true" />
         <DotPattern width={20} height={20} cr={1} className="opacity-20" />

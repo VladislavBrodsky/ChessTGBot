@@ -176,15 +176,15 @@ textarea,
     .mobile-jump-pill:not([aria-current='location']):hover { background: var(--surface-inset); color: var(--fg-default); }
   }
   .site-card {
-    padding: 1rem;
+    padding: clamp(1.25rem, 2.6vw, 1.75rem);
     border-radius: var(--radius-card-compact);
     border: 1px solid var(--line-hairline);
   }
   .page-flow {
     display: grid;
-    gap: clamp(1.25rem, 3vw, 2.5rem);
-    padding-block: clamp(1rem, 2vw, 1.75rem);
-    padding-bottom: clamp(4rem, 8vw, 5rem);
+    gap: clamp(2rem, 4.5vw, 3.5rem);
+    padding-block: clamp(1.25rem, 3vw, 2.25rem);
+    padding-bottom: clamp(4.5rem, 8vw, 5.5rem);
   }
   .page-flow > script { display: none; }
   .page-flow > * {
@@ -359,7 +359,7 @@ textarea,
     padding-bottom: clamp(4rem, 8vw, 5rem);
   }
   .home-main > .home-section {
-    padding-block: clamp(0.875rem, 2vw, 1.75rem);
+    padding-block: clamp(2.25rem, 5vw, 4rem);
   }
   /* Subtle architectural chess-coordinate backdrop on hero stages */
   .hero-section,
@@ -614,7 +614,7 @@ textarea,
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    margin-block-end: 1.5rem;
+    margin-block-end: clamp(1.375rem, 2.5vw, 2rem);
     padding-block-end: 0.75rem;
     border-bottom: 1px solid var(--line-hairline);
     font-family: var(--font-sans);
@@ -1379,7 +1379,7 @@ textarea,
     .live-proof { justify-content: center; }
     .site-dock { gap: 0.125rem; padding: 0.125rem; }
     .proof-activity-row { justify-content: center; }
-    .section-index { align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-block-end: 1rem; padding-block-end: 0.5rem; }
+    .section-index { align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-block-end: 1.25rem; padding-block-end: 0.625rem; }
     .section-index > span:last-child:not(:first-child) { display: none; }
     .home-section .mb-8 { margin-block-end: 1.25rem; }
     .home-section .mb-8 > .site-button { width: 100%; }
