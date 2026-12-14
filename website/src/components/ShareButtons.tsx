@@ -72,15 +72,16 @@ export function ShareButtons({
           onClick={() =>
             trackShareClick("telegram", compact ? "challenge" : "article", url)
           }
-          className={buttonClass("secondary", "", "sm")}
+          className={buttonClass("secondary", compact ? "whitespace-nowrap px-3!" : "", "sm")}
         >
           <Icon name="paper-plane-tilt" size={16} />
-          {compact ? "Challenge a friend" : "Telegram"}
+          {compact ? "Challenge friend" : "Telegram"}
         </a>
         <Button
           variant="secondary"
           onClick={copy}
           size="sm"
+          className={compact ? "whitespace-nowrap px-3!" : ""}
         >
           <Icon name="copy" size={16} />
           {labels?.copy ?? "Copy link"}

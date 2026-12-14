@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "@/icons";
 import { ShineBorder } from "@/components/magicui/shine-border";
 import { Modal } from "@/components/ui/Modal";
@@ -18,6 +18,24 @@ export function QrDockClient({
   webUrl: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      setVisible(window.scrollY > 280);
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
 
   return (
     <>
@@ -26,7 +44,11 @@ export function QrDockClient({
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Open Telegram QR code and launch options"
-        className="fixed bottom-5 end-5 z-50 hidden items-center gap-2 rounded-full border border-mint-border bg-surface/95 px-4 py-2.5 text-caption font-semibold text-fg backdrop-blur-md transition-colors hover:bg-inset min-[1024px]:flex min-[1600px]:hidden"
+        aria-hidden={!visible}
+        tabIndex={visible ? 0 : -1}
+        className={`fixed bottom-5 end-5 z-50 hidden items-center gap-2 rounded-full border border-mint-border bg-surface/95 px-4 py-2.5 text-caption font-semibold text-fg backdrop-blur-md transition-[opacity,transform,background-color] duration-200 hover:bg-inset min-[1024px]:flex min-[1600px]:hidden ${
+          visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
+        }`}
       >
         <i className="size-1.5 rounded-full bg-win-fill" aria-hidden="true" />
         <Icon name="qr-code" size={16} className="text-fg-win" />
@@ -36,7 +58,10 @@ export function QrDockClient({
       {/* Wide-screen side-gutter QR dock (1600px+) */}
       <aside
         aria-label="Scan to play in Telegram"
-        className="fixed bottom-5 end-5 z-50 hidden flex-col items-center justify-center overflow-hidden rounded-media border border-mint-border bg-surface/95 p-3 backdrop-blur-md min-[1600px]:flex"
+        aria-hidden={!visible}
+        className={`fixed bottom-5 end-5 z-50 hidden flex-col items-center justify-center overflow-hidden rounded-media border border-mint-border bg-surface/95 p-3 backdrop-blur-md transition-[opacity,transform] duration-200 min-[1600px]:flex ${
+          visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
+        }`}
       >
         <ShineBorder duration={12} borderWidth={1} />
         <button

@@ -54,13 +54,14 @@ export function FirstThreeChallenge() {
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2.5 w-full sm:flex sm:w-auto sm:items-center">
-          <ButtonLink href="/play" variant="primary" size="md">
+          <ButtonLink href="/play" variant="primary" size="md" className="whitespace-nowrap px-3!">
             Start playing <Icon name="arrow-right" size={16} />
           </ButtonLink>
           <Button
             type="button"
             variant="secondary"
             size="md"
+            className="whitespace-nowrap px-3!"
             onClick={() => setRulesOpen(true)}
           >
             <Icon name="info" size={16} />

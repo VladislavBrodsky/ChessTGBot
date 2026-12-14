@@ -34,10 +34,10 @@ export const FAIR_PILLARS = [
 ];
 
 export const ACADEMY_TRACKS = [
-  { name: "Origins & Motivation", desc: "Board geometry · Core rules", tag: "Start here", levels: "Lv 01–25", icon: "graduation-cap" as const },
-  { name: "Opening Principles", desc: "Center control · King safety", tag: "Develop", levels: "Lv 26–50", icon: "strategy" as const },
-  { name: "Tactical Patterns", desc: "Forks · Pins · Skewers · Nets", tag: "Calculate", levels: "Lv 51–75", icon: "lightning" as const },
-  { name: "Endgame Magic", desc: "King activity · Passed pawns", tag: "Convert", levels: "Lv 76–100", icon: "crown-simple" as const },
+  { name: "Origins & Basics", desc: "Board · Core rules", tag: "Start here", levels: "Lv 01–25", icon: "graduation-cap" as const },
+  { name: "Opening Principles", desc: "Center · King safety", tag: "Develop", levels: "Lv 26–50", icon: "strategy" as const },
+  { name: "Tactical Patterns", desc: "Forks · Pins · Skewers", tag: "Calculate", levels: "Lv 51–75", icon: "lightning" as const },
+  { name: "Endgame Magic", desc: "Kings · Passed pawns", tag: "Convert", levels: "Lv 76–100", icon: "crown-simple" as const },
 ];
 
 // Winner credit and net gain come from the shared settlement split, so the ladder can never drift from it.
@@ -46,7 +46,7 @@ export const STAKE_LADDER = [
   { tier: "Blitz Favorite", pace: "3 min Blitz", stake: 5, tag: "Most Popular" },
   { tier: "Arena Contender", pace: "5 min Blitz", stake: 10, tag: "Active Pool" },
   { tier: "High Roller", pace: "10 min Rapid", stake: 25, tag: "Trending" },
-  { tier: "Championship Pot", pace: "3 min Blitz", stake: 50, tag: "Win +45 · Lose −50 USDT" },
+  { tier: "Championship Pot", pace: "3 min Blitz", stake: 50, tag: "Championship" },
   { tier: "Grandmaster Table", pace: "15 min Rapid", stake: 100, tag: "VIP Table" },
   { tier: "Whales Arena", pace: "5 min Blitz", stake: 250, tag: "Whales Club" },
 ];

@@ -17,7 +17,7 @@ export const CHALLENGES = [
   {
     id: "queen",
     name: "Queen & king",
-    shortName: "Queen mate",
+    shortName: "Queen",
     fen: "7k/6pp/5KQ1/8/8/8/8/8 w - - 0 1",
     answer: "Qxg7#",
     options: ["Ke7", "Qxg7", "Kg5"] as const,

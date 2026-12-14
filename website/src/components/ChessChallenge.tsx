@@ -118,11 +118,11 @@ export function ChessChallenge() {
       <ChallengePicker index={index} solvedIds={solvedIds} onSelect={reset} />
       <div className="challenge-board">
         <div className="relative mx-auto min-w-0 w-full max-w-100">
-          <Confetti burst={outcome === "solved" ? puzzle.id : null} />
+          <Confetti key={puzzle.id} burst={outcome === "solved" ? puzzle.id : null} />
           <div className="challenge-board-heading">
-            <span className="font-semibold text-fg">{puzzle.name}</span>
-            <span className="text-fg-muted">
-              {outcome === "playing" ? "White to move" : "Checkmate"} · 0{index + 1}/03
+            <span className="truncate font-semibold text-fg">{puzzle.name}</span>
+            <span className="shrink-0 whitespace-nowrap font-mono tabular-nums text-fg-muted">
+              {outcome === "playing" ? "Mate in 1" : "Checkmate"} · 0{index + 1}/03
             </span>
           </div>
           <FogBoard

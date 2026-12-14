@@ -253,20 +253,21 @@
     body .site-sticky-wrap {
       top: 0.75rem;
       inset-inline: 0;
+      z-index: 50;
       margin-inline: auto;
       width: min(calc(100% - 2rem), var(--container-wide));
       padding-block-start: 0;
       border: 1px solid var(--line-hairline);
       border-radius: var(--radius-pill);
-      background: color-mix(in srgb, var(--surface-card) 82%, transparent);
+      background: color-mix(in srgb, var(--surface-canvas) 94%, var(--surface-card) 6%);
       backdrop-filter: blur(18px) saturate(145%);
       -webkit-backdrop-filter: blur(18px) saturate(145%);
       box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.22);
     }
     html[data-theme='dark'] body .site-sticky-wrap {
-      border-color: rgba(255, 255, 255, 0.1);
-      background: rgba(14, 14, 18, 0.78);
-      box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(9, 9, 12, 0.985);
+      box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
     body .site-sticky-nav {
       width: 100%;
@@ -690,6 +691,16 @@
     touch-action: manipulation;
     transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
   }
+  @media (max-width: 420px) {
+    .challenge-layout .challenge-tabs {
+      grid-template-columns: 1.04fr 0.86fr 1.1fr;
+    }
+    .challenge-tab {
+      gap: 0.25rem;
+      padding: 0.25rem 0.3125rem;
+      font-size: 0.71875rem;
+    }
+  }
   .challenge-tab[aria-selected='true'] {
     border-color: var(--color-mint-border);
     background: var(--color-mint-tint);
@@ -765,8 +776,21 @@
     color: var(--fg-loss);
   }
 
-  /* 9. Frosted Emerald Mobile Sticky Jump Pill */
-  html[data-theme='dark'] .mobile-jump-pill[aria-current='location'] {
+  /* 9. Frosted Emerald Mobile Sticky Jump Pill & Solid Backdrop */
+  body .site-sticky-wrap {
+    z-index: 50;
+  }
+  html[data-theme='dark'] body .site-sticky-wrap {
+    background: rgba(9, 9, 12, 0.985);
+  }
+  .mobile-jump-rail {
+    padding-inline: 0.25rem 0.75rem;
+    scroll-padding-inline-end: 1rem;
+  }
+  .mobile-jump-pill:last-child {
+    margin-inline-end: 0.75rem;
+  }
+  html[data-theme='dark'] body .mobile-jump-pill[aria-current='location'] {
     background: var(--color-mint-tint);
     border-color: var(--color-mint-border);
     color: var(--color-win);

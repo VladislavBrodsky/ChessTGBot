@@ -211,7 +211,7 @@ export function ViralBentoShowcase() {
             {/* 3. Invite & Earn 6-Tier Card */}
             <Card className="viral-dark-card bento-canopy relative overflow-hidden">
               <div className="relative z-10 flex h-full flex-col justify-between gap-4">
-                <div className="flex items-center justify-center py-2">
+                <div className="flex flex-col items-center justify-center gap-3 py-1">
                   <div className="viral-avatar-cluster" aria-hidden="true">
                     <span className="viral-avatar-ring" data-ring="coral">
                       <KingIcon className="size-5 text-fg" />
@@ -226,6 +226,17 @@ export function ViralBentoShowcase() {
                       <RookIcon className="size-5 text-fg" />
                     </span>
                     <span className="viral-cursor-tag">+{SETTLEMENT.referralFeePercent}% Rake</span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center gap-1.5" aria-hidden="true">
+                    <span className="rounded-pill border border-mint-border bg-mint-tint px-2 py-0.5 font-mono text-overline font-semibold text-fg-win">
+                      T1 0.80%
+                    </span>
+                    <span className="rounded-pill border border-line bg-inset px-2 py-0.5 font-mono text-overline font-semibold text-fg-muted">
+                      T2 0.45%
+                    </span>
+                    <span className="rounded-pill border border-line bg-inset px-2 py-0.5 font-mono text-overline font-semibold text-fg-muted">
+                      T3–6 0.75%
+                    </span>
                   </div>
                 </div>
 
