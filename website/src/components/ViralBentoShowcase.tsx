@@ -7,7 +7,7 @@ import { PlayButton } from "@/components/PlayButton";
 import { AnimatedList } from "@/components/magicui/animated-list";
 import { NumberTicker } from "@/components/magicui/number-ticker";
 import { UsdtIcon } from "@/components/UsdtIcon";
-import { KingIcon, KnightIcon, QueenIcon, RookIcon } from "@/components/ChessPieceIcon";
+import { KingIcon, KnightIcon, QueenIcon, RookIcon, BishopIcon, PawnIcon } from "@/components/ChessPieceIcon";
 import { MATCH_RULES, SETTLEMENT, LARGEST_LOBBY_PRESET, winnerReceives } from "@/lib/config";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -84,6 +84,24 @@ const CAPABILITY_TILES = [
   },
 ] as const;
 
+const REFERRAL_LEVELS = [
+  {
+    level: "L1 · Direct",
+    rate: "0.80%",
+    detail: "Direct friends: Earn 0.80% of every wagered pot they play",
+  },
+  {
+    level: "L2 · Circle",
+    rate: "0.45%",
+    detail: "2nd-degree circle: Earn 0.45% when your friends invite rivals",
+  },
+  {
+    level: "L3–6 · Club",
+    rate: "0.75%",
+    detail: "Deep network: Earn 0.75% across Telegram group & club tiers",
+  },
+] as const;
+
 const fmtUsd = (amount: number) =>
   amount.toLocaleString("en-US", {
     minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
@@ -97,10 +115,12 @@ const fmtUsd = (amount: number) =>
 export function ViralBentoShowcase() {
   const [selectedStake, setSelectedStake] = useState<number>(25);
   const [activeCapability, setActiveCapability] = useState<number>(0);
+  const [activeRefLevel, setActiveRefLevel] = useState<0 | 1 | 2>(0);
 
   const winnerPot = winnerReceives(selectedStake);
   const netProfit = winnerPot - selectedStake;
   const activeTile = CAPABILITY_TILES[activeCapability];
+  const activeReferral = REFERRAL_LEVELS[activeRefLevel];
 
   return (
     <section
@@ -208,37 +228,88 @@ export function ViralBentoShowcase() {
         {/* Supporting details stay visible on desktop and compact swipe-rail on mobile. */}
         <div className="relative z-10 mt-3.5 lg:mt-4">
           <SnapRail className="viral-bento-subgrid" label="Ways to play and progress" breakpoint="md">
-            {/* 3. Invite & Earn 6-Tier Card */}
+            {/* 3. Invite & Earn 3-Level Chess Referral Tree Card */}
             <Card className="viral-dark-card bento-canopy relative overflow-hidden">
-              <div className="relative z-10 flex h-full flex-col justify-between gap-4">
-                <div className="my-auto flex flex-col items-center justify-center gap-3.5 py-2">
-                  <div className="viral-avatar-cluster" aria-hidden="true">
-                    <span className="viral-avatar-ring" data-ring="coral">
-                      <KingIcon className="size-5 text-fg" />
+              <div className="relative z-10 flex h-full flex-col justify-between gap-3">
+                <div className="flex items-center justify-between text-caption">
+                  <span className="font-semibold text-fg-win">3-Level Chess Tree</span>
+                  <span className="font-mono font-bold text-fg-win">+{SETTLEMENT.referralFeePercent}% Rake</span>
+                </div>
+
+                <div className="ref-tree" role="group" aria-label="3-level chess referral tree">
+                  {/* Level 0: Root (You) */}
+                  <div className="ref-tree-root">
+                    <span className="ref-tree-node ref-tree-node--root">
+                      <KingIcon className="size-4 shrink-0" />
+                      <span>You</span>
                     </span>
-                    <span className="viral-avatar-ring" data-ring="cobalt">
-                      <QueenIcon className="size-5 text-fg" />
-                    </span>
-                    <span className="viral-avatar-ring" data-ring="volt">
-                      <KnightIcon className="size-5 text-fg" />
-                    </span>
-                    <span className="viral-avatar-ring" data-ring="emerald">
-                      <RookIcon className="size-5 text-fg" />
-                    </span>
-                    <span className="viral-cursor-tag">+{SETTLEMENT.referralFeePercent}% Rake</span>
                   </div>
-                  <div className="flex flex-wrap items-center justify-center gap-1.5" aria-hidden="true">
-                    <span className="rounded-pill border border-mint-border bg-mint-tint px-2 py-0.5 font-mono text-overline font-semibold text-fg-win">
-                      T1 0.80%
-                    </span>
-                    <span className="rounded-pill border border-line bg-inset px-2 py-0.5 font-mono text-overline font-semibold text-fg-muted">
-                      T2 0.45%
-                    </span>
-                    <span className="rounded-pill border border-line bg-inset px-2 py-0.5 font-mono text-overline font-semibold text-fg-muted">
-                      T3–6 0.75%
-                    </span>
+
+                  {/* Connector stem + branch */}
+                  <div className="ref-tree-stem" aria-hidden="true" />
+                  <div className="ref-tree-bar" aria-hidden="true" />
+
+                  {/* Level 1: Direct Invites (0.80%) */}
+                  <div className="ref-tree-row ref-tree-row--2">
+                    <button
+                      type="button"
+                      aria-pressed={activeRefLevel === 0}
+                      onClick={() => setActiveRefLevel(0)}
+                      className="ref-tree-node"
+                    >
+                      <QueenIcon className="size-4 shrink-0" />
+                      <span>L1 · 0.80%</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={activeRefLevel === 0}
+                      onClick={() => setActiveRefLevel(0)}
+                      className="ref-tree-node"
+                    >
+                      <KnightIcon className="size-4 shrink-0" />
+                      <span>L1 · 0.80%</span>
+                    </button>
+                  </div>
+
+                  {/* Connector stem + branch */}
+                  <div className="ref-tree-stem" aria-hidden="true" />
+                  <div className="ref-tree-bar ref-tree-bar--wide" aria-hidden="true" />
+
+                  {/* Level 2 & 3–6: Circle (0.45%) & Network (0.75%) */}
+                  <div className="ref-tree-row ref-tree-row--3">
+                    <button
+                      type="button"
+                      aria-pressed={activeRefLevel === 1}
+                      onClick={() => setActiveRefLevel(1)}
+                      className="ref-tree-node"
+                    >
+                      <RookIcon className="size-3.5 shrink-0" />
+                      <span>L2 · 0.45%</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={activeRefLevel === 1}
+                      onClick={() => setActiveRefLevel(1)}
+                      className="ref-tree-node"
+                    >
+                      <BishopIcon className="size-3.5 shrink-0" />
+                      <span>L2 · 0.45%</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={activeRefLevel === 2}
+                      onClick={() => setActiveRefLevel(2)}
+                      className="ref-tree-node"
+                    >
+                      <PawnIcon className="size-3.5 shrink-0" />
+                      <span>L3–6 · 0.75%</span>
+                    </button>
                   </div>
                 </div>
+
+                <p className="viral-tile-readout mt-0!" aria-live="polite">
+                  <strong className="text-fg-win">{activeReferral.level}:</strong> {activeReferral.detail}
+                </p>
 
                 <div>
                   <h3 className="text-title font-semibold text-fg">

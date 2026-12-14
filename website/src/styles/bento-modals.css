@@ -802,6 +802,79 @@
   .first-three-rail .first-three-pill {
     white-space: nowrap;
   }
+
+  /* 10. 3-Level Chess Referral Tree inside ViralBentoShowcase */
+  .ref-tree {
+    display: grid;
+    justify-items: center;
+    padding: 0.625rem 0.5rem;
+    border: 1px solid var(--line-hairline);
+    border-radius: var(--radius-media);
+    background: var(--surface-inset);
+  }
+  .ref-tree-root {
+    display: flex;
+    justify-content: center;
+  }
+  .ref-tree-stem {
+    width: 1px;
+    height: 0.5rem;
+    background: var(--color-mint-border);
+  }
+  .ref-tree-bar {
+    width: 52%;
+    height: 1px;
+    background: var(--color-mint-border);
+    margin-bottom: 0.375rem;
+  }
+  .ref-tree-bar--wide {
+    width: 72%;
+  }
+  .ref-tree-row {
+    display: grid;
+    width: 100%;
+    gap: 0.375rem;
+  }
+  .ref-tree-row--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ref-tree-row--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ref-tree-node {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 2rem;
+    padding: 0.1875rem 0.375rem;
+    border: 1px solid var(--line-hairline);
+    border-radius: var(--radius-control);
+    background: var(--surface-card);
+    color: var(--fg-muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast);
+  }
+  .ref-tree-node--root {
+    cursor: default;
+    padding-inline: 0.75rem;
+    border-color: var(--color-mint-border);
+    background: var(--color-mint-tint);
+    color: var(--fg-win);
+    font-family: var(--font-sans);
+    font-weight: 700;
+  }
+  .ref-tree-node[aria-pressed='true'] {
+    border-color: var(--color-mint-border);
+    background: var(--color-mint-tint);
+    color: var(--fg-win);
+  }
   body .site-sticky-wrap {
     z-index: 50;
   }
