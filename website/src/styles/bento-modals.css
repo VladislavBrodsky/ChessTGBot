@@ -896,7 +896,15 @@
     border-color: var(--color-mint-border);
     color: var(--color-win);
   }
-  html[data-theme='dark'] .viral-volt-badge {
+  html[data-theme='dark'] .viral-volt-badge,
+  html[data-theme='dark'] body .site-nav-current,
+  html[data-theme='dark'] body .first-three-num,
+  html[data-theme='dark'] body .app-screens-step,
+  html[data-theme='dark'] body .roadmap-card-status,
+  html[data-theme='dark'] body .roadmap-step[aria-pressed='true'] .roadmap-step-number,
+  html[data-theme='dark'] body .match-sim-btn[aria-pressed='true'],
+  html[data-theme='dark'] body .match-mini-pill[aria-pressed='true'],
+  html[data-theme='dark'] body .allocation-list > li[data-featured] .allocation-percent {
     border: 1px solid var(--color-mint-border);
     background: var(--color-mint-tint);
     color: var(--color-win);
