@@ -17,6 +17,7 @@ interface SectionAnchor {
 }
 
 const SECTION_LABELS: Record<string, string> = {
+  "viral-highlights": "Overview",
   rewards: "Rewards",
   "app-screens": "Screens",
   play: "Arena",
@@ -88,7 +89,7 @@ export function Nav() {
 
   // Discover in-page sections for the compact mobile section-jump rail & sync active section on scroll
   useEffect(() => {
-    let observer: IntersectionObserver | null = null;
+    let cleanupScroll: (() => void) | null = null;
     const frame = window.requestAnimationFrame(() => {
       const nodes = Array.from(
         document.querySelectorAll<HTMLElement>("main section[id], main div[id='challenge']"),
@@ -106,29 +107,41 @@ export function Nav() {
       setSections(discovered);
       setActiveSection(discovered[0]?.id ?? "");
 
-      if (discovered.length === 0 || !("IntersectionObserver" in window)) return;
+      if (discovered.length === 0) return;
       const targets = discovered
         .map((item) => document.getElementById(item.id))
         .filter((el): el is HTMLElement => el !== null);
 
-      observer = new IntersectionObserver(
-        (entries) => {
-          const visible = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-          if (visible[0]?.target.id) {
-            setActiveSection(visible[0].target.id);
+      let spyFrame = 0;
+      const updateActive = () => {
+        spyFrame = 0;
+        const triggerLine = 148;
+        let current = targets[0]?.id ?? "";
+        for (const el of targets) {
+          if (el.getBoundingClientRect().top <= triggerLine) {
+            current = el.id;
+          } else {
+            break;
           }
-        },
-        { rootMargin: "-96px 0px -55% 0px", threshold: [0, 0.25] },
-      );
-
-      targets.forEach((el) => observer?.observe(el));
+        }
+        setActiveSection(current);
+      };
+      const scheduleSpy = () => {
+        if (!spyFrame) spyFrame = window.requestAnimationFrame(updateActive);
+      };
+      updateActive();
+      window.addEventListener("scroll", scheduleSpy, { passive: true });
+      window.addEventListener("resize", scheduleSpy, { passive: true });
+      cleanupScroll = () => {
+        if (spyFrame) window.cancelAnimationFrame(spyFrame);
+        window.removeEventListener("scroll", scheduleSpy);
+        window.removeEventListener("resize", scheduleSpy);
+      };
     });
 
     return () => {
       window.cancelAnimationFrame(frame);
-      observer?.disconnect();
+      cleanupScroll?.();
     };
   }, [path]);
 
@@ -168,7 +181,7 @@ export function Nav() {
       const href = item.href.startsWith("#") && path !== "/" ? `/${item.href}` : item.href;
       const active = !item.href.startsWith("#") && (path === item.href || path.startsWith(`${item.href}/`));
       const className = mobile
-        ? `flex min-h-12 items-center justify-between rounded-control px-3 text-title font-medium ${active ? "bg-mint text-black font-semibold" : "text-fg hover:bg-surface"}`
+        ? `flex min-h-12 items-center justify-between rounded-control px-3 text-title font-medium ${active ? "border border-mint-border bg-mint-tint text-fg-win font-semibold" : "text-fg hover:bg-surface"}`
         : `site-nav-link ${active ? "site-nav-current" : ""}`;
       const content = (
         <>
@@ -258,7 +271,7 @@ export function Nav() {
           <Link
             href="/"
             aria-label={`${BRAND.wordmark} home`}
-            className="inline-flex min-h-10 shrink-0 items-center"
+            className="inline-flex min-h-10 shrink-0 items-center border-r border-line pr-2.5"
           >
             <Logo compact />
           </Link>
@@ -323,10 +336,10 @@ export function Nav() {
         onClick={(event) => {
           if (event.target === event.currentTarget) setOpen(false);
         }}
-        className="fixed inset-0 z-[110] m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 text-fg backdrop:bg-black/60"
+        className="fixed inset-0 z-[110] m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 text-fg backdrop:bg-black/70 backdrop:backdrop-blur-md"
       >
         <div
-          className="mx-auto max-h-full overflow-y-auto rounded-b-card bg-canvas text-fg border-b border-line p-6"
+          className="bento-canopy mx-auto max-h-full overflow-y-auto rounded-b-card bg-canvas text-fg border-b border-line p-6"
           style={{
             paddingTop: "max(1.5rem, env(safe-area-inset-top))",
             paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
@@ -347,7 +360,7 @@ export function Nav() {
           <nav aria-label="Mobile" className="my-6 grid gap-2">
             {links(true)}
           </nav>
-          <PlayButton trackingLocation="nav_mobile_drawer" size="lg" className="w-full" />
+          <PlayButton trackingLocation="nav_mobile_drawer" size="lg" pulsating className="w-full" />
           <MetaLine className="mt-4 text-fg-muted" items="No download · Free Coach practice" />
         </div>
       </dialog>

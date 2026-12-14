@@ -6,7 +6,6 @@ import { FogBoard } from "./FogBoard";
 import { ChallengeIntro } from "./ChallengeIntro";
 import { ChallengePicker } from "./ChallengePicker";
 import { Button } from "./ui/Button";
-import { Input } from "./ui/Input";
 import { PlayButton } from "./PlayButton";
 import { ShareButtons } from "./ShareButtons";
 import { CHALLENGES } from "@/content/challenges";
@@ -32,7 +31,7 @@ export function ChessChallenge() {
     "playing",
   );
   const [selected, setSelected] = useState<string | null>(null);
-  const [moveText, setMoveText] = useState("");
+  const [lastTried, setLastTried] = useState<string | null>(null);
   const [hint, setHint] = useState(false);
   const [moveError, setMoveError] = useState(false);
   const [feedback, setFeedback] = useState(
@@ -48,11 +47,12 @@ export function ChessChallenge() {
     setPosition(CHALLENGES[next].fen);
     setOutcome("playing");
     setSelected(null);
-    setMoveText("");
+    setLastTried(null);
     setHint(false);
     setMoveError(false);
     setFeedback("White to move. Find checkmate in one.");
   }
+
   function tryMove(move: string | { from: string; to: string }) {
     if (outcome !== "playing") return false;
     if (startedPuzzle.current !== puzzle.id) {
@@ -61,6 +61,7 @@ export function ChessChallenge() {
     }
     const moveNotation =
       typeof move === "string" ? move : `${move.from}-${move.to}`;
+    setLastTried(typeof move === "string" ? move : null);
     try {
       const game = new Chess(puzzle.fen);
       game.move(move);
@@ -70,7 +71,7 @@ export function ChessChallenge() {
           is_checkmate: false,
         });
         setMoveError(true);
-        setFeedback("Legal move, but not checkmate. Try another move.");
+        setFeedback(`${moveNotation} is legal, but not checkmate. Try another move.`);
         return false;
       }
       trackPuzzleInteraction(puzzle.id, "solve", {
@@ -79,9 +80,9 @@ export function ChessChallenge() {
       setPosition(game.fen());
       setMoveError(false);
       setOutcome("solved");
-      setSolvedIds((current) => current.includes(puzzle.id) ? current : [...current, puzzle.id]);
+      setSolvedIds((current) => (current.includes(puzzle.id) ? current : [...current, puzzle.id]));
       setSelected(null);
-      setFeedback("You found checkmate. Nicely calculated.");
+      setFeedback(`Checkmate with ${puzzle.answer}. Nicely calculated.`);
       return true;
     } catch {
       trackPuzzleInteraction(puzzle.id, "move_try", {
@@ -89,12 +90,11 @@ export function ChessChallenge() {
         is_legal: false,
       });
       setMoveError(true);
-      setFeedback(
-        "That move isn’t legal here. Use standard notation, such as a piece letter and destination square.",
-      );
+      setFeedback("That move isn’t legal here. Drag a piece or tap one of the candidate moves.");
       return false;
     }
   }
+
   function reveal() {
     trackPuzzleInteraction(puzzle.id, "reveal");
     const game = new Chess(puzzle.fen);
@@ -103,6 +103,7 @@ export function ChessChallenge() {
     setOutcome("revealed");
     setMoveError(false);
     setSelected(null);
+    setLastTried(null);
     setFeedback("Solution shown: " + puzzle.answer);
   }
 
@@ -110,6 +111,8 @@ export function ChessChallenge() {
     <div className="challenge-layout">
       <ChallengeIntro
         solved={outcome === "solved"}
+        solvedCount={solvedIds.length}
+        totalCount={CHALLENGES.length}
         explanation={outcome === "playing" ? undefined : puzzle.explanation}
       />
       <ChallengePicker index={index} solvedIds={solvedIds} onSelect={reset} />
@@ -117,8 +120,10 @@ export function ChessChallenge() {
         <div className="relative mx-auto min-w-0 w-full max-w-100">
           <Confetti burst={outcome === "solved" ? puzzle.id : null} />
           <div className="challenge-board-heading">
-            <span>{puzzle.name}</span>
-            <span>0{index + 1} / 03</span>
+            <span className="font-semibold text-fg">{puzzle.name}</span>
+            <span className="text-fg-muted">
+              {outcome === "playing" ? "White to move" : "Checkmate"} · 0{index + 1}/03
+            </span>
           </div>
           <FogBoard
             position={position}
@@ -153,112 +158,77 @@ export function ChessChallenge() {
                   : {}
             }
           />
-          <p className="challenge-board-note mt-3 text-caption text-center text-fg-muted">
-            {outcome === "playing"
-              ? "Drag a piece, tap two squares, or type a move."
-              : "Checkmate. Ready for the next position?"}
-          </p>
         </div>
       </div>
-      <div className="challenge-controls space-y-4">
-        <div className="challenge-progress" aria-label="Challenge progress">
-          <p className="flex flex-wrap items-baseline justify-between gap-2 text-body-sm">
-            <span className="font-semibold">Your progress</span>
-            <span className="font-mono tabular-nums">{solvedIds.length} / {CHALLENGES.length} solved</span>
-          </p>
-          <div className="mt-2 flex gap-2" aria-hidden="true">
-            {CHALLENGES.map((item) => (
-              <span key={item.id} className={`h-1 flex-1 rounded-pill ${solvedIds.includes(item.id) ? "bg-win-fill" : "bg-line"}`} />
-            ))}
-          </div>
-          {solvedIds.length === CHALLENGES.length && (
-            <p className="mt-3 text-body-sm font-semibold" role="status">Three for three. Invite a friend to try the same boards.</p>
-          )}
-        </div>
+      <div className="challenge-controls space-y-3">
         {outcome === "playing" && (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              tryMove(moveText.trim());
-            }}
-            className="space-y-2"
-          >
-            <label
-              htmlFor="challenge-move"
-              className="block text-caption font-semibold"
-            >
-              Your move in chess notation
-            </label>
-            <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-              <Input
-                id="challenge-move"
-                name="move"
-                value={moveText}
-                onChange={(e) => { setMoveText(e.target.value); setMoveError(false); }}
-                placeholder="e.g. Ra8"
-                autoComplete="off"
-                autoCapitalize="off"
-                autoCorrect="off"
-                enterKeyHint="go"
-                spellCheck={false}
-                aria-describedby="challenge-feedback"
-                aria-invalid={moveError}
-                className="font-mono"
-              />
-              <Button
-                type="submit"
-                disabled={!moveText.trim()}
-                className="w-full sm:w-auto"
-              >
-                Play move
-                <Icon name="arrow-right" size={16} />
-              </Button>
+          <div className="space-y-1.5">
+            <p className="text-caption font-semibold text-fg-muted">
+              Pick the winning move (or play on the board)
+            </p>
+            <div className="challenge-candidates" role="group" aria-label="Candidate moves">
+              {puzzle.options.map((san) => {
+                const isWrongAttempt = moveError && lastTried === san;
+                return (
+                  <button
+                    key={san}
+                    type="button"
+                    onClick={() => tryMove(san)}
+                    data-invalid={isWrongAttempt ? "true" : undefined}
+                    className="challenge-candidate-btn"
+                  >
+                    <Icon name="lightning" size={14} className="shrink-0 text-fg-win" />
+                    <span>{san}</span>
+                  </button>
+                );
+              })}
             </div>
-          </form>
+          </div>
         )}
         <p
           id="challenge-feedback"
           role="status"
-          className="challenge-feedback text-body-sm font-medium"
+          className="challenge-feedback text-caption font-medium"
           data-outcome={outcome}
           data-error={moveError}
         >
           {feedback}
         </p>
         {hint && outcome === "playing" && (
-          <p className="text-body-sm">{puzzle.hint}</p>
+          <p className="rounded-control border border-mint-border bg-mint-tint px-3 py-2 text-caption text-fg">
+            {puzzle.hint}
+          </p>
         )}
-        <div className="flex flex-wrap gap-2">
-          {outcome === "playing" ? (
-            <>
-              <Button
-                variant="soft"
-                onClick={() => {
-                  if (!hint) trackPuzzleInteraction(puzzle.id, "hint");
-                  setHint(!hint);
-                }}
-                aria-expanded={hint}
-              >
-                {hint ? "Hide hint" : "Give me a hint"}
-              </Button>
-              <Button variant="soft" onClick={reveal}>
-                Show solution
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button variant="soft" onClick={() => reset()}>
-                <Icon name="arrow-counter-clockwise" size={16} />
-                Try again
-              </Button>
-              <Button onClick={() => reset((index + 1) % CHALLENGES.length)}>
-                Next position
-                <Icon name="arrow-right" size={16} />
-              </Button>
-              <PlayButton variant="ghost" trackingLocation="puzzle_solved_banner" />
-            </>
-          )}
-        </div>
+        {outcome === "playing" ? (
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              variant="soft"
+              size="sm"
+              onClick={() => {
+                if (!hint) trackPuzzleInteraction(puzzle.id, "hint");
+                setHint(!hint);
+              }}
+              aria-expanded={hint}
+            >
+              {hint ? "Hide hint" : "Give me a hint"}
+            </Button>
+            <Button variant="soft" size="sm" onClick={reveal}>
+              Show solution
+            </Button>
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="soft" size="sm" onClick={() => reset()}>
+              <Icon name="arrow-counter-clockwise" size={16} />
+              Try again
+            </Button>
+            <Button size="sm" onClick={() => reset((index + 1) % CHALLENGES.length)}>
+              Next position
+              <Icon name="arrow-right" size={16} />
+            </Button>
+            <PlayButton variant="ghost" size="sm" trackingLocation="puzzle_solved_banner" />
+          </div>
+        )}
         <ShareButtons
           title={outcome === "solved"
             ? `I found mate in ${puzzle.name}. Can you solve the same position?`

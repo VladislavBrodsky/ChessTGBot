@@ -64,7 +64,7 @@ export function ShareButtons({
       <p className="mb-3 text-caption font-medium text-fg-muted">
         {compact ? "Make it a friendly rivalry" : labels?.heading ?? "Share this story"}
       </p>
-      <div className="flex flex-wrap gap-2">
+      <div className={compact ? "grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" : "flex flex-wrap gap-2"}>
         <a
           href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(shareText)}`}
           target="_blank"

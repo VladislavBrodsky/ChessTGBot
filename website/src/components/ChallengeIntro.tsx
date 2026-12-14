@@ -1,30 +1,44 @@
+import { Badge } from "./ui/Badge";
+
 export function ChallengeIntro({
   solved = false,
+  solvedCount = 0,
+  totalCount = 3,
   explanation,
 }: {
   solved?: boolean;
+  solvedCount?: number;
+  totalCount?: number;
   explanation?: string;
 }) {
   return (
     <div className="challenge-intro">
-      <h2 id="challenge-title" className="editorial-title">
-        {solved ? (
-          <>
-            That’s your
-            <br />
-            brilliant move
-          </>
-        ) : (
-          <>
-            One move
-            <br />
-            Big difference
-          </>
-        )}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Badge tone="accent" icon="target">
+          Mate in 1
+        </Badge>
+        <div
+          className="inline-flex items-center gap-2 rounded-pill border border-line bg-inset px-2.5 py-1 text-caption font-mono tabular-nums text-fg-muted"
+          aria-label={`${solvedCount} of ${totalCount} solved`}
+        >
+          <span className="inline-flex items-center gap-1" aria-hidden="true">
+            {Array.from({ length: totalCount }, (_, i) => (
+              <span
+                key={i}
+                className={`size-1.5 rounded-full ${i < solvedCount ? "bg-win-fill" : "bg-line-strong"}`}
+              />
+            ))}
+          </span>
+          <span>
+            {solvedCount}/{totalCount} solved
+          </span>
+        </div>
+      </div>
+      <h2 id="challenge-title" className="text-heading-sm font-semibold tracking-tight text-fg">
+        {solved ? "Checkmate — nicely calculated" : "Find the winning move"}
       </h2>
-      <p className="max-w-[40ch] text-body text-fg-muted">
-        {explanation ||
-          "Three positions. One winning move each. Find it, then challenge a friend."}
+      <p className="max-w-[44ch] text-body-sm text-fg-muted">
+        {explanation || "Tap or drag on the board — or pick one of the candidate moves below."}
       </p>
     </div>
   );

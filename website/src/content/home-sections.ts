@@ -34,10 +34,10 @@ export const FAIR_PILLARS = [
 ];
 
 export const ACADEMY_TRACKS = [
-  { name: "Origins & Motivation", desc: "Board geometry · Core rules", tag: "Start here", icon: "graduation-cap" as const },
-  { name: "Opening Principles", desc: "Center control · King safety", tag: "Develop", icon: "strategy" as const },
-  { name: "Tactical Patterns", desc: "Forks · Pins · Skewers · Nets", tag: "Calculate", icon: "lightning" as const },
-  { name: "Endgame Magic", desc: "King activity · Passed pawns", tag: "Convert", icon: "crown-simple" as const },
+  { name: "Origins & Motivation", desc: "Board geometry · Core rules", tag: "Start here", levels: "Lv 01–25", icon: "graduation-cap" as const },
+  { name: "Opening Principles", desc: "Center control · King safety", tag: "Develop", levels: "Lv 26–50", icon: "strategy" as const },
+  { name: "Tactical Patterns", desc: "Forks · Pins · Skewers · Nets", tag: "Calculate", levels: "Lv 51–75", icon: "lightning" as const },
+  { name: "Endgame Magic", desc: "King activity · Passed pawns", tag: "Convert", levels: "Lv 76–100", icon: "crown-simple" as const },
 ];
 
 // Winner credit and net gain come from the shared settlement split, so the ladder can never drift from it.

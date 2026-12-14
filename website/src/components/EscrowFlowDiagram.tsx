@@ -43,7 +43,7 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
   const affiliateFee = (pot * SETTLEMENT.referralFeePercent) / 100;
 
   return (
-    <Card className={`escrow-flow mb-4 border border-line ${className}`} data-interactive-workspace>
+    <Card className={`escrow-flow bento-canopy mb-4 border border-line ${className}`} data-interactive-workspace>
       <div ref={visibilityRef} className="space-y-3">
         <div className="escrow-flow-header">
           <div className="flex items-center gap-2 min-w-0">

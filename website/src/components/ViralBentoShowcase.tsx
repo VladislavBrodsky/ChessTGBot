@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/icons";
 import { PlayButton } from "@/components/PlayButton";
@@ -5,7 +8,7 @@ import { AnimatedList } from "@/components/magicui/animated-list";
 import { NumberTicker } from "@/components/magicui/number-ticker";
 import { UsdtIcon } from "@/components/UsdtIcon";
 import { KingIcon, KnightIcon, QueenIcon, RookIcon } from "@/components/ChessPieceIcon";
-import { MATCH_RULES, SETTLEMENT, LARGEST_LOBBY_PRESET } from "@/lib/config";
+import { MATCH_RULES, SETTLEMENT, LARGEST_LOBBY_PRESET, winnerReceives } from "@/lib/config";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { SnapRail } from "@/components/ui/SnapRail";
@@ -16,15 +19,15 @@ const LIVE_FEED_CARDS = [
     key: "arena",
     tone: "coral",
     icon: "lightning" as const,
-    title: "Live PvP Arena · Bullet & Blitz",
+    title: "Live PvP Arena",
     body: `Equal USDT stakes from $${MATCH_RULES.minStakeUsdt} to $${LARGEST_LOBBY_PRESET.toLocaleString("en-US")} presets. Winner claims ${SETTLEMENT.winnerPercent}%.`,
-    pill: "Live mode",
+    pill: "Bullet & Blitz",
   },
   {
     key: "box",
     tone: "volt",
     icon: "gift" as const,
-    title: "Complete 3 games to unlock a Mystery Box",
+    title: "Unlock a free Mystery Box",
     body: "Finish 3 Free Coach games to reveal 250 XP, 24h XP boost, or Gold Border.",
     pill: "No deposit",
   },
@@ -48,11 +51,57 @@ const LIVE_FEED_CARDS = [
 
 const STAKE_PRESETS = [MATCH_RULES.minStakeUsdt, 5, 25, 100, LARGEST_LOBBY_PRESET];
 
+const CAPABILITY_TILES = [
+  {
+    label: "Telegram",
+    icon: "telegram-logo" as const,
+    detail: "Instant Mini App launch — zero app store downloads",
+  },
+  {
+    label: "USDT",
+    icon: "coins" as const,
+    detail: `Equal stakes on GRAM rails — ${SETTLEMENT.winnerPercent}% winner pot`,
+  },
+  {
+    label: "FIDE",
+    icon: "scales" as const,
+    detail: "Server-validated legal moves and authoritative clocks",
+  },
+  {
+    label: "100 Lv",
+    icon: "graduation-cap" as const,
+    detail: "Step-by-step tactical puzzles and opening traps",
+  },
+  {
+    label: "Box",
+    icon: "gift" as const,
+    detail: "Play 3 Free Coach games to unlock a Mystery Box",
+  },
+  {
+    label: "ELO",
+    icon: "trophy" as const,
+    detail: "Skill-matched pairings across Bullet, Blitz & Rapid",
+  },
+] as const;
+
+const fmtUsd = (amount: number) =>
+  amount.toLocaleString("en-US", {
+    minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
+
 /**
  * Homepage overview that introduces the product before the detailed free-play and
  * settlement sections. Shared cards and responsive grids keep every item visible.
  */
 export function ViralBentoShowcase() {
+  const [selectedStake, setSelectedStake] = useState<number>(25);
+  const [activeCapability, setActiveCapability] = useState<number>(0);
+
+  const winnerPot = winnerReceives(selectedStake);
+  const netProfit = winnerPot - selectedStake;
+  const activeTile = CAPABILITY_TILES[activeCapability];
+
   return (
     <section
       id="viral-highlights"
@@ -191,55 +240,65 @@ export function ViralBentoShowcase() {
               </div>
             </Card>
 
-            {/* Stake options use explicit values rather than a decorative growth chart. */}
+            {/* Interactive Stake Preset Micro-Calculator */}
             <Card className="viral-dark-card bento-canopy">
-              <div className="mb-3 flex items-center justify-between text-caption">
+              <div className="mb-2.5 flex items-center justify-between text-caption">
                 <span className="font-semibold text-fg-win">Stake presets</span>
                 <span className="font-mono text-fg-muted">$1 → $1,000</span>
               </div>
 
-              <div className="viral-stake-steps" role="list" aria-label="Example stake presets from 1 to 1,000 USDT">
+              <div className="viral-stake-steps" role="group" aria-label="Select example stake preset in USDT">
                 {STAKE_PRESETS.map((amount) => (
-                  <span
+                  <button
                     key={amount}
-                    role="listitem"
-                    data-popular={amount === 5 || amount === 25 ? "true" : undefined}
+                    type="button"
+                    aria-pressed={selectedStake === amount}
+                    onClick={() => setSelectedStake(amount)}
                   >
                     ${amount.toLocaleString("en-US")}
-                  </span>
+                  </button>
                 ))}
               </div>
 
-              <div className="mt-4">
+              <div className="viral-stake-readout" aria-live="polite">
+                <span className="text-caption font-mono tabular-nums text-fg-muted">
+                  ${fmtUsd(selectedStake)} stake
+                </span>
+                <span className="text-caption font-mono tabular-nums text-fg-win font-semibold">
+                  ${fmtUsd(winnerPot)} pot · +${fmtUsd(netProfit)} net
+                </span>
+              </div>
+
+              <div className="mt-3">
                 <h3 className="text-title font-semibold text-fg">
                   Climb ranks &amp; stakes
                 </h3>
                 <p className="mt-1 text-caption text-fg-muted">
-                  Start free with Free Coach, then scale from ${MATCH_RULES.minStakeUsdt} USDT micro-duels to ${LARGEST_LOBBY_PRESET.toLocaleString("en-US")} classics.
+                  Start free with Free Coach, then scale from ${MATCH_RULES.minStakeUsdt} USDT micro-duels to ${LARGEST_LOBBY_PRESET.toLocaleString("en-US")} classics. 18+.
                 </p>
               </div>
             </Card>
 
-            {/* 5. Zero-Friction 100% Integrated Card */}
+            {/* 5. Zero-Friction 100% Integrated Interactive Inspector */}
             <Card className="viral-dark-card bento-canopy">
-              <div className="grid grid-cols-3 gap-2 py-1" aria-hidden="true">
-                {[
-                  { label: "Telegram", icon: "telegram-logo" as const, accent: true },
-                  { label: "USDT", icon: "coins" as const, accent: false },
-                  { label: "FIDE", icon: "scales" as const, accent: false },
-                  { label: "100 Lv", icon: "graduation-cap" as const, accent: false },
-                  { label: "Box", icon: "gift" as const, accent: true },
-                  { label: "ELO", icon: "trophy" as const, accent: false },
-                ].map((cell) => (
-                  <div
+              <div className="grid grid-cols-3 gap-2 py-1" role="group" aria-label="Platform capabilities">
+                {CAPABILITY_TILES.map((cell, idx) => (
+                  <button
                     key={cell.label}
-                    className={`viral-mini-tile ${cell.accent ? "viral-mini-tile--accent" : ""}`}
+                    type="button"
+                    aria-pressed={activeCapability === idx}
+                    onClick={() => setActiveCapability(idx)}
+                    className="viral-mini-tile"
                   >
                     <Icon name={cell.icon} size={17} />
                     <span>{cell.label}</span>
-                  </div>
+                  </button>
                 ))}
               </div>
+
+              <p className="viral-tile-readout" aria-live="polite">
+                <strong className="text-fg-win">{activeTile.label}:</strong> {activeTile.detail}
+              </p>
 
               <div className="mt-auto pt-3 flex items-end justify-between gap-2">
                 <div>
@@ -252,10 +311,10 @@ export function ViralBentoShowcase() {
                 </div>
                 <Link
                   href="/how-it-works"
-                  aria-label="Explore how Web3Chess works"
-                  className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-fg transition-colors hover:bg-inset"
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-pill border border-line bg-inset px-3 text-caption font-semibold text-fg transition-colors hover:border-mint-border hover:text-fg-win"
                 >
-                  <Icon name="arrow-up-right" size={16} />
+                  Explore
+                  <Icon name="arrow-up-right" size={14} />
                 </Link>
               </div>
             </Card>

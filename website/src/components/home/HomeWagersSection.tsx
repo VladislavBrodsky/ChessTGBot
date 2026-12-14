@@ -67,7 +67,7 @@ export function HomeWagersSection() {
                 Calculate your match winnings
                 <Icon name="arrow-right" size={18} />
               </ButtonLink>
-              <ButtonLink href="/fair-play" variant="ghost" className="w-full sm:w-auto">
+              <ButtonLink href="/fair-play" variant="secondary" className="w-full sm:w-auto">
                 Settlement rules
                 <Icon name="shield-check" size={16} />
               </ButtonLink>

@@ -2,8 +2,10 @@ export const CHALLENGES = [
   {
     id: "back-rank",
     name: "Back-rank mate",
+    shortName: "Back-rank",
     fen: "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
     answer: "Ra8#",
+    options: ["Rd1", "Ra8", "Kf1"] as const,
     from: "a1",
     to: "a8",
     hint: "The rook can reach the eighth rank. The black king’s own pawns block its escape.",
@@ -15,8 +17,10 @@ export const CHALLENGES = [
   {
     id: "queen",
     name: "Queen & king",
+    shortName: "Queen mate",
     fen: "7k/6pp/5KQ1/8/8/8/8/8 w - - 0 1",
     answer: "Qxg7#",
+    options: ["Ke7", "Qxg7", "Kg5"] as const,
     from: "g6",
     to: "g7",
     hint: "Look for a queen capture protected by the white king.",
@@ -28,8 +32,10 @@ export const CHALLENGES = [
   {
     id: "smothered",
     name: "Smothered mate",
+    shortName: "Smothered",
     fen: "6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1",
     answer: "Nf7#",
+    options: ["Ne6", "Nf7", "Nxh7"] as const,
     from: "g5",
     to: "f7",
     hint: "A knight can jump over defenders. Find a square that attacks h8.",

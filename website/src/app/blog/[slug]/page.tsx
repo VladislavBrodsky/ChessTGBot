@@ -313,7 +313,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
         {/* Key Takeaways Box */}
         {post.takeaways && post.takeaways.length > 0 && (
-          <section className="site-card border border-line bg-surface">
+          <section className="site-card bento-canopy border border-line bg-surface">
             <div className="flex items-center gap-2.5 mb-5">
               <Badge tone="accent" icon="lightning">{labels.takeaways}</Badge>
             </div>
@@ -343,7 +343,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         />
 
         {post.sources?.length ? (
-          <Card className="max-w-3xl border border-line">
+          <Card className="bento-canopy max-w-3xl border border-line">
             <h2 className="text-heading-sm font-semibold">{labels.sources}</h2>
             <ul className="mt-4 space-y-3 text-body">
               {post.sources.map((source) => <li key={source.url}><a href={source.url} className="link-inline" rel="noopener noreferrer">{source.title}</a></li>)}

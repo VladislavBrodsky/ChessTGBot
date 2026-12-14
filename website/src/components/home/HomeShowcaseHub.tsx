@@ -39,6 +39,7 @@ export function HomeShowcaseHub({
               {tab === "arena" ? "Global Matchmaking" : "Telegram & Wallet Rails"}
             </Badge>
             <MetaLine
+              className="hidden sm:block"
               items={
                 tab === "arena"
                   ? "Online opponents · optional USDT stakes"
@@ -48,7 +49,7 @@ export function HomeShowcaseHub({
           </div>
 
           <div
-            className="inline-grid grid-cols-2 gap-1 rounded-control border border-line bg-inset p-1"
+            className="grid w-full grid-cols-2 gap-1 rounded-control border border-line bg-inset p-1 sm:inline-grid sm:w-auto"
             role="tablist"
             aria-label="Choose platform showcase"
           >
@@ -90,6 +91,7 @@ export function HomeShowcaseHub({
                   </p>
                 </div>
                 <FeatureList
+                  variant="embedded"
                   items={[
                     {
                       icon: "lock",
@@ -111,7 +113,7 @@ export function HomeShowcaseHub({
                 <dl className="showcase-facts">
                   <div>
                     <dd>{MATCH_RULES.minStakeUsdt} USDT</dd>
-                    <dt>minimum stake</dt>
+                    <dt>min stake</dt>
                   </div>
                   <div>
                     <dd>{SETTLEMENT.winnerPercent}%</dd>
@@ -119,12 +121,12 @@ export function HomeShowcaseHub({
                   </div>
                   <div>
                     <dd>Free</dd>
-                    <dt>Free Coach practice</dt>
+                    <dt>Free Coach</dt>
                   </div>
                 </dl>
                 <div className="showcase-actions">
                   <PlayButton size="md" pulsating trackingLocation="facts_banner" />
-                  <ButtonLink href="/how-it-works" variant="ghost">
+                  <ButtonLink href="/how-it-works" variant="secondary">
                     How matchmaking works
                     <Icon name="arrow-right" size={18} />
                   </ButtonLink>
@@ -144,6 +146,7 @@ export function HomeShowcaseHub({
                   </p>
                 </div>
                 <FeatureList
+                  variant="embedded"
                   items={[
                     {
                       icon: "lightning",
@@ -167,7 +170,7 @@ export function HomeShowcaseHub({
                 />
                 <div className="showcase-actions">
                   <PlayButton size="md" pulsating trackingLocation="infrastructure" />
-                  <ButtonLink href="/how-it-works" variant="ghost">
+                  <ButtonLink href="/how-it-works" variant="secondary">
                     See how it works
                     <Icon name="arrow-right" size={18} />
                   </ButtonLink>
