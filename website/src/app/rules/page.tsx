@@ -1,5 +1,4 @@
 import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
-import { FeatureList } from "@/components/ui/FeatureList";
 import { PieceMovementExplorer } from "@/components/PieceMovementExplorer";
 import { MetaLine } from "@/components/ui/MetaLine";
 import { Faq } from "@/components/Faq";
@@ -119,47 +118,6 @@ export default function RulesPage() {
           </h2>
 
           <PieceMovementExplorer />
-
-          <FeatureList
-            items={[
-              {
-                icon: "strategy",
-                title: "Pawn Movement",
-                status: "The soul of chess · Controls key central outposts",
-                body: "Moves forward 1 square (or 2 on its first move). Captures 1 square diagonally forward. Promotes upon reaching the 8th rank.",
-              },
-              {
-                icon: "lightning",
-                title: "Knight Movement",
-                status: "Tricky forks · Jumps over pieces",
-                body: "Moves in an 'L-shape' (2 squares in one direction, then 1 square perpendicular). The only piece that can jump over others.",
-              },
-              {
-                icon: "target",
-                title: "Bishop Movement",
-                status: "Long-range sniper · Open diagonals",
-                body: "Moves any number of vacant squares diagonally. Always stays on squares of its starting color (light-square or dark-square).",
-              },
-              {
-                icon: "shield-check",
-                title: "Rook Movement",
-                status: "Major piece (5 points) · Dominates the 7th rank",
-                body: "Moves any number of vacant squares horizontally or vertically along ranks and files. Powerful in open files and endgames.",
-              },
-              {
-                icon: "crown-simple",
-                title: "Queen Movement",
-                status: "Most powerful piece (9 points)",
-                body: "Combines the power of a rook and bishop. Moves any number of vacant squares horizontally, vertically, or diagonally.",
-              },
-              {
-                icon: "trophy",
-                title: "King Movement",
-                status: "Priceless piece · Active fighter in the endgame",
-                body: "Moves exactly 1 square in any direction. The most vital piece: must never move into check. Checkmate ends the match.",
-              },
-            ]}
-          />
         </section>
 
         {/* ── Section 2: Special Moves (Castling & En Passant) ── */}

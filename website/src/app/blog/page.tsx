@@ -1,14 +1,10 @@
 import { QrDock } from "@/components/QrDock";
-import { Eyebrow } from "@/components/ui/Badge";
 import { articleLanguage, getPublishedPosts } from "@/content/blog";
 import { BlogCard } from "@/components/BlogCard";
 import { BlogFeed } from "@/components/BlogFeed";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { MobileCta } from "@/components/MobileCta";
-import { DotPattern } from "@/components/magicui/dot-pattern";
-import { buttonClass } from "@/components/ui/button-styles";
-import { SITE } from "@/lib/config";
 import { pageMetadata, jsonLd, breadcrumbData } from "@/lib/seo";
 import { Icon } from "@/icons";
 import { PageHero } from "@/components/PageHero";
@@ -116,33 +112,6 @@ export default function BlogHubPage() {
             Find your next idea
           </h2>
           <BlogFeed posts={summaries} featuredSlug={featured.slug} />
-        </section>
-        <section data-surface="ink" className="statement-panel relative overflow-hidden border border-line">
-          <DotPattern width={20} height={20} cr={1} className="opacity-15" />
-          <div className="relative z-10">
-            <Eyebrow>Keep thinking ahead</Eyebrow>
-            <div className="statement-cta">
-              <h2 className="poster text-heading-xl">
-                Meet us
-                <br />
-                in Telegram
-              </h2>
-              <div className="statement-cta-copy">
-                <p className="text-body">
-                  Join the community channel for tactical puzzles, chess conversations, and updates from Web3Chess.
-                </p>
-                <a
-                  href={SITE.telegramChannel}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={buttonClass("secondary", "shrink-0")}
-                >
-                  <Icon name="paper-plane-tilt" size={18} />
-                  Join the channel
-                </a>
-              </div>
-            </div>
-          </div>
         </section>
         <PageFinalCta location="blog_final" title="Turn the theory into a win" body="Practise what you just read against Free Coach, then take it into a match when you are ready." secondaryHref="/academy" secondaryLabel="Open the Academy" />
       </main>

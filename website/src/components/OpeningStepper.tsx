@@ -107,6 +107,7 @@ export function OpeningStepper() {
             </span>
           </div>
           <FogBoard
+            key={current.move}
             position={current.fen}
             label={current.boardLabel}
             showNotation

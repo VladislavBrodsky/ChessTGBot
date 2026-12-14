@@ -792,7 +792,8 @@
   .mobile-jump-pill:last-child {
     margin-inline-end: 0.75rem;
   }
-  html[data-theme='dark'] body .mobile-jump-pill[aria-current='location'] {
+  html[data-theme='dark'] body .mobile-jump-pill[aria-current='location'],
+  html[data-theme='dark'] body .opening-step-btn[aria-pressed='true'] .opening-step-move {
     background: var(--color-mint-tint);
     border-color: var(--color-mint-border);
     color: var(--color-win);
