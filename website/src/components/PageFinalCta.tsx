@@ -8,7 +8,7 @@ import { Icon } from "@/icons";
 /** Shared closing conversion block for subpages: aurora ink panel, Play CTA, one secondary path. */
 export function PageFinalCta({
   location,
-  badgeText = "Free to start · Telegram Mini App",
+  badgeText = "Free to start · Telegram",
   title = "Your next rival is waiting in Telegram",
   body = "Start with a free practice game. When you are ready, review the rules and choose whether to enter an eligible USDT match.",
   secondaryHref = "/how-it-works",
@@ -32,7 +32,7 @@ export function PageFinalCta({
         <div className="viral-aurora-mesh" aria-hidden="true" />
         <DotPattern width={20} height={20} cr={1} className="opacity-20" />
         <BorderBeam size={360} duration={12} colorFrom="var(--color-volt)" colorTo="var(--color-win-fill)" radius={32} />
-        <Badge tone="accent" icon="trophy" className="mb-4 relative z-10 self-center mx-auto">
+        <Badge tone="accent" icon="trophy" className="mb-4 relative z-10 items-center self-center mx-auto">
           {badgeText}
         </Badge>
         <h2 className="editorial-title max-w-[24ch] relative z-10">{title}</h2>

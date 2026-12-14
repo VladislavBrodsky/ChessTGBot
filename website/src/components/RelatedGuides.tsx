@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { BlogCard } from "@/components/BlogCard";
 import { Eyebrow } from "@/components/ui/Badge";
+import { ButtonLink } from "@/components/ui/Button";
 import { SnapRail } from "@/components/ui/SnapRail";
 import { getBlogPostBySlug } from "@/content/blog";
 import { Icon } from "@/icons";
@@ -33,10 +33,10 @@ export function RelatedGuides({
         <h2 id={`${id}-heading`} className="editorial-title">
           {heading}
         </h2>
-        <Link href="/blog" className="link-inline inline-flex min-h-11 items-center gap-1.5 text-caption font-semibold">
+        <ButtonLink href="/blog" variant="secondary" size="sm">
           All guides
           <Icon name="arrow-right" size={14} />
-        </Link>
+        </ButtonLink>
       </div>
       <SnapRail className="home-story-grid sm:grid gap-4" label={heading} breakpoint="sm">
         {posts.map((post) => (

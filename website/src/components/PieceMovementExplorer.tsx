@@ -133,12 +133,12 @@ export function PieceMovementExplorer() {
       <DotPattern width={18} height={18} cr={1} className="opacity-30" />
       <div className="relative z-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Badge tone="accent" icon="strategy">Interactive 8×8 Rules Board</Badge>
-            <span className="font-mono text-caption text-fg-muted">{current.tag}</span>
+          <div className="flex items-center justify-between gap-2">
+            <Badge tone="accent" icon="strategy">Interactive 8×8 Board</Badge>
+            <span className="truncate font-mono text-overline text-fg-muted">{current.tag}</span>
           </div>
 
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Select a chess piece or special rule">
+          <div className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap" role="tablist" aria-label="Select a chess piece or special rule">
             {PIECE_DEMOS.map((piece) => {
               const active = piece.id === current.id;
               return (
@@ -148,14 +148,14 @@ export function PieceMovementExplorer() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedId(piece.id)}
-                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1.5 text-caption font-semibold transition-colors cursor-pointer ${
+                  className={`inline-flex min-h-11 flex-col items-center justify-center gap-1 rounded-control border px-1.5 py-1.5 text-overline font-semibold transition-colors cursor-pointer sm:min-h-10 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-3 sm:text-caption ${
                     active
                       ? "border-mint-border bg-mint-tint text-fg-win"
                       : "border-line bg-inset text-fg-muted hover:text-fg"
                   }`}
                 >
-                  <ChessPieceIcon piece={piece.glyph} className="size-4" />
-                  <span>{piece.label}</span>
+                  <ChessPieceIcon piece={piece.glyph} className="size-4 shrink-0" />
+                  <span className="truncate max-w-full">{piece.label}</span>
                 </button>
               );
             })}

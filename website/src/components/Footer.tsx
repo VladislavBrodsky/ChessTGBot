@@ -17,7 +17,7 @@ export async function Footer() {
         {/* Top Header Row with Logo and Play Button */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
           <Logo inverse />
-          <PlayButton variant="primary" size="md" trackingLocation="footer_header" className="w-full sm:w-auto" />
+          <PlayButton variant="primary" size="md" pulsating trackingLocation="footer_header" className="w-full sm:w-auto" />
         </div>
 
         {/* ── Community & Channels Interactive macOS Dock ── */}
@@ -53,7 +53,7 @@ export async function Footer() {
                 data-analytics-label="Footer Dock: Announcements Channel"
               >
                 <DockIcon title="Announcements" size={44}>
-                  <Icon name="paper-plane-tilt" size={19} className="text-fg" />
+                  <Icon name="lightning" size={19} className="text-fg" />
                 </DockIcon>
               </a>
 
@@ -118,7 +118,7 @@ export async function Footer() {
                         {isExternal ? (
                           <a
                             href={l.href}
-                            className="link inline-flex min-h-10 min-w-10 items-center text-body-sm text-fg-muted hover:text-fg transition-colors"
+                            className="link inline-flex min-h-9 min-w-10 items-center py-1 text-caption sm:text-body-sm text-fg-muted hover:text-fg transition-colors"
                             target="_blank"
                             rel="noopener noreferrer"
                           >
@@ -127,7 +127,7 @@ export async function Footer() {
                         ) : (
                           <Link
                             href={l.href}
-                            className="link inline-flex min-h-10 min-w-10 items-center text-body-sm text-fg-muted hover:text-fg transition-colors"
+                            className="link inline-flex min-h-9 min-w-10 items-center py-1 text-caption sm:text-body-sm text-fg-muted hover:text-fg transition-colors"
                           >
                             {l.label}
                           </Link>
