@@ -74,11 +74,7 @@ export function MatchRules() {
         <div className="match-micro-bar">
           <span className="match-micro-tag">
             <UsdtIcon className="size-3 text-fg-win" />
-            {isFree ? "Free mode" : `You: ${simStake} USDT`}
-          </span>
-          <span className="match-micro-sep">=</span>
-          <span className="match-micro-tag">
-            {isFree ? "Coach AI" : `Rival: ${simStake} USDT`}
+            {isFree ? "Free vs Coach AI" : `${simStake} USDT vs ${simStake} USDT`}
           </span>
         </div>
       ),

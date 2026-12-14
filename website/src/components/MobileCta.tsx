@@ -82,7 +82,7 @@ export function MobileCta() {
       data-mobile-cta
       inert={!show}
       aria-hidden={!show}
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/92 backdrop-blur-lg px-4 pt-2.5 shadow-[0_-4px_24px_rgba(0,0,0,0.06)] transition-all duration-300 lg:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-50 border-t border-line bg-canvas px-4 pt-2.5 transition-all duration-300 lg:hidden ${
         show ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
       }`}
       style={{

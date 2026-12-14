@@ -173,6 +173,7 @@ export function PieceMovementExplorer() {
 
         <div className="mx-auto w-full max-w-[20rem]">
           <FogBoard
+            key={current.id}
             position={current.fen}
             label={`${current.label} legal move highlights`}
             showNotation

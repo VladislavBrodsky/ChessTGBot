@@ -243,7 +243,7 @@ export function Nav() {
       <div
         inert={!stuck || open ? true : undefined}
         aria-hidden={!stuck || open}
-        className={`site-sticky-wrap fixed inset-x-0 z-40 transition-[opacity,transform] duration-200 ${
+        className={`site-sticky-wrap fixed inset-x-0 z-50 transition-[opacity,transform] duration-200 ${
           stuck ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-full opacity-0"
         }`}
       >
