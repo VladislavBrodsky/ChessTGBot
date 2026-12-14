@@ -114,8 +114,11 @@ export default async function PlayPage() {
                   <li><Icon name="check" size={14} /><span>GRAM wallet deposit and withdrawal rails</span></li>
                   <li><Icon name="check" size={14} /><span>Push notification when rival is paired</span></li>
                 </ul>
-                <div className="mt-auto w-full">
+                <div className="mt-auto w-full space-y-2">
                   <PlayButton size="lg" startapp="arena" label="Open in Telegram" className="w-full" pulsating trackingLocation="play_arena_card" />
+                  <div className="flex justify-center md:hidden">
+                    <CopyLinkButton href={telegramLink(WEBSITE_CAMPAIGNS.qr)} label="Copy bot link" />
+                  </div>
                 </div>
               </div>
             </Card>

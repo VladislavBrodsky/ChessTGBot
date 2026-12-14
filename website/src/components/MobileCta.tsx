@@ -94,7 +94,7 @@ export function MobileCta() {
         <span className="inline-block size-1.5 rounded-full bg-win-fill" aria-hidden="true" />
         <span>Free Coach · 95% Pot · Telegram</span>
       </div>
-      <PlayButton trackingLocation="sticky_mobile_dock" size="md" className="w-full" />
+      <PlayButton trackingLocation="sticky_mobile_dock" size="md" pulsating className="w-full" />
     </div>
   );
 }

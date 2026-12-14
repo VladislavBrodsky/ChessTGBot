@@ -99,6 +99,20 @@ export default function HomePage() {
                   <Icon name="arrow-right" size={18} />
                 </ButtonLink>
               </div>
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2" aria-label="Key highlights">
+                <span className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-inset px-2.5 py-1 text-caption font-medium text-fg-muted">
+                  <Icon name="cpu" size={14} className="text-fg-win" />
+                  Free Coach AI
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-inset px-2.5 py-1 text-caption font-medium text-fg-muted">
+                  <Icon name="graduation-cap" size={14} className="text-fg-win" />
+                  100 Puzzles
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-pill border border-mint-border bg-mint-tint px-2.5 py-1 text-caption font-semibold text-fg-win">
+                  <Icon name="trophy" size={14} />
+                  95% Winner Pot
+                </span>
+              </div>
             </div>
           </div>
         </section>
