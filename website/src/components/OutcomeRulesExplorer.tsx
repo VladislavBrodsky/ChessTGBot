@@ -92,7 +92,7 @@ export function OutcomeRulesExplorer() {
   }
 
   return (
-    <MagicCard className="bento-canopy relative overflow-hidden border border-line">
+    <MagicCard data-interactive-workspace className="relative overflow-hidden border border-line">
       <DotPattern width={18} height={18} cr={1} className="opacity-20" />
       <div className="relative z-10 grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
         <div className="space-y-4">
@@ -106,8 +106,8 @@ export function OutcomeRulesExplorer() {
           </div>
 
           <div
-            className="grid grid-cols-3 gap-1.5 rounded-control border border-line bg-inset p-1"
-            role="tablist"
+            className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-1.5 rounded-control border border-line bg-inset p-1"
+            role="group"
             aria-label="Select chess ending outcome"
           >
             {OUTCOME_DEMOS.map((demo) => {
@@ -116,8 +116,7 @@ export function OutcomeRulesExplorer() {
                 <button
                   key={demo.id}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
+                  aria-pressed={active}
                   onClick={() => setSelectedId(demo.id)}
                   className={`min-h-11 rounded-control border px-2 text-caption font-semibold transition-colors cursor-pointer ${
                     active

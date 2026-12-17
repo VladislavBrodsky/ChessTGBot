@@ -55,13 +55,12 @@ export function RewardsBento() {
 
   return (
     <div>
-      <div className="rewards-mobile-tabs" role="tablist" aria-label="Choose reward highlight">
+      <div className="rewards-mobile-tabs" role="group" aria-label="Choose reward highlight">
         {MOBILE_REWARD_TABS.map((tab) => (
           <button
             key={tab.id}
             type="button"
-            role="tab"
-            aria-selected={mobileTab === tab.id}
+            aria-pressed={mobileTab === tab.id}
             onClick={() => setMobileTab(tab.id)}
             className="rewards-mobile-tab"
           >
@@ -71,7 +70,7 @@ export function RewardsBento() {
       </div>
       <BentoGrid>
       <Card
-        className="reward-panel reward-settlements bento-canopy relative overflow-hidden"
+        className="reward-panel reward-settlements relative overflow-hidden"
         data-mobile-active={mobileTab === "settlement" ? "true" : undefined}
         data-interactive-workspace
         role="article"
@@ -82,7 +81,7 @@ export function RewardsBento() {
         <div className="reward-demo settlement-demo"><SettlementExample /></div>
       </Card>
       <Card
-        className="reward-panel reward-vault bento-canopy"
+        className="reward-panel reward-vault"
         data-mobile-active={mobileTab === "vault" ? "true" : undefined}
         data-interactive-workspace
         role="article"
@@ -137,7 +136,7 @@ export function RewardsBento() {
         </div>
       </Card>
       <Card
-        className="reward-panel bento-canopy"
+        className="reward-panel"
         data-mobile-active={mobileTab === "stakes" ? "true" : undefined}
         role="article"
         aria-labelledby="stakes-card-title"
@@ -153,7 +152,7 @@ export function RewardsBento() {
         </div>
       </Card>
       <Card
-        className="reward-panel bento-canopy"
+        className="reward-panel"
         data-mobile-active={mobileTab === "referrals" ? "true" : undefined}
         role="article"
         aria-labelledby="referrals-card-title"
@@ -173,7 +172,7 @@ export function RewardsBento() {
         </div>
       </Card>
       <Card
-        className="reward-panel bento-canopy"
+        className="reward-panel"
         data-mobile-active={mobileTab === "economics" ? "true" : undefined}
         role="article"
         aria-labelledby="economics-card-title"

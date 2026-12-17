@@ -30,13 +30,29 @@ const SECTION_LABELS: Record<string, string> = {
   "rules-overview": "Rules",
   journey: "Steps",
   ecosystem: "Features",
-  calculator: "Calc",
-  flow: "Split",
+  eligibility: "Eligibility",
+  "fair-play": "Fair play",
+  withdrawals: "Withdrawals",
+  responsible: "Responsible play",
+  "telegram-data": "Telegram",
+  "wallet-records": "Wallet",
+  "game-data": "Games",
+  "storage-tracking": "Storage",
+  studio: "Studio",
+  templates: "Templates",
+  "style-guide": "Guide",
+  "studio-preview": "Preview",
+  "studio-copy": "Text",
+  "studio-size": "Size",
+  "studio-art": "Artwork",
+  "studio-finish": "Theme",
+  calculator: "Calculator",
+  flow: "Settlement",
   openings: "Openings",
   roadmap: "Levels",
   "fair-play-rules": "Rules",
   "step-by-step": "Pieces",
-  "special-moves": "Castling",
+  "special-moves": "Special moves",
   "checkmate-stalemate": "Checkmate",
   "clocks-time": "Clocks",
   stories: "Stories",
@@ -56,14 +72,14 @@ export function Nav() {
   const [sections, setSections] = useState<SectionAnchor[]>([]);
   const [activeSection, setActiveSection] = useState<string>("");
   const dialog = useRef<HTMLDialogElement>(null);
-  const jumpRailRef = useRef<HTMLDivElement>(null);
+  const jumpRailRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let frame = 0;
     const heroActions = document.querySelector<HTMLElement>(
       ".hero-actions, .page-hero-details",
     );
-    const footer = document.querySelector<HTMLElement>("footer");
+    const footer = document.querySelector<HTMLElement>("footer.shell-wide");
     const check = () => {
       frame = 0;
       const pastHero = heroActions
@@ -91,8 +107,9 @@ export function Nav() {
   useEffect(() => {
     let cleanupScroll: (() => void) | null = null;
     const frame = window.requestAnimationFrame(() => {
+      const mobile = window.matchMedia("(max-width: 1023px)");
       const nodes = Array.from(
-        document.querySelectorAll<HTMLElement>("main section[id], main div[id='challenge']"),
+        document.querySelectorAll<HTMLElement>("main section[id], main div[id='challenge'], main div[id='studio']"),
       ).filter((el) => el.id && el.id !== "top");
 
       const discovered: SectionAnchor[] = [];
@@ -115,10 +132,13 @@ export function Nav() {
       let spyFrame = 0;
       const updateActive = () => {
         spyFrame = 0;
-        const triggerLine = 148;
+        if (!mobile.matches) return;
+        const triggerLine = (jumpRailRef.current?.closest(".site-sticky-wrap")?.clientHeight ?? 108) + 24;
         let current = targets[0]?.id ?? "";
         for (const el of targets) {
-          if (el.getBoundingClientRect().top <= triggerLine) {
+          const bounds = el.getBoundingClientRect();
+          if (!bounds.width || !bounds.height) continue;
+          if (bounds.top <= triggerLine) {
             current = el.id;
           } else {
             break;
@@ -127,12 +147,15 @@ export function Nav() {
         setActiveSection(current);
       };
       const scheduleSpy = () => {
-        if (!spyFrame) spyFrame = window.requestAnimationFrame(updateActive);
+        if (mobile.matches && !spyFrame) spyFrame = window.requestAnimationFrame(updateActive);
       };
+      const resize = new ResizeObserver(scheduleSpy);
+      for (const target of targets) resize.observe(target);
       updateActive();
       window.addEventListener("scroll", scheduleSpy, { passive: true });
       window.addEventListener("resize", scheduleSpy, { passive: true });
       cleanupScroll = () => {
+        resize.disconnect();
         if (spyFrame) window.cancelAnimationFrame(spyFrame);
         window.removeEventListener("scroll", scheduleSpy);
         window.removeEventListener("resize", scheduleSpy);
@@ -156,23 +179,27 @@ export function Nav() {
     if (pillRect.left < railRect.left || pillRect.right > railRect.right) {
       rail.scrollBy({
         left: pillRect.left + pillRect.width / 2 - (railRect.left + railRect.width / 2),
-        behavior: "smooth",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
       });
     }
   }, [activeSection]);
 
   useEffect(() => {
     const node = dialog.current;
-    if (!node) return;
-    if (open && !node.open) {
-      node.showModal();
-      document.documentElement.style.overflow = "hidden";
-    } else if (!open && node.open) {
-      node.close();
-      document.documentElement.style.overflow = "";
-    }
+    if (!node || !open) return;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setOpen(false);
+    };
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    node.showModal();
+    root.style.overflow = "hidden";
+    desktop.addEventListener("change", closeOnDesktop);
     return () => {
-      document.documentElement.style.overflow = "";
+      desktop.removeEventListener("change", closeOnDesktop);
+      root.style.overflow = previousOverflow;
+      if (node.open) node.close();
     };
   }, [open]);
 
@@ -248,10 +275,10 @@ export function Nav() {
         </div>
       </header>
 
-      {/* Unified Sticky Frosted Bar: Mobile section-jump pills (<1024px) + Desktop editorial rail (>=1024px) */}
+      {/* Sticky navigation: Mobile section-jump pills (<1024px) + Desktop editorial rail (>=1024px) */}
       <div
-        inert={!stuck || open ? true : undefined}
-        aria-hidden={!stuck || open}
+        inert={!stuck}
+        aria-hidden={!stuck}
         className={`site-sticky-wrap fixed inset-x-0 z-50 transition-[opacity,transform] duration-200 ${
           stuck ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-full opacity-0"
         }`}
@@ -281,7 +308,7 @@ export function Nav() {
             <Link
               href="/"
               aria-label={`${BRAND.wordmark} home`}
-              className="inline-flex min-h-10 shrink-0 items-center"
+              className="inline-flex min-h-11 shrink-0 items-center"
             >
               <Logo compact />
             </Link>
@@ -293,7 +320,7 @@ export function Nav() {
                 aria-label="Open menu"
                 aria-expanded={open}
                 aria-controls="mobile-menu"
-                className="grid size-10 shrink-0 place-items-center rounded-control border border-line bg-surface text-fg transition-colors hover:bg-inset"
+                className="grid size-11 shrink-0 place-items-center rounded-control border border-line bg-surface text-fg transition-colors hover:bg-inset"
               >
                 <Icon name="list" size={18} />
               </button>
@@ -345,14 +372,14 @@ export function Nav() {
           }
         }}
         onCancel={() => setOpen(false)}
-        onClose={() => setOpen(false)}
+        onClose={(event) => { if (!event.currentTarget.open) setOpen(false); }}
         onClick={(event) => {
           if (event.target === event.currentTarget) setOpen(false);
         }}
         className="fixed inset-0 z-[110] m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 text-fg backdrop:bg-black/70 backdrop:backdrop-blur-md"
       >
         <div
-          className="bento-canopy mx-auto max-h-full overflow-y-auto rounded-b-card bg-canvas text-fg border-b border-line p-6"
+          className="mx-auto max-h-full overscroll-contain overflow-y-auto rounded-b-card bg-canvas text-fg border-b border-line p-6"
           style={{
             paddingTop: "max(1.5rem, env(safe-area-inset-top))",
             paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
@@ -370,7 +397,7 @@ export function Nav() {
               <Icon name="x" size={20} />
             </button>
           </div>
-          <nav aria-label="Mobile" className="my-6 grid gap-2">
+          <nav aria-label="Mobile" className="my-4 grid divide-y divide-line border-y border-line">
             {links(true)}
           </nav>
           <PlayButton trackingLocation="nav_mobile_drawer" size="lg" pulsating className="w-full" />

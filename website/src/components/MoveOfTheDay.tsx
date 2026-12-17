@@ -34,7 +34,7 @@ export function MoveOfTheDay() {
     return () => observer.disconnect();
   }, []);
   return (
-    <Card className="challenge-card bento-canopy border border-line min-w-0 p-4! sm:p-6! lg:p-7!" data-interactive-workspace>
+    <Card className="challenge-card border border-line min-w-0 p-4! sm:p-6! lg:p-7!" data-interactive-workspace>
       <div ref={ref}>
         <ChallengeBoundary>
           {ready ? <Challenge /> : <ChallengePlaceholder />}

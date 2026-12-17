@@ -37,7 +37,7 @@ export function SettlementBreakdown() {
 
   return (
     <>
-      <Card className="bento-canopy flex h-full flex-col justify-between border border-line bg-surface">
+      <Card className="flex h-full flex-col justify-between border border-line bg-surface">
         <div className="space-y-4">
           <div className="feature-card-meta border-b border-line pb-2.5">
             <Badge tone="neutral" icon="wallet">

@@ -17,7 +17,7 @@ export async function Footer() {
         {/* Top Header Row with Logo and Play Button */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
           <Logo inverse />
-          <PlayButton variant="primary" size="md" pulsating trackingLocation="footer_header" className="w-full sm:w-auto" />
+          <PlayButton variant="primary" size="md" trackingLocation="footer_header" className="w-full sm:w-auto" />
         </div>
 
         {/* ── Community & Channels Interactive macOS Dock ── */}

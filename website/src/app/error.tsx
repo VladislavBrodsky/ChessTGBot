@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { Nav } from "@/components/Nav";
-import { Footer } from "@/components/Footer";
 import { Card } from "@/components/ui/Card";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -23,11 +22,11 @@ export default function Error({
   return (
     <div>
       <Nav />
-      <main id="main" className="shell-prose flex min-h-[65vh] flex-col items-center justify-center py-14 text-center">
-        <Card className="bento-canopy flex w-full max-w-lg flex-col items-center gap-5 border border-line">
+      <main id="main" className="shell-prose flex min-h-[80svh] flex-col items-center justify-center py-14 text-center">
+        <Card className="flex w-full max-w-lg flex-col items-center gap-5 border border-line">
           <DuotoneIcon name="clock" tone="accent" size="lg" />
           <h1 className="poster text-heading-xl text-fg">That move didn’t land</h1>
-          <p className="max-w-[44ch] text-body sm:text-lead text-fg-muted">
+          <p role="alert" className="max-w-[44ch] text-body sm:text-lead text-fg-muted">
             Something went wrong while loading this page. Try again, or head back to the start.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
@@ -44,7 +43,6 @@ export default function Error({
           )}
         </Card>
       </main>
-      <Footer />
     </div>
   );
 }

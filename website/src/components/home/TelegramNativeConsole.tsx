@@ -83,7 +83,7 @@ export function TelegramNativeConsole() {
   }, []);
 
   return (
-    <MagicCard className="viral-dark-card bento-canopy telegram-console-card relative overflow-hidden">
+    <MagicCard className="viral-dark-card telegram-console-card relative overflow-hidden">
       <DotPattern width={18} height={18} cr={1} className="opacity-20" />
       <BorderBeam
         size={220}
@@ -95,8 +95,8 @@ export function TelegramNativeConsole() {
 
       <div ref={visibilityRef} className="relative z-10 flex h-full flex-col justify-between gap-3.5">
         <div className="flex items-center justify-between gap-2 text-caption">
-          <span className="font-semibold text-fg-win">Telegram Mini App Engine</span>
-          <span className="font-mono text-fg-muted">{current.badge}</span>
+          <span className="truncate font-semibold text-fg-win">Telegram Mini App</span>
+          <span className="shrink-0 whitespace-nowrap font-mono text-fg-muted">{current.badge}</span>
         </div>
 
         {/* Kinetic 3D Pointer-Reactive Core + Orbital Rings + Dual Marquee Ribbons */}
@@ -143,15 +143,14 @@ export function TelegramNativeConsole() {
         <div className="space-y-2">
           <div
             className="grid grid-cols-3 gap-1.5 rounded-control border border-line bg-inset p-1"
-            role="tablist"
+            role="group"
             aria-label="Inspect Telegram Mini App features"
           >
             {CONSOLE_MODES.map((mode, idx) => (
               <button
                 key={mode.id}
                 type="button"
-                role="tab"
-                aria-selected={modeIndex === idx}
+                aria-pressed={modeIndex === idx}
                 onClick={() => setModeIndex(idx)}
                 className={`min-h-11 rounded-control border px-2 text-caption font-semibold transition-colors cursor-pointer ${
                   modeIndex === idx

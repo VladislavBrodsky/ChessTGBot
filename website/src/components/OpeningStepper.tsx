@@ -97,7 +97,7 @@ export function OpeningStepper() {
         </ol>
       </div>
 
-      <Card className="bento-canopy relative mx-auto w-full max-w-100 overflow-hidden border border-line">
+      <Card className="relative mx-auto w-full max-w-100 overflow-hidden border border-line">
         <DotPattern width={18} height={18} cr={1} className="opacity-35" />
         <div className="relative z-10">
           <div className="mb-4 flex items-center justify-between gap-2">

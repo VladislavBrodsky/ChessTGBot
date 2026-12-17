@@ -4,12 +4,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
-import { MobileCta } from "@/components/MobileCta";
 import { SITE, SETTLEMENT } from "@/lib/config";
 import { Icon } from "@/icons";
 import { Card } from "@/components/ui/Card";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 
 export const metadata: Metadata = {
   alternates: { canonical: `${SITE.url}/terms` },
@@ -28,7 +26,7 @@ export default function TermsPage() {
     <div className="min-h-screen bg-canvas text-fg">
       <Nav />
 
-      <main id="main" className="shell-prose page-flow space-y-12 py-8 md:py-14">
+      <main id="main" className="shell-prose page-flow py-8 md:py-14">
         {/* Top Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link
@@ -44,10 +42,9 @@ export default function TermsPage() {
         </div>
 
         {/* Header */}
-        <section className="legal-page-heading bento-canopy relative overflow-hidden rounded-card border border-line bg-surface p-6 sm:p-8">
-          <DotPattern width={18} height={18} cr={1} className="opacity-35" />
-          <div className="relative z-10 space-y-4">
-            <div className="flex items-center justify-center gap-3 sm:justify-start">
+        <section className="legal-page-heading">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
               <DuotoneIcon name="scales" tone="accent" size="md" />
               <Eyebrow>Legal Protocol</Eyebrow>
             </div>
@@ -56,16 +53,16 @@ export default function TermsPage() {
               By accessing Web3Chess via the Telegram Mini App or web interface,
               you agree to comply with these terms.
             </p>
-            <div className="grid gap-2.5 pt-2 sm:grid-cols-3">
-              <div className="rounded-control border border-line bg-inset px-3.5 py-2.5 text-caption">
+            <div className="legal-summary">
+              <div className="text-caption">
                 <strong className="block text-fg">18+ Optional Stakes</strong>
                 <span className="text-fg-muted">Free Coach is open to all</span>
               </div>
-              <div className="rounded-control border border-line bg-inset px-3.5 py-2.5 text-caption">
+              <div className="text-caption">
                 <strong className="block text-fg">{SETTLEMENT.winnerPercent}% Winner Pot</strong>
                 <span className="text-fg-muted">0% fee on drawn games</span>
               </div>
-              <div className="rounded-control border border-line bg-inset px-3.5 py-2.5 text-caption">
+              <div className="text-caption">
                 <strong className="block text-fg">Own Moves Only</strong>
                 <span className="text-fg-muted">Zero engines or outside aid</span>
               </div>
@@ -81,7 +78,7 @@ export default function TermsPage() {
                 <a
                   key={item.href}
                   href={item.href}
-                  className="inline-flex min-h-11 items-center rounded-full border border-line bg-inset px-3.5 text-caption font-medium text-fg-muted hover:text-fg"
+                  className="link-inline inline-flex min-h-11 items-center pe-3 text-caption font-medium text-fg"
                 >
                   {item.label}
                 </a>
@@ -164,7 +161,6 @@ export default function TermsPage() {
 
       <Footer />
       <QrDock />
-      <MobileCta />
     </div>
   );
 }

@@ -66,11 +66,11 @@ export function PlayerJourneyStepper() {
     JOURNEY_STEPS.find((step) => step.id === activeId) ?? JOURNEY_STEPS[0];
 
   return (
-    <Card className="bento-canopy border border-line bg-surface" data-interactive-workspace>
+    <Card className="border border-line bg-surface" data-interactive-workspace>
       <div className="space-y-5">
         <div
           className="grid grid-cols-2 gap-1.5 rounded-control border border-line bg-inset p-1.5 sm:grid-cols-4"
-          role="tablist"
+          role="group"
           aria-label="Player journey steps"
         >
           {JOURNEY_STEPS.map((item) => {
@@ -79,8 +79,7 @@ export function PlayerJourneyStepper() {
               <button
                 key={item.id}
                 type="button"
-                role="tab"
-                aria-selected={selected}
+                aria-pressed={selected}
                 onClick={() => setActiveId(item.id)}
                 className={`flex min-h-11 items-center justify-center gap-2 rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
                   selected
@@ -97,7 +96,6 @@ export function PlayerJourneyStepper() {
 
         <div
           className="grid gap-5 border-t border-line pt-5 lg:grid-cols-[1.2fr_0.8fr] lg:items-center"
-          role="tabpanel"
           aria-live="polite"
         >
           <div className="space-y-2.5">

@@ -4,12 +4,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
-import { MobileCta } from "@/components/MobileCta";
 import { SITE } from "@/lib/config";
 import { Icon } from "@/icons";
 import { Card } from "@/components/ui/Card";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 
 export const metadata: Metadata = {
   alternates: { canonical: `${SITE.url}/privacy` },
@@ -29,7 +27,7 @@ export default function PrivacyPage() {
     <div className="min-h-screen bg-canvas text-fg">
       <Nav />
 
-      <main id="main" className="shell-prose page-flow space-y-12 py-8 md:py-14">
+      <main id="main" className="shell-prose page-flow py-8 md:py-14">
         {/* Top Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link
@@ -45,10 +43,9 @@ export default function PrivacyPage() {
         </div>
 
         {/* Header */}
-        <section className="legal-page-heading bento-canopy relative overflow-hidden rounded-card border border-line bg-surface p-6 sm:p-8">
-          <DotPattern width={18} height={18} cr={1} className="opacity-35" />
-          <div className="relative z-10 space-y-4">
-            <div className="flex items-center justify-center gap-3 sm:justify-start">
+        <section className="legal-page-heading">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
               <DuotoneIcon name="shield-check" tone="accent" size="md" />
               <Eyebrow>Data Protection</Eyebrow>
             </div>
@@ -57,16 +54,16 @@ export default function PrivacyPage() {
               This page explains the account, game, wallet, and device information
               used to run Web3Chess. The website does not use third-party ad trackers.
             </p>
-            <div className="grid gap-2.5 pt-2 sm:grid-cols-3">
-              <div className="rounded-control border border-line bg-inset px-3.5 py-2.5 text-caption">
+            <div className="legal-summary">
+              <div className="text-caption">
                 <strong className="block text-fg">Zero Ad Trackers</strong>
                 <span className="text-fg-muted">No data brokers or ad pixels</span>
               </div>
-              <div className="rounded-control border border-line bg-inset px-3.5 py-2.5 text-caption">
+              <div className="text-caption">
                 <strong className="block text-fg">No Seed Phrases</strong>
                 <span className="text-fg-muted">Never requested by Web3Chess</span>
               </div>
-              <div className="rounded-control border border-line bg-inset px-3.5 py-2.5 text-caption">
+              <div className="text-caption">
                 <strong className="block text-fg">Telegram Auth</strong>
                 <span className="text-fg-muted">Signed login only, no passwords</span>
               </div>
@@ -81,7 +78,7 @@ export default function PrivacyPage() {
                 <a
                   key={item.href}
                   href={item.href}
-                  className="inline-flex min-h-11 items-center rounded-full border border-line bg-inset px-3.5 text-caption font-medium text-fg-muted hover:text-fg"
+                  className="link-inline inline-flex min-h-11 items-center pe-3 text-caption font-medium text-fg"
                 >
                   {item.label}
                 </a>
@@ -166,7 +163,6 @@ export default function PrivacyPage() {
 
       <Footer />
       <QrDock />
-      <MobileCta />
     </div>
   );
 }

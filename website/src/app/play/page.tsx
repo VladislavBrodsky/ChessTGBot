@@ -90,7 +90,7 @@ export default async function PlayPage() {
 
         <PlayCardsGrid
           telegramCard={
-            <Card className="bento-canopy relative flex flex-col justify-between overflow-hidden border border-mint-border bg-surface">
+            <Card className="relative flex flex-col justify-between overflow-hidden border border-mint-border bg-surface">
               <DotPattern width={18} height={18} cr={1} className="opacity-45" />
               <BorderBeam
                 size={220}
@@ -124,7 +124,7 @@ export default async function PlayPage() {
             </Card>
           }
           browserCard={
-            <Card className="bento-canopy relative flex flex-col justify-between overflow-hidden border border-line bg-surface">
+            <Card className="relative flex flex-col justify-between overflow-hidden border border-line bg-surface">
               <div className="relative z-10 flex w-full flex-1 flex-col items-start">
                 <div className="flex w-full items-center justify-between gap-3">
                   <DuotoneIcon name="globe" tone="neutral" size="lg" />
@@ -157,7 +157,7 @@ export default async function PlayPage() {
         />
 
         {/* Desktop Mobile Bridge / QR Dock */}
-        <div className="bento-canopy relative mt-6 hidden items-center justify-between gap-6 overflow-hidden rounded-card border border-line bg-surface p-5 md:flex">
+        <div className="relative mt-6 hidden items-center justify-between gap-6 overflow-hidden rounded-card border border-line bg-surface p-5 md:flex">
           <DotPattern width={18} height={18} cr={1} className="opacity-35" />
           <div className="relative z-10 flex items-center gap-5">
             <div className="shrink-0 rounded-media bg-white p-2.5 border border-line">
@@ -183,31 +183,31 @@ export default async function PlayPage() {
         </div>
 
         {/* Trust & Safe Space Guarantees */}
-        <div className="mt-6 grid grid-cols-1 gap-2.5 rounded-media border border-line bg-inset p-3.5 text-caption sm:grid-cols-3 sm:gap-3">
-          <div className="flex items-center justify-center gap-2.5 py-1 font-medium text-fg sm:py-0">
+        <div className="my-8 grid grid-cols-1 divide-y divide-line border-y border-line text-caption sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="flex items-center justify-center gap-2.5 py-3.5 font-medium text-fg">
             <DuotoneIcon name="shield-check" tone="accent" size="sm" />
             <span>Stakes Locked at Match Start</span>
           </div>
-          <div className="flex items-center justify-center gap-2.5 border-y border-line py-2 font-medium text-fg sm:border-x sm:border-y-0 sm:py-0">
+          <div className="flex items-center justify-center gap-2.5 py-3.5 font-medium text-fg">
             <DuotoneIcon name="lightning" tone="accent" size="sm" />
             <span>Bot-Confirmed Withdrawals</span>
           </div>
-          <div className="flex items-center justify-center gap-2.5 py-1 font-medium text-fg sm:py-0">
+          <div className="flex items-center justify-center gap-2.5 py-3.5 font-medium text-fg">
             <DuotoneIcon name="cpu" tone="neutral" size="sm" />
             <span>Server Move Validation</span>
           </div>
         </div>
 
         {/* Frequently Asked Questions */}
-        <div className="mt-8 space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="eyebrow">Instant Help</span>
-            <span className="text-caption text-fg-muted">Play &amp; Matchmaking FAQs</span>
+        <section id="faq" aria-labelledby="play-faq-heading" className="mt-12">
+          <div className="section-index">
+            <span id="play-faq-heading">01 / Instant Help</span>
+            <span>Play &amp; Matchmaking FAQs</span>
           </div>
-          <Card>
+          <Card className="bento-canopy">
             <Faq items={PLAY_FAQS} groupName="play-faq" compact />
           </Card>
-        </div>
+        </section>
 
         <p className="mt-6 max-w-[65ch] text-caption text-fg-muted">
           Free Coach practice and tactics puzzles are 100% free with unlimited games. Real-money matches use optional USDT stakes on GRAM rails. Wager matches are 18+ where available; play responsibly.

@@ -10,7 +10,7 @@ import { Icon } from "@/icons";
 export function ShowcaseSkeleton() {
   return (
     <Card
-      className="showcase-panel showcase-skeleton bento-canopy relative overflow-hidden"
+      className="showcase-panel showcase-skeleton relative overflow-hidden"
       data-interactive-workspace
       role="status"
       aria-busy="true"

@@ -148,7 +148,7 @@ export function MatchRules() {
   ];
 
   return (
-    <Card className="match-sheet bento-canopy">
+    <Card data-interactive-workspace className="match-sheet">
       <div className="match-sheet-head">
         <div className="match-sheet-title">
           <Badge tone="accent" icon="shield-check">

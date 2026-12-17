@@ -1,6 +1,7 @@
 import dynamic from "next/dynamic";
 import { Badge, HeroContext } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
+import { MetaLine } from "@/components/ui/MetaLine";
 import { Card } from "@/components/ui/Card";
 import { Nav } from "@/components/Nav";
 import { PlayButton } from "@/components/PlayButton";
@@ -67,7 +68,10 @@ export default function HomePage() {
             <HeroContext tone="accent" icon="telegram-logo">Telegram Chess Bot · Live PvP Arena · Real Crypto Stakes</HeroContext>
           </div>
           <div className="hero-visual">
-            <ChessSculpture footer={<HeroPaymentCaption />} />
+            <ChessSculpture footer={null} />
+            <div className="stage-caption text-caption text-fg-muted">
+              <HeroPaymentCaption />
+            </div>
           </div>
           <div className="hero-copy">
             <div className="hero-intro">
@@ -87,7 +91,7 @@ export default function HomePage() {
                 Play free against Free Coach and 100 tactics levels, or enter optional equal-stake USDT matches in Telegram.
               </p>
             </div>
-            <div className="hero-details space-y-4">
+            <div className="hero-details">
               <div className="hero-actions flex flex-wrap gap-2.5">
                 <PlayButton size="lg" pulsating trackingLocation="hero" />
                 <ButtonLink href="/how-it-works" variant="ghost">
@@ -95,20 +99,7 @@ export default function HomePage() {
                   <Icon name="arrow-right" size={18} />
                 </ButtonLink>
               </div>
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2" aria-label="Key highlights">
-                <span className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-inset px-2.5 py-1 text-caption font-medium text-fg-muted">
-                  <Icon name="cpu" size={14} className="text-fg-win" />
-                  Free Coach AI
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-inset px-2.5 py-1 text-caption font-medium text-fg-muted">
-                  <Icon name="graduation-cap" size={14} className="text-fg-win" />
-                  100 Puzzles
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-pill border border-mint-border bg-mint-tint px-2.5 py-1 text-caption font-semibold text-fg-win">
-                  <Icon name="trophy" size={14} />
-                  95% Winner Pot
-                </span>
-              </div>
+              <MetaLine className="hero-proof" items="Free Coach AI · 100 Puzzles · 95% Winner Pot" />
             </div>
           </div>
         </section>
@@ -116,7 +107,7 @@ export default function HomePage() {
         <ViralBentoShowcase />
 
         <section id="rewards" className="shell-wide home-section" aria-label="Free first-three Mystery Box challenge">
-          <div className="section-index">
+          <div className="sr-only">
             <span>Free Starter Challenge</span>
             <span>3 games · 0 USDT</span>
           </div>
@@ -125,7 +116,7 @@ export default function HomePage() {
 
         {/* Real Mini App screens with sample data, always labelled as examples (see AppScreens). */}
         <section id="app-screens" className="shell-wide home-section" aria-labelledby="app-screens-heading">
-          <div className="section-index">
+          <div className="sr-only">
             <span>Inside the Mini App</span>
             <span>4 interactive views</span>
           </div>
@@ -160,10 +151,10 @@ export default function HomePage() {
                 The essentials on practice, stakes, deposits, and fair play.
               </p>
             </div>
-            <Card className="faq-card bento-canopy">
+            <Card className="faq-card">
               <Faq />
             </Card>
-            <div className="faq-compliance rounded-media border border-line bg-inset p-4 space-y-2">
+            <div className="faq-compliance border-t border-line pt-4 space-y-2">
               <Badge tone="neutral" icon="scales">Responsible Play · 18+</Badge>
               <p className="text-caption text-fg-muted">
                 Set limits before you play and never chase losses. Free Coach practice is always available without a stake.

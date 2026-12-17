@@ -32,16 +32,14 @@ export function Modal({
 
   useEffect(() => {
     const node = dialogRef.current;
-    if (!node) return;
-    if (open && !node.open) {
-      node.showModal();
-      document.documentElement.style.overflow = "hidden";
-    } else if (!open && node.open) {
-      node.close();
-      document.documentElement.style.overflow = "";
-    }
+    if (!node || !open) return;
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    node.showModal();
+    root.style.overflow = "hidden";
     return () => {
-      document.documentElement.style.overflow = "";
+      root.style.overflow = previousOverflow;
+      if (node.open) node.close();
     };
   }, [open]);
 

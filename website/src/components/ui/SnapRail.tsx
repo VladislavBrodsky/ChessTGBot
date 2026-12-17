@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type HTMLAttributes,
 } from "react";
 import { Icon } from "@/icons";
 
@@ -16,6 +17,7 @@ interface SnapRailProps {
   label: string;
   /** Viewport breakpoint above which the rail becomes a grid and hides slider controls. */
   breakpoint?: "sm" | "md" | "lg";
+  trackProps?: HTMLAttributes<HTMLElement> & { "data-columns"?: 2 | 3 };
   children: ReactNode;
 }
 
@@ -29,22 +31,17 @@ export function SnapRail({
   label,
   breakpoint = "sm",
   children,
+  trackProps,
 }: SnapRailProps) {
-  const count = Children.count(children);
+  const itemCount = Children.toArray(children).length;
+  const [count, setCount] = useState(itemCount);
+  const positions = useRef<number[]>([]);
   const trackRef = useRef<HTMLDivElement & HTMLUListElement & HTMLOListElement>(null);
   const pendingIndexRef = useRef<number | null>(null);
   const settledIndexRef = useRef<number>(0);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [scrollable, setScrollable] = useState(false);
   const [announcement, setAnnouncement] = useState("");
-
-  const getTargetScrollLeft = useCallback((track: HTMLElement, index: number) => {
-    const child = track.children[index] as HTMLElement | undefined;
-    if (!child) return 0;
-    const firstChild = track.children[0] as HTMLElement | undefined;
-    const padStart = firstChild ? firstChild.offsetLeft : 0;
-    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-    return Math.min(Math.max(0, child.offsetLeft - padStart), maxScroll);
-  }, []);
 
   const computeNearestIndex = useCallback(() => {
     const track = trackRef.current;
@@ -52,8 +49,8 @@ export function SnapRail({
     const current = track.scrollLeft;
     let bestIndex = 0;
     let bestDist = Infinity;
-    for (let i = 0; i < track.children.length; i++) {
-      const target = getTargetScrollLeft(track, i);
+    for (let i = 0; i < positions.current.length; i++) {
+      const target = positions.current[i];
       const dist = Math.abs(target - current);
       if (dist < bestDist) {
         bestDist = dist;
@@ -61,11 +58,11 @@ export function SnapRail({
       }
     }
     return bestIndex;
-  }, [getTargetScrollLeft]);
+  }, []);
 
   useEffect(() => {
     const track = trackRef.current;
-    if (!track || count < 2) return;
+    if (!track) return;
 
     let rafId = 0;
     let settleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -77,7 +74,7 @@ export function SnapRail({
       setActiveIndex(idx);
       if (idx !== settledIndexRef.current) {
         settledIndexRef.current = idx;
-        setAnnouncement(`Item ${idx + 1} of ${count}`);
+        setAnnouncement(`View ${idx + 1} of ${count}`);
       }
     };
 
@@ -95,11 +92,32 @@ export function SnapRail({
       }
     };
 
+    // Some rails fit before the grid breakpoint. Keep semantics in sync with actual overflow.
+    const resize = new ResizeObserver(() => {
+      const canScroll = itemCount > 1 && track.scrollWidth > track.clientWidth + 1 &&
+        ["auto", "scroll"].includes(getComputedStyle(track).overflowX);
+      // Several visible cards can share the last reachable snap position on tablets.
+      const limit = track.scrollWidth - track.clientWidth;
+      const first = (track.firstElementChild as HTMLElement | null)?.offsetLeft ?? 0;
+      positions.current = canScroll
+        ? [...new Set(Array.from(track.children, (child) =>
+            Math.min(limit, Math.max(0, (child as HTMLElement).offsetLeft - first))
+          ))]
+        : [];
+      setCount(canScroll ? positions.current.length : itemCount);
+      setScrollable(canScroll);
+      pendingIndexRef.current = null;
+      settledIndexRef.current = canScroll ? computeNearestIndex() : 0;
+      setActiveIndex(settledIndexRef.current);
+      setAnnouncement("");
+    });
+    resize.observe(track);
     track.addEventListener("scroll", onScroll, { passive: true });
     if (supportsScrollEnd) {
       track.addEventListener("scrollend", onSettle as EventListener, { passive: true });
     }
     return () => {
+      resize.disconnect();
       cancelAnimationFrame(rafId);
       clearTimeout(settleTimer);
       track.removeEventListener("scroll", onScroll);
@@ -107,7 +125,7 @@ export function SnapRail({
         track.removeEventListener("scrollend", onSettle as EventListener);
       }
     };
-  }, [computeNearestIndex, count]);
+  }, [computeNearestIndex, itemCount, count]);
 
   const scrollToSlide = (targetIndex: number) => {
     const track = trackRef.current;
@@ -117,11 +135,14 @@ export function SnapRail({
     pendingIndexRef.current = normalized;
     setActiveIndex(normalized);
 
-    const destination = getTargetScrollLeft(track, normalized);
+    const destination = positions.current[normalized] ?? 0;
     const reducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    if (Math.abs(track.scrollLeft - destination) < 1) {
+      pendingIndexRef.current = null;
+    }
     track.scrollTo({
       left: destination,
       behavior: reducedMotion ? "auto" : "smooth",
@@ -138,13 +159,29 @@ export function SnapRail({
     <div
       className="detail-slider-region"
       role="region"
-      aria-roledescription="carousel"
+      aria-roledescription={scrollable ? "carousel" : undefined}
       aria-label={label}
     >
       <TrackTag
+        {...trackProps}
         ref={trackRef}
         className={className}
-        tabIndex={0}
+        tabIndex={scrollable ? 0 : undefined}
+        onKeyDown={(event) => {
+          trackProps?.onKeyDown?.(event);
+          if (!scrollable || event.defaultPrevented || event.target !== event.currentTarget ||
+              event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          const index = pendingIndexRef.current ?? activeIndex;
+          const targets: Record<string, number> = {
+            ArrowLeft: Math.max(0, index - 1),
+            ArrowRight: Math.min(count - 1, index + 1),
+            Home: 0,
+            End: count - 1,
+          };
+          if (!Object.hasOwn(targets, event.key)) return;
+          event.preventDefault();
+          scrollToSlide(targets[event.key]);
+        }}
       >
         {children}
       </TrackTag>
@@ -154,15 +191,15 @@ export function SnapRail({
           <p className="sr-only" role="status" aria-live="polite">
             {announcement}
           </p>
-          <div className={`detail-slider-bar ${hideClass}`} aria-label={`${label} controls`}>
+          <div role="group" inert={!scrollable} className={`detail-slider-bar ${hideClass}`} aria-label={`${label} controls`}>
             <div className="detail-slider-progress">
-              <div className="detail-slider-markers" role="group" aria-label="Choose a card">
+              <div className="detail-slider-markers" role="group" aria-label="Choose a view">
                 {Array.from({ length: count }).map((_, index) => (
                   <button
                     key={index}
                     type="button"
                     className="detail-slider-dot"
-                    aria-label={`Go to card ${index + 1} of ${count}`}
+                    aria-label={`Go to view ${index + 1} of ${count}`}
                     aria-current={activeIndex === index ? "true" : undefined}
                     onClick={() => scrollToSlide(index)}
                   >

@@ -29,7 +29,7 @@ export function HomeAcademySection() {
             </Link>
           </div>
         </div>
-        <Card className="academy-preview bento-canopy border border-line">
+        <Card className="academy-preview border border-line">
           <div className="academy-preview-head">
             <span className="inline-flex items-center gap-2 font-semibold text-fg">
               <Icon name="graduation-cap" size={18} className="shrink-0 text-fg-win" />

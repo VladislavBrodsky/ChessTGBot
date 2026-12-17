@@ -12,15 +12,21 @@ export function MobileCta() {
   useEffect(() => {
     let frame = 0;
     const mobile = window.matchMedia("(max-width: 1023px)");
+    const main = document.querySelector("main");
+    const heroActions = main?.querySelector(".hero-actions, .page-hero-details");
+    const footer = document.querySelector("footer.shell-wide");
+    const blockers = new Set<Element>();
+    const observeBlockers = () => {
+      blockers.clear();
+      main?.querySelectorAll('[data-interactive-workspace], [data-track-cta="play_in_telegram"], details[open], .detail-slider-bar')
+        .forEach((element) => blockers.add(element));
+    };
     const update = () => {
+      frame = 0;
       if (!mobile.matches) {
         setShow(false);
         return;
       }
-      const heroActions = document.querySelector<HTMLElement>(
-        ".hero-actions, .page-hero-details",
-      );
-      const footer = document.querySelector("footer");
       const heroPassed = heroActions
         ? heroActions.getBoundingClientRect().bottom <= 0
         : window.scrollY > 560;
@@ -30,39 +36,44 @@ export function MobileCta() {
       const editing = document.activeElement?.matches(
         'input, textarea, select, [contenteditable="true"]',
       );
-      const workspaces = document.querySelectorAll<HTMLElement>("[data-interactive-workspace]");
-      const workspaceVisible = Array.from(workspaces).some((workspace) => {
-        const bounds = workspace.getBoundingClientRect();
-        return bounds.width > 0 && bounds.height > 0 && bounds.top < window.innerHeight && bounds.bottom > 0;
-      });
-      // Hide while reading an expanded FAQ accordion overlapping the bottom bar
-      const openDetails = document.querySelectorAll<HTMLElement>("details[open]");
-      const openFaqOverlaps = Array.from(openDetails).some((detail) => {
-        const bounds = detail.getBoundingClientRect();
-        return bounds.height > 0 && bounds.top < window.innerHeight && bounds.bottom > window.innerHeight - 96;
-      });
-      // Do not duplicate CTA when an inline play button is already visible in viewport
-      const inlineCtas = document.querySelectorAll<HTMLElement>(
-        '[data-track-cta="play_in_telegram"]:not([data-mobile-cta] *)',
-      );
-      const inlineCtaVisible = Array.from(inlineCtas).some((btn) => {
-        const bounds = btn.getBoundingClientRect();
-        return bounds.width > 0 && bounds.height > 0 && bounds.top < window.innerHeight + 20 && bounds.bottom > -20;
-      });
-      setShow(heroPassed && !nearFooter && !editing && !workspaceVisible && !openFaqOverlaps && !inlineCtaVisible);
+      if (!heroPassed || nearFooter || editing || document.querySelector("dialog[open]")) {
+        setShow(false);
+        return;
+      }
+      const bottom = window.innerHeight;
+      for (const element of blockers) {
+        const rect = element.getBoundingClientRect();
+        if (!rect.width || !rect.height || rect.top >= bottom + 16 || rect.bottom <= 0) continue;
+        if (element.matches("details, .detail-slider-bar") && rect.bottom <= bottom - 96) continue;
+        setShow(false);
+        return;
+      }
+      const focus = document.activeElement;
+      const obscured = focus && main?.contains(focus) && focus.getBoundingClientRect().bottom > bottom - 96;
+      setShow(!obscured);
     };
     const schedule = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(update);
+      if (!frame && mobile.matches) frame = requestAnimationFrame(update);
     };
-    update();
-    const mutationObserver = new MutationObserver(schedule);
-    mutationObserver.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["open"],
+    const refresh = () => {
+      if (mobile.matches) observeBlockers();
+      update();
+    };
+    const mutationObserver = new MutationObserver((records) => {
+      if (!mobile.matches) return;
+      if (records.some((record) => record.type === "attributes" ||
+        [...record.addedNodes, ...record.removedNodes].some((node) => node instanceof HTMLElement))) {
+        observeBlockers();
+        schedule();
+      }
     });
+    if (main) mutationObserver.observe(main, {
+      childList: true, subtree: true, attributes: true, attributeFilter: ["open"],
+    });
+    const resize = new ResizeObserver(schedule);
+    if (main) resize.observe(main);
+    mobile.addEventListener("change", refresh);
+    refresh();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     document.addEventListener("focusin", schedule);
@@ -70,6 +81,8 @@ export function MobileCta() {
     return () => {
       cancelAnimationFrame(frame);
       mutationObserver.disconnect();
+      resize.disconnect();
+      mobile.removeEventListener("change", refresh);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       document.removeEventListener("focusin", schedule);
@@ -91,11 +104,7 @@ export function MobileCta() {
       }}
     >
       <div className="mx-auto max-w-md">
-        <div className="mb-1.5 flex items-center justify-center gap-2 text-caption font-medium text-fg-muted">
-          <span className="inline-block size-1.5 rounded-full bg-win-fill" aria-hidden="true" />
-          <span>Free Coach · 95% Pot · Telegram</span>
-        </div>
-        <PlayButton trackingLocation="sticky_mobile_dock" size="md" pulsating className="w-full" />
+        <PlayButton trackingLocation="sticky_mobile_dock" size="md" className="w-full" />
       </div>
     </div>
   );

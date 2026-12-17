@@ -35,7 +35,7 @@ export default function NotFound() {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {suggestions.map((item) => (
               <li key={item.href}>
-                <Card className="journal-card bento-canopy h-full">
+                <Card className="journal-card h-full">
                   <DuotoneIcon name={item.icon} tone="accent" size="md" />
                   <h3 className="journal-title mt-4 font-medium">
                     <Link href={item.href} className="journal-link">{item.title}</Link>

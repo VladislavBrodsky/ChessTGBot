@@ -28,7 +28,7 @@ export function ArenaBento() {
   return (
     <SnapRail className="arena-bento" label="Web3Chess ecosystem features" breakpoint="sm">
       {/* ── 1. Real crypto PvP wagers ── */}
-      <Card className="arena-card bento-canopy relative overflow-hidden sm:col-span-2">
+      <Card className="arena-card relative overflow-hidden sm:col-span-2">
         <DotPattern width={18} height={18} cr={1} className="opacity-40" />
         <BorderBeam
           size={240}
@@ -92,7 +92,7 @@ export function ArenaBento() {
       </Card>
 
       {/* ── 2. Mystery boxes: two rows tall on desktop so the wide card beside it has no empty band ── */}
-      <Card className="arena-card arena-vault-card bento-canopy lg:row-span-2">
+      <Card className="arena-card arena-vault-card lg:row-span-2">
         <div className="arena-card-copy">
           <div className="arena-card-meta">
             <div className="flex items-center gap-2.5">
@@ -141,7 +141,7 @@ export function ArenaBento() {
       </Card>
 
       {/* ── 3. Leaderboards ── */}
-      <Card className="arena-card bento-canopy">
+      <Card className="arena-card">
         <div className="arena-card-copy">
           <div className="arena-card-meta">
             <div className="flex items-center gap-2.5">
@@ -181,7 +181,7 @@ export function ArenaBento() {
       </Card>
 
       {/* ── 4. Referral tiers ── */}
-      <Card className="arena-card bento-canopy">
+      <Card className="arena-card">
         <div className="arena-card-copy">
           <div className="arena-card-meta">
             <div className="flex items-center gap-2.5">
@@ -216,7 +216,7 @@ export function ArenaBento() {
       </Card>
 
       {/* ── 5. Academy ── */}
-      <Card className="arena-card bento-canopy">
+      <Card className="arena-card">
         <div className="arena-card-copy">
           <div className="arena-card-meta">
             <div className="flex items-center gap-2.5">
@@ -244,7 +244,7 @@ export function ArenaBento() {
       </Card>
 
       {/* ── 6. Settlement steps: closes the grid beside the Academy card ── */}
-      <Card className="arena-card arena-activity bento-canopy sm:col-span-2">
+      <Card className="arena-card arena-activity sm:col-span-2">
         <div className="arena-card-copy">
           <div className="arena-card-meta">
             <div className="flex items-center gap-2.5">

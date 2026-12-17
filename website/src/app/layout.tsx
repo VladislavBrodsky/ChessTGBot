@@ -3,7 +3,6 @@ import localFont from "next/font/local";
 import { GA_GATEWAY_PATH, GEO_COOKIE, SITE } from "@/lib/config";
 import Script from "next/script";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
-import { ScrollRevealObserver } from "@/components/ScrollRevealObserver";
 import "./globals.css";
 
 // EEA member states, EEA EFTA states, the UK and Switzerland.
@@ -164,7 +163,6 @@ export default function RootLayout({
           src={`${GA_GATEWAY_PATH}?id=${SITE.gaMeasurementId}`}
         />
         <GoogleAnalytics />
-        <ScrollRevealObserver />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[140] focus:rounded-control focus:bg-surface focus:px-4 focus:py-3 focus:text-body focus:font-semibold focus:text-fg focus:border focus:border-line"

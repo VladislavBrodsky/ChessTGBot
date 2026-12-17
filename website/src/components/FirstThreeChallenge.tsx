@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
 import { PlayButton } from "@/components/PlayButton";
-import { ShineBorder } from "@/components/magicui/shine-border";
 import { BorderEmblem, BoostEmblem, XpEmblem } from "./RewardBadges";
 import { Icon } from "@/icons";
 
@@ -22,9 +21,7 @@ export function FirstThreeChallenge() {
   const [rulesOpen, setRulesOpen] = useState(false);
 
   return (
-    <Card className="first-three-challenge bento-canopy relative overflow-hidden">
-      <ShineBorder duration={11} />
-
+    <Card className="first-three-challenge relative overflow-hidden">
       <div className="first-three-top relative z-10">
         <div className="flex items-center gap-2 min-w-0">
           <Badge tone="accent" icon="gift">Free Challenge</Badge>
@@ -52,9 +49,9 @@ export function FirstThreeChallenge() {
                 sizes="80px"
               />
             </span>
-            <h3 className="text-heading-sm font-semibold tracking-tight text-fg">
+            <h2 className="text-heading-sm font-semibold tracking-tight text-fg">
               Three games. One mystery box
-            </h3>
+            </h2>
           </div>
           <div className="first-three-intro">
             <p className="text-body-sm text-fg-muted">
@@ -71,15 +68,14 @@ export function FirstThreeChallenge() {
 
       {/* Unified Stepper Above Primary Dock (reading -> understanding -> CTA) */}
       <div className="first-three-stepper relative z-10">
-        <div className="first-three-rail" role="tablist" aria-label="Mystery Box steps">
+        <div className="first-three-rail" role="group" aria-label="Mystery Box steps">
           {steps.map((step, idx) => (
             <button
               key={step.number}
               id={`ftc-tab-${step.number}`}
               type="button"
-              role="tab"
               className="first-three-pill"
-              aria-selected={activeStep === idx}
+              aria-pressed={activeStep === idx}
               aria-controls={`ftc-panel-${step.number}`}
               onClick={() => setActiveStep(idx)}
             >
@@ -89,7 +85,7 @@ export function FirstThreeChallenge() {
           ))}
         </div>
 
-        <ol className="first-three-steps">
+        <ol className="first-three-steps" aria-live="polite">
           {steps.map((step, idx) => (
             <li
               key={step.number}

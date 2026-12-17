@@ -67,7 +67,7 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
 
   return (
     <>
-      <Card className={`app-screens bento-canopy ${className}`}>
+      <Card data-interactive-workspace className={`app-screens ${className}`}>
         <div className="app-screens-head">
           <div className="flex flex-wrap items-center gap-2.5">
             <Badge tone="accent" icon="device-mobile">Mini App Preview</Badge>

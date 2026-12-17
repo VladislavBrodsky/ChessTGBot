@@ -68,7 +68,12 @@ export function AnimatedThemeToggler({
       applyTheme();
     });
 
-    await transition.ready;
+    try {
+      await transition.ready;
+    } catch {
+      // A newer theme switch can supersede this animation.
+      return;
+    }
     const { top, left, width, height } = button.getBoundingClientRect();
     const x = left + width / 2;
     const y = top + height / 2;
@@ -92,7 +97,7 @@ export function AnimatedThemeToggler({
     );
   }, [isDark]);
 
-  const sizeClass = size === "sm" ? "size-9" : "size-10 sm:size-11";
+  const iconSize = size === "sm" ? 16 : 18;
 
   return (
     <button
@@ -101,15 +106,15 @@ export function AnimatedThemeToggler({
       onClick={toggleTheme}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       title={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className={`theme-toggle-btn grid ${sizeClass} shrink-0 place-items-center rounded-control border border-line bg-surface text-fg transition-colors ${className}`}
+      className={`theme-toggle-btn grid size-11 shrink-0 place-items-center rounded-control border border-line bg-surface text-fg transition-colors ${className}`}
     >
       {isDark ? (
-        <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width={iconSize} height={iconSize} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4" />
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
         </svg>
       ) : (
-        <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width={iconSize} height={iconSize} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
         </svg>
       )}

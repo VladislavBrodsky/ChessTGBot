@@ -61,7 +61,7 @@ export function AffiliateNetworkCard() {
   const perHundredGames = perPotEarned * 100;
 
   return (
-    <MagicCard className="viral-dark-card bento-canopy affiliate-bento-card relative overflow-hidden">
+    <MagicCard className="viral-dark-card affiliate-bento-card relative overflow-hidden">
       <DotPattern width={18} height={18} cr={1} className="opacity-20" />
       <div ref={stageRef} className="relative z-10 flex h-full flex-col justify-between gap-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-caption">

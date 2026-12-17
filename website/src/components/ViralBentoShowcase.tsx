@@ -5,7 +5,6 @@ import { UsdtIcon } from "@/components/UsdtIcon";
 import { MATCH_RULES, SETTLEMENT, LARGEST_LOBBY_PRESET } from "@/lib/config";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { ShineBorder } from "@/components/magicui/shine-border";
 import { AffiliateNetworkCard } from "@/components/home/AffiliateNetworkCard";
 import { TelegramNativeConsole } from "@/components/home/TelegramNativeConsole";
 
@@ -60,13 +59,11 @@ export function ViralBentoShowcase() {
         <span>Practice · learn · choose your pace</span>
       </div>
 
-      <Card className="viral-bento-shell relative overflow-hidden rounded-block p-4 sm:p-6 lg:p-8">
-        <div className="viral-aurora-mesh" aria-hidden="true" />
+      <div className="viral-bento-shell">
         {/* Header */}
         <div className="relative z-10 mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-2.5">
-            <span className="viral-pill">
-              <i className="size-2 rounded-full bg-win-fill" aria-hidden="true" />
+            <span className="sr-only">
               A clear path from practice to play
             </span>
             <h2 id="viral-bento-heading" className="editorial-title text-fg">
@@ -82,8 +79,7 @@ export function ViralBentoShowcase() {
         <div className="viral-bento-grid relative z-10">
           {/* Lead fact: settlement details are expanded in the next section. */}
           <div className="viral-volt-card">
-            <ShineBorder duration={10} borderWidth={1.25} colorFrom="var(--color-volt)" colorTo="var(--color-win-fill)" />
-            <div className="relative z-10 flex items-center justify-between gap-2">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
               <span className="viral-volt-badge">
                 <UsdtIcon className="size-3.5" />
                 Top Winner Share
@@ -117,7 +113,7 @@ export function ViralBentoShowcase() {
           </div>
 
           {/* Live product modes */}
-          <Card className="viral-dark-card bento-canopy lg:col-span-2">
+          <Card className="viral-dark-card lg:col-span-2">
             <div className="mb-3 flex items-center justify-between gap-2">
               <span className="text-caption font-semibold text-fg">
                 Inside Telegram
@@ -157,7 +153,7 @@ export function ViralBentoShowcase() {
             <TelegramNativeConsole />
           </div>
         </div>
-      </Card>
+      </div>
     </section>
   );
 }

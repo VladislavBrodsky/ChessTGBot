@@ -160,7 +160,7 @@ export default function HowItWorksPage() {
                 <Icon name="arrow-right" size={16} />
               </ButtonLink>
             </div>
-            <Card className="bento-canopy">
+            <Card>
               <Faq items={HOW_IT_WORKS_FAQS} groupName="how-it-works-faq" />
             </Card>
           </div>

@@ -1,34 +1,48 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/icons";
-import { buttonClass } from "@/components/ui/button-styles";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 
-/** One-tap "copy the bot link" next to the QR handoff, with a polite confirmation for screen readers. */
 export function CopyLinkButton({ href, label = "Copy bot link" }: { href: string; label?: string }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
+  const manual = useRef<HTMLInputElement>(null);
 
-  const copy = async () => {
+  useEffect(() => {
+    if (state === "manual") {
+      manual.current?.focus();
+      manual.current?.select();
+    }
+    if (state !== "copied") return;
+    const timer = setTimeout(() => setState("idle"), 2000);
+    return () => clearTimeout(timer);
+  }, [state]);
+
+  async function copy() {
     try {
       await navigator.clipboard.writeText(href);
+      setState("copied");
     } catch {
-      return;
+      setState("manual");
     }
-    setCopied(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), 2000);
-  };
+  }
 
   return (
-    <>
-      <button type="button" onClick={copy} className={buttonClass("secondary", "shrink-0", "md")}>
-        <Icon name={copied ? "check" : "copy"} size={16} />
-        {copied ? "Link copied" : label}
-      </button>
-      <span className="sr-only" role="status" aria-live="polite">
-        {copied ? "Bot link copied to clipboard" : ""}
+    <div className="grid min-w-0 max-w-full justify-items-start gap-2">
+      <Button variant="secondary" onClick={copy}>
+        <Icon name={state === "copied" ? "check" : "copy"} size={16} />
+        {state === "copied" ? "Link copied" : label}
+      </Button>
+      <span className="sr-only" role="status">
+        {state === "copied" ? "Link copied to clipboard" : ""}
       </span>
-    </>
+      {state === "manual" && (
+        <label className="grid min-w-0 w-full gap-2 text-caption">
+          Copy this link manually
+          <Input ref={manual} value={href} readOnly onFocus={(event) => event.target.select()} />
+        </label>
+      )}
+    </div>
   );
 }

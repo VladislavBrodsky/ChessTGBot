@@ -1,6 +1,7 @@
 "use client";
 
 import { useDeferredValue, useEffect, useRef, useState, type SetStateAction } from "react";
+import { Modal } from "@/components/ui/Modal";
 import { Icon } from "@/icons";
 import {
   CANVAS_FORMATS,
@@ -80,6 +81,8 @@ export function CanvasStudio({
   const setActiveTemplate = onChangeTemplate ?? setInternalTemplate;
 
   const [format, setFormat] = useState<CanvasFormat>("square");
+  const [exporting, setExporting] = useState(false);
+  const [previewFailed, setPreviewFailed] = useState(false);
   const [showGuides, setShowGuides] = useState<boolean>(false);
   const [flipped, setFlipped] = useState<boolean>(false);
   const [showBroadcastModal, setShowBroadcastModal] = useState<boolean>(false);
@@ -90,6 +93,10 @@ export function CanvasStudio({
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+  }, []);
 
   function showToast(msg: string) {
     if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
@@ -125,13 +132,21 @@ export function CanvasStudio({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    renderCanvas(canvas, deferredTemplate, format, { showGuides, flipped }).catch(
-      (err) => {
-        if (!isCancelled) {
-          console.error("Canvas render error:", err);
-        }
-      }
-    );
+    // A late image decode from an older edit must never overwrite the current frame.
+    const frame = document.createElement("canvas");
+    renderCanvas(frame, deferredTemplate, format, { showGuides, flipped })
+      .then(() => {
+        if (isCancelled) return;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Preview unavailable");
+        canvas.width = frame.width;
+        canvas.height = frame.height;
+        context.drawImage(frame, 0, 0);
+        setPreviewFailed(false);
+      })
+      .catch(() => {
+        if (!isCancelled) setPreviewFailed(true);
+      });
 
     return () => {
       isCancelled = true;
@@ -148,13 +163,21 @@ export function CanvasStudio({
     }
   }
 
-  function handleExportPng() {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const cleanId = activeTemplate.id.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const filename = `web3chess-${cleanId}-${format}.png`;
-    exportCanvasPng(canvas, filename);
-    showToast(`Exported ${filename}`);
+  async function handleExportPng() {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const cleanId = activeTemplate.id.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const filename = `web3chess-${cleanId}-${format}.png`;
+      const output = document.createElement("canvas");
+      await renderCanvas(output, activeTemplate, format, { flipped, showGuides: false });
+      await exportCanvasPng(output, filename);
+      showToast(`Download started for ${filename}`);
+    } catch {
+      showToast("PNG export failed. Your edits are intact. Try again");
+    } finally {
+      setExporting(false);
+    }
   }
 
   async function handleCopySvg() {
@@ -178,7 +201,7 @@ export function CanvasStudio({
   const currentFormatSpec = CANVAS_FORMATS[format];
 
   return (
-    <div className="w-full flex flex-col gap-6" id="studio" data-interactive-workspace>
+    <div className="w-full flex flex-col gap-6" id="studio" tabIndex={-1} data-interactive-workspace>
       {/* ── TOP ACTION & TOOLBAR BAR ── */}
       <div
         data-surface="ink"
@@ -312,25 +335,26 @@ export function CanvasStudio({
             {/* Export PNG */}
             <button
               type="button"
+              disabled={exporting}
               onClick={handleExportPng}
               className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-control bg-mint text-black font-semibold text-caption hover:opacity-90 transition-opacity"
               title="Download high-resolution PNG"
             >
               <Icon name="arrow-up-right" size={16} className="rotate-90" />
-              <span>Export PNG</span>
+              <span>{exporting ? "Preparing…" : "Export PNG"}</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* ── TOAST NOTIFICATION ── */}
-      {toastMessage && (
+      {previewFailed && <p role="alert">Preview unavailable. Check your design and connection, then edit to retry</p>}
+      {toastMessage && !showBroadcastModal && (
         <div
           role="status"
           aria-live="polite"
           className="bg-inverse text-mint text-caption px-4 py-2.5 rounded-control font-medium border border-mint/30 self-center flex items-center gap-2 transition-all"
         >
-          <Icon name="check-circle" size={18} />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -590,6 +614,7 @@ export function CanvasStudio({
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-line">
             <button
               type="button"
+              disabled={exporting}
               onClick={handleExportPng}
               className="flex-1 min-h-12 py-3 px-4 rounded-control bg-fg text-fg-inverse font-semibold text-caption hover:opacity-90 transition-opacity text-center"
             >
@@ -607,91 +632,67 @@ export function CanvasStudio({
       </div>
 
       {/* ── SHARE CAPTION & BOT COMMAND MODAL ── */}
-      {showBroadcastModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="broadcast-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-        >
-          <div className="bg-surface text-fg border border-line rounded-panel max-w-xl w-full p-6 sm:p-8 flex flex-col gap-5">
-            <div className="flex items-center justify-between border-b border-line pb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-mint flex items-center justify-center text-black">
-                  <Icon name="paper-plane-tilt" size={20} />
-                </div>
-                <div>
-                  <h3 id="broadcast-title" className="text-title font-bold text-fg">
-                    Caption &amp; Share Details
-                  </h3>
-                  <p className="text-caption text-fg-muted">
-                    Ready-to-paste caption and bot command for Telegram
-                  </p>
-                </div>
-              </div>
+      <Modal
+        open={showBroadcastModal}
+        onClose={() => setShowBroadcastModal(false)}
+        title="Caption & Share Details"
+        icon="paper-plane-tilt"
+      >
+        <div className="grid min-w-0 gap-5">
+          <p className="text-caption text-fg-muted">Ready-to-paste caption and bot command for Telegram</p>
+          <p role="status" className="empty:hidden text-caption">{toastMessage}</p>
+          {/* Telegram Command */}
+          <div className="flex flex-col gap-2">
+            <span className="text-caption font-semibold text-fg">
+              Telegram Bot Command
+            </span>
+            <div className="flex items-center gap-2">
+              <code className="min-w-0 flex-1 p-3 bg-inverse text-fg-inverse font-mono text-caption rounded-control overflow-x-auto">
+                {getBotCommand(activeTemplate)}
+              </code>
               <button
                 type="button"
-                onClick={() => setShowBroadcastModal(false)}
-                className="grid size-11 place-items-center rounded-control hover:bg-wash text-fg-muted hover:text-fg"
-                aria-label="Close dialog"
+                onClick={handleCopyBotCommand}
+                className="min-h-11 px-4 py-2.5 bg-mint text-black font-semibold text-caption rounded-control shrink-0 hover:opacity-90"
               >
-                <Icon name="x" size={20} />
+                Copy
               </button>
-            </div>
-
-            {/* Telegram Command */}
-            <div className="flex flex-col gap-2">
-              <span className="text-caption font-semibold text-fg">
-                Telegram Bot Command
-              </span>
-              <div className="flex items-center gap-2">
-                <code className="flex-1 p-3 bg-inverse text-mint font-mono text-caption rounded-control overflow-x-auto">
-                  {getBotCommand(activeTemplate)}
-                </code>
-                <button
-                  type="button"
-                  onClick={handleCopyBotCommand}
-                  className="min-h-11 px-4 py-2.5 bg-mint text-black font-semibold text-caption rounded-control shrink-0 hover:opacity-90"
-                >
-                  Copy
-                </button>
-              </div>
-            </div>
-
-            {/* Caption Draft Preview */}
-            <div className="flex flex-col gap-2">
-              <span className="text-caption font-semibold text-fg">
-                Suggested Social Caption
-              </span>
-              <div className="p-3 bg-wash rounded-media border border-line text-caption font-sans text-fg whitespace-pre-line">
-                {activeTemplate.caption}
-                {"\n\n"}
-                Play free or challenge friends: {activeTemplate.destination}
-              </div>
-            </div>
-
-            {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-line">
-              <button
-                type="button"
-                onClick={() => setShowBroadcastModal(false)}
-                className="min-h-11 px-4 py-2.5 rounded-control text-caption font-semibold text-fg-muted hover:text-fg"
-              >
-                Close
-              </button>
-              <a
-                href={activeTemplate.destination}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 px-5 py-2.5 rounded-control bg-mint text-black font-semibold text-caption hover:opacity-90"
-              >
-                <span>Open in Telegram</span>
-                <Icon name="arrow-up-right" size={16} />
-              </a>
             </div>
           </div>
+
+          {/* Caption Draft Preview */}
+          <div className="flex flex-col gap-2">
+            <span className="text-caption font-semibold text-fg">
+              Suggested Social Caption
+            </span>
+            <div className="p-3 bg-wash rounded-media border border-line text-caption font-sans text-fg whitespace-pre-line">
+              {activeTemplate.caption}
+              {"\n\n"}
+              Play free or challenge friends: {activeTemplate.destination}
+            </div>
+          </div>
+
+          {/* Modal Actions */}
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-line">
+            <button
+              type="button"
+              onClick={() => setShowBroadcastModal(false)}
+              className="min-h-11 px-4 py-2.5 rounded-control text-caption font-semibold text-fg-muted hover:text-fg"
+            >
+              Close
+            </button>
+            <a
+              href={activeTemplate.destination}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1.5 px-5 py-2.5 rounded-control bg-mint text-black font-semibold text-caption hover:opacity-90"
+            >
+              <span>Open in Telegram</span>
+              <Icon name="arrow-up-right" size={16} />
+            </a>
+          </div>
         </div>
-      )}
+      </Modal>
     </div>
   );
 }

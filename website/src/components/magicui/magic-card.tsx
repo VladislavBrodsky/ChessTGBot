@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/Card";
 
 export interface MagicCardProps extends React.ComponentProps<typeof Card> {
@@ -23,10 +23,12 @@ export function MagicCard({
 }: MagicCardProps) {
   const frameRef = useRef<number>(0);
 
+  useEffect(() => () => cancelAnimationFrame(frameRef.current), []);
+
   const handlePointerMove = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
       onPointerMove?.(event);
-      if (event.pointerType === "touch") return;
+      if (event.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const target = event.currentTarget;
       const clientX = event.clientX;
       const clientY = event.clientY;

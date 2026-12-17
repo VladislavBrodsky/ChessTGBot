@@ -57,6 +57,7 @@ function iconDataUrl(name: IconName, color: string): string {
 }
 
 export interface RenderOptions {
+  thumbnail?: boolean;
   showGuides?: boolean;
   flipped?: boolean;
 }
@@ -72,10 +73,12 @@ export async function renderCanvas(
 ): Promise<void> {
   const f = CANVAS_FORMATS[format] || CANVAS_FORMATS.square;
   const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+  if (!ctx) throw new Error("Canvas drawing is unavailable");
 
-  canvas.width = f.width;
-  canvas.height = f.height;
+  const scale = options.thumbnail ? 0.5 : 1;
+  canvas.width = f.width * scale;
+  canvas.height = f.height * scale;
+  if (scale !== 1) ctx.scale(scale, scale);
 
   const isInk = template.theme === "ink";
   const bg = isInk ? COLORS.ink : template.theme === "paper" ? COLORS.paper : COLORS.canvas;
@@ -238,16 +241,12 @@ export async function renderCanvas(
       drawChessBoard(ctx, rx + (rw - boardSize) / 2, top + 10, boardSize, template.fen, options.flipped);
     } else {
       const artSize = Math.min(visualH + 120, rw);
-      try {
-        const artImg = await loadImage(`/illustrations/chess-${template.art}.webp`);
-        ctx.drawImage(artImg, rx + (rw - artSize) / 2, top + 20, artSize, artSize);
-      } catch {
-        // Fallback
-      }
+      const artImg = await loadImage(`/illustrations/chess-${template.art}.webp`);
+      ctx.drawImage(artImg, rx + (rw - artSize) / 2, top + 20, artSize, artSize);
     }
 
     // Proof list on left
-    drawProofList(ctx, x, visualTop + 10, Math.round(w * 0.52), visualH, template, fg, lineCol);
+    await drawProofList(ctx, x, visualTop + 10, Math.round(w * 0.52), visualH, template, fg, lineCol);
   } else {
     // Vertical / Square / Story
     if (template.art === "board") {
@@ -256,21 +255,17 @@ export async function renderCanvas(
 
       const proofX = x + boardSize + 28;
       const proofW = w - boardSize - 28;
-      drawProofList(ctx, proofX, visualTop + (visualH - boardSize) / 2, proofW, boardSize, template, fg, lineCol);
+      await drawProofList(ctx, proofX, visualTop + (visualH - boardSize) / 2, proofW, boardSize, template, fg, lineCol);
     } else {
       const artSize = Math.min(visualH, Math.round(w * (isStory ? 0.5 : 0.46)));
       const artX = x + w - artSize;
       const artY = visualTop + (visualH - artSize) / 2;
 
-      try {
-        const artImg = await loadImage(`/illustrations/chess-${template.art}.webp`);
-        ctx.drawImage(artImg, artX, artY, artSize, artSize);
-      } catch {
-        // Ignored
-      }
+      const artImg = await loadImage(`/illustrations/chess-${template.art}.webp`);
+      ctx.drawImage(artImg, artX, artY, artSize, artSize);
 
       const proofW = w - artSize - 24;
-      drawProofList(ctx, x, visualTop + (visualH - Math.min(visualH, 300)) / 2, proofW, Math.min(visualH, 300), template, fg, lineCol);
+      await drawProofList(ctx, x, visualTop + (visualH - Math.min(visualH, 300)) / 2, proofW, Math.min(visualH, 300), template, fg, lineCol);
     }
   }
 
@@ -291,7 +286,7 @@ export async function renderCanvas(
 /**
  * Draws the 3 single-line proof points with context-connected Phosphor icons.
  */
-function drawProofList(
+async function drawProofList(
   ctx: CanvasRenderingContext2D,
   px: number,
   py: number,
@@ -309,17 +304,13 @@ function drawProofList(
 
   ctx.textBaseline = "middle";
 
+  const icons = await Promise.all(template.proof.map((_, i) =>
+    loadImage(iconDataUrl(template.proofIcons?.[i] || template.icon || "check", fg))
+  ));
   template.proof.forEach((rawText, i) => {
     const textStr = cleanHeading(rawText);
     const rowY = py + i * rowH;
-    const iconName = template.proofIcons?.[i] || template.icon || "check";
-
-    // Draw Icon
-    loadImage(iconDataUrl(iconName, fg))
-      .then((img) => {
-        ctx.drawImage(img, px + padding, rowY + (rowH - 32) / 2, 32, 32);
-      })
-      .catch(() => {});
+    ctx.drawImage(icons[i], px + padding, rowY + (rowH - 32) / 2, 32, 32);
 
     // Draw Text
     ctx.font = '600 24px "Onest", sans-serif';
@@ -485,23 +476,22 @@ export function generateSvg(template: CanvasTemplate, format: CanvasFormat = "sq
 /**
  * Exports current canvas as high-resolution PNG file.
  */
-export function exportCanvasPng(canvas: HTMLCanvasElement, filename: string): void {
-  canvas.toBlob((blob) => {
-    if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
+export async function exportCanvasPng(canvas: HTMLCanvasElement, filename: string): Promise<void> {
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("PNG encoding failed");
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  try {
     link.href = url;
     link.download = filename.endsWith(".png") ? filename : `${filename}.png`;
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
+  } finally {
+    link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }, "image/png");
+  }
 }
 
-/**
- * Copies clean bot content command to clipboard.
- */
 export function getBotCommand(template: CanvasTemplate): string {
   const hookClean = cleanHeading(template.headline).replace(/\n/g, " ");
   return `/post kind=telegram category=${template.category} hook="${hookClean}" cta=${template.cta.toLowerCase().includes("arena") ? "arena" : template.cta.toLowerCase().includes("duel") ? "duel_friend" : "play"}`;

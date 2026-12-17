@@ -50,16 +50,16 @@ export function TimeControlsCard() {
   const current = CLOCK_PRESETS.find((p) => p.minutes === selectedMinutes) ?? CLOCK_PRESETS[2];
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
-      <MagicCard className="bento-canopy border border-line space-y-4">
+    <div data-interactive-workspace className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
+      <MagicCard className="border border-line space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
           <Badge tone="accent" icon="clock">{current.category} Tempo</Badge>
           <span className="font-mono text-caption text-fg-muted">Flat clocks · 0s increment</span>
         </div>
 
         <div
-          className="grid grid-cols-5 gap-1.5"
-          role="tablist"
+          className="grid grid-cols-[repeat(4,minmax(0,1fr))_minmax(4.25rem,1.5fr)] gap-1"
+          role="group"
           aria-label="Inspect match time controls"
         >
           {CLOCK_PRESETS.map((preset) => {
@@ -68,8 +68,7 @@ export function TimeControlsCard() {
               <button
                 key={preset.minutes}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 onClick={() => setSelectedMinutes(preset.minutes)}
                 className={`min-h-11 rounded-control border px-1 text-caption font-mono font-bold transition-colors cursor-pointer ${
                   active
@@ -96,7 +95,7 @@ export function TimeControlsCard() {
         </p>
       </MagicCard>
 
-      <MagicCard className="bento-canopy border border-line flex flex-col justify-between space-y-4">
+      <MagicCard className="border border-line flex flex-col justify-between space-y-4">
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2 border-b border-line pb-3">
             <Badge tone="neutral" icon="lightning">Timeout Rules</Badge>

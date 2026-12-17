@@ -4,15 +4,12 @@ import {
   Children,
   cloneElement,
   isValidElement,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
   type ComponentProps,
   type ReactElement,
   type ReactNode,
 } from "react";
-import { Icon, type IconName } from "@/icons";
+import { SnapRail } from "./SnapRail";
+import type { IconName } from "@/icons";
 import { Badge } from "./Badge";
 import { Card } from "./Card";
 import { DuotoneIcon } from "./DuotoneIcon";
@@ -59,7 +56,7 @@ export function DetailCard({
 }: DetailCardProps) {
   return (
     <Card
-      className={`detail-card ${tone === "accent" ? "bento-canopy" : ""} ${className}`}
+      className={`detail-card ${className}`}
       data-span={span}
       data-tone={tone}
       {...props}
@@ -95,7 +92,7 @@ export function DetailCard({
 /**
  * Responsive Bento + Full-Bleed Mobile Snap-Slider:
  * - Below 768px: full-bleed horizontal peek scroll-snap carousel aligned flush to the page gutter
- *   with `view(inline)` slide focus, expanding pill markers, and Previous/Next controls.
+ *   with expanding pill markers, and Previous/Next controls.
  * - From 768px: 2-column grid (and 3-column asymmetric Bento from 1024px unless `columns={2}`).
  */
 export function DetailGrid({
@@ -114,170 +111,14 @@ export function DetailGrid({
       ? cloneElement(child as ReactElement<DetailCardProps>, { stepIndex: idx + 1 })
       : child,
   );
-  const count = items.length;
-  const trackRef = useRef<HTMLDivElement>(null);
-  const pendingIndexRef = useRef<number | null>(null);
-  const settledIndexRef = useRef<number>(0);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [announcement, setAnnouncement] = useState("");
-
-  const getTargetScrollLeft = useCallback((track: HTMLDivElement, index: number) => {
-    const child = track.children[index] as HTMLElement | undefined;
-    if (!child) return 0;
-    const firstChild = track.children[0] as HTMLElement | undefined;
-    const padStart = firstChild ? firstChild.offsetLeft : 0;
-    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-    return Math.min(Math.max(0, child.offsetLeft - padStart), maxScroll);
-  }, []);
-
-  const computeNearestIndex = useCallback(() => {
-    const track = trackRef.current;
-    if (!track || track.children.length === 0) return 0;
-    const current = track.scrollLeft;
-    let bestIndex = 0;
-    let bestDist = Infinity;
-    for (let i = 0; i < track.children.length; i++) {
-      const target = getTargetScrollLeft(track, i);
-      const dist = Math.abs(target - current);
-      if (dist < bestDist) {
-        bestDist = dist;
-        bestIndex = i;
-      }
-    }
-    return bestIndex;
-  }, [getTargetScrollLeft]);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track || count < 2) return;
-
-    let rafId = 0;
-    let settleTimer: ReturnType<typeof setTimeout> | undefined;
-    const supportsScrollEnd = "onscrollend" in window;
-
-    const onSettle = () => {
-      const idx = computeNearestIndex();
-      pendingIndexRef.current = null;
-      setActiveIndex(idx);
-      if (idx !== settledIndexRef.current) {
-        settledIndexRef.current = idx;
-        setAnnouncement(`Card ${idx + 1} of ${count}`);
-      }
-    };
-
-    const onScroll = () => {
-      if (pendingIndexRef.current === null && !rafId) {
-        rafId = window.requestAnimationFrame(() => {
-          rafId = 0;
-          const idx = computeNearestIndex();
-          setActiveIndex((prev) => (prev === idx ? prev : idx));
-        });
-      }
-      if (!supportsScrollEnd) {
-        clearTimeout(settleTimer);
-        settleTimer = setTimeout(onSettle, 140);
-      }
-    };
-
-    track.addEventListener("scroll", onScroll, { passive: true });
-    if (supportsScrollEnd) {
-      track.addEventListener("scrollend", onSettle as EventListener, { passive: true });
-    }
-    return () => {
-      cancelAnimationFrame(rafId);
-      clearTimeout(settleTimer);
-      track.removeEventListener("scroll", onScroll);
-      if (supportsScrollEnd) {
-        track.removeEventListener("scrollend", onSettle as EventListener);
-      }
-    };
-  }, [computeNearestIndex, count]);
-
-  const scrollToSlide = (targetIndex: number) => {
-    const track = trackRef.current;
-    if (!track || count < 2) return;
-    const normalized = ((targetIndex % count) + count) % count;
-
-    pendingIndexRef.current = normalized;
-    setActiveIndex(normalized);
-
-    const destination = getTargetScrollLeft(track, normalized);
-    const reducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    track.scrollTo({
-      left: destination,
-      behavior: reducedMotion ? "auto" : "smooth",
-    });
-  };
-
-  const pad = (n: number) => String(n).padStart(2, "0");
-
   return (
-    <div className="detail-slider-region">
-      <div
-        ref={trackRef}
-        className={`detail-grid ${className}`}
-        data-columns={columns}
-        tabIndex={0}
-        role="region"
-        aria-roledescription="carousel"
-        aria-label={sliderLabel}
-        {...props}
-      >
-        {items}
-      </div>
-
-      {count > 1 && (
-        <>
-          <p className="sr-only" role="status" aria-live="polite">
-            {announcement}
-          </p>
-          <div className="detail-slider-bar" aria-label={`${sliderLabel} controls`}>
-            <div className="detail-slider-progress">
-              <div className="detail-slider-markers" role="group" aria-label="Choose a card">
-                {items.map((_, index) => (
-                  <button
-                    key={index}
-                    type="button"
-                    className="detail-slider-dot"
-                    aria-label={`Go to card ${index + 1} of ${count}`}
-                    aria-current={activeIndex === index ? "true" : undefined}
-                    onClick={() => scrollToSlide(index)}
-                  >
-                    <span aria-hidden="true" />
-                  </button>
-                ))}
-              </div>
-              <span className="detail-slider-count" aria-hidden="true">
-                {pad(activeIndex + 1)} / {pad(count)}
-              </span>
-            </div>
-
-            <div className="detail-slider-arrows">
-              <button
-                type="button"
-                className="detail-slider-arrow"
-                aria-label="Previous card"
-                disabled={count < 3 && activeIndex === 0}
-                onClick={() => scrollToSlide((pendingIndexRef.current ?? activeIndex) - 1)}
-              >
-                <Icon name="arrow-left" size={16} />
-              </button>
-              <button
-                type="button"
-                className="detail-slider-arrow"
-                aria-label="Next card"
-                disabled={count < 3 && activeIndex === count - 1}
-                onClick={() => scrollToSlide((pendingIndexRef.current ?? activeIndex) + 1)}
-              >
-                <Icon name="arrow-right" size={16} />
-              </button>
-            </div>
-          </div>
-        </>
-      )}
-    </div>
+    <SnapRail
+      className={`detail-grid ${className}`}
+      label={sliderLabel}
+      breakpoint="md"
+      trackProps={{ ...props, "data-columns": columns }}
+    >
+      {items}
+    </SnapRail>
   );
 }

@@ -276,7 +276,7 @@ export function CreativeStudio() {
   }
 
   return (
-    <div className="space-y-6" id="creative-studio">
+    <div className="space-y-6" id="creative-studio" data-interactive-workspace>
       <div className="rounded-panel bg-inverse p-4 text-fg-inverse sm:p-5">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           <div className="min-w-0">
@@ -314,7 +314,7 @@ export function CreativeStudio() {
       </nav>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.65fr)]">
-        <section id="studio-preview" aria-label="Canvas preview" className="min-w-0 scroll-mt-24 rounded-panel border border-line bg-surface p-4 sm:p-6 xl:sticky xl:top-24">
+        <section id="studio-preview" aria-label="Canvas preview" className="min-w-0 rounded-panel border border-line bg-surface p-4 sm:p-6 xl:sticky xl:top-24">
           <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
             <div>
               <p className="eyebrow">Live preview</p>
@@ -357,7 +357,7 @@ export function CreativeStudio() {
         </section>
 
         <div className="min-w-0 space-y-5">
-          <section id="studio-size" aria-labelledby="format-heading" className="scroll-mt-24 rounded-panel border border-line bg-surface p-5">
+          <section id="studio-size" aria-labelledby="format-heading" className="rounded-panel border border-line bg-surface p-5">
             <p className="eyebrow">01 / Output</p>
             <h3 id="format-heading" className="mt-1 text-title font-medium">Size and format</h3>
             <div className="mt-4 grid grid-cols-2 gap-2">
@@ -380,7 +380,7 @@ export function CreativeStudio() {
             </div>
           </section>
 
-          <section id="studio-copy" aria-labelledby="copy-heading" className="scroll-mt-24 rounded-panel border border-line bg-surface p-5">
+          <section id="studio-copy" aria-labelledby="copy-heading" className="rounded-panel border border-line bg-surface p-5">
             <p className="eyebrow">02 / Message</p>
             <h3 id="copy-heading" className="mt-1 text-title font-medium">Edit the words</h3>
             <label className="mt-4 grid gap-1.5 text-caption font-semibold">Start from
@@ -444,7 +444,7 @@ export function CreativeStudio() {
             </div>
           </section>
 
-          <section id="studio-art" aria-labelledby="art-heading" className="scroll-mt-24 rounded-panel border border-line bg-surface p-5">
+          <section id="studio-art" aria-labelledby="art-heading" className="rounded-panel border border-line bg-surface p-5">
             <p className="eyebrow">03 / Visuals</p>
             <h3 id="art-heading" className="mt-1 text-title font-medium">Add 3D artwork</h3>
             <p className="mt-2 text-caption text-fg-muted">Choose a branded sculpture, then drag, size, and rotate it on the canvas</p>
@@ -497,7 +497,7 @@ export function CreativeStudio() {
             </div>}
           </section>
 
-          <section id="studio-finish" aria-labelledby="theme-heading" className="scroll-mt-24 rounded-panel border border-line bg-surface p-5">
+          <section id="studio-finish" aria-labelledby="theme-heading" className="rounded-panel border border-line bg-surface p-5">
             <p className="eyebrow">04 / Finish</p>
             <h3 id="theme-heading" className="mt-1 text-title font-medium">Canvas surface</h3>
             <div className="mt-4 grid grid-cols-3 gap-2">

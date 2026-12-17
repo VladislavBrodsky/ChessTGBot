@@ -68,7 +68,7 @@ export function FairPlayVerifier() {
 
   return (
     <MagicCard
-      className="bento-canopy border border-line bg-surface"
+      className="border border-line bg-surface"
       data-interactive-workspace
     >
       <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
@@ -78,7 +78,7 @@ export function FairPlayVerifier() {
               4-Layer Integrity Protocol
             </Badge>
             <span className="font-mono text-overline font-semibold text-fg-muted">
-              Verified backend rules
+              How the checks work
             </span>
           </div>
 
@@ -133,7 +133,7 @@ export function FairPlayVerifier() {
               <DuotoneIcon name={active.icon} tone="accent" size="sm" />
               <div>
                 <p className="text-overline font-mono font-semibold uppercase text-fg-muted">
-                  Layer {active.step} · Live Check
+                  Layer {active.step} · Example
                 </p>
                 <p className="text-body-sm font-semibold text-fg">{active.tag}</p>
               </div>
@@ -147,7 +147,7 @@ export function FairPlayVerifier() {
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-caption font-medium text-fg-muted">
-                  Simulate client payload validation
+                  Try a sample move
                 </span>
                 <div
                   className="inline-flex rounded-control border border-line bg-surface p-0.5"

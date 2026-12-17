@@ -62,7 +62,7 @@ const RULES: RuleItem[] = [
 
 export function CanvasStyleGuide() {
   return (
-    <section className="w-full flex flex-col gap-6" aria-labelledby="styleguide-heading">
+    <section id="style-guide" className="w-full flex flex-col gap-6" aria-labelledby="styleguide-heading">
       <div className="flex flex-col gap-1 border-b border-line pb-4">
         <span className="eyebrow text-fg-muted">DESIGN SYSTEM</span>
         <h2 id="styleguide-heading" className="editorial-title mt-2 text-fg">

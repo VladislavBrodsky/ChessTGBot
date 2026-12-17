@@ -27,7 +27,7 @@ export function WagersQuickSimulator() {
 
   return (
     <MagicCard
-      className="bento-canopy flex min-w-0 flex-col justify-between gap-5 border border-line bg-surface"
+      className="flex min-w-0 flex-col justify-between gap-5 border border-line bg-surface"
       aria-label="Interactive stake payout preview"
     >
       {/* Header */}

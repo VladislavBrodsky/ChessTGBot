@@ -21,7 +21,7 @@ export function HomeFactsCard() {
 
   return (
     <section className="shell-wide facts-section" aria-label="Web3Chess at a glance">
-      <Card className="bento-canopy relative overflow-hidden border border-line">
+      <Card className="relative overflow-hidden border border-line">
         <DotPattern width={18} height={18} cr={1} className="opacity-30" />
         <dl className="facts-grid relative z-10">
           <div className="fact-item">

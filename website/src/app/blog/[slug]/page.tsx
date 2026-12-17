@@ -241,8 +241,8 @@ export default async function BlogPostPage({ params }: PageProps) {
 
         {/* Article Header Container */}
         <header className={post.coverImage
-          ? "grid gap-6 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_320px]"
-          : "space-y-6 max-w-4xl"}>
+          ? "grid gap-4 sm:gap-6 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_320px]"
+          : "space-y-4 sm:space-y-6 max-w-4xl"}>
           {post.coverImage && (
             <Image
               src={post.coverImage}
@@ -251,13 +251,12 @@ export default async function BlogPostPage({ params }: PageProps) {
               sizes="(max-width: 639px) 240px, 320px"
               alt=""
               loading="eager"
-              className="mx-auto h-auto w-full max-w-[240px] sm:max-w-xs lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:self-center"
+              className="order-last mx-auto h-auto w-full max-w-[240px] lg:order-none sm:max-w-xs lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:self-center"
             />
           )}
 
-          {/* Metadata Pill Row */}
+          {/* Reading time and dates */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <Badge>{labels.categories[post.category]}</Badge>
             <span className="inline-flex items-center gap-1 text-caption text-fg-muted">
               <Icon name="clock" size={14} />
               {post.readingTime}
@@ -311,7 +310,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 <li key={entry.id}>
                   <a
                     href={`#${entry.id}`}
-                    className="flex min-h-10 items-center gap-2 rounded-control px-2 hover:bg-inset hover:text-fg"
+                    className="flex min-h-11 items-center gap-2 rounded-control px-2 hover:bg-inset hover:text-fg"
                   >
                     <span className="font-mono text-fg-win">{String(idx + 1).padStart(2, "0")}</span>
                     <span>{entry.text}</span>
@@ -324,7 +323,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
         {/* Key Takeaways Box */}
         {post.takeaways && post.takeaways.length > 0 && (
-          <section className="site-card bento-canopy border border-line bg-surface">
+          <section className="site-card border border-line bg-surface">
             <div className="flex items-center gap-2.5 mb-5">
               <Badge tone="accent" icon="lightning">{labels.takeaways}</Badge>
             </div>
@@ -354,10 +353,16 @@ export default async function BlogPostPage({ params }: PageProps) {
         />
 
         {post.sources?.length && sourcesId ? (
-          <Card id={sourcesId} className="bento-canopy max-w-3xl border border-line">
+          <Card id={sourcesId} className="max-w-3xl border border-line">
             <h2 className="text-heading-sm font-semibold">{labels.sources}</h2>
-            <ul className="mt-4 space-y-3 text-body">
-              {post.sources.map((source) => <li key={source.url}><a href={source.url} className="link-inline" rel="noopener noreferrer">{source.title}</a></li>)}
+            <ul className="mt-3 divide-y divide-line text-body">
+              {post.sources.map((source) => (
+                <li key={source.url}>
+                  <a href={source.url} className="link-inline flex min-h-11 items-center py-2 [overflow-wrap:anywhere]" rel="noopener noreferrer">
+                    {source.title}
+                  </a>
+                </li>
+              ))}
             </ul>
           </Card>
         ) : null}

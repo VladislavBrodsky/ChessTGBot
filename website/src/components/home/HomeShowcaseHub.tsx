@@ -109,35 +109,33 @@ export function HomeShowcaseHub({
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div
               className="grid w-full grid-cols-2 gap-1 rounded-pill border border-line bg-surface p-1 sm:inline-grid sm:w-auto"
-              role="tablist"
+              role="group"
               aria-label="Choose platform showcase"
             >
               <button
                 type="button"
-                role="tab"
-                aria-selected={tab === "arena"}
+                aria-pressed={tab === "arena"}
                 onClick={() => setTab("arena")}
-                className={`inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill border px-3.5 text-caption font-semibold transition-colors cursor-pointer ${
+                className={`inline-flex min-h-11 items-center justify-center gap-1.5 min-w-0 rounded-pill border px-1 sm:px-3.5 text-caption font-semibold transition-colors cursor-pointer ${
                   tab === "arena"
                     ? "border-mint-border bg-mint-tint text-fg-win"
                     : "border-transparent text-fg-muted hover:text-fg"
                 }`}
               >
-                <Icon name="globe" size={14} className="shrink-0" />
+                <Icon name="globe" size={14} className="hidden shrink-0 sm:block" />
                 <span>Matchmaking</span>
               </button>
               <button
                 type="button"
-                role="tab"
-                aria-selected={tab === "rails"}
+                aria-pressed={tab === "rails"}
                 onClick={() => setTab("rails")}
-                className={`inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill border px-3.5 text-caption font-semibold transition-colors cursor-pointer ${
+                className={`inline-flex min-h-11 items-center justify-center gap-1.5 min-w-0 rounded-pill border px-1 sm:px-3.5 text-caption font-semibold transition-colors cursor-pointer ${
                   tab === "rails"
                     ? "border-mint-border bg-mint-tint text-fg-win"
                     : "border-transparent text-fg-muted hover:text-fg"
                 }`}
               >
-                <Icon name="telegram-logo" size={14} className="shrink-0" />
+                <Icon name="telegram-logo" size={14} className="hidden shrink-0 sm:block" />
                 <span>Telegram Rails</span>
               </button>
             </div>

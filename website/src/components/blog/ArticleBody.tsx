@@ -69,7 +69,7 @@ export function ArticleBody({
               <h2
                 key={index}
                 id={headingIds.get(index)}
-                className="scroll-mt-28 font-medium leading-tight text-fg pt-3 first:pt-0"
+                className="font-medium leading-tight text-fg pt-3 first:pt-0"
               >
                 {block.text}
               </h2>

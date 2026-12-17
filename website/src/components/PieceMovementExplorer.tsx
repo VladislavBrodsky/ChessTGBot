@@ -129,7 +129,7 @@ export function PieceMovementExplorer() {
   }
 
   return (
-    <Card className="bento-canopy relative mb-6 overflow-hidden border border-line">
+    <Card data-interactive-workspace className="relative mb-6 overflow-hidden border border-line">
       <DotPattern width={18} height={18} cr={1} className="opacity-30" />
       <div className="relative z-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         <div className="space-y-4">
@@ -138,17 +138,16 @@ export function PieceMovementExplorer() {
             <span className="hidden sm:inline font-mono text-overline text-fg-muted">{current.tag}</span>
           </div>
 
-          <div className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap" role="tablist" aria-label="Select a chess piece or special rule">
+          <div className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap" role="group" aria-label="Select a chess piece or special rule">
             {PIECE_DEMOS.map((piece) => {
               const active = piece.id === current.id;
               return (
                 <button
                   key={piece.id}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
+                  aria-pressed={active}
                   onClick={() => setSelectedId(piece.id)}
-                  className={`inline-flex min-h-11 flex-col items-center justify-center gap-1 rounded-control border px-1.5 py-1.5 text-overline font-semibold transition-colors cursor-pointer sm:min-h-10 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-3 sm:text-caption ${
+                  className={`inline-flex min-h-11 flex-col items-center justify-center gap-1 rounded-control border px-1.5 py-1.5 text-overline font-semibold transition-colors cursor-pointer sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-3 sm:text-caption ${
                     active
                       ? "border-mint-border bg-mint-tint text-fg-win"
                       : "border-line bg-inset text-fg-muted hover:text-fg"

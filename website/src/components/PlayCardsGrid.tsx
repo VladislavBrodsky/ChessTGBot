@@ -13,13 +13,12 @@ export function PlayCardsGrid({
 
   return (
     <div>
-      <div className="mb-3 grid grid-cols-2 gap-1.5 rounded-control border border-line bg-inset p-1 md:hidden" role="tablist" aria-label="Choose launch platform">
+      <div className="mb-3 grid grid-cols-2 gap-1.5 rounded-control border border-line bg-inset p-1 md:hidden" role="group" aria-label="Choose launch platform">
         <button
           type="button"
-          role="tab"
-          aria-selected={platform === "telegram"}
+          aria-pressed={platform === "telegram"}
           onClick={() => setPlatform("telegram")}
-          className={`min-h-10 rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
+          className={`min-h-11 rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
             platform === "telegram" ? "border-mint-border bg-mint-tint text-fg-win" : "border-transparent text-fg-muted"
           }`}
         >
@@ -27,10 +26,9 @@ export function PlayCardsGrid({
         </button>
         <button
           type="button"
-          role="tab"
-          aria-selected={platform === "browser"}
+          aria-pressed={platform === "browser"}
           onClick={() => setPlatform("browser")}
-          className={`min-h-10 rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
+          className={`min-h-11 rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
             platform === "browser" ? "border-mint-border bg-mint-tint text-fg-win" : "border-transparent text-fg-muted"
           }`}
         >

@@ -15,15 +15,14 @@ export function ChallengePicker({
 }) {
   return (
     <div className="challenge-position-picker min-w-0">
-      <div className="challenge-tabs" role="tablist" aria-label="Choose a tactical position">
+      <div className="challenge-tabs" role="group" aria-label="Choose a tactical position">
         {CHALLENGES.map((puzzle, i) => {
           const isSolved = solvedIds.includes(puzzle.id);
           return (
             <button
               key={puzzle.id}
               type="button"
-              role="tab"
-              aria-selected={i === index}
+              aria-pressed={i === index}
               disabled={disabled}
               onClick={() => onSelect?.(i)}
               className="challenge-tab"

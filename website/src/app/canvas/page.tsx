@@ -1,7 +1,9 @@
+import { ButtonLink } from "@/components/ui/Button";
+import { Faq } from "@/components/Faq";
+import { Card } from "@/components/ui/Card";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { QrDock } from "@/components/QrDock";
-import { MobileCta } from "@/components/MobileCta";
 import { PageHero } from "@/components/PageHero";
 import { ChessSculpture } from "@/components/ChessSculpture";
 import { CanvasWorkspace } from "@/components/canvas/CanvasWorkspace";
@@ -77,16 +79,24 @@ export default function CanvasPage() {
           }
           lead="Customise, preview, and export branded Web3Chess graphics for Telegram, X, and Instagram across square, portrait, wide, and story formats."
           visual={<ChessSculpture variant="home" />}
-        />
+        >
+          <div className="page-hero-actions flex flex-wrap gap-3">
+            <ButtonLink href="#studio" size="lg">Open the editor</ButtonLink>
+            <ButtonLink href="#templates" variant="ghost">Browse templates</ButtonLink>
+          </div>
+        </PageHero>
 
         {/* 1 & 2. Interactive Studio + Templates Library */}
         <CanvasWorkspace />
 
         {/* 3. Brand Canvas Design Guidelines */}
         <CanvasStyleGuide />
+        <section id="faq" aria-labelledby="canvas-faq-heading" className="space-y-6">
+          <h2 id="canvas-faq-heading" className="editorial-title">Canvas questions</h2>
+          <Card><Faq groupName="canvas-faq" items={CANVAS_FAQS} /></Card>
+        </section>
       </main>
       <Footer />
-      <MobileCta />
       <QrDock />
     </div>
   );

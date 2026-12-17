@@ -46,7 +46,7 @@ export function WagerDemo() {
 
   return (
     <Card
-      className="bento-canopy flex h-full flex-col justify-between border border-line bg-surface"
+      className="flex h-full flex-col justify-between border border-line bg-surface"
       data-interactive-workspace
     >
       <div className="space-y-3.5">
