@@ -68,7 +68,7 @@ export default function FairPlayPage() {
           visual={<ChessSculpture variant="fairPlay" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
-            <PlayButton size="lg" pulsating trackingLocation="fair_play_hero" />
+            <PlayButton size="lg" trackingLocation="fair_play_hero" />
             <FairPlayAuditButton />
             <ButtonLink href="#fair-play-rules" variant="ghost">
               Read the essentials
@@ -77,10 +77,6 @@ export default function FairPlayPage() {
           </div>
         </PageHero>
         <section id="fair-play-rules" aria-labelledby="rules-heading">
-          <div className="section-index">
-            <span>01 / The essentials</span>
-            <span>Fair play starts with you</span>
-          </div>
           <h2 id="rules-heading" className="editorial-title mb-6">
             Same board. Same rules
           </h2>
@@ -99,9 +95,7 @@ export default function FairPlayPage() {
               </h2>
               <div className="statement-cta-copy">
                 <p className="section-lead">
-                  Deterministic server validation prevents illegal moves, while wager matchmaking
-                  refuses to pair accounts on the same IP address, referral-linked accounts, and recent
-                  opponents. Engine assistance is banned in every real match, with or without a stake.
+                  Deterministic server validation prevents illegal moves, while the automatic wager queue excludes same-account, same-IP, direct-referral and recent-opponent pairings. Friend invitations are a separate chosen-opponent flow. Engine assistance is banned in every real match, with or without a stake.
                 </p>
                 <p className="text-body">
                   If you ever notice suspicious play or wish to request an in-depth review, note
@@ -113,10 +107,6 @@ export default function FairPlayPage() {
           </div>
         </section>
         <section id="faq" aria-labelledby="fair-play-faq-heading" className="space-y-6">
-          <div className="section-index">
-            <span>02 / Integrity FAQs</span>
-            <span>Anti-cheat, clocks &amp; disputes</span>
-          </div>
           <div className="grid gap-8 lg:grid-cols-[.65fr_1fr]">
             <div className="space-y-4">
               <span className="eyebrow">Clear integrity answers</span>

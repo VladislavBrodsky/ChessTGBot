@@ -1,14 +1,4 @@
-"use client";
-
-import {
-  Children,
-  cloneElement,
-  isValidElement,
-  type ComponentProps,
-  type ReactElement,
-  type ReactNode,
-} from "react";
-import { SnapRail } from "./SnapRail";
+import type { ComponentProps, ReactNode } from "react";
 import type { IconName } from "@/icons";
 import { Badge } from "./Badge";
 import { Card } from "./Card";
@@ -25,8 +15,6 @@ type DetailCardProps = Omit<ComponentProps<"div">, "title"> & {
   aside?: ReactNode;
   /** Optional compact micro-UI strip rendered above the footer to eliminate dead card space. */
   visual?: ReactNode;
-  /** Injected automatically by DetailGrid for subtle editorial depth. */
-  stepIndex?: number;
   title: ReactNode;
   /** Short facts in the footer, "A · B" or a list. */
   meta?: string | ReactNode[];
@@ -34,11 +22,7 @@ type DetailCardProps = Omit<ComponentProps<"div">, "title"> & {
   span?: "single" | "wide";
 };
 
-/**
- * Architectural Bento & Snap-Slider Card: combines a sculpted DuotoneIcon ceramic medallion,
- * crisp badge + status header, subtle DotPattern / BorderBeam accents on featured cards,
- * optional micro-UI visual strip, and divided MetaLine footer.
- */
+/** A labelled information card with optional contextual visual and supporting facts. */
 export function DetailCard({
   badge,
   icon,
@@ -46,7 +30,6 @@ export function DetailCard({
   status,
   aside,
   visual,
-  stepIndex,
   title,
   meta,
   span = "single",
@@ -61,12 +44,6 @@ export function DetailCard({
       data-tone={tone}
       {...props}
     >
-      {stepIndex !== undefined && (
-        <span className="detail-card-watermark" aria-hidden="true">
-          {String(stepIndex).padStart(2, "0")}
-        </span>
-      )}
-
       <div className="detail-card-top relative z-10">
         <div className="detail-card-identity">
           {aside ? (
@@ -89,12 +66,7 @@ export function DetailCard({
   );
 }
 
-/**
- * Responsive Bento + Full-Bleed Mobile Snap-Slider:
- * - Below 768px: full-bleed horizontal peek scroll-snap carousel aligned flush to the page gutter
- *   with expanding pill markers, and Previous/Next controls.
- * - From 768px: 2-column grid (and 3-column asymmetric Bento from 1024px unless `columns={2}`).
- */
+/** Readable vertical stack on phones; the existing grid breakpoints apply on wider screens. */
 export function DetailGrid({
   className = "",
   columns = 3,
@@ -105,20 +77,10 @@ export function DetailGrid({
   columns?: 2 | 3;
   sliderLabel?: string;
 }) {
-  const rawItems = Children.toArray(children);
-  const items = rawItems.map((child, idx) =>
-    isValidElement<DetailCardProps>(child) && child.props.stepIndex === undefined
-      ? cloneElement(child as ReactElement<DetailCardProps>, { stepIndex: idx + 1 })
-      : child,
-  );
   return (
-    <SnapRail
-      className={`detail-grid ${className}`}
-      label={sliderLabel}
-      breakpoint="md"
-      trackProps={{ ...props, "data-columns": columns }}
-    >
-      {items}
-    </SnapRail>
+    <div className={`detail-grid detail-grid-readable ${className}`} role="group" aria-label={sliderLabel}
+      data-columns={columns} {...props}>
+      {children}
+    </div>
   );
 }

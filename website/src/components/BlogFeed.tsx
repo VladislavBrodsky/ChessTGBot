@@ -197,8 +197,14 @@ export function BlogFeed({
       {shown.length ? (
         <>
           <div ref={results} id="journal-results" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {shown.map((post) => (
-              <BlogCard key={post.slug} post={post} />
+            {shown.map((post, idx) => (
+              <div
+                key={`${lang}-${category}-${post.slug}`}
+                className="blog-card-rise grid"
+                style={{ ["--rise-delay" as string]: `${Math.min(idx, 5) * 30}ms` }}
+              >
+                <BlogCard post={post} />
+              </div>
             ))}
           </div>
           {remaining > 0 && (

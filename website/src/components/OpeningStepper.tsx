@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import { Card } from "@/components/ui/Card";
 import { Eyebrow } from "@/components/ui/Badge";
+import { BlurCrossfade } from "@/components/ui/BlurCrossfade";
 import { Button } from "@/components/ui/Button";
 import { FogBoard } from "@/components/FogBoard";
 import { DotPattern } from "@/components/magicui/dot-pattern";
@@ -113,9 +114,11 @@ export function OpeningStepper() {
             showNotation
             squareStyles={squareStyles}
           />
-          <p className="mt-4 text-caption text-fg-muted" aria-live="polite">
-            <strong className="text-fg">{current.title}:</strong> {current.note}
-          </p>
+          <BlurCrossfade contentKey={current.move} className="mt-4">
+            <p className="text-caption text-fg-muted" aria-live="polite">
+              <strong className="text-fg">{current.title}:</strong> {current.note}
+            </p>
+          </BlurCrossfade>
           <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3">
             <Button
               type="button"

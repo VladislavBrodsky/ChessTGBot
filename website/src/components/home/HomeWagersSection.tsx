@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { WagersQuickSimulator } from "@/components/home/WagersQuickSimulator";
@@ -10,23 +9,10 @@ import { FAIR_PILLARS } from "@/content/home-sections";
 export function HomeWagersSection() {
   return (
     <section id="wagers" className="shell-wide home-section" aria-labelledby="wagers-heading">
-      <div className="section-index">
-        <span>04 / Real-stakes PvP payouts &amp; fair play</span>
-        <span>{SETTLEMENT.winnerPercent}% winner pot · 18+</span>
-      </div>
 
       <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
         {/* Clean flat-on-canvas narrative + hairline Fair-Play guarantees (zero nested outer cards) */}
         <div className="min-w-0 space-y-5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Badge tone="accent" icon="coins">
-              {SETTLEMENT.winnerPercent}% Winner Payout
-            </Badge>
-            <span className="font-mono text-caption font-semibold text-fg-win">
-              Pure skill · No boosters
-            </span>
-          </div>
-
           <h2 id="wagers-heading" className="editorial-title">
             Play chess for money: USDT stakes and {SETTLEMENT.winnerPercent}% winner pot
           </h2>

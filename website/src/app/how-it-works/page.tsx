@@ -82,7 +82,7 @@ export default function HowItWorksPage() {
           visual={<ChessSculpture variant="howItWorks" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
-            <PlayButton size="lg" pulsating trackingLocation="how_it_works_hero" />
+            <PlayButton size="lg" trackingLocation="how_it_works_hero" />
             <ButtonLink href="/academy" variant="ghost">
               Practise first
               <Icon name="arrow-right" size={16} />
@@ -93,38 +93,27 @@ export default function HowItWorksPage() {
             items={`Free Coach practice · Human matches from ${MATCH_RULES.minStakeUsdt} USDT · 18+ wagers`}
           />
         </PageHero>
-        <section id="rules-overview" aria-labelledby="match-rules-heading">
-          <div className="mb-8">
-            <span className="eyebrow">Match rules at a glance</span>
-            <h2 id="match-rules-heading" className="editorial-title mt-5">
-              No surprises at the board
-            </h2>
-            <p className="mt-3 max-w-[52ch] section-lead text-fg-muted">
-              Free or staked, every player match runs on the same server clock
-              and settles the same way. Here is what happens to your time and
-              your stake.
-            </p>
-          </div>
-          <MatchRules />
-          <EscrowFlowDiagram className="mt-4 mb-0" />
-        </section>
         <section id="journey" aria-labelledby="journey-heading">
-          <div className="section-index">
-            <span>01 / The player journey</span>
-            <span>Four simple steps</span>
-          </div>
           <h2 id="journey-heading" className="editorial-title mb-6">
-            An opening anyone can learn
+            How to start a match
           </h2>
           <PlayerJourneyStepper />
           {/* The same steps as real Mini App screens with sample data. */}
           <AppScreens className="mt-6" screens={["lobby", "matchmaking", "game", "result"]} />
         </section>
-        <section id="ecosystem" aria-labelledby="ecosystem-heading">
-          <div className="section-index">
-            <span>02 / The Web3Chess ecosystem</span>
-            <span>Features, rewards &amp; game modes</span>
+        <section id="rules-overview" aria-labelledby="match-rules-heading">
+          <div className="mb-8">
+            <h2 id="match-rules-heading" className="editorial-title">
+              Match rules at a glance
+            </h2>
+            <p className="mt-3 max-w-[52ch] section-lead text-fg-muted">
+              Free Coach is practice without a stake. Player wager matches use server-managed clocks and settle to your app balance. Here is how the match rules work.
+            </p>
           </div>
+          <MatchRules />
+          <EscrowFlowDiagram className="mt-4 mb-0" />
+        </section>
+        <section id="ecosystem" aria-labelledby="ecosystem-heading">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
             <div>
               <h2 id="ecosystem-heading" className="editorial-title">
@@ -142,10 +131,6 @@ export default function HowItWorksPage() {
           <ArenaBento />
         </section>
         <section id="faq" aria-labelledby="questions-heading" className="space-y-6">
-          <div className="section-index">
-            <span>03 / Before your first move</span>
-            <span>Clear answers</span>
-          </div>
           <div className="grid gap-8 lg:grid-cols-[.65fr_1fr]">
             <div className="space-y-4">
               <span className="eyebrow">Quick answers</span>

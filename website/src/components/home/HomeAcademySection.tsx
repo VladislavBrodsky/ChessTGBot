@@ -7,10 +7,6 @@ import { ACADEMY_TRACKS } from "@/content/home-sections";
 export function HomeAcademySection() {
   return (
     <section id="academy" className="shell-wide home-section" aria-labelledby="academy-heading">
-      <div className="section-index">
-        <span>03 / Master your game</span>
-        <span>Practice is 100% free</span>
-      </div>
       <div className="section-split">
         <div className="space-y-4">
           <h2 id="academy-heading" className="editorial-title">

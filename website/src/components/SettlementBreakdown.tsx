@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Card } from "./ui/Card";
 import { Badge } from "./ui/Badge";
 import { Modal } from "./ui/Modal";
@@ -20,24 +20,25 @@ const RAIL_STEPS = [
     step: "02",
     name: "Equal stakes lock at move one",
     tag: "0% fee on draws",
-    body: "Both players commit matching stakes from their in-app balance before the board unlocks. Drawn games and aborted first moves refund 100% cleanly.",
+    body: "Both players commit matching stakes from their in-app balance before the board unlocks. Drawn games and applicable first-move aborts refund both stakes.",
   },
   {
     id: "withdraw",
     step: "03",
-    name: "1-tap HMAC bot confirmation",
+    name: "Confirm withdrawal in Telegram",
     tag: "Tonviewer hash",
-    body: "Request a payout anytime in Wallet and confirm it directly inside Telegram bot chat before release, then verify the transfer hash on Tonviewer.",
+    body: "Request a payout in Wallet and confirm standard withdrawals in Telegram. Larger requests also require manual review. Verify the completed transfer hash on Tonviewer.",
   },
 ] as const;
 
 export function SettlementBreakdown() {
-  const [activeStep, setActiveStep] = useState(0);
+  const [activeStep, setActiveStep] = useState<number | null>(0);
+  const panelId = useId();
   const [guideOpen, setGuideOpen] = useState(false);
 
   return (
     <>
-      <Card className="flex h-full flex-col justify-between border border-line bg-surface">
+      <Card className="flex flex-col justify-between border border-line bg-surface">
         <div className="space-y-4">
           <div className="feature-card-meta border-b border-line pb-2.5">
             <Badge tone="neutral" icon="wallet">
@@ -51,7 +52,7 @@ export function SettlementBreakdown() {
               How your balance moves end-to-end
             </h3>
             <p className="mt-1 text-caption text-fg-muted">
-              Platform balances sit securely between verified deposits and Telegram-confirmed payouts—tap each stage to inspect safeguards.
+              Follow your app balance from deposit to match settlement and withdrawal. Select a stage to read its details.
             </p>
           </div>
 
@@ -63,8 +64,9 @@ export function SettlementBreakdown() {
                   <button
                     type="button"
                     aria-expanded={selected}
-                    onClick={() => setActiveStep(idx)}
-                    className="flex w-full items-start gap-3 py-3 text-left transition-colors cursor-pointer"
+                    aria-controls={`${panelId}-${item.id}`}
+                    onClick={() => setActiveStep(selected ? null : idx)}
+                    className="flex min-h-11 w-full items-start gap-3 py-3 text-left transition-colors cursor-pointer"
                   >
                     <span
                       className={`mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-control border font-mono text-overline font-bold ${
@@ -82,13 +84,12 @@ export function SettlementBreakdown() {
                           {item.tag}
                         </span>
                       </div>
-                      {selected && (
-                        <p className="mt-1.5 text-caption text-fg-muted leading-relaxed">
-                          {item.body}
-                        </p>
-                      )}
                     </div>
+                    <Icon name="caret-right" size={16} className={`mt-1 shrink-0 text-fg-muted transition-transform ${selected ? "rotate-90" : ""}`} />
                   </button>
+                  <p id={`${panelId}-${item.id}`} hidden={!selected} className="mb-3 ps-9 text-body-sm text-fg-muted leading-relaxed">
+                    {item.body}
+                  </p>
                 </li>
               );
             })}
@@ -139,7 +140,7 @@ export function SettlementBreakdown() {
           </li>
           <li className="flex items-start gap-2">
             <Icon name="check-circle" size={16} className="mt-0.5 shrink-0 text-fg-win" />
-            <span><strong>1-Tap Bot Confirmation:</strong> Withdrawals require one-tap HMAC confirmation in the Telegram bot chat and can be verified via Tonviewer hash.</span>
+            <span><strong>1-Tap Bot Confirmation:</strong> Confirm standard withdrawals in the Telegram bot chat; larger requests also require manual review. Verify completed transfers using the Tonviewer hash.</span>
           </li>
         </ul>
       </Modal>

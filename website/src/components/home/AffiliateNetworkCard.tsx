@@ -7,6 +7,8 @@ import { KnightIcon, RookIcon, PawnIcon } from "@/components/ChessPieceIcon";
 import { MagicCard } from "@/components/magicui/magic-card";
 import { DotPattern } from "@/components/magicui/dot-pattern";
 import { useShowcaseActivity } from "./useShowcaseActivity";
+import { Badge } from "@/components/ui/Badge";
+import { ShowcaseMotionControl } from "@/components/ui/ShowcaseMotionControl";
 
 const REFERRAL_LEVELS = [
   {
@@ -51,6 +53,7 @@ const fmtCurrency = (amount: number) =>
 
 /** Eye-catching interactive 3D Crown + live SVG Cubic-Bézier network graph & pot payout estimator. */
 export function AffiliateNetworkCard() {
+  const [paused, setPaused] = useState(false);
   const [activeLevel, setActiveLevel] = useState<0 | 1 | 2>(0);
   const [samplePot, setSamplePot] = useState<(typeof SAMPLE_POTS)[number]>(500);
   const { ref: stageRef, active } = useShowcaseActivity();
@@ -61,15 +64,12 @@ export function AffiliateNetworkCard() {
   const perHundredGames = perPotEarned * 100;
 
   return (
-    <MagicCard className="viral-dark-card affiliate-bento-card relative overflow-hidden">
+    <MagicCard className="viral-dark-card affiliate-bento-card relative overflow-hidden" data-interactive-workspace>
       <DotPattern width={18} height={18} cr={1} className="opacity-20" />
       <div ref={stageRef} className="relative z-10 flex h-full flex-col justify-between gap-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-caption">
           <span className="inline-flex items-center gap-2 font-semibold text-fg-win">
-            <span className="viral-live-badge">
-              <i aria-hidden="true" />
-              +{SETTLEMENT.referralFeePercent}% Pool
-            </span>
+            <Badge>{SETTLEMENT.referralFeePercent}% referral pool</Badge>
             <span>6-Tier Network</span>
           </span>
 
@@ -93,7 +93,7 @@ export function AffiliateNetworkCard() {
         </div>
 
         {/* Visual 3D Medallion + Live Animated SVG Bézier Branch Stage */}
-        <div className="affiliate-network-stage" data-paused={!active ? "true" : undefined}>
+        <div className="affiliate-network-stage" data-paused={!active || paused ? "true" : undefined}>
           <div className="affiliate-crown-wrap">
             <div className="affiliate-crown-halo" aria-hidden="true" />
             <Image
@@ -183,9 +183,14 @@ export function AffiliateNetworkCard() {
           </div>
         </div>
 
-        {/* Real-time calculated payout dock */}
+        <div className="flex items-center justify-between gap-2 text-caption text-fg-muted">
+          <span>Referral example</span>
+          <ShowcaseMotionControl name="referral network" paused={paused} onToggle={() => setPaused((value) => !value)} />
+        </div>
+
+        {/* Example calculation, not actual earnings. */}
         <div className="affiliate-payout-dock" aria-live="polite">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div key={`${activeLevel}-${samplePot}`} className="showcase-selection-feedback flex flex-wrap items-baseline justify-between gap-2">
             <span className="text-caption font-semibold text-fg">{current.level}</span>
             <span className="font-mono text-caption font-bold text-fg-win tabular-nums">
               +${fmtCurrency(perPotEarned)} / ${samplePot} pot · +${fmtCurrency(perHundredGames)} / 100 games
@@ -196,10 +201,10 @@ export function AffiliateNetworkCard() {
 
         <div>
           <h3 className="text-title font-semibold text-fg">
-            Invite friends, earn {SETTLEMENT.referralFeePercent}%
+            Explore the {SETTLEMENT.referralFeePercent}% referral pool
           </h3>
           <p className="mt-1 text-caption text-fg-muted">
-            Example pool math for one invite link across 6 lifetime referral tiers.
+            Illustrative amounts across six referral tiers, not a forecast or guarantee of earnings.
           </p>
         </div>
       </div>

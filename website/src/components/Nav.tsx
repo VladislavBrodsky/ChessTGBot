@@ -73,6 +73,26 @@ export function Nav() {
   const [activeSection, setActiveSection] = useState<string>("");
   const dialog = useRef<HTMLDialogElement>(null);
   const jumpRailRef = useRef<HTMLElement>(null);
+  const headerNavRef = useRef<HTMLElement>(null);
+  const stickyNavRef = useRef<HTMLDivElement>(null);
+
+  const handleNavHover = (
+    container: HTMLElement | null,
+    target: HTMLElement | null,
+  ) => {
+    if (!container) return;
+    if (!target || target.classList.contains("site-nav-current")) {
+      container.removeAttribute("data-wash-visible");
+      return;
+    }
+    const cRect = container.getBoundingClientRect();
+    const tRect = target.getBoundingClientRect();
+    container.style.setProperty("--nw-x", `${tRect.left - cRect.left}px`);
+    container.style.setProperty("--nw-y", `${tRect.top - cRect.top}px`);
+    container.style.setProperty("--nw-w", `${tRect.width}px`);
+    container.style.setProperty("--nw-h", `${tRect.height}px`);
+    container.setAttribute("data-wash-visible", "true");
+  };
 
   useEffect(() => {
     let frame = 0;
@@ -256,7 +276,18 @@ export function Nav() {
         >
           <Logo />
         </Link>
-        <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
+        <nav
+          ref={headerNavRef}
+          aria-label="Main"
+          onPointerLeave={() => handleNavHover(headerNavRef.current, null)}
+          onPointerOver={(event) => {
+            if (event.pointerType !== "mouse") return;
+            const link = (event.target as HTMLElement).closest<HTMLElement>(".site-nav-link");
+            handleNavHover(headerNavRef.current, link);
+          }}
+          className="site-nav-rail hidden items-center gap-0.5 lg:flex"
+        >
+          <span aria-hidden="true" className="site-nav-wash" />
           {links()}
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
@@ -295,7 +326,19 @@ export function Nav() {
           >
             <Logo compact />
           </Link>
-          <div className="flex items-center gap-0.5">{links()}</div>
+          <div
+            ref={stickyNavRef}
+            onPointerLeave={() => handleNavHover(stickyNavRef.current, null)}
+            onPointerOver={(event) => {
+              if (event.pointerType !== "mouse") return;
+              const link = (event.target as HTMLElement).closest<HTMLElement>(".site-nav-link");
+              handleNavHover(stickyNavRef.current, link);
+            }}
+            className="site-nav-rail flex items-center gap-0.5"
+          >
+            <span aria-hidden="true" className="site-nav-wash" />
+            {links()}
+          </div>
           <div className="flex items-center gap-2">
             <AnimatedThemeToggler size="sm" />
             <PlayButton trackingLocation="nav_sticky" size="sm" />
@@ -376,10 +419,10 @@ export function Nav() {
         onClick={(event) => {
           if (event.target === event.currentTarget) setOpen(false);
         }}
-        className="fixed inset-0 z-[110] m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 text-fg backdrop:bg-black/70 backdrop:backdrop-blur-md"
+        className="site-mobile-menu fixed inset-0 z-[110] m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 text-fg backdrop:bg-black/70 backdrop:backdrop-blur-md"
       >
         <div
-          className="mx-auto max-h-full overscroll-contain overflow-y-auto rounded-b-card bg-canvas text-fg border-b border-line p-6"
+          className="site-mobile-menu-panel mx-auto max-h-full overscroll-contain overflow-y-auto rounded-b-card bg-canvas text-fg border-b border-line p-6"
           style={{
             paddingTop: "max(1.5rem, env(safe-area-inset-top))",
             paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",

@@ -34,6 +34,7 @@ export function ChessChallenge() {
   const [lastTried, setLastTried] = useState<string | null>(null);
   const [hint, setHint] = useState(false);
   const [moveError, setMoveError] = useState(false);
+  const [errorCount, setErrorCount] = useState(0);
   const [feedback, setFeedback] = useState(
     "White to move. Find checkmate in one.",
   );
@@ -71,6 +72,7 @@ export function ChessChallenge() {
           is_checkmate: false,
         });
         setMoveError(true);
+        setErrorCount((c) => c + 1);
         setFeedback(`${moveNotation} is legal, but not checkmate. Try another move.`);
         return false;
       }
@@ -90,6 +92,7 @@ export function ChessChallenge() {
         is_legal: false,
       });
       setMoveError(true);
+      setErrorCount((c) => c + 1);
       setFeedback("That move isn’t legal here. Drag a piece or tap one of the candidate moves.");
       return false;
     }
@@ -188,9 +191,12 @@ export function ChessChallenge() {
           </div>
         )}
         <p
+          key={`${puzzle.id}-${outcome}-${errorCount}`}
           id="challenge-feedback"
           role="status"
-          className="challenge-feedback text-caption font-medium"
+          className={`challenge-feedback text-caption font-medium ${
+            moveError ? "input-error-shake" : "showcase-selection-feedback"
+          }`}
           data-outcome={outcome}
           data-error={moveError}
         >

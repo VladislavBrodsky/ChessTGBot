@@ -2,8 +2,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { PlayButton } from "@/components/PlayButton";
 import { Footer } from "@/components/Footer";
-import { ChessSculpture } from "@/components/ChessSculpture";
-import { PageHero } from "@/components/PageHero";
 import { Logo } from "@/components/Logo";
 import { AnimatedThemeToggler } from "@/components/magicui/animated-theme-toggler";
 import { PlayCardsGrid } from "@/components/PlayCardsGrid";
@@ -12,8 +10,6 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { MetaLine } from "@/components/ui/MetaLine";
-import { BorderBeam } from "@/components/magicui/border-beam";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 import { Icon } from "@/icons";
 import { qrSvg } from "@/lib/qr";
 import { telegramLink, SITE, WEBSITE_CAMPAIGNS } from "@/lib/config";
@@ -61,7 +57,6 @@ export default async function PlayPage() {
           }),
         }}
       />
-      <div className="reading-progress" aria-hidden="true" />
       <header className="site-header flex min-h-20 items-center justify-between gap-4">
         <Link href="/" aria-label={`${BRAND.wordmark} home`} className="inline-flex min-h-11 items-center"><Logo /></Link>
         <div className="flex items-center gap-2">
@@ -70,35 +65,18 @@ export default async function PlayPage() {
         </div>
       </header>
       <main id="main" className="play-page mx-auto max-w-5xl">
-        <div className="mb-8 sm:mb-10">
-          <PageHero
-            eyebrow="Instant Launch · Free Coach · Optional Stakes"
-            icon="lightning"
-            title={
-              <>
-                Play chess online
-                <br />
-                Telegram &amp; web
-              </>
-            }
-            lead="Launch directly in Telegram or play in your desktop browser. Enjoy Free Coach practice, solve 100 tactics puzzles, or explore optional USDT matches."
-            visual={<ChessSculpture />}
-          >
-            <MetaLine className="font-semibold win-ink" items="No separate download · 100% free practice · 95% winner pot" />
-          </PageHero>
+        <div className="play-launch-intro mb-8 sm:mb-10">
+          <h1 className="poster page-title">Play chess online</h1>
+          <p className="hero-lead text-fg-muted">
+            Launch directly in Telegram or play in your desktop browser. Enjoy Free Coach practice, solve 100 tactics puzzles, or explore optional USDT matches.
+          </p>
+          <MetaLine items="No separate download · 100% free practice · 95% winner pot" />
         </div>
 
         <PlayCardsGrid
           telegramCard={
             <Card className="relative flex flex-col justify-between overflow-hidden border border-mint-border bg-surface">
-              <DotPattern width={18} height={18} cr={1} className="opacity-45" />
-              <BorderBeam
-                size={220}
-                duration={12}
-                colorFrom="var(--color-win-fill)"
-                colorTo="var(--color-mint-border)"
-                radius={24}
-              />
+
               <div className="relative z-10 flex w-full flex-1 flex-col items-start">
                 <div className="flex w-full items-center justify-between gap-3">
                   <DuotoneIcon name="telegram-logo" tone="accent" size="lg" />
@@ -115,7 +93,7 @@ export default async function PlayPage() {
                   <li><Icon name="check" size={14} /><span>Push notification when rival is paired</span></li>
                 </ul>
                 <div className="mt-auto w-full space-y-2">
-                  <PlayButton size="lg" startapp="arena" label="Open in Telegram" className="w-full" pulsating trackingLocation="play_arena_card" />
+                  <PlayButton size="lg" startapp="arena" label="Open in Telegram" className="w-full" trackingLocation="play_arena_card" />
                   <div className="flex justify-center md:hidden">
                     <CopyLinkButton href={telegramLink(WEBSITE_CAMPAIGNS.qr)} label="Copy bot link" />
                   </div>
@@ -158,7 +136,7 @@ export default async function PlayPage() {
 
         {/* Desktop Mobile Bridge / QR Dock */}
         <div className="relative mt-6 hidden items-center justify-between gap-6 overflow-hidden rounded-card border border-line bg-surface p-5 md:flex">
-          <DotPattern width={18} height={18} cr={1} className="opacity-35" />
+
           <div className="relative z-10 flex items-center gap-5">
             <div className="shrink-0 rounded-media bg-white p-2.5 border border-line">
               <div className="size-24 [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: svg }} role="img" aria-label="QR code that opens Web3Chess in Telegram" />
@@ -200,10 +178,7 @@ export default async function PlayPage() {
 
         {/* Frequently Asked Questions */}
         <section id="faq" aria-labelledby="play-faq-heading" className="mt-12">
-          <div className="section-index">
-            <span id="play-faq-heading">01 / Instant Help</span>
-            <span>Play &amp; Matchmaking FAQs</span>
-          </div>
+          <h2 id="play-faq-heading" className="editorial-title mb-6">Play &amp; matchmaking FAQs</h2>
           <Card className="bento-canopy">
             <Faq items={PLAY_FAQS} groupName="play-faq" compact />
           </Card>

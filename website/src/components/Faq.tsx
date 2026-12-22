@@ -30,7 +30,7 @@ export function Faq({
         <details
           key={item.question}
           name={groupName}
-          className="group border-b border-line py-2 last:border-0"
+          className="faq-disclosure group border-b border-line py-2 last:border-0"
         >
           <summary
             data-analytics-category="faq"
@@ -46,13 +46,13 @@ export function Faq({
             )}
             <span
               aria-hidden="true"
-              className="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-inset text-fg-muted transition-all duration-150 group-open:rotate-45 group-open:border-mint-border group-open:bg-mint-tint group-open:text-fg-win"
+              className="faq-plus-icon grid size-8 shrink-0 place-items-center rounded-full border border-line bg-inset text-fg-muted group-open:rotate-45 group-open:border-mint-border group-open:bg-mint-tint group-open:text-fg-win"
             >
               <Icon name="plus" size={compact ? 16 : 18} />
             </span>
           </summary>
           <p
-            className={`${
+            className={`faq-answer ${
               compact ? "pb-4 text-body-sm" : "pb-5 text-body"
             } pt-1 text-fg-muted`}
           >

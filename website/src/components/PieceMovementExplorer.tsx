@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { BlurCrossfade } from "@/components/ui/BlurCrossfade";
 import { FogBoard } from "@/components/FogBoard";
 import { ChessPieceIcon, type ChessPiece } from "@/components/ChessPieceIcon";
 import { DotPattern } from "@/components/magicui/dot-pattern";
@@ -169,15 +170,17 @@ export function PieceMovementExplorer() {
             })}
           </div>
 
-          <div className="rounded-media border border-line bg-inset p-4 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-title font-semibold text-fg">{current.label}</h3>
-              <span className="text-caption font-medium text-fg-win">{current.targets.length} legal squares shown</span>
+          <BlurCrossfade contentKey={current.id}>
+            <div className="rounded-media border border-line bg-inset p-4 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-title font-semibold text-fg">{current.label}</h3>
+                <span className="text-caption font-medium text-fg-win">{current.targets.length} legal squares shown</span>
+              </div>
+              <p className="font-mono text-overline text-fg-muted sm:hidden">{current.tag}</p>
+              <p className="text-body-sm text-fg-muted">{current.summary}</p>
+              <p className="text-caption font-medium text-fg pt-1 border-t border-line">{current.tip}</p>
             </div>
-            <p className="font-mono text-overline text-fg-muted sm:hidden">{current.tag}</p>
-            <p className="text-body-sm text-fg-muted">{current.summary}</p>
-            <p className="text-caption font-medium text-fg pt-1 border-t border-line">{current.tip}</p>
-          </div>
+          </BlurCrossfade>
         </div>
 
         <div className="mx-auto w-full max-w-[20rem]">

@@ -89,7 +89,7 @@ export default function BlogHubPage() {
           visual={<ChessSculpture variant="journal" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
-            <PlayButton size="lg" pulsating trackingLocation="blog_hero" />
+            <PlayButton size="lg" trackingLocation="blog_hero" />
             <ButtonLink href="#stories" variant="ghost">
               Find your next idea
               <Icon name="arrow-right" size={16} />
@@ -104,10 +104,6 @@ export default function BlogHubPage() {
           <BlogCard post={featured} featured />
         </section>
         <section id="stories" aria-labelledby="stories-heading">
-          <div className="section-index">
-            <span>01 / All stories</span>
-            <span>Latest tactics &amp; strategy</span>
-          </div>
           <h2 id="stories-heading" className="editorial-title mb-6">
             Find your next idea
           </h2>

@@ -1,4 +1,4 @@
-import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
+import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { PlayButton } from "@/components/PlayButton";
@@ -74,7 +74,7 @@ export default function WagersPage() {
           visual={<ChessSculpture variant="wagers" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
-            <PlayButton size="lg" pulsating trackingLocation="wagers_hero" />
+            <PlayButton size="lg" trackingLocation="wagers_hero" />
             <ButtonLink href="/academy" variant="ghost">
               Practise free first
               <Icon name="arrow-right" size={16} />
@@ -87,16 +87,16 @@ export default function WagersPage() {
         </PageHero>
         <section id="calculator" aria-labelledby="example-heading">
           <div className="section-index">
-            <span>01 / See a worked example</span>
-            <span>Worked pot &amp; fee breakdown</span>
+            <span>01 / Payout Calculator</span>
+            <span>Equal stakes · {SETTLEMENT.winnerPercent}% winner share</span>
           </div>
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8">
             <div>
               <h2 id="example-heading" className="editorial-title">
-                Do the math before the match
+                Calculate a match payout
               </h2>
               <p className="mt-3 max-w-[56ch] section-lead text-fg-muted">
-                Pick one of the lobby&rsquo;s stake presets, from {STAKE_RANGE}, to model the combined prize pool. In decided matches, {SETTLEMENT.winnerPercent}% of the total pot is credited directly to the winner’s balance, yielding a +{SETTLEMENT.winnerNetGainPercent}% net gain on your stake.
+                Model two equal stakes using lobby presets from {STAKE_RANGE} or a custom example. In a decided match, about {SETTLEMENT.winnerPercent}% of the pot is credited to the winner’s app balance; the fees are rounded down to whole cents.
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2 text-caption text-fg-muted">
@@ -105,107 +105,76 @@ export default function WagersPage() {
             </div>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2 items-stretch">
-            <WagerDemo />
-            <SettlementBreakdown />
-          </div>
-
-          <p className="mt-4 text-caption text-fg-muted text-center sm:text-left">
-            Applies to decided matches. Draws follow separate match rules.
-            You can lose your stake. 18+.
-          </p>
+          <WagerDemo />
         </section>
-        <section id="flow" aria-labelledby="balance-heading">
+        <section id="flow" aria-labelledby="balance-heading" className="space-y-6">
           <div className="section-index">
-            <span>02 / How your balance moves</span>
-            <span>From GRAM transfer to wallet payout</span>
+            <span>02 / Custody &amp; Settlement Flow</span>
+            <span>Deposit · Lock · Bot-confirmed payout</span>
           </div>
-          <h2 id="balance-heading" className="editorial-title mb-6">
+          <h2 id="balance-heading" className="editorial-title">
             From deposit to your own wallet
           </h2>
 
           <EscrowFlowDiagram />
+          <SettlementBreakdown />
 
-          <DetailGrid sliderLabel="Balance and settlement steps">
-            <DetailCard
-              span="wide"
-              tone="accent"
-              icon="wallet"
-              badge="Deposit Rails"
-              status="Reference comment required"
-              title="Deposit USDT on GRAM"
-              meta="USDT on GRAM · Credited by ref comment"
-              visual={
-                <div className="detail-flow-strip">
-                  <span className="match-micro-tag match-micro-tag--accent">USDT · GRAM</span>
-                  <Icon name="arrow-right" size={12} />
-                  <span className="match-micro-tag">ref_ comment</span>
-                  <Icon name="arrow-right" size={12} />
-                  <span className="match-micro-tag">App balance</span>
-                </div>
-              }
-            >
-              <p>Use the deposit instructions in the Wallet tab, including your unique reference comment. Check the network, token, address, and displayed fee before sending. The deposit is credited to your platform balance once the transfer is confirmed on-chain.</p>
-            </DetailCard>
-            <DetailCard
-              icon="lightning"
-              badge="Locked Stakes"
-              status={`${SETTLEMENT.winnerPercent}% pot credit`}
-              title="Locked stakes & settlement"
-              meta="Held by Web3Chess until the result"
-              visual={
-                <div className="detail-flow-strip">
-                  <span className="match-micro-tag">1× + 1× Locked</span>
-                  <Icon name="arrow-right" size={12} />
-                  <span className="match-micro-tag match-micro-tag--accent">{SETTLEMENT.winnerPercent}% Winner</span>
-                </div>
-              }
-            >
-              <p>Both players’ equal stakes are locked from their platform balances when the match starts. After checkmate, resignation, or timeout, {SETTLEMENT.winnerPercent}% of the combined pot is credited to the winner’s platform balance.</p>
-            </DetailCard>
-            <DetailCard
-              icon="paper-plane-tilt"
-              badge="Telegram Confirmation"
-              status="1-tap HMAC verification"
-              title="Request & confirm withdrawal"
-              meta="Bot chat confirmation"
-              visual={
-                <div className="detail-flow-strip">
-                  <span className="match-micro-tag">Wallet request</span>
-                  <Icon name="arrow-right" size={12} />
-                  <span className="match-micro-tag match-micro-tag--accent">Bot Confirm</span>
-                </div>
-              }
-            >
-              <p>Choose your withdrawal details in the app, then tap Confirm in the Telegram bot chat. Standard requests are sent to your wallet after you confirm; larger ones also wait for a manual review.</p>
-            </DetailCard>
-            <DetailCard
-              span="wide"
-              tone="accent"
-              icon="shield-check"
-              badge="On-Chain Audit"
-              status="Tonviewer verification"
-              title="Track the completed transfer"
-              meta="Verifiable on Tonviewer · Public ledger finality"
-              visual={
-                <div className="detail-flow-strip">
-                  <span className="match-micro-live">
-                    <i aria-hidden="true" />
-                    On-chain hash
-                  </span>
-                  <Icon name="arrow-right" size={12} />
-                  <span className="match-micro-tag">Tonviewer receipt</span>
-                </div>
-              }
-            >
-              <p>Once a transfer is broadcast, verify it on Tonviewer using the immutable blockchain hash. Platform balances are held by Web3Chess until you withdraw.</p>
-            </DetailCard>
-          </DetailGrid>
+          <details className="home-extra-details">
+            <summary>Read the detailed wallet safeguards</summary>
+            <ol className="mt-3 divide-y divide-line border-t border-line">
+              {[
+                {
+                  step: "01",
+                  icon: "wallet" as const,
+                  title: "Deposit USDT on GRAM",
+                  chip: "ref_ comment required",
+                  body: "Use the deposit instructions in the Wallet tab, including your unique reference comment. Verify network, token, address, and displayed fee before sending; your app balance credits once confirmed on-chain.",
+                },
+                {
+                  step: "02",
+                  icon: "lightning" as const,
+                  title: "Locked stakes & settlement",
+                  chip: `${SETTLEMENT.winnerPercent}% pot credit`,
+                  body: `Both players’ equal stakes lock from their platform balances at move one. After checkmate, resignation, or timeout, ${SETTLEMENT.winnerPercent}% of the combined pot credits to the winner’s platform balance.`,
+                },
+                {
+                  step: "03",
+                  icon: "paper-plane-tilt" as const,
+                  title: "Request & confirm withdrawal",
+                  chip: "1-tap HMAC confirm",
+                  body: "Choose withdrawal details in the app, then tap Confirm in the Telegram bot chat. Standard requests broadcast right after confirmation; larger requests wait for manual review.",
+                },
+                {
+                  step: "04",
+                  icon: "shield-check" as const,
+                  title: "Track the completed transfer",
+                  chip: "Tonviewer receipt",
+                  body: "Once broadcast, verify the transfer on Tonviewer using the immutable blockchain hash. Platform balances remain held by Web3Chess until you withdraw.",
+                },
+              ].map((item) => (
+                <li key={item.step} className="flex items-start gap-3 py-4">
+                  <DuotoneIcon name={item.icon} tone={item.step === "01" || item.step === "04" ? "accent" : "neutral"} size="sm" />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <strong className="text-body-sm font-semibold text-fg">
+                        <span className="me-1.5 font-mono text-overline text-fg-muted">{item.step}</span>
+                        {item.title}
+                      </strong>
+                      <span className="rounded-pill border border-line bg-inset px-2.5 py-0.5 font-mono text-overline font-semibold text-fg-win">
+                        {item.chip}
+                      </span>
+                    </div>
+                    <p className="text-caption leading-relaxed text-fg-muted">{item.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </details>
         </section>
         <section id="faq" aria-labelledby="wagers-faq-heading" className="space-y-6">
           <div className="section-index">
-            <span>03 / Transparent answers</span>
-            <span>Wagers, legality &amp; payouts</span>
+            <span>03 / Wagers FAQ</span>
+            <span>Payouts, limits &amp; eligibility</span>
           </div>
           <div className="grid gap-8 lg:grid-cols-[.65fr_1fr]">
             <div className="space-y-4">
@@ -217,7 +186,7 @@ export default function WagersPage() {
                 How pot settlements, local eligibility rules, and Telegram-confirmed crypto withdrawals work.
               </p>
             </div>
-            <Card>
+            <Card className="bento-canopy">
               <Faq items={WAGERS_FAQS} groupName="wagers-faq" />
             </Card>
           </div>

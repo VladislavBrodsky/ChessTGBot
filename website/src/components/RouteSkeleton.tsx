@@ -14,53 +14,33 @@ function Lines() {
 
 function HeroPlaceholder({ home }: { home: boolean }) {
   return (
-    <div className={home ? "hero-section" : "page-hero"}>
-      <div className={home ? "home-hero-context" : "page-hero-context"}>
-        <Skeleton shape="pill" className="h-7 w-44 max-w-full max-sm:mx-auto" />
-        {home && <Skeleton shape="line" className="mx-auto mt-2 h-5 w-60 max-w-full sm:hidden" />}
+    <div className={home ? "home-landing-hero" : "page-hero content-first-hero"}>
+      <div className={home ? "home-landing-copy" : "page-hero-copy"}>
+        <Skeleton shape="pill" className="h-7 w-44 max-w-full" />
+        <div className={home ? "hero-title w-full" : "page-title w-full"}>
+          <Skeleton shape="line" className="h-[0.8em] w-3/5" />
+          <Skeleton shape="line" className="mt-[0.16em] h-[0.8em] w-4/5" />
+        </div>
+        <Lines />
+        <div className="flex w-full flex-wrap gap-2.5">
+          <Skeleton className="h-14 w-full sm:w-52" />
+          <Skeleton className="h-11 w-full sm:w-40" />
+        </div>
+        <Skeleton shape="line" className="h-5 w-3/4" />
       </div>
-      <div className="hero-visual">
+      <div className={home ? "home-landing-art" : "hero-visual"}>
         <div className="chess-stage">
           <div className="sculpture-scene">
             <Skeleton shape="circle" className="chess-sculpture aspect-square w-full" />
           </div>
         </div>
-        <div className="stage-caption">
-          <Skeleton shape="line" className="mx-auto h-5 w-3/5" />
-          {home && (
-            <>
-              <Skeleton shape="line" className="mx-auto mt-2 h-7 w-2/3 sm:hidden" />
-              <Skeleton shape="line" className="mx-auto mt-2 h-5 w-4/5" />
-            </>
-          )}
-        </div>
-      </div>
-      <div className={home ? "hero-copy" : "page-hero-copy flex-col gap-5"}>
-        <div className="hero-intro">
-          <div className={home ? "hero-title w-full" : "page-title w-full"}>
-            <Skeleton shape="line" className="h-[0.8em] w-3/5 max-sm:mx-auto" />
-            <Skeleton shape="line" className="mt-[0.16em] h-[0.8em] w-4/5 max-sm:mx-auto" />
-          </div>
-          <Lines />
-        </div>
-        <div className="hero-details">
-          <div className="flex w-full flex-wrap gap-2.5">
-            <Skeleton className="h-14 w-full sm:w-52" />
-            <Skeleton className="h-11 w-full sm:w-40" />
-          </div>
-          {home && (
-            <div className="grid w-full gap-2 max-sm:justify-items-center">
-              <Skeleton shape="line" className="h-5 w-3/4" />
-              <Skeleton shape="line" className="h-5 w-2/5 sm:hidden" />
-            </div>
-          )}
-        </div>
+        <Skeleton shape="line" className="mx-auto h-5 w-3/5" />
       </div>
     </div>
   );
 }
 
-type Layout = "home" | "guide" | "article" | "legal" | "studio";
+type Layout = "play" | "home" | "guide" | "article" | "legal" | "studio";
 
 export function RouteSkeleton({ layout, children }: { layout: Layout; children?: ReactNode }) {
   const legal = layout === "legal";
@@ -76,6 +56,17 @@ export function RouteSkeleton({ layout, children }: { layout: Layout; children?:
         <div aria-hidden="true" className={legal ? "shell-prose page-flow py-8 md:py-14" : home ? "shell-wide" : "shell-wide page-flow"}>
           {home || layout === "guide" ? (
             <HeroPlaceholder home={home} />
+          ) : layout === "play" ? (
+            <div className="mx-auto max-w-5xl play-page">
+              <div className="play-launch-intro mb-8 sm:mb-10">
+                <Skeleton shape="line" className="h-12 w-3/4" />
+                <Lines />
+                <Skeleton shape="line" className="h-5 w-2/3" />
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                {[0, 1].map((index) => <Card key={index} className="grid gap-5"><Skeleton className="size-12" /><Lines /><Lines /><Skeleton className="h-14" /></Card>)}
+              </div>
+            </div>
           ) : layout === "article" ? (
             <div className="grid max-w-4xl gap-4 sm:gap-6">
               <Skeleton shape="line" className="my-3 h-5 w-48 max-w-full" />
@@ -98,7 +89,7 @@ export function RouteSkeleton({ layout, children }: { layout: Layout; children?:
               <Lines />
             </div>
           )}
-          {children ?? (layout === "studio" ? (
+          {children ?? (layout === "play" ? null : layout === "studio" ? (
             <div className="grid gap-6 lg:grid-cols-2">
               <Skeleton shape="card" className="aspect-square w-full" />
               <Card className="grid content-start gap-4"><Lines /><Skeleton className="h-12" /></Card>

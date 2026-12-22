@@ -29,10 +29,13 @@ export function Modal({
 }: ModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const node = dialogRef.current;
     if (!node || !open) return;
+    triggerRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const root = document.documentElement;
     const previousOverflow = root.style.overflow;
     node.showModal();
@@ -40,6 +43,11 @@ export function Modal({
     return () => {
       root.style.overflow = previousOverflow;
       if (node.open) node.close();
+      const trigger = triggerRef.current;
+      triggerRef.current = null;
+      if (trigger && trigger.isConnected) {
+        trigger.focus({ preventScroll: true });
+      }
     };
   }, [open]);
 

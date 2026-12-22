@@ -134,13 +134,10 @@ export function MatchRules() {
       tone: "neutral",
       label: "Disconnect",
       value: "Clock keeps running",
-      note: "Reconnect before 0:00 to resume your game; flagging at 0:00 loses on time.",
+      note: "Reconnect while the match is active. Running out of time loses, or draws if the opponent cannot checkmate.",
       visual: (
         <div className="match-micro-bar">
-          <span className="match-micro-live">
-            <i aria-hidden="true" />
-            Server clock
-          </span>
+          <span className="match-micro-tag">Server clock</span>
           <span className="match-micro-muted">Auto-resume &lt; 0:00</span>
         </div>
       ),

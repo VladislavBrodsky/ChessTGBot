@@ -1,17 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Card } from "./ui/Card";
 import { DuotoneIcon } from "./ui/DuotoneIcon";
-import { Icon, type IconName } from "@/icons";
-import { MATCH_RULES, SETTLEMENT } from "@/lib/config";
+import { Badge } from "./ui/Badge";
+import { MetaLine } from "./ui/MetaLine";
+import { Button } from "./ui/Button";
+import { BlurCrossfade } from "./ui/BlurCrossfade";
+import { useGlideIndicator } from "./ui/useGlideIndicator";
+import { type IconName } from "@/icons";
+import { BOT_USERNAME, MATCH_RULES, SETTLEMENT } from "@/lib/config";
 
 interface JourneyStep {
   id: "open" | "pace" | "pair" | "settle";
   step: string;
   shortTitle: string;
   icon: IconName;
-  status: string;
   title: string;
   body: string;
   tags: readonly string[];
@@ -21,114 +25,99 @@ const JOURNEY_STEPS: readonly JourneyStep[] = [
   {
     id: "open",
     step: "01",
-    shortTitle: "Open Arena",
+    shortTitle: "Open app",
     icon: "telegram-logo",
-    status: "Zero installs",
     title: "Open your new arena in Telegram",
     body: "Tap Play in Telegram. Web3Chess opens directly as a Mini App using your Telegram profile—no passwords, seed phrases, or separate app downloads.",
-    tags: ["@chess_matbot", "Mini App Ready", "1-Tap Launch"],
+    tags: [`@${BOT_USERNAME}`, "Telegram Mini App"],
   },
   {
     id: "pace",
     step: "02",
-    shortTitle: "Stake & Clock",
+    shortTitle: "Match settings",
     icon: "coins",
-    status: `Free or ${MATCH_RULES.minStakeUsdt}+ USDT`,
     title: "Pick free practice or a matched stake",
-    body: "Warm up for free against Free Coach, our computer opponent, or select a Bullet, Blitz, or Rapid match with an optional USDT stake on GRAM rails.",
-    tags: ["Free Coach AI", "1m · 3m · 5m · 10m", `From ${MATCH_RULES.minStakeUsdt} USDT`],
+    body: "Warm up for free against Free Coach, our computer opponent, or select a Bullet, Blitz, or Rapid match with an equal USDT stake against another player. You can lose your stake; wager matches are 18+.",
+    tags: ["Free Coach AI", "Flat clocks, no increment", `From ${MATCH_RULES.minStakeUsdt} USDT`],
   },
   {
     id: "pair",
     step: "03",
     shortTitle: "Matchmaking",
     icon: "users-three",
-    status: "Chat notification",
-    title: "Pair by ELO without waiting on screen",
-    body: "Matchmaking checks your rating, time control, and exact stake. Close the Mini App while waiting and the bot pings you in Telegram the second a rival joins.",
-    tags: ["ELO Bracket", "Same Terms", "Live Chat Ping"],
+    title: "Find an opponent",
+    body: "Matchmaking starts with your rating, requested clock and equal stake. Eligible ratings and clocks may widen as you wait. Telegram can notify you when an opponent is found.",
+    tags: ["Rating-based pairing", "Equal stake", "Telegram notification"],
   },
   {
     id: "settle",
     step: "04",
-    shortTitle: "95% Payout",
+    shortTitle: "Result",
     icon: "shield-check",
-    status: `${SETTLEMENT.winnerPercent}% winner pot`,
-    title: "Server moves & instant settlement",
-    body: `The backend validates every legal move and keeps both clocks. Decided matches credit ${SETTLEMENT.winnerPercent}% of the combined pot to your balance; bot chat confirms withdrawals.`,
-    tags: [`${SETTLEMENT.winnerPercent}% Winner Pot`, "100% Draw Refund", "Bot-Confirmed Payout"],
+    title: "Play and settle the result",
+    body: `The backend validates every legal move and keeps both clocks. A decided wager match credits ${SETTLEMENT.winnerPercent}% of the combined pot to the winner’s app balance. Draws return both stakes. Wallet withdrawals are separate.`,
+    tags: [`${SETTLEMENT.winnerPercent}% Winner Pot`, "100% Draw Refund", "Separate wallet withdrawal"],
   },
 ];
 
 export function PlayerJourneyStepper() {
   const [activeId, setActiveId] = useState<JourneyStep["id"]>("open");
-  const current =
-    JOURNEY_STEPS.find((step) => step.id === activeId) ?? JOURNEY_STEPS[0];
+  const stepsRef = useRef<HTMLDivElement>(null);
+  const currentIndex = Math.max(0, JOURNEY_STEPS.findIndex((step) => step.id === activeId));
+  const current = JOURNEY_STEPS[currentIndex] ?? JOURNEY_STEPS[0];
+  const progressScale = (currentIndex + 1) / JOURNEY_STEPS.length;
+
+  useGlideIndicator(stepsRef, activeId);
 
   return (
     <Card className="border border-line bg-surface" data-interactive-workspace>
-      <div className="space-y-5">
+      <div className="space-y-4">
         <div
-          className="grid grid-cols-2 gap-1.5 rounded-control border border-line bg-inset p-1.5 sm:grid-cols-4"
+          ref={stepsRef}
+          className="glide-container grid grid-cols-2 gap-2 sm:grid-cols-4"
           role="group"
           aria-label="Player journey steps"
         >
+          <span aria-hidden="true" className="glide-pill" />
           {JOURNEY_STEPS.map((item) => {
-            const selected = item.id === activeId;
+            const active = item.id === activeId;
             return (
-              <button
+              <Button
                 key={item.id}
-                type="button"
-                aria-pressed={selected}
+                variant="soft"
+                aria-pressed={active}
                 onClick={() => setActiveId(item.id)}
-                className={`flex min-h-11 items-center justify-center gap-2 rounded-control border px-3 text-caption font-semibold transition-colors cursor-pointer ${
-                  selected
-                    ? "border-mint-border bg-surface text-fg-win"
-                    : "border-transparent text-fg-muted hover:text-fg"
+                className={`relative z-10 min-w-0 flex-col gap-1 px-2 ${
+                  active ? "border-transparent bg-transparent text-fg-win" : "text-fg-muted"
                 }`}
               >
-                <span className="font-mono text-overline">{item.step}</span>
+                <span className="text-caption font-mono tabular-nums">{item.step}</span>
                 <span>{item.shortTitle}</span>
-              </button>
+              </Button>
             );
           })}
         </div>
 
-        <div
-          className="grid gap-5 border-t border-line pt-5 lg:grid-cols-[1.2fr_0.8fr] lg:items-center"
-          aria-live="polite"
-        >
-          <div className="space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <DuotoneIcon name={current.icon} tone="accent" size="sm" />
-              <span className="font-mono text-overline font-semibold uppercase text-fg-win">
-                Step {current.step} · {current.status}
-              </span>
-            </div>
-            <h3 className="text-heading-sm font-medium tracking-tight text-fg">
-              {current.title}
-            </h3>
-            <p className="max-w-[58ch] text-body-sm leading-relaxed text-fg-muted">
-              {current.body}
-            </p>
-          </div>
+        {/* Affect UI Progress Tracker rail showing current step position */}
+        <div className="journey-progress-track" aria-hidden="true">
+          <div
+            className="journey-progress-fill"
+            style={{ transform: `scaleX(${progressScale})` }}
+          />
+        </div>
 
-          <ul className="divide-y divide-line rounded-media border border-line bg-inset px-3.5">
-            {current.tags.map((tag, index) => (
-              <li
-                key={tag}
-                className="flex items-center justify-between gap-3 py-2.5 text-caption"
-              >
-                <span className="font-mono text-overline text-fg-muted">
-                  0{index + 1}
-                </span>
-                <span className="flex items-center gap-1.5 font-medium text-fg">
-                  <Icon name="check" size={13} className="text-fg-win" />
-                  {tag}
-                </span>
-              </li>
-            ))}
-          </ul>
+        <div aria-live="polite" aria-atomic="true">
+          <BlurCrossfade contentKey={current.id}>
+            <div className="grid gap-4 pt-2 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start">
+              <DuotoneIcon name={current.icon} tone="accent" size="lg" />
+              <div className="min-w-0 space-y-3">
+                <Badge>Step {current.step} of {JOURNEY_STEPS.length}</Badge>
+                <h3 className="text-heading-sm font-medium tracking-tight text-fg">{current.title}</h3>
+                <p className="max-w-[58ch] text-body-sm leading-relaxed text-fg-muted">{current.body}</p>
+                <MetaLine items={[...current.tags]} />
+              </div>
+            </div>
+          </BlurCrossfade>
         </div>
       </div>
     </Card>

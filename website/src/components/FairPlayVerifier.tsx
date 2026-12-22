@@ -1,271 +1,163 @@
 "use client";
 
-import { useState } from "react";
-import { MagicCard } from "./magicui/magic-card";
+import { useRef, useState } from "react";
+import { Chess } from "chess.js";
+import { Card } from "./ui/Card";
 import { Badge } from "./ui/Badge";
 import { DuotoneIcon } from "./ui/DuotoneIcon";
+import { SegmentedControl } from "./ui/SegmentedControl";
+import { BlurCrossfade } from "./ui/BlurCrossfade";
+import { useGlideIndicator } from "./ui/useGlideIndicator";
 import { Icon, type IconName } from "@/icons";
+import sample from "@/content/fair-play-example.json";
 
-interface FairPlayLayer {
-  id: "validation" | "clocks" | "pairing" | "audit";
-  step: string;
-  title: string;
-  tag: string;
-  icon: IconName;
-  summary: string;
-  meta: string;
-}
+const FAIR_PLAY_LAYERS = [
+  { id: "validation", title: "Move validation", tag: "Legal position", icon: "cpu", summary: "The backend checks each move against the current board before applying it. A legal move is not proof of unaided play." },
+  { id: "clocks", title: "Server clocks", tag: "Time control", icon: "clock", summary: "The server runs the match clocks. Disconnecting does not pause the active player's clock." },
+  { id: "pairing", title: "Matchmaking", tag: "Pairing safeguards", icon: "users-three", summary: "The wager queue seeks similar ratings and equal stakes. Ratings and eligible time controls can widen as players wait." },
+  { id: "audit", title: "Honest play", tag: "Reporting and review", icon: "shield-check", summary: "Engines, bots and outside assistance are prohibited in player matches. Report suspected unfair play using the match ID." },
+] as const satisfies readonly { id: string; title: string; tag: string; icon: IconName; summary: string }[];
 
-const FAIR_PLAY_LAYERS: readonly FairPlayLayer[] = [
-  {
-    id: "validation",
-    step: "01",
-    title: "The server keeps the board",
-    tag: "FIDE Rules Check",
-    icon: "cpu",
-    summary:
-      "The backend validates every move against the authoritative position before committing. Your device renders the board; it cannot force an illegal move or inject state.",
-    meta: "Deterministic validation · Anti-tamper state",
-  },
-  {
-    id: "clocks",
-    step: "02",
-    title: "The clock is part of the game",
-    tag: "Server Timestamps",
-    icon: "clock",
-    summary:
-      "Server-side timestamps govern every tick inside Bullet, Blitz, and Rapid controls. Disconnecting or closing Telegram never pauses your running match clock.",
-    meta: "Zero client pause · NTP-aligned settlement",
-  },
-  {
-    id: "pairing",
-    step: "03",
-    title: "Rating-based matchmaking",
-    tag: "Anti-Collusion",
-    icon: "users-three",
-    summary:
-      "Dynamic ELO brackets pair you with players of comparable skill, exact stake, and identical clock. Wager queues automatically block same-IP and referral-linked pairings.",
-    meta: "ELO bracket · Same IP & referral guard",
-  },
-  {
-    id: "audit",
-    step: "04",
-    title: "Your moves must be your own",
-    tag: "Zero Engine Tolerance",
-    icon: "shield-check",
-    summary:
-      "Chess engines, bots, and outside assistance are prohibited in real matches. Report any suspected game and moderators review the full stored move list.",
-    meta: "Stored move PGN · Manual dispute review",
-  },
-];
+type Layer = (typeof FAIR_PLAY_LAYERS)[number]["id"];
+type Example = keyof typeof sample.moves;
 
-export function FairPlayVerifier() {
-  const [activeId, setActiveId] = useState<FairPlayLayer["id"]>("validation");
-  const [simulateIllegal, setSimulateIllegal] = useState(false);
-
-  const active =
-    FAIR_PLAY_LAYERS.find((layer) => layer.id === activeId) ?? FAIR_PLAY_LAYERS[0];
+function MoveExample() {
+  const [moveId, setMoveId] = useState<Example>("legal");
+  const move = sample.moves[moveId];
+  const board = new Chess(sample.fen);
+  let accepted = false;
+  try {
+    accepted = Boolean(board.move(move));
+  } catch {
+    // chess.js rejects moves that would put the moving side's king in check.
+  }
 
   return (
-    <MagicCard
-      className="border border-line bg-surface"
-      data-interactive-workspace
-    >
-      <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Badge tone="accent" icon="shield-check">
-              4-Layer Integrity Protocol
-            </Badge>
-            <span className="font-mono text-overline font-semibold text-fg-muted">
-              How the checks work
+    <div className="space-y-3">
+      <p className="text-caption text-fg-muted">White to move: a black rook on e8 pins the white bishop on e2 to the king on e1.</p>
+      <SegmentedControl
+        label="Try a sample chess move"
+        columns={2}
+        options={["legal", "illegal"] as const}
+        value={moveId}
+        onChange={setMoveId}
+        renderLabel={(id) => id === "legal" ? "Nf3" : "Bd3"}
+      />
+      <div aria-live="polite" aria-atomic="true">
+        <BlurCrossfade contentKey={moveId}>
+          <div className={`rounded-media border border-line bg-surface p-4 space-y-2 ${!accepted ? "input-error-shake" : ""}`}>
+            <span className={`inline-flex items-center gap-2 text-title font-semibold ${accepted ? "text-fg-win" : "text-fg-loss"}`}>
+              {accepted ? (
+                <svg
+                  aria-hidden="true"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 18 18"
+                  fill="none"
+                  className="check-draw-svg"
+                >
+                  <circle cx="9" cy="9" r="7.5" stroke="currentColor" strokeWidth="1.5" opacity="0.35" />
+                  <path
+                    d="M5.75 9.25L8 11.5L12.5 6.75"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    pathLength={1}
+                    className="check-draw-path"
+                  />
+                </svg>
+              ) : (
+                <Icon name="x" size={18} />
+              )}
+              {accepted ? "Legal move" : "Illegal move"}
             </span>
+            <p className="text-body-sm text-fg-muted">
+              {accepted ? "The knight can move from g1 to f3 without exposing the king." : "Moving the bishop from e2 to d3 would expose the king to the rook. The board stays unchanged."}
+            </p>
+            <p className="text-caption text-fg-muted">Local chess rules example · No live server request</p>
           </div>
+        </BlurCrossfade>
+      </div>
+    </div>
+  );
+}
 
-          <ul className="divide-y divide-line border-y border-line">
+const EXAMPLE_ROWS: Record<Exclude<Layer, "validation">, readonly [string, string][]> = {
+  clocks: [["Active side", "Clock counts down"], ["Disconnected player", "No pause"], ["Reconnect", "Resume if match is still active"]],
+  pairing: [["Stake", "Equal amount"], ["Rating / time control", "Can widen with queue wait"], ["Automatic wager queue", "Same account, same IP, direct referral and recent-opponent safeguards"], ["Friend invites", "Separate chosen-opponent flow"]],
+  audit: [["Match ID", "Identify the game"], ["Stored move list", "Available for review"], ["Support", "Contact through the Telegram bot"]],
+};
+
+export function FairPlayVerifier() {
+  const [activeId, setActiveId] = useState<Layer>("validation");
+  const listRef = useRef<HTMLDivElement>(null);
+  const active = FAIR_PLAY_LAYERS.find((layer) => layer.id === activeId) ?? FAIR_PLAY_LAYERS[0];
+
+  useGlideIndicator(listRef, activeId);
+
+  return (
+    <Card className="border border-line bg-surface" data-interactive-workspace data-fair-play-example>
+      <div className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
+        <div className="space-y-3 min-w-0">
+          <Badge icon="shield-check">Fair play guide</Badge>
+          <div
+            ref={listRef}
+            role="group"
+            aria-label="Choose a fair play topic"
+            className="glide-container grid gap-1 border-y border-line py-1.5"
+          >
+            <span aria-hidden="true" className="glide-pill" />
             {FAIR_PLAY_LAYERS.map((layer) => {
-              const selected = layer.id === activeId;
+              const isSelected = layer.id === activeId;
               return (
-                <li key={layer.id}>
-                  <button
-                    type="button"
-                    aria-expanded={selected}
-                    onClick={() => setActiveId(layer.id)}
-                    className="flex min-h-11 w-full items-start gap-3 py-3 text-left transition-colors cursor-pointer"
-                  >
-                    <span
-                      className={`mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-control border font-mono text-overline font-bold ${
-                        selected
-                          ? "border-mint-border bg-mint-tint text-fg-win"
-                          : "border-line bg-inset text-fg-muted"
-                      }`}
-                    >
-                      {layer.step}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <strong className="text-body-sm font-semibold text-fg">
-                          {layer.title}
-                        </strong>
-                        <span className="font-mono text-overline font-semibold text-fg-win">
-                          {layer.tag}
-                        </span>
-                      </div>
-                      {selected && (
-                        <p className="mt-1.5 text-caption leading-relaxed text-fg-muted">
-                          {layer.summary}
-                        </p>
-                      )}
-                    </div>
-                  </button>
-                </li>
+                <button
+                  key={layer.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setActiveId(layer.id)}
+                  className={`relative z-10 flex min-h-11 w-full items-center gap-3 rounded-control px-2.5 py-2 text-left cursor-pointer transition-colors duration-150 ${
+                    isSelected ? "text-fg-win" : "text-fg"
+                  }`}
+                >
+                  <DuotoneIcon name={layer.icon} tone={isSelected ? "accent" : "neutral"} size="sm" />
+                  <span className="min-w-0 flex-1 font-semibold text-body-sm">{layer.title}</span>
+                  <Icon
+                    name="caret-right"
+                    size={16}
+                    className={`shrink-0 transition-transform duration-150 ${isSelected ? "translate-x-0.5 text-fg-win" : "text-fg-muted"}`}
+                  />
+                </button>
               );
             })}
-          </ul>
-        </div>
-
-        <div
-          className="flex flex-col justify-between gap-5 rounded-media border border-line bg-inset p-4 sm:p-5"
-          aria-live="polite"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-            <div className="flex items-center gap-2.5">
-              <DuotoneIcon name={active.icon} tone="accent" size="sm" />
-              <div>
-                <p className="text-overline font-mono font-semibold uppercase text-fg-muted">
-                  Layer {active.step} · Example
-                </p>
-                <p className="text-body-sm font-semibold text-fg">{active.tag}</p>
-              </div>
-            </div>
-            <span className="inline-flex items-center gap-1.5 rounded-pill border border-mint-border bg-mint-tint px-2.5 py-1 font-mono text-overline font-semibold text-fg-win">
-              Enforced
-            </span>
           </div>
-
-          {active.id === "validation" && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-caption font-medium text-fg-muted">
-                  Try a sample move
-                </span>
-                <div
-                  className="inline-flex rounded-control border border-line bg-surface p-0.5"
-                  role="group"
-                  aria-label="Simulate legal or illegal move payload"
-                >
-                  <button
-                    type="button"
-                    aria-pressed={!simulateIllegal}
-                    onClick={() => setSimulateIllegal(false)}
-                    className={`min-h-11 rounded-control px-3 text-caption font-semibold transition-colors cursor-pointer ${
-                      !simulateIllegal
-                        ? "bg-mint-tint text-fg-win"
-                        : "text-fg-muted hover:text-fg"
-                    }`}
-                  >
-                    Legal Nf3
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={simulateIllegal}
-                    onClick={() => setSimulateIllegal(true)}
-                    className={`min-h-11 rounded-control px-3 text-caption font-semibold transition-colors cursor-pointer ${
-                      simulateIllegal
-                        ? "bg-canvas text-fg"
-                        : "text-fg-muted hover:text-fg"
-                    }`}
-                  >
-                    Illegal Pin
-                  </button>
+          <p className="text-caption text-fg-muted">Illustrative guide, not a live integrity check</p>
+        </div>
+        <div className="min-w-0 flex flex-col gap-4 rounded-media bg-inset p-4 sm:p-5">
+          <div aria-live="polite" aria-atomic="true">
+            <BlurCrossfade contentKey={active.id}>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <h3 className="text-heading-sm font-semibold text-fg">{active.tag}</h3>
+                  <p className="text-body-sm text-fg-muted">{active.summary}</p>
                 </div>
+                {active.id === "validation" ? (
+                  <MoveExample />
+                ) : (
+                  <dl className="divide-y divide-line rounded-control border border-line bg-surface px-3.5">
+                    {EXAMPLE_ROWS[active.id].map(([label, value]) => (
+                      <div key={label} className="grid gap-1 py-3 text-caption sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-3">
+                        <dt className="text-fg-muted">{label}</dt>
+                        <dd className="font-semibold text-fg sm:text-right">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
               </div>
-
-              <div className="space-y-2 rounded-control border border-line bg-surface p-3.5 font-mono text-caption">
-                <div className="flex items-center justify-between gap-2 text-fg-muted">
-                  <span>1. Client payload</span>
-                  <span className="text-fg">
-                    {simulateIllegal ? "Bd7-a4 (exposed King)" : "Ng1-f3"}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2 text-fg-muted">
-                  <span>2. FIDE legality check</span>
-                  <span className={simulateIllegal ? "text-fg font-semibold" : "text-fg-win font-semibold"}>
-                    {simulateIllegal ? "REJECTED · King in check" : "PASS · Legal move"}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2 border-t border-line pt-2 text-fg-muted">
-                  <span>3. Authoritative state</span>
-                  <span className="text-fg">
-                    {simulateIllegal ? "Unchanged (rev 18)" : "Committed (rev 19)"}
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {active.id === "clocks" && (
-            <div className="space-y-3 rounded-control border border-line bg-surface p-3.5">
-              <div className="flex items-center justify-between text-caption">
-                <span className="font-medium text-fg-muted">Server White Clock</span>
-                <span className="font-mono font-semibold tabular-nums text-fg-win">
-                  02:48.4 · Running
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-caption">
-                <span className="font-medium text-fg-muted">Disconnect tolerance</span>
-                <span className="font-mono font-semibold text-fg">Clock stays live</span>
-              </div>
-              <div className="flex items-center justify-between border-t border-line pt-2.5 text-caption">
-                <span className="font-medium text-fg-muted">Client clock override</span>
-                <span className="font-mono font-semibold text-fg-muted">Ignored</span>
-              </div>
-            </div>
-          )}
-
-          {active.id === "pairing" && (
-            <div className="divide-y divide-line rounded-control border border-line bg-surface px-3.5">
-              {[
-                { label: "Dynamic ELO pool", value: "Matched bracket" },
-                { label: "IP & device guard", value: "Blocks same IP" },
-                { label: "Referral link guard", value: "Blocks upline/downline" },
-                { label: "Stake & time control", value: "Exact match required" },
-              ].map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-center justify-between gap-3 py-2.5 text-caption"
-                >
-                  <span className="text-fg-muted">{row.label}</span>
-                  <span className="font-mono font-semibold text-fg-win">{row.value}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {active.id === "audit" && (
-            <div className="space-y-2.5 rounded-control border border-line bg-surface p-3.5 text-caption">
-              <div className="flex items-center justify-between font-mono text-overline text-fg-muted">
-                <span>STORED MATCH LOG</span>
-                <span>PGN + TIMESTAMPS</span>
-              </div>
-              <div className="flex items-center justify-between border-t border-line pt-2">
-                <span className="font-mono text-fg">14... Nxd4 15. Nxd4</span>
-                <span className="font-mono text-fg-muted">1.2s / 0.9s</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-fg">15... Bg4 16. f3</span>
-                <span className="font-mono text-fg-muted">1.8s / 1.1s</span>
-              </div>
-              <div className="flex items-center gap-2 border-t border-line pt-2 text-fg-muted">
-                <Icon name="shield-check" size={14} className="shrink-0 text-fg-win" />
-                <span>Copy Match ID and report inside Telegram bot chat</span>
-              </div>
-            </div>
-          )}
-
-          <p className="text-caption text-fg-muted">{active.meta}</p>
+            </BlurCrossfade>
+          </div>
         </div>
       </div>
-    </MagicCard>
+    </Card>
   );
 }

@@ -13,6 +13,7 @@ import { ARTICLE_LABELS, LANGUAGE_META, formatArticleDate } from "@/content/blog
 import { Badge } from "@/components/ui/Badge";
 import { BlogCard } from "@/components/BlogCard";
 import { ArticleBody } from "@/components/blog/ArticleBody";
+import { ArticleProgress } from "@/components/blog/ArticleProgress";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { MobileCta } from "@/components/MobileCta";
@@ -27,7 +28,6 @@ import { ArticleToc } from "@/components/ArticleToc";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
 import { PlayButton } from "@/components/PlayButton";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 import { ShineBorder } from "@/components/magicui/shine-border";
 import { headingId } from "@/lib/format";
 
@@ -217,6 +217,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
       />
       <Nav />
+      <ArticleProgress />
 
       <main
         id="main"
@@ -277,18 +278,23 @@ export default async function BlogPostPage({ params }: PageProps) {
           {/* Subtitle / Lead */}
           <p className="text-lead text-fg-muted">{post.subtitle}</p>
 
-          {/* Author Badge */}
-          <div className="flex items-center gap-3.5 pt-6 border-t border-line">
-            <div className="grid size-11 place-items-center rounded-full bg-inverse text-body font-semibold text-fg-inverse">
-              {post.author.name.charAt(0)}
+          {/* Author Badge & Mobile Share */}
+          <div className="flex flex-wrap items-center justify-between gap-3.5 pt-6 border-t border-line">
+            <div className="flex items-center gap-3.5">
+              <div className="grid size-11 place-items-center rounded-full bg-inverse text-body font-semibold text-fg-inverse">
+                {post.author.name.charAt(0)}
+              </div>
+              <div>
+                <p className="text-body-sm font-semibold text-fg leading-tight">
+                  {post.author.name}
+                </p>
+                <p className="mt-0.5 text-caption text-fg-muted">
+                  {post.author.role}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-body-sm font-semibold text-fg leading-tight">
-                {post.author.name}
-              </p>
-              <p className="mt-0.5 text-caption text-fg-muted">
-                {post.author.role}
-              </p>
+            <div className="lg:hidden">
+              <CopyLinkButton href={articleUrl} label="Copy link" />
             </div>
           </div>
         </header>
@@ -367,7 +373,6 @@ export default async function BlogPostPage({ params }: PageProps) {
           </Card>
         ) : null}
         <Card className="relative max-w-3xl overflow-hidden border border-line">
-          <DotPattern width={18} height={18} cr={1} className="opacity-35" />
           <ShineBorder duration={12} borderWidth={1.25} />
           <div className="relative z-10">
             <div className="mb-3 flex items-center gap-3">

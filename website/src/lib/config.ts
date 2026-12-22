@@ -134,3 +134,22 @@ export const MATCH_RULES = {
  */
 export const LOBBY_STAKE_PRESETS = [1, 5, 10, 25, 50, 100, 250, 500, 1000] as const;
 export const LARGEST_LOBBY_PRESET = LOBBY_STAKE_PRESETS[LOBBY_STAKE_PRESETS.length - 1];
+
+
+/** Bound the marketing calculator only; this is not an app or backend maximum. */
+export const MAX_EXAMPLE_STAKE_USDT = 100_000;
+
+/** Model the backend's integer-cent fee truncation, conserving every cent in the pot.
+ * Custom entries are never silently rounded or substituted with the previous stake.
+ */
+export function calculateWagerExample(raw: string) {
+  if (!/^\d+(?:[.,]\d{1,2})?$/.test(raw.trim())) return null;
+  const stake = Number(raw.trim().replace(",", "."));
+  if (!Number.isFinite(stake) || stake < MATCH_RULES.minStakeUsdt || stake > MAX_EXAMPLE_STAKE_USDT) return null;
+  const stakeCents = Math.round(stake * 100);
+  const potCents = stakeCents * 2;
+  const platformCents = Math.trunc(potCents * (SETTLEMENT.platformFeePercent / 100));
+  const referralCents = Math.trunc(potCents * (SETTLEMENT.referralFeePercent / 100));
+  const payoutCents = potCents - platformCents - referralCents;
+  return { stakeCents, potCents, platformCents, referralCents, payoutCents, netCents: payoutCents - stakeCents };
+}

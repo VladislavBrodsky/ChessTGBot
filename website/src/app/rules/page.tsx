@@ -97,7 +97,7 @@ export default function RulesPage() {
           visual={<ChessSculpture variant="academy" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
-            <PlayButton size="lg" pulsating label="Practise free in Telegram" trackingLocation="rules_hero" />
+            <PlayButton size="lg" label="Practise free in Telegram" trackingLocation="rules_hero" />
             <ButtonLink href="/academy" variant="secondary">
               Solve beginner puzzles
               <Icon name="arrow-right" size={16} />
@@ -111,10 +111,6 @@ export default function RulesPage() {
 
         {/* ── Section 1: Piece Movements Step-by-Step ── */}
         <section id="step-by-step" aria-labelledby="movement-heading">
-          <div className="section-index">
-            <span>01 / Fundamentals</span>
-            <span>How to play chess step by step</span>
-          </div>
           <h2 id="movement-heading" className="editorial-title mb-6">
             How each chess piece moves
           </h2>
@@ -124,10 +120,6 @@ export default function RulesPage() {
 
         {/* ── Section 2: Special Moves (Castling & En Passant) ── */}
         <section id="special-moves" aria-labelledby="special-heading">
-          <div className="section-index">
-            <span>02 / Special moves</span>
-            <span>Castling &amp; en passant</span>
-          </div>
           <h2 id="special-heading" className="editorial-title mb-6">
             How to castle in chess &amp; en passant explained simply
           </h2>
@@ -172,10 +164,6 @@ export default function RulesPage() {
 
         {/* ── Section 3: Checkmate, Stalemate & Draws ── */}
         <section id="checkmate-stalemate" aria-labelledby="endgame-heading">
-          <div className="section-index">
-            <span>03 / Game outcomes</span>
-            <span>Checkmate, stalemate &amp; draws</span>
-          </div>
           <h2 id="endgame-heading" className="editorial-title mb-6">
             How checkmate, stalemate &amp; draws work in chess
           </h2>
@@ -185,10 +173,6 @@ export default function RulesPage() {
 
         {/* ── Section 4: Chess Clocks & Time Controls ── */}
         <section id="clocks-time" aria-labelledby="clocks-heading">
-          <div className="section-index">
-            <span>04 / Time management</span>
-            <span>Chess clocks &amp; flagging</span>
-          </div>
           <h2 id="clocks-heading" className="editorial-title mb-6">
             How chess clocks &amp; time controls work
           </h2>
@@ -198,10 +182,6 @@ export default function RulesPage() {
 
         {/* ── Section 5: Frequently Asked Questions ── */}
         <section id="faq" aria-labelledby="rules-faq-heading" className="space-y-6">
-          <div className="section-index">
-            <span>05 / Rules FAQ</span>
-            <span>Clear answers for beginners</span>
-          </div>
           <div className="grid gap-8 lg:grid-cols-[.65fr_1fr]">
             <div className="space-y-4">
               <span className="eyebrow">Core chess laws</span>

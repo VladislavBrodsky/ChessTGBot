@@ -20,7 +20,6 @@ import { HomeShowcaseHub } from "@/components/home/HomeShowcaseHub";
 import { HomeAcademySection } from "@/components/home/HomeAcademySection";
 import { HomeWagersSection } from "@/components/home/HomeWagersSection";
 import { HomeJournalSection } from "@/components/home/HomeJournalSection";
-import { AuroraText } from "@/components/magicui/aurora-text";
 import { Icon } from "@/icons";
 import { buildHomeStructuredData } from "@/content/home-sections";
 import { jsonLd, pageMetadata } from "@/lib/seo";
@@ -63,55 +62,28 @@ export default function HomePage() {
       />
       <Nav />
       <main id="main" className="home-main">
-        <section className="shell-wide hero-section" aria-labelledby="home-title">
-          <div className="home-hero-context">
+        <section className="shell-wide home-landing-hero" aria-labelledby="home-title">
+          <div className="home-landing-copy">
             <HeroContext tone="accent" icon="telegram-logo">Telegram Chess Bot · Live PvP Arena · Real Crypto Stakes</HeroContext>
+            <h1 id="home-title" className="poster hero-title">
+              <span className="block">Play chess</span>{" "}
+              <span className="block">Win real crypto</span>
+            </h1>
+            <p className="hero-lead text-fg-muted">
+              Play free against Free Coach and 100 tactics levels, or enter optional equal-stake USDT matches in Telegram.
+            </p>
+            <div className="hero-actions flex flex-wrap gap-2.5">
+              <PlayButton size="lg" trackingLocation="hero" />
+              <ButtonLink href="/how-it-works" variant="ghost">
+                See how it works <Icon name="arrow-right" size={18} />
+              </ButtonLink>
+            </div>
+            <MetaLine className="hero-proof" items="Free Coach AI · 100 Puzzles · 95% Winner Pot" />
           </div>
-          <div className="hero-visual">
+          <div className="home-landing-art">
             <ChessSculpture footer={null} />
-            <div className="stage-caption text-caption text-fg-muted">
-              <HeroPaymentCaption />
-            </div>
+            <HeroPaymentCaption />
           </div>
-          <div className="hero-copy">
-            <div className="hero-intro">
-              <h1 id="home-title" className="poster hero-title">
-                <span className="block whitespace-normal sm:whitespace-nowrap">
-                  Play chess
-                </span>
-                {/* Keeps "chess Win" two words for crawlers that read text without CSS. */}
-                {" "}
-                <span className="block whitespace-normal sm:whitespace-nowrap">
-                  <span className="hero-emphasis inline-block">
-                    <AuroraText>Win real crypto</AuroraText>
-                  </span>
-                </span>
-              </h1>
-              <p className="hero-lead max-w-[42ch] text-fg-muted">
-                Play free against Free Coach and 100 tactics levels, or enter optional equal-stake USDT matches in Telegram.
-              </p>
-            </div>
-            <div className="hero-details">
-              <div className="hero-actions flex flex-wrap gap-2.5">
-                <PlayButton size="lg" pulsating trackingLocation="hero" />
-                <ButtonLink href="/how-it-works" variant="ghost">
-                  See how it works
-                  <Icon name="arrow-right" size={18} />
-                </ButtonLink>
-              </div>
-              <MetaLine className="hero-proof" items="Free Coach AI · 100 Puzzles · 95% Winner Pot" />
-            </div>
-          </div>
-        </section>
-
-        <ViralBentoShowcase />
-
-        <section id="rewards" className="shell-wide home-section" aria-label="Free first-three Mystery Box challenge">
-          <div className="sr-only">
-            <span>Free Starter Challenge</span>
-            <span>3 games · 0 USDT</span>
-          </div>
-          <FirstThreeChallenge />
         </section>
 
         {/* Real Mini App screens with sample data, always labelled as examples (see AppScreens). */}
@@ -131,6 +103,16 @@ export default function HomePage() {
           <AppScreens screens={["lobby", "game", "result", "academy"]} />
         </section>
 
+        <ViralBentoShowcase />
+
+        <section id="rewards" className="shell-wide home-section" aria-label="Free first-three Mystery Box challenge">
+          <div className="sr-only">
+            <span>Free Starter Challenge</span>
+            <span>3 games · 0 USDT</span>
+          </div>
+          <FirstThreeChallenge />
+        </section>
+
         <HomeShowcaseHub orbitVisual={<ChessEcosystemOrbit />} />
 
         <HomeAcademySection />
@@ -138,10 +120,6 @@ export default function HomePage() {
         <HomeJournalSection />
 
         <section id="faq" className="shell-wide home-section" aria-labelledby="faq-heading">
-          <div className="section-index">
-            <span>06 / Before your first move</span>
-            <span>Answers &amp; Responsible Play</span>
-          </div>
           <div className="faq-layout">
             <div className="faq-intro space-y-3">
               <h2 id="faq-heading" className="editorial-title">

@@ -134,7 +134,7 @@ export const FAIR_PLAY_FAQS = [
   {
     question: "How does Web3Chess handle chess bots and external engines?",
     answer:
-      "Engines, bots, and outside help are banned in real matches. There is no automated engine detection today: server validation proves a move is legal, not that it was unaided. Wager matchmaking never pairs two accounts on the same IP address, a referrer with their own referral, or your last five wager opponents. If you suspect an opponent, report the game so it can be reviewed.",
+      "Engines, bots, and outside help are banned in real matches. There is no automated engine detection today: server validation proves a move is legal, not that it was unaided. The automatic wager queue excludes same-account, same-IP, direct-referral and recent-opponent pairings. Friend invitations are a separate chosen-opponent flow. If you suspect an opponent, report the game so it can be reviewed.",
   },
   {
     question: "What happens if a player disconnects during a match?",

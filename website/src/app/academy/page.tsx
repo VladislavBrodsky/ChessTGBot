@@ -73,7 +73,7 @@ export default function AcademyPage() {
           visual={<ChessSculpture variant="academy" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
-            <PlayButton size="lg" pulsating label="Train in Telegram" trackingLocation="academy_hero" />
+            <PlayButton size="lg" label="Train in Telegram" trackingLocation="academy_hero" />
             <ButtonLink href="#challenge" variant="ghost">
               Solve a free puzzle
               <Icon name="arrow-right" size={16} />
@@ -100,20 +100,12 @@ export default function AcademyPage() {
           openingSection={<OpeningStepper />}
         />
         <section id="roadmap" aria-labelledby="tracks-heading">
-          <div className="section-index">
-            <span>02 / Tactical mastery roadmap</span>
-            <span>100-Level Academy Pipeline</span>
-          </div>
           <h2 id="tracks-heading" className="editorial-title mb-6">
             From the first move to the final square
           </h2>
           <AcademyRoadmap />
         </section>
         <section aria-labelledby="guides-heading">
-          <div className="section-index">
-            <span>03 / Take a useful idea into your next game</span>
-            <span>Two practical guides</span>
-          </div>
           <h2 id="guides-heading" className="editorial-title mb-6">
             Learn it. Then try it
           </h2>
@@ -173,10 +165,6 @@ export default function AcademyPage() {
           </ul>
         </section>
         <section id="faq" aria-labelledby="academy-faq-heading" className="space-y-6">
-          <div className="section-index">
-            <span>04 / Practice questions</span>
-            <span>Puzzles, practice &amp; progress</span>
-          </div>
           <div className="grid gap-8 lg:grid-cols-[.65fr_1fr]">
             <div className="space-y-4">
               <span className="eyebrow">Clear training answers</span>

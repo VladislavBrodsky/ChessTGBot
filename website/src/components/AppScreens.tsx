@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/Badge";
+import { BlurCrossfade } from "@/components/ui/BlurCrossfade";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { MetaLine } from "@/components/ui/MetaLine";
@@ -18,36 +19,43 @@ import { Icon } from "@/icons";
  */
 const APP_SCREENS = {
   lobby: {
+    short: "Lobby",
     title: "Choose a stake",
     note: "A $5.00 stake shows a $9.50 payout if you win.",
     alt: "Example Mini App lobby: a 5 USDT stake and a 10-minute game are selected, and the payout if you win reads $9.50. The balance is sample data.",
   },
   matchmaking: {
+    short: "Queue",
     title: "Find an opponent",
     note: "You are paired with the next player waiting at your stake and time.",
     alt: "Example Mini App matchmaking screen searching for an opponent at a 5 USDT stake, with a Cancel Search button.",
   },
   game: {
+    short: "Board",
     title: "Play on the board",
     note: "Shown: free practice with Free Coach, a computer opponent.",
     alt: "Example Mini App game in progress with Free Coach, a computer opponent: the board, both clocks, the move history and Resign and Draw buttons.",
   },
   result: {
+    short: "Result",
     title: "See your result",
     note: "Winner receives 95% of the pot, including their stake.",
     alt: "Example Mini App result after a won 5 USDT match: rating up 12, 9.50 USDT payout received and 50 XP. Sample data.",
   },
   fees: {
+    short: "Fees",
     title: "Check the fees",
     note: "3% platform fee and 2% referral allocation per pot.",
     alt: "Example Mini App fee sheet: paid matches allocate 3% of the pot to the platform and 2% to referrals, and the winner receives the remaining 95%.",
   },
   academy: {
+    short: "Academy",
     title: "Train in the Academy",
     note: "Puzzles, lessons and a daily challenge.",
     alt: "Example Mini App Academy: course progress, a daily mate-in-one challenge and the tactics level grid. Sample progress.",
   },
   wallet: {
+    short: "Wallet",
     title: "Track your balance",
     note: "USDT balance, deposits, withdrawals and history.",
     alt: "Example Mini App wallet: a sample USDT balance, Deposit and Withdraw buttons, fees and transaction history.",
@@ -65,6 +73,19 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
   const activeKey = activeIndex !== null ? screens[activeIndex] : null;
   const activeScreen = activeKey ? APP_SCREENS[activeKey] : null;
 
+  useEffect(() => {
+    if (activeIndex === null) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "ArrowLeft") {
+        setActiveIndex((i) => (i !== null ? Math.max(0, i - 1) : null));
+      } else if (event.key === "ArrowRight") {
+        setActiveIndex((i) => (i !== null ? Math.min(screens.length - 1, i + 1) : null));
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeIndex, screens.length]);
+
   return (
     <>
       <Card data-interactive-workspace className={`app-screens ${className}`}>
@@ -74,6 +95,28 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
             <p className="app-screens-label">Example screens from the Mini App · Tap any screen to zoom</p>
           </div>
           <MetaLine className="app-screens-meta" items={["Sample names and balances", "Not live data"]} />
+        </div>
+        <div
+          className="mb-4 flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label="Inspect a Mini App screen"
+        >
+          {screens.map((key, index) => {
+            const screen = APP_SCREENS[key];
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setActiveIndex(index)}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-line bg-inset px-3 text-caption font-medium text-fg-muted transition-colors hover:border-mint-border hover:bg-mint-tint hover:text-fg-win cursor-pointer"
+              >
+                <span className="font-mono text-overline font-semibold text-fg-win">
+                  0{index + 1}
+                </span>
+                <span>{screen.short}</span>
+              </button>
+            );
+          })}
         </div>
         {/* Below 1024px the row scrolls sideways, so it is focusable for keyboard scrolling. */}
         <SnapRail as="ol" className="app-screens-list" label="Example Mini App screens" breakpoint="lg">
@@ -126,17 +169,21 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
       >
         {activeKey && activeScreen && activeIndex !== null && (
           <div className="grid gap-4">
-            <div className="mx-auto w-full max-w-[16rem] rounded-frame bg-black p-1.5 border border-line">
-              <Image
-                src={`/app-screens/${activeKey}.webp`}
-                width={SCREEN_WIDTH}
-                height={SCREEN_HEIGHT}
-                sizes="16rem"
-                alt={activeScreen.alt}
-                className="block h-auto w-full rounded-media"
-              />
-            </div>
-            <p className="text-center text-body-sm text-fg">{activeScreen.note}</p>
+            <BlurCrossfade contentKey={activeKey}>
+              <div className="grid gap-4">
+                <div className="mx-auto w-full max-w-[16rem] rounded-frame bg-black p-1.5 border border-line">
+                  <Image
+                    src={`/app-screens/${activeKey}.webp`}
+                    width={SCREEN_WIDTH}
+                    height={SCREEN_HEIGHT}
+                    sizes="16rem"
+                    alt={activeScreen.alt}
+                    className="block h-auto w-full rounded-media"
+                  />
+                </div>
+                <p className="text-center text-body-sm text-fg">{activeScreen.note}</p>
+              </div>
+            </BlurCrossfade>
             <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
               <Button
                 type="button"
