@@ -1,4 +1,83 @@
-# Marketing website validation — 2026-10-07
+# Marketing website validation
+
+[Live phone audit and route inventory](LIVE_ROUTE_AUDIT.md)
+
+## 22 December 2026 • Design System 3.0 ("Grandmaster Editorial") overhaul
+
+**Verified locally (CI & build gates).**
+- `npm run tokens -- --check`: PASS (`tokens.generated.css` matches W3C DTCG `tokens.json`).
+- `npm run typecheck` + `npm run lint` (`eslint src`): PASS (0 errors, 0 warnings across the full `website/src` tree).
+- `npm run content:check` + `node scripts/stakes.spec-node.mjs`: PASS (39 articles, fair-play fixture, 3/3 stake & integer-cent suites).
+- `npm run build` (`next build --webpack`): PASS (107/107 static pages).
+- `npm run ui:check`, `--self-test`, and `--compiled`: PASS (112 generated utility classes, import order, safe gutters, `content-visibility: auto` blank-void guard, reduced-motion keyframes).
+- `npm run seo:check`: PASS (50 public pages, 49 sitemap URLs, 2,513 internal links & fragment targets, 150 unique keywords).
+- `node --test scripts/requests.spec-node.mjs`: PASS (standalone mutation probe rejection & public route serving).
+
+**Verified in Lighthouse CI (Mobile & Desktop against `npm run start` production server, Chromium):**
+- **Accessibility 100 / Best Practices 100 / SEO 100 / CLS `0.000` / `0` contrast failures** across all 4 CI URLs on BOTH Mobile and Desktop:
+  - **Desktop:** `/` Perf **96** (LCP 1030ms) · `/how-it-works` Perf **100** (LCP 715ms) · `/wagers` Perf **100** (LCP 789ms) · `/academy` Perf **99** (LCP 986ms).
+  - **Mobile:** `/` Perf **92** (LCP 3178ms) · `/how-it-works` Perf **97** (LCP 2315ms) · `/wagers` Perf **89** (LCP 3598ms) · `/academy` Perf **74–82** (LCP 3791ms).
+  - Resolved two dark-mode WCAG contrast failures surfaced during the initial Lighthouse run: `.site-currency-badge` dark-theme ink (upgraded from 2.96:1/2.47:1 to >10:1 AAA via `color-mix`) and `.match-rule-num` step numerals (upgraded from 3.51:1 to >7:1 AAA).
+
+**Verified in headless Chromium (Playwright against standalone build on `127.0.0.1:3109`).**
+- **P0 Blank-Void Fix Confirmed:** Full-page Dark Mode Home capture (`1440px`) renders all 10 sections continuously down to the architectural Footer with zero blank blocks.
+- **100% Mobile Zero-Overflow Confirmed (20/20):** Zero horizontal overflow (`documentElement.scrollWidth <= innerWidth` AND `body.scrollWidth <= innerWidth`) across ALL 16 core route/width pairs (`/`, `/play`, `/wagers`, `/how-it-works`, `/academy`, `/rules`, `/fair-play`, `/blog` at both `320px` and `375px`) plus `/terms`, `/privacy`, `/canvas`, and `/blog/fen-vs-pgn-chess-position-or-game-record` at `375px`. Root-caused and fixed `/how-it-works` `documentElement.scrollWidth` leak by adding `relative` containment to `NumberTicker`, `RollingNumber`, and `.arena-bento` (preventing `position: absolute` `sr-only` spans from escaping horizontal flex rails onto `html`) and `grid-template-columns: minmax(0, 1fr)` on `.page-flow` and `.detail-slider-region`.
+- **Unified Visual System & Final Polish Confirmed:** Dark (`#060608`) & Light (`#F4F3EF`) Home, `/play`, `/wagers`, `/how-it-works`, `/rules`, `/fair-play`, `/blog`, `/blog/[slug]`, `/terms`, and `/canvas` inspected visually — unified Grandmaster Emerald CTAs, complete retirement of electric lime (`#C8FF3D` / `#d7ff54` / `rgba(200, 255, 61, ...)` across buttons, gradients, `.escrow-hub`, and board highlights), crisp `0.5px` optical hairline `.site-badge` surfaces, gliding `WagersQuickSimulator` (`RollingNumber` + `BlurCrossfade`) and `TimeControlsCard` controls, sentence-case `Onest 600` subpage/legal/canvas titles, bespoke `/rules` coordinate board & `/blog` notation card, live pinned-bishop `FogBoard` inside `FairPlayVerifier`, clean architectural Footer, and 0 JS console errors across all tested routes.
+
+## 22 December 2026 • Affect UI motion & micro-interaction pass
+
+**Verified locally (CI & build gates).** Production webpack build generated all 107 static outputs; `content:check` verified 39 articles and the fair-play fixture (`Nf3` legal / `Bd3` pinned rejection); `ui:check`, `ui:check --self-test`, and `ui:check --compiled` passed across 108 utility classes, dependencies, import order, safe gutters, and reduced-motion-gated animation keyframes; `typecheck` and ESLint passed on all changed primitives and components (0 errors, 0 warnings); `seo:check` passed across 50 public pages, 49 sitemap URLs, 2,491 internal link occurrences, and 150 keyword candidates; `stakes.spec-node.mjs` passed all 3 suites (integer-cent conservation and backend parity).
+
+**Verified in headless Chromium (Playwright against standalone production build on `127.0.0.1:3107`).**
+- Inspected live `affectui.com/design-system` (9 sections) and `affectui.com/components` (331 items) in the built-in browser prior to implementation.
+- Tested interactive flows across Light and Dark themes (`data-theme="dark"`):
+  - **Home (`/`):** `AppScreens` modal opens smoothly with dark `0.5px` optical hairline, advances `01 / 04 → 02 / 04` via `BlurCrossfade`, closes on `Escape`, and restores focus to the trigger button; `MatchLifecycleTrace` expands stages with rotating carets and matching `hidden`/`aria-expanded`; `HomeShowcaseHub` gliding `SegmentedControl` and gliding tempo/rail strips activate `data-has-indicator="true"` / `data-glide-active="true"`; `Faq` disclosure opens cleanly with spring `+` rotation; `#mobile-menu` opens and closes cleanly on `375px`.
+  - **Wagers (`/wagers`):** `SegmentedControl` glides cleanly over borderless inactive tray items; `RollingNumber` rolls to `47.50 USDT` on `$25` and `190.00 USDT` instantly under `prefers-reduced-motion: reduce`; invalid input `0.1` sets `aria-invalid="true"` and clears stale results; `EscrowFlowDiagram` toggles cleanly to Draw (`Player A refund`, `0.00 USDT` fees).
+  - **How It Works (`/how-it-works`), Fair Play (`/fair-play`), Rules (`/rules`), Academy (`/academy`), Play (`/play`):** `PlayerJourneyStepper` gliding step highlight + connected progress track verified; `FairPlayVerifier` gliding vertical topic pill + `Bd3` illegal move + `Nf3` SVG checkmark stroke draw (`.check-draw-path`) verified; `OutcomeRulesExplorer` migrated to shared gliding `SegmentedControl`; `ChallengePicker` gliding indicator verified; mobile `/play` `CopyLinkButton` morph/fallback verified.
+- **Responsive & console checks:** Zero JS console errors and zero page errors across all tested routes; zero horizontal overflow at `1280px`, `375px`, and `320px` on `/`, `/wagers`, `/fair-play`, `/rules`, `/academy`, `/play`, and `/blog` (on `/how-it-works`, `document.body.scrollWidth === 375` while a pre-existing `ArenaBento` horizontal snap rail still reports extended `documentElement.scrollWidth` at mobile widths — tracked separately).
+
+## 17 December 2026 • Journey and fair play
+
+**Verified locally.** Production build passed with 107 static outputs, 109 checked CSS utilities, compiled self-test, lint, TypeScript, both stake tests and SEO for 50 HTML pages and 2,491 internal link occurrences. The shared fair-play position fixture is exercised in `check-content.mjs`: Nf3 passes, Bd3 is rejected and leaves the starting FEN unchanged. Generated HTML asserts one pressed choice in each of the three guide selectors, example-only labels and initial legal result. CSS guard verifies 44px minimum width and height for the clock buttons. No additional dependencies were added.
+
+**Browser checks pending.** The saved browser permission for Affect UI still denies access. The standalone request test again fails before server launch with `listen EPERM` on loopback. Compare the stepper and guide at phone, tablet and desktop widths in both themes; switch through every step/topic and both move choices with touch and keyboard; test the fixed phone action and reduced motion. No production deploy performed.
+
+## 17 December 2026 • Interactive homepage refinement
+
+**Verified locally.** Final production webpack build generated all 107 static outputs; the content guard verified 39 articles, the source/compiled CSS guards and compiled self-test passed with 108 checked utility classes, lint and TypeScript passed, and both existing stake tests passed. SEO checked 50 HTML pages, 49 sitemap URLs and 2,491 internal link occurrences including fragments. Added a generated-HTML regression check for four distinct disclosure targets, matching hidden state and `aria-expanded`, neutral example status, two-choice selector, correct 3+0 default, tracked matchmaking link and two labelled animation pause controls. Confirmed the compiled reduced-motion marquee utilities for wrapping, unmasking, stopping animation and hiding duplicates.
+
+**Not verified in a browser.** Fresh Affect UI catalog access was denied at the browser permission prompt. The standalone request test failed before launching the server with `listen EPERM` on 127.0.0.1; Lighthouse and visual verification of this revision remain open. The local build used the existing Node 24.12.0 / npm 11.6.2 installation, not the locked Node 20 / npm 10.8.2 CI environment. No dependency lock changes, Mini App changes, backend changes, or deployments were made by this iteration.
+
+On a permitted preview, inspect both themes at 320/375/768/1024/1440px. Verify all disclosure buttons (including closing the same stage), the wallet selector, independent referral/Telegram pause and resume, motion after hiding the tab or scrolling offscreen, reduced-motion ticker wrapping, and focus visibility. Confirm the fixed phone action does not obscure the interactive cards.
+
+## 16 December 2026 • Home and page families
+
+Production build, lint, type checking, compiled UI self-test, SEO and both stake tests passed. The generated HTML check covered 50 routes, 49 sitemap entries and 2,491 internal link occurrences including fragment targets.
+
+Temporary simulations covered platform selection, clipboard denial and recovery, journal reset, Arena filtering, 12 thumbnails and 48 template and format combinations. Mock canvas checks exercised guide exclusion and failure handling. They cannot verify pixels or font rendering.
+
+Before release, inspect 320, 375, 768, 1024 and wide desktop layouts. Navigate from /academy#openings to #challenge, open /canvas#templates, select Arena and compare the last edit with a downloaded PNG. Confirm guides are absent. Deny clipboard access on Play and an article. Check focus return, zoom, reduced motion and fixed controls. The local preview restriction below still applies.
+
+## 16 December 2026 • Responsive structure and loading
+
+[Audit and release plan](UI_ACTION_PLAN.md) · [Design contract](DESIGN.md)
+
+**Verified locally.** Production webpack build generated 107 static outputs. The content guard checked 39 articles, SEO checked 50 public pages and 49 sitemap URLs, and source and compiled CSS checks passed. Lint, TypeScript, the compiled UI self-test and two stake tests passed. The UI guard checks the loading keyframes and the shared target height declarations. It cannot establish final computed dimensions.
+
+**Open verification.** The local preview and standalone request test could not bind a loopback listener (EPERM). The browser blocked local file previews. No post-change browser, Lighthouse, screen-reader or field results are claimed. Live observations in the plan cover the pre-change site. Historical results below apply to their own revisions only.
+
+### Preview release checklist
+
+- [ ] Run locked website CI, including standalone requests and both Lighthouse profiles. Record commit, browser, viewport, theme, motion preference and screenshots with results.
+- [ ] Cover 320, 375, 390, 640, 768, 1024, 1280 and 1600 CSS pixels. Check 639/640, 767/768 and 1023/1024 with the same tab resized. Inspect 200% zoom, landscape, dark, light and reduced motion. Require no page-level horizontal scrolling. Inspect offscreen content after scrolling into view.
+- [ ] At 375×667 compare Home with the live baseline. Confirm Play is fully visible, reward qualifiers remain legible and the secondary link goes to the guide. Open and close the menu by keyboard. Confirm Skip to content reaches main during loading and after navigation.
+- [ ] At 320px inspect both settlement headers on Wagers and How It Works. Verify four 44px-high controls in a two-by-two arrangement and three match presets in one row. Trigger each with Enter or Space. Check pressed state, unchanged arithmetic and visible focus.
+- [ ] Check rails on Home, Play, How It Works, Rules, Wagers and a related article. Swipe then use arrows and Home/End, including rapid presses and the last snap. At 768–1023px inspect AppScreens controls. At desktop widths verify no unnecessary tab stop or carousel announcement. Check focus return after closing the screenshot dialog.
+- [ ] Compare cold transitions and warm navigation on every template. Verify the reserved header, heading, actions and next block before and after the response. Check a slow board, missing cover, empty search, offline retry and unsupported WebGL. Verify pause, resume and reduced motion. Record layout shift contributors and any moving focus target.
+- [ ] Exercise both themes with keyboard and a screen reader. Check heading order, current location, region names, contrast and visible error text. Verify the QR dock, fixed action and sticky navigation never obscure a target.
+- [ ] Compare all public routes against the [page matrix](UI_ACTION_PLAN.md). Record the actual launch destination, tracking placement and visible qualifications. Keep production changes separate from audit evidence.
+
+## Historical validation • 7 October 2026
 
 ## Text-only website branding — 2026-10-11
 
@@ -156,3 +235,18 @@ These are browser viewport checks, not measurements from physical phones or a Li
 - Checked all 17 pages at 320, 375, 768, and 1440px, plus the nine main/policy/handoff pages at 640 and 1024px: one H1, no document overflow or offscreen text/control geometry, no broken loaded images, and no browser errors. Inspected Academy tablet/desktop composition and the narrow-phone challenge.
 - Initial/loading and interactive challenge heights match exactly at 320px (1201.7734px), 375px (1120.7734px), 768px (1141.1563px), 1024px (626.6094px), and 1440px (635.6953px). Verified hint, legal non-mating feedback, reveal without solved credit, reset, all three solutions and 3/3 progress, copied-link feedback and clearing on position change. Verified 25 USDT and 10+0 previews. No external share or financial transaction was performed.
 - Type checking, ESLint, content validation, default Turbopack production build (37 routes), SEO checks, and whitespace checks pass. No runtime dependency, font, new bitmap, animation loop, Mini App, or backend change was introduced.
+
+## Content-first header and launch reset — 2026-12-17
+
+- Homepage H1 and primary action precede the sculpture in DOM order. Real Mini App example views precede the marketing overview; referral and Telegram previews are initially collapsed, not deleted. Removed looping headline/payout decoration and a duplicate payout badge. Retained existing explicit risk and balance qualifications.
+- Both Play destinations are server-rendered without a mobile selector; launch FAQ now has an actual H2. Seven shared guide hero routes use the content-first layout. Removed ornamental numbered section indices where a section heading already exists.
+- Production HTML inspection: Home six numbered section-index blocks to zero, badges 12 to 10. Total main-region controls remain 43 buttons in the markup because disclosures preserve existing features. Guide section-index counts after the pass: How It Works 0, Wagers 0, Rules 0, Fair Play 0, Academy 1, Journal 1, Play 0. These are structural counts, not screenshots or measured perceptual quality.
+- Production build generated 107 outputs; compiled UI audit validated 109 utility classes; SEO audit checked 50 public pages, 49 sitemap URLs, 2,491 internal links and fragment targets. New HTML tests guard CTA/artwork order, both launch choices, native disclosure and shared-header order.
+- Visual browser audit, interaction testing, reduced-motion verification at runtime and Lighthouse remain blocked by denied localhost/reference browser access and a loopback socket EPERM. No visual pass claimed, no deployment or Mini App/backend changes in this pass.
+
+## Task-first guides and settlement calculator — 2026-12-17
+
+- How It Works presents the getting-started journey before match rules. Shared guide hero CTA animations are disabled. Rules and wallet details stack vertically on mobile without decorative watermarks or carousel controls. Wallet safeguards remain available in a labelled native disclosure.
+- Wagers: one calculator, no stale result for invalid input, decimal point/comma with two-digit precision, explicit example-only limit and accurate launch copy. Fee truncation is modelled in cents. A draw returns both stakes; the outcome ledger includes loss and draw. The new static settlement visual independently selects amount and win/draw.
+- The calculator's unit tests passed for malformed, incomplete, below-minimum, over-limit, fractional-cent and valid values; cent conservation and a fractional-stake fixture are verified. Direct local comparison against the actual pure Python backend settlement function matched 10,004 stake values (1.00–101.00 USDT plus three larger samples) exactly.
+- Browser access was attempted after the owner's go-ahead and denied by the saved origin policy for both localhost and Affect UI. Visual, runtime accessibility and interaction checks are not marked as passing.

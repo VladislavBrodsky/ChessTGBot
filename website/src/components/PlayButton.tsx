@@ -29,9 +29,10 @@ export function PlayButton({
   startapp,
   label = "Play in Telegram",
   className = "",
-  pulsating = false,
+  pulsating: _pulsating = false,
   trackingLocation = "play_button",
 }: Props) {
+  void _pulsating;
   const [ripples, setRipples] = useState<Ripple[]>([]);
   const rippleSequence = useRef(0);
   const launchParameter = startapp === "arena" ? WEBSITE_CAMPAIGNS.play : campaignForCta(trackingLocation);
@@ -62,17 +63,10 @@ export function PlayButton({
       onClick={handleClick}
       data-analytics-label={trackingLocation}
       data-track-cta="play_in_telegram"
-      data-vibrant={pulsating && variant !== "ghost" ? "true" : undefined}
       className={`relative overflow-hidden cursor-pointer ${buttonClass(variant === "ghost" ? "secondary" : "primary", className, size)}`}
     >
       <TelegramIcon className={`relative z-10 ${size === "lg" ? "size-5" : "size-4"}`} />
       <span className="relative z-10 flex items-center gap-2">{label}</span>
-      {pulsating && trackingLocation === "hero" && variant !== "ghost" && (
-        <span
-          className="play-shimmer pointer-events-none absolute inset-0 rounded-[inherit]"
-          aria-hidden="true"
-        />
-      )}
       <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
         {ripples.map((ripple) => (
           <span

@@ -37,3 +37,30 @@ test("website minimum stake matches the backend", { skip: !existsSync(gameRules)
   assert.equal(minUsdt * 100, minCents, "MATCH_RULES.minStakeUsdt must equal MIN_HUMAN_STAKE_CENTS / 100");
   assert.match(read(websiteRoot, "public/llms.txt"), new RegExp(`stake the same amount, from ${minUsdt} USDT`));
 });
+
+// Node 20 CI cannot import TypeScript directly. Compile the isolated configuration using
+// the existing locked TypeScript dependency (no test-time network access).
+test("calculator rejects invalid entries and conserves integer cents", async () => {
+  const ts = await import("typescript");
+  const source = read(websiteRoot, "src/lib/config.ts");
+  const compiled = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const { calculateWagerExample } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
+  for (const raw of ["", "0", "-1", ".1", "1.234", "1e2", "1,000", "100001", "Infinity", "not a number"]) {
+    assert.equal(calculateWagerExample(raw), null, raw);
+  }
+  assert.deepEqual(calculateWagerExample("5"), {
+    stakeCents: 500, potCents: 1000, platformCents: 30, referralCents: 20, payoutCents: 950, netCents: 450,
+  });
+  assert.deepEqual(calculateWagerExample("1.25"), {
+    stakeCents: 125, potCents: 250, platformCents: 7, referralCents: 5, payoutCents: 238, netCents: 113,
+  });
+  assert.deepEqual(calculateWagerExample("1,25"), calculateWagerExample("1.25"));
+  for (const raw of ["1", "1.01", "5.34", "25", "100", "1000", "100000"]) {
+    const example = calculateWagerExample(raw);
+    assert(example, raw);
+    assert.equal(example.potCents, example.payoutCents + example.platformCents + example.referralCents);
+    assert.equal(example.netCents, example.payoutCents - example.stakeCents);
+  }
+});

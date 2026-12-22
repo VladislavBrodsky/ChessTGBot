@@ -6,7 +6,6 @@ import { MagicCard } from "./magicui/magic-card";
 import { Badge } from "./ui/Badge";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { BlurCrossfade } from "./ui/BlurCrossfade";
-import { DotPattern } from "./magicui/dot-pattern";
 import { SETTLEMENT } from "@/lib/config";
 
 interface OutcomeDemo {
@@ -82,11 +81,11 @@ export function OutcomeRulesExplorer() {
       boxShadow:
         current.accentType === "win"
           ? "inset 0 0 0 3px rgba(255, 77, 79, 0.85)"
-          : "inset 0 0 0 3px rgba(200, 255, 61, 0.78)",
+          : "inset 0 0 0 3px rgba(34, 197, 94, 0.78)",
       backgroundColor:
         current.accentType === "win"
           ? "rgba(255, 77, 79, 0.22)"
-          : "rgba(200, 255, 61, 0.24)",
+          : "rgba(34, 197, 94, 0.22)",
     },
   };
   for (const sq of current.highlightSquares) {
@@ -95,7 +94,6 @@ export function OutcomeRulesExplorer() {
 
   return (
     <MagicCard data-interactive-workspace className="relative overflow-hidden border border-line">
-      <DotPattern width={18} height={18} cr={1} className="opacity-20" />
       <div className="relative z-10 grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">

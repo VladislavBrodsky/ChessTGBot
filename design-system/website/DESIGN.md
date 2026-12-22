@@ -1,13 +1,15 @@
 # Web3Chess Website: DESIGN.md
 
 **System:** Concrete Poster (Dayos / Refero style ee403055), *"brutalist editorial showroom on warm gray"*
-**Version:** 2.21 · 2026-10-20
+**Version:** 2.24 · 2026-12-16
 **Scope:** the public marketing website for Web3Chess (web3chess.online).
 **Not in scope:** the Telegram Mini App in `frontend/`, which keeps **Obsidian Chess** ([`BRAND_DESIGN_SYSTEM.md`](../../BRAND_DESIGN_SYSTEM.md)).
 **Reference:** Dayos (dayos.com) via Refero Styles (`ee403055-480e-4bd4-9216-07c9ae2dde2e`).
 
 | File | What it is |
 |---|---|
+| [UI_ACTION_PLAN.md](UI_ACTION_PLAN.md) | Live findings, priorities, route coverage and release criteria |
+| [QA.md](QA.md) | Current test matrix and historical verification |
 | `DESIGN.md` | This spec: foundations, components, pages, voice, build plan |
 | [`DAYOS_AUDIT.md`](DAYOS_AUDIT.md) | Current Dayos / Refero audit and its translation to Web3Chess |
 | [`REFERENCE_AUDIT.md`](REFERENCE_AUDIT.md) | Historical Fold audit; superseded for the shipped website |
@@ -18,6 +20,58 @@
 ---
 
 ## 0. How to use this document
+
+### Current website rules • 16 December 2026
+
+These rules supersede conflicting historical examples below. The [implementation plan](UI_ACTION_PLAN.md) distinguishes local changes from follow-up work. The website uses its own Fog Board tokens and current poster typography in both light and dark themes. Validate both surfaces. Never use the Mini App stylesheet to achieve the website dark theme.
+
+**Hierarchy.** Use one main target, one descriptive H1 and a clear primary action. On Home below 768px, place context → heading and lead → primary and secondary actions → highlights → sculpture and reward disclosure. Keep the GRAM and USDT line together and show “Withdrawals are separate” on phones. At 768px and above the caption belongs under the right-hand sculpture. A balance credit never implies a wallet withdrawal. Supporting PageHero uses the same content-first order, with a two-column layout from 768px.
+
+**Give the primary action visual priority.** Home and guide hero actions are static until interaction. Use MetaLine for supporting facts, section numbers only for major chapters and a split closing action for the two destinations. Keep overview content on the page surface. Avoid nested frames and repeated glow effects.
+
+**Protect reading and editing.** Omit the fixed Play prompt on legal pages and Canvas. Yield space during input and FAQ interaction. Use native buttons with aria-pressed for persistent choices. Restore focus after search reset and expose selectable text when copying fails.
+
+**Keep previews truthful.** Label the Fair Play demonstration as an example. Render Canvas thumbnails and final files with the same renderer. Await assets, export the latest edits without guides and surface rendering failures.
+
+**Phone artwork and reading order.** Keep the marketing sculpture after the content and actions. Below 640px the shared guide scene and loading placeholder share a width cap of clamp(120px, min(42vw, 21svh), 176px); Home uses its bounded 200px art surface. On article pages give the headline priority over optional covers below desktop width. Name the category once in the breadcrumb. Keep source rows and contents links at least 44px tall at default text size. Reserve space for dates, title, summary, author and mobile contents in the loading state.
+
+**Choose the smallest useful container.**
+
+| Purpose | Implementation | Constraints |
+|---|---|---|
+| Route | `shell-wide` or `shell-prose` with `page-flow` | Symmetric safe gutters, no second page gutter inside |
+| Section | Index where useful, heading, short lead, content | Leave the shell open unless a shared background communicates grouping |
+| Related facts | Divided list, FeatureList or InfoGrid | One Card. Separate rows with a line or space. Avoid a bordered box per fact |
+| Independent content | Card, DetailCard, BlogCard | Default inset 20 / 24 / 28px at base / 640 / 1024. Detail cards cap at 24px. 20px phone radius, 24px from 640. Allow wrapping, keep numerical units intact |
+| Interactive workspace | One owner for controls, stage, status and help | Use a bounded media ratio and `data-interactive-workspace` where the floating CTA could obstruct a task. Keep headings and actions outside clipping regions |
+| Overlay | Shared Modal or native dialog | Label it, trap focus, support Escape, restore focus and preserve the underlying selection |
+
+**Rails.** SnapRail owns scroll measurement and controls for related posts, ArenaBento and AppScreens. DetailGrid uses a readable vertical stack below 768px, no mobile carousel, and no decorative card numbering. The breakpoint must match the actual CSS grid transition (640, 768 or 1024px). Only a scrolling track receives a tab stop and carousel description. Count distinct reachable views. Support touch, Previous/Next, Left/Right and Home/End on the track. Never intercept shortcuts on child controls. Below or at 360px of bar space retain the count and arrows, hiding markers. Use `--control-sm` for 44px targets. Settlement controls use the enclosing header width. At 23rem or less, lay out four outcomes as two pairs and three choices in equal columns.
+
+**Loading.** Use the server-rendered RouteSkeleton and its home, guide, play, article, legal or studio variant. Each route can provide the next content slot. Reserve the 80px header and main target immediately. Use one status outside the busy region, decorative shapes hidden from assistive technology and no fake interactive controls. In normal motion the route fades in after 150ms and the sheen runs three 1.6s passes. Reduced motion presents static geometry immediately. Retain visible data during refresh. A delayed response needs a recovery path if it fails.
+
+**Interaction.** A link may lift on a fine pointer. A static information card should stay still. Preserve visible keyboard focus, a non-color indication of selection and one meaningful action per control. Route code owns content. Shared components own geometry and interaction. Keep component-specific rules in their existing layer and test the compiled CSS.
+
+### Design System 3.0: Grandmaster Editorial • 22 December 2026
+
+Replaces the fragmented Concrete Poster / Electric Lime / Generic Dark SaaS patchwork with one cohesive architectural system across all 13 website routes:
+- **W3C DTCG Single Source of Truth:** `design-system/website/tokens.json` compiles deterministically to `design-system/website/tokens.generated.css` via `npm run tokens` (and is verified by `npm run tokens -- --check` inside `npm run build`).
+- **Unified Palette & CTA Discipline:** Obsidian Dark default (`#060608` canvas, `#0D0E11` surface, `#14161B` elevated, `#0A0B0E` inset, top-lit `0.5px`/`1px` white-alpha hairlines) + first-class Gallery Alabaster Light (`#F4F3EF` canvas, `#FFFFFF` surface, `#FAF9F6` elevated, `#EBE9E2` inset). Electric lime (`#C8FF3D`) is retired completely; every primary CTA across all 13 routes uses **Grandmaster Emerald** (`--cta-bg` / `--cta-fg`, >9:1 contrast).
+- **Disciplined Typography Hierarchy:** `Barlow Condensed` is reserved strictly for Home's short display hook (`PLAY CHESS / WIN REAL CRYPTO`) and hero stat numerals (`95%`, `47.50`). All subpage H1s (`PageHero` / `/play`) use sentence-case `Onest 600` (`clamp(2.125rem, 1.4rem + 2.4vw, 3.25rem)`, `1.08` leading, `-0.03em` tracking).
+- **Distinct Route Visuals & Chrome:** Frameless Home hero sculpture on canvas; bespoke `HeroBoardArt` on `/rules` (FIDE 8×8 knight coordinate grid) and `/blog` (Chronicles Italian notation card); live pinned-bishop `FogBoard` inside `FairPlayVerifier`; shared `Nav` on `/play`; clean architectural channel strip in `Footer` (replacing the macOS zooming `Dock`); inset non-clipping `QrDock` hidden near footer; `content-visibility: auto` banned on `.home-main > .home-section` via `check-ui.mjs`.
+
+### Affect UI motion and micro-interaction pass • 22 December 2026
+
+Grounded in live inspection of `affectui.com/design-system` and `affectui.com/components`, the shared website layer adopts zero-dependency selection-driven physics while keeping quiet editorial clarity and zero idle decorative loops:
+- **Motion tokens (`theme.css`):** `--ease-settle` (`cubic-bezier(0.22, 1, 0.36, 1)`) for gliding indicators, modals, disclosures, and blur-crossfade; `--ease-pop-spring` (`cubic-bezier(0.34, 1.56, 0.64, 1)`) strictly for localized icon pop; durations `120ms / 160ms / 220ms / 320ms / 420ms`.
+- **Optical hairlines & touch/focus discipline:** `--hairline-control` and `--hairline-overlay` (`0.5px` crisp white-alpha rings in dark mode), `outline-offset: -2px` inside flush segments/lists, hover effects restricted to `@media (hover: hover) and (pointer: fine)`, and `scale(0.97)` tactile press dip.
+- **Shared animated primitives (`website/src/components/ui/`):**
+  - `useGlideIndicator` + gliding `SegmentedControl` (measured pill indicator, constant font-weight, fine-pointer drag scrubbing, roving arrow keys).
+  - `BlurCrossfade` (height-morphing container with 210ms subtle blur-sharpen reveal, interruptible and reduced-motion instant).
+  - `RollingNumber` (right-anchored 11-slot vertical digit odometer driven via direct-DOM `requestAnimationFrame` with quartic ease-out `1 - (1 - t)^4`; static currency/sign tokens; `sr-only` exact text).
+  - `Modal` top-layer `@starting-style` entrance (desktop scale-rise / `<640px` bottom-sheet slide) with `preventScroll` focus restoration; `#mobile-menu` `<dialog>` animated entrance.
+  - `CopyLinkButton` smooth width-morphing + animated SVG checkmark stroke draw (`.check-draw-path`); `.input-error-shake` for invalid calculator entries and wrong puzzle moves; synchronized viewport-wave `.loading-sheen` (`-65vw → 100vw`, finite 3 passes, 150ms delay).
+
 
 ### Creatives Studio (`/CREATIVES`, 2026-10-20)
 
@@ -40,11 +94,11 @@ Keep each jump target clear of sticky navigation and preserve 44px hit areas.
 - **Editorial artwork:** an article may set its existing `coverImage` field to a local, optimized illustration. Put it first in the article header on phones, before metadata and headline, and in the right header column from 1024px. Load this above-the-fold image eagerly. Keep explicit square dimensions, a bounded 240px phone / 320px desktop width, and empty alternative text when purely decorative. New article-specific art also belongs in `chess-art.ts` so its journal and share preview use the same sculpture. Generated artwork never replaces exact chess diagrams or encodes essential notation.
 
 - **Owner-approved baseline:** preserve production copy, section order, marketing modules, assets, destinations, settlement math, and interaction logic. This presentation pass must not shorten body copy, remove the LIVE strip/counter/avatars, replace the settlement feed, or discard the vault, referral, stakes, globe, ecosystem, Academy, and journal modules. Owner instructions override older recommendations below when they conflict with this preservation requirement.
-- **Copywriting:** headings and title lines have no terminal full stop. Body sentences retain their punctuation. Home uses the owner-approved “Play chess / Win real crypto”, the full Telegram/arena/stakes badge and lead, and “Instant on-chain GRAM & USDT payouts / No download required”.
+- **Copywriting:** headings and title lines have no terminal full stop. Body sentences retain their punctuation. Home uses the owner-approved “Play chess / Win real crypto”, the full Telegram/arena/stakes badge and lead, and “Reward balances / GRAM & USDT in app / Withdrawals are separate / No download required”.
 - **Mobile composition:** the product badge and qualifiers introduce the hero, followed by the sculpture, headline, body, actions, and support. Desktop context/copy stays left and sculpture right. Supporting `PageHero` uses the same badge-before-artwork phone order. Center short hero headings/badges on phones; use a consistent leading edge for data-card introductions, preserving left alignment for full explanations and financial rows. Use full copy, 16px body text, 14px metadata, and at least 44px interaction targets. No root overflow clipping to conceal layout defects.
 - **Clean typography and metadata:** `HeroContext` keeps the original wording while separating a short primary Badge from its qualifiers. On phones it forms two intentional centered lines, not a full-width mint paragraph. Shared Badge text wraps at words, balances lines, and aligns an icon with its first line. Labels/captions and currency identifiers are 14px Onest; phone leads are 16px/1.65 and phone poster headings are 36–48px. Clock previews and winner amounts use a 36–48px Barlow figure with a smaller 14px Onest currency unit. Long titles balance lines with normal word breaking; never fracture a word simply to fill a line. Preserve the no-terminal-period heading rule.
 - **Latest production sync:** the first-three free box challenge and current qualifying-game/reward rules are integrated additively. Keep the owner-approved LIVE strip, avatars, activity, marquee, GRAM/USDT caption, rewards bento, vault cloud, globe, and orbit; a production update does not authorize deleting those elements. The October 13 removal release is superseded by the owner’s explicit restoration instruction. Preserve the current click-only analytics classification and updated article/flow explanations. Never replace these marketing modules with a generic support sentence.
-- **Sculpture caption:** use `HeroPaymentCaption` and the shared `CurrencyBadge` for GRAM/USDT. On phones, the label, unbroken currency/payout row, and no-download note occupy three intentional rows, with 8px gaps and 16px after the image frame. Currency marks are 16px, label text is 14px/600, and tinted assets use a darker readable ink. Asset colors identify currencies only. Phone artwork is bounded to 180–224px at 54vw; responsive image sizes match that geometry.
+- **Sculpture caption:** use `HeroPaymentCaption` and the shared `CurrencyBadge` for GRAM/USDT. On phones, the label, unbroken currency/payout row, and no-download note occupy three intentional rows, with 8px gaps and 16px after the image frame. Currency marks are 16px, label text is 14px/600, and tinted assets use a darker readable ink. Asset colors identify currencies only. The supporting artwork frame is bounded to 180–224px at 54vw and the home image caps at 176px on phones; responsive image sizes match that geometry.
 - **Website safe zones:** `--site-safe-gutter` takes the maximum of the existing gutter and both horizontal safe-area insets, preserving equal gutters. Header, sticky navigation, dialogs, and phone actions respect top/bottom insets. Bottom page space and anchor scroll padding reserve the mobile action. Ignore zero-size hidden inline CTAs/workspaces when deciding whether to show the phone action; hidden desktop navigation must not suppress it.
 
 - **Rewards bento:** `FeatureCardIntro` supplies one consistent metadata → title → body → link stack. Keep card titles left-aligned at 24px Onest/500, bodies 16px/1.6, status labels 14px/400, and links 16px/600 with 44px targets. Statuses are quiet text, not outlined pills competing with the primary badge. Mobile cards use 20px padding and natural heights; no fixed empty bands or duplicated mobile/desktop data. One column below 640px, two from 640px, three from 1024px; the settlement card spans two only where available. Subgrid aligns the copy/demo regions across each desktop band. Compact divided settlement/referral/pot-split rows preserve full copy and unbroken amounts. Stakes use one shared three-row layout with an Example label for the featured illustration; use Popular only when measured player demand supports it. Never blur a financial row.
@@ -79,7 +133,7 @@ This section supersedes legacy Fold/Fog recipes below where they differ from the
 - **Academy reading path:** use clear Train in Telegram and Solve a free puzzle actions, with an honest Mini App destination note. The Italian Game example explains the purpose of e4, Nf3, and Bc4 in a divided notation list beside the board. Course tracks have an explicit Telegram handoff. Paired guide cards align their actions at the bottom. Preserve free practice qualifications and do not imply the Telegram link bypasses the app menu.
 - **Information groups:** the home Academy preview is one divided list with visible level labels, avoiding repeated decorative book icons and four separate cards. Use the server-rendered `InfoGrid` for related steps, Academy tracks, fair-play essentials, and explanatory questions. One shared white Card contains a divided list on phones and a two-by-two grid from 768px. Keep 20px Onest headings, 16px bodies, optional 14px notes, and quiet numbered markers; avoid repeating a large decorative icon and empty top row in each item.
 - **Footer:** use a compact Ink block with the shared brand and a direct Play action. Group links into two columns on phones and three from 640px; the phone community links also share a two-column row. The phone Play button fills the available width. Use short link labels and route Ways to play to `/play`, so it adds browser access instead of duplicating the Telegram button. Footer outer spacing is 32px on phones and 40–48px above. QR appears from 1024px; phones use the direct action. Legal copy uses readable 14px Onest rather than a large mono paragraph. Keep 44px minimum link targets.
-- **Navigation:** use a flat divided header and a compact rectangular sticky bar. Active links and article descendants have `aria-current`. Same-page FAQ links use native anchors so repeat taps work. The mobile menu is a native modal `dialog` with explicit first/last Tab cycling, Escape, and focus restoration. Hidden sticky controls are inert. Mobile actions respect `env(safe-area-inset-bottom)`; the website sets `viewport-fit=cover`. Anchor scroll padding is 20px below 1024px and 96px for desktop sticky navigation; bottom padding reserves the phone action and safe area. Keep QR handoffs in the desktop footer and on `/play`; the floating dock is confined to the right gutter from 1600px per §0.1.
+- **Navigation:** use a flat divided header and a compact rectangular sticky bar. Active links and article descendants have `aria-current`. Same-page FAQ links use native anchors so repeat taps work. The mobile menu is a native modal `dialog` with explicit first/last Tab cycling, Escape, and focus restoration. Hidden sticky controls are inert. Mobile actions respect `env(safe-area-inset-bottom)`; the website sets `viewport-fit=cover`. Root anchor scroll padding adds the top safe inset to 7.5rem below 1024px and 5rem on desktop; bottom padding reserves the phone action and safe area. Keep QR handoffs in the desktop footer and on `/play`; the floating dock is confined to the right gutter from 1600px per §0.1.
 - **Motion:** no automatic board playback. FogBoard removes unnamed library keyboard drag targets from the Tab order; its labelled notation form is the complete keyboard alternative, while pointer drag and tap remain available. `FogBoard` uses a unique React id and listens to reduced-motion changes. The toppling king rests in its final pose when reduced motion is enabled.
 - **Copy and money:** do not promise engine-cheat elimination, continuous Stockfish scanning, millisecond guarantees, instant wallet withdrawals, or non-custodial escrow. The current backend validates legal moves; validation is not proof of unaided play. USDT deposits require the correct TON network transfer and reference. A personal-wallet swap is not a platform credit. Standard withdrawals require owner confirmation in the bot; some require review.
 - **Settlement source:** the shipped 95/3/2 split is sourced from `backend/app/services/settlement.py` and mirrored in `website/src/lib/config.ts`, verified 2026-10-07. Match settlement credits a platform balance. Withdrawals are separate; the calculator is explicitly an example, includes the original stake, and performs no transaction.
@@ -128,12 +182,17 @@ The remaining language-route and launch recipes describe future work; they are n
 - **Piece glyphs:** `ChessPieceIcon` supplies line-art pieces for the ecosystem orbit and the Rules piece cards; pieces are ink, not state colors.
 - **`AppScreens`** (owner-approved 2026-10-16; `src/components/AppScreens.tsx`, `.app-screens*`): real Mini App captures in `public/app-screens/*.webp` (780 × 1688, a 390 × 844 @2x capture) inside one shared Card. The card header always reads "Example screens from the Mini App" with a `MetaLine` "Sample names and balances · Not live data"; the screens use sample data from the dev-mock build and are never described as live. The phone frame is a 6px ink bezel at `--radius-frame` with no shadow or glow; each screen has a 16px title, a 14px note and a descriptive alt. Below 1024px the list is a focusable scroll-snap row (about 15rem per screen); from 1024px it is one even row capped at 17rem per screen. The Mini App home dashboard is not captured for the website while it shows the unfunded 100 GRAM vault card and the fictional leaderboard preview.
 
-### 0.4 Mobile-first density, Open-on-Scroll motion, and unified primitives (2026-12-05)
+### 0.4 Mobile-first density and unified primitives (revised 2026-12-16)
+
+- **Selection feedback (2026-12-17):** `SegmentedControl` supports two, three or four choices per row using the shared button height and pressed state. Home matchmaking and wallet use the two-choice version. The `.showcase-selection-feedback` transition lasts 160ms and applies only to changed example content (opacity and 3px translation), under `prefers-reduced-motion: no-preference`. No timer, delayed selection, or focus movement. Match lifecycle rows are native disclosure buttons with `aria-expanded` and unique `aria-controls`, an always-present hidden/visible description, and a caret. Metrics must remain readable on phones; mock status indicators must not imply live verification.
+- **Example console motion (2026-12-17):** use `ShowcaseMotionControl` on the Telegram feature and referral network diagrams. The parent activity gate combines the user's pause with viewport, page visibility, and reduced-motion preferences. Telegram tilt frames are cancelled on pause/offscreen/unmount; marquee tracks pause with the parent and reduce to readable wrapped labels without duplicated tracks under reduced motion. Example calculations are labelled, not live balances or promised earnings. Match presets must reflect flat clocks (3+0, never 3+2), settlement credits app balance, and wallet withdrawal is a separate request. Keep real-stake risk notes close to the example.
+- **Guide selection (2026-12-17):** the player journey uses shared 44px-or-larger buttons in a 2×2 phone layout and four columns from 640px, a single `aria-pressed` choice, one matching readout and wrapped `MetaLine` facts. The Fair Play guide uses a divided topic selector, the shared two-choice control and one local `chess.js` example with legal/illegal result text. Never label this example as a live integrity test. Reuse the finite selection feedback animation; avoid decorative status pings and an artificial success state. Time-control chips wrap with 44px minimum width and height. Explain eligible time-control widening and distinguish automatic wager pairing from friend invitations.
+
 
 - **Consistent mobile leading edge:** below 640px, only heroes (`Hero` and `PageHero`) center their badge, sculpture, headline, and actions. All content sections, Bento cards, `FirstThreeChallenge`, `DetailCard`s, `FeatureList`, and `AcademyPreview` align to one crisp left leading edge on phones and desktop, avoiding mixed centered headings above left-aligned body copy.
-- **Mobile screen-space budget:** cards use `1rem` (`16px`) padding below 640px, `1.375rem–1.5rem` from 640px, and `1.5rem–1.75rem` from 1024px. Orbital stages (`GlobeShowcase`, `ChessEcosystemOrbit`) cap at `272px` below 640px (`360px` above) and `IconCloud` caps at `11.25rem` below 640px (`13.5rem` above) so demonstrations fit a phone screen alongside their live captions without removing DOM/SEO content.
+- **Mobile screen-space budget:** default cards follow §0. Compact showcase panels may use 16px below 640px. Orbital stages (`GlobeShowcase`, `ChessEcosystemOrbit`) cap at `272px` below 640px (`360px` above) and `IconCloud` caps at `11.25rem` below 640px (`13.5rem` above) so demonstrations fit a phone screen alongside their live captions without removing DOM/SEO content.
 - **Native `<select>` layout invariant:** `.site-select` and `select.site-input` MUST use `display: inline-block` (never `display: block`) alongside `appearance: none` and `::picker-icon { display: none }`; setting `display: block` on `<select>` splits Blink's internal shadow button and picker indicator onto two lines.
-- **GPU-composited Open-on-Scroll:** below-the-fold sections and Bento/Detail/Arena cards animate via CSS Scroll-Driven View Timelines (`@supports ((animation-timeline: view()) and (animation-range: entry))` inside `@media (prefers-reduced-motion: no-preference)`) using compositor-only `opacity` (`0.92 → 1`) and `transform: translate3d(0, 20px, 0) scale(0.982) → translate3d(0, 0, 0) scale(1)`, with `ScrollRevealObserver` providing an `IntersectionObserver` fallback only when `animation-timeline: view()` is unsupported. Never gate above-the-fold hero LCP elements on scroll animations.
+- **Motion.** Keep reading surfaces visible and stable during scrolling. Scope pointer effects to opt-in MagicCard instances. Avoid document-wide tracking.
 - **Interactive Bento receipt & Concrete Poster offer strip:** `PlayOfferStrip` uses obsidian ink and mint accents (no purple text on white cards), `FirstThreeChallenge` pairs its header and CTA above a 3-step horizontal grid from 768px, and `SettlementExample` provides `$5 / $25 / $100` illustrative stake tabs with a `95 / 3 / 2` `.pot-mini-bar` and inverse mint-highlighted winner credit.
 
 ## 1. Brand foundation
@@ -452,7 +511,7 @@ The dot above an "i" in the hero headline is replaced by a **pawn head**: an Ink
 | Full bleed | 100% | Ink band and Night panel grounds (content inside still uses a shell) |
 
 - `shell-*` = `min(100% − 2 × gutter, container)`, centered.
-- **Gutter** (`px-gutter`) runs 24px → 48px.
+- **Gutter** (`px-gutter`) runs 20px → 48px.
 - **Grid:** 12 columns inside the shell with a 24px column gap (16px below `md`). Use CSS grid with `gap`, never margins between siblings.
 - **Density rule:** a text block never exceeds 60% of the viewport width on desktop. The rest is air.
 
@@ -475,7 +534,7 @@ Test widths: **360, 390, 768, 1024, 1280, 1536**. 360px represents small Android
 
 - Vertical padding: `section-y` (64 → 120px). Adjacent Canvas sections share one padding, never stacking two.
 - Heading → lead: 16px. Lead → demo or CTA: 32px (40px on desktop).
-- Card padding: 24px (`p-card`). Panel padding: 24 → 48px (`p-panel`).
+- Default Card padding follows the responsive inset in §0. Panel padding: 24 → 48px (`p-panel`).
 - Element gap: 8px base; chips 8px; buttons 12px apart; card grids 24px.
 
 ### 4.4 Composition patterns
@@ -526,7 +585,7 @@ This matches the Mini App scale at 0 / 40 / 50 / 100 / 110 / 140 so shared menta
 | 4xl | 96 | `24` | Hero top on desktop |
 | 5xl | 120 | `30` | Maximum section padding |
 | 6xl | 160 | `40` | Space above the footer bento |
-| `gutter` | 24 → 48 | `px-gutter` | Page side padding |
+| `gutter` | 20 → 48 | `px-gutter` | Page side padding |
 | `section` | 64 → 120 | `py-section` / `section-y` | Section padding |
 
 ### 5.2 Radius roles
@@ -1238,6 +1297,8 @@ Style Dictionary can automate the mirroring later; for now the three files are k
 
 ## 14. Build plan
 
+Use the [current implementation plan](UI_ACTION_PLAN.md) for sequencing, status and release criteria. Sections 14.1–14.5 below preserve the initial proposal. The [current QA matrix](QA.md) takes precedence over historical validation.
+
 ### 14.1 Stack
 
 - **Framework:** Next.js 16 (App Router, SSG/ISR), TypeScript, Tailwind CSS 4.1.
@@ -1363,3 +1424,12 @@ It is a separate app so the Mini App's invariants (safe areas, navbar, static-ex
 ---
 
 *Changelog: 1.0 (2026-09-11) — initial system from the Fold audit, adapted to Web3Chess.*
+
+### Readability-first marketing headers (2026-12-17)
+
+This replaces the older art-first mobile hero convention for Home and shared PageHero routes. The primary reading and DOM order is product label, title, lead, actions, qualifications, then artwork. On wide screens artwork sits beside the narrative; on narrow screens it follows it. Keep hero actions within the first content block, use static display typography, reserve mint/brand colors for meaningful actions and one quiet artwork wash, and never animate the headline or the primary CTA by default. Loading states follow the same structure. The Play launch route is deliberately text-first, with both launch choices visible at every breakpoint. The homepage shows actual application example screens before marketing demonstrations; optional referral and Telegram feature previews use a native labelled disclosure. Use the visible H2 instead of an ornamental numbered section header where no sequence exists. Existing stake, match-credit, withdrawal and risk qualifications remain required.
+
+
+### Task-first financial examples (2026-12-17)
+
+The Wagers calculator owns the stake input and complete outcome ledger. Invalid, incomplete, excessive-precision or out-of-range example inputs show an explicit error state instead of retaining previous results. Accept up to two decimal places (decimal comma or period). The existing 100,000 USDT example ceiling is not a platform limit. Model fees by truncating to integer cents before allocating the residual pot to the winner, matching the backend; explain that the 95% figure is approximate when rounding applies. Show draw refunds and loss beside the winner credit. Match launch links must not imply that an example preselects a stake. The settlement flow uses independently selectable stake and outcome, static sequential panels and one brief selection feedback transition, not perpetual beams or live-status claims. Move wallet details out of the calculator task and retain optional safeguards in a disclosure.

@@ -10,7 +10,7 @@ import { PlayButton } from "@/components/PlayButton";
 import { QrDock } from "@/components/QrDock";
 import { MobileCta } from "@/components/MobileCta";
 import { PageHero } from "@/components/PageHero";
-import { ChessSculpture } from "@/components/ChessSculpture";
+import { HeroBoardArt } from "@/components/HeroBoardArt";
 import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { PageFinalCta } from "@/components/PageFinalCta";
@@ -84,17 +84,12 @@ export default function RulesPage() {
         />
 
         <PageHero
+          variant="editorial"
           eyebrow="Official FIDE Rules"
           icon="book-open-text"
-          title={
-            <>
-              Chess rules
-              <br />
-              for beginners
-            </>
-          }
+          title="Chess rules for beginners"
           lead="Learn how to play chess step by step. Master piece movements, castling, en passant, checkmate, stalemate, and how chess clocks work."
-          visual={<ChessSculpture variant="academy" />}
+          visual={<HeroBoardArt variant="rules" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
             <PlayButton size="lg" label="Practise free in Telegram" trackingLocation="rules_hero" />

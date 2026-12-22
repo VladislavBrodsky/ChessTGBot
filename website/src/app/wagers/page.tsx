@@ -63,13 +63,7 @@ export default function WagersPage() {
         <PageHero
           eyebrow="Real-Money Chess · 18+"
           icon="coins"
-          title={
-            <>
-              Play chess for money
-              <br />
-              with USDT stakes
-            </>
-          }
+          title="Play chess for money with USDT stakes"
           lead="Equal stakes and clear fees. In a decided match, the winner receives 95% of the combined pot in their app balance. Review the rules and eligibility before wagering."
           visual={<ChessSculpture variant="wagers" />}
         >
@@ -86,10 +80,6 @@ export default function WagersPage() {
           </p>
         </PageHero>
         <section id="calculator" aria-labelledby="example-heading">
-          <div className="section-index">
-            <span>01 / Payout Calculator</span>
-            <span>Equal stakes · {SETTLEMENT.winnerPercent}% winner share</span>
-          </div>
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8">
             <div>
               <h2 id="example-heading" className="editorial-title">
@@ -108,10 +98,6 @@ export default function WagersPage() {
           <WagerDemo />
         </section>
         <section id="flow" aria-labelledby="balance-heading" className="space-y-6">
-          <div className="section-index">
-            <span>02 / Custody &amp; Settlement Flow</span>
-            <span>Deposit · Lock · Bot-confirmed payout</span>
-          </div>
           <h2 id="balance-heading" className="editorial-title">
             From deposit to your own wallet
           </h2>
@@ -172,10 +158,6 @@ export default function WagersPage() {
           </details>
         </section>
         <section id="faq" aria-labelledby="wagers-faq-heading" className="space-y-6">
-          <div className="section-index">
-            <span>03 / Wagers FAQ</span>
-            <span>Payouts, limits &amp; eligibility</span>
-          </div>
           <div className="grid gap-8 lg:grid-cols-[.65fr_1fr]">
             <div className="space-y-4">
               <span className="eyebrow">Everything you need to know</span>

@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { Icon } from "@/icons";
-import { ShineBorder } from "@/components/magicui/shine-border";
 import { BorderEmblem, BoostEmblem, XpEmblem } from "./RewardBadges";
 
 const REWARDS = [
@@ -16,7 +15,6 @@ const REWARDS = [
 export function PlayOfferStrip() {
   return (
     <section className="offer-card relative overflow-hidden" aria-labelledby="offer-card-title">
-      <ShineBorder duration={11} borderWidth={1.25} />
       <div className="offer-card-head">
         <span className="offer-card-icon" aria-hidden="true">
           <Image

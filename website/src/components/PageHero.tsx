@@ -9,6 +9,7 @@ export function PageHero({
   lead,
   children,
   visual,
+  variant = "split",
 }: {
   eyebrow: string;
   icon?: IconName;
@@ -16,14 +17,19 @@ export function PageHero({
   lead: string;
   children?: ReactNode;
   visual: ReactNode;
+  variant?: "split" | "editorial";
 }) {
   return (
-    <section className="page-hero content-first-hero" aria-labelledby="page-title">
+    <section
+      className="page-hero content-first-hero"
+      data-hero-variant={variant}
+      aria-labelledby="page-title"
+    >
       <div className="page-hero-copy min-w-0 flex-col items-start gap-5">
         <HeroContext tone="accent" icon={icon}>{eyebrow}</HeroContext>
         <div className="hero-intro">
-          <h1 id="page-title" className="poster page-title">{title}</h1>
-          <p className="hero-lead max-w-[42ch] text-fg-muted">{lead}</p>
+          <h1 id="page-title" className="page-title text-fg">{title}</h1>
+          <p className="hero-lead max-w-[46ch] text-fg-muted">{lead}</p>
         </div>
         <div className="hero-details page-hero-details">
           {children}

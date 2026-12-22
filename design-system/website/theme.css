@@ -18,107 +18,102 @@
  */
 
 /* ───────────────────────────── 1. Primitives ───────────────────────────── */
+@import "./tokens.generated.css";
+
 @theme static {
   --color-*: initial;
 
-  /* Dayos palette — refined warm architectural neutrals + unified botanical mint family */
+  /* Grandmaster Editorial palette — architectural obsidian/alabaster neutrals + Grandmaster Emerald */
   --color-black: #000000;
   --color-white: #ffffff;
-  --color-canvas-gray: #ebebea;   /* Warm Canvas: clean gallery ground */
-  --color-mist-gray: #f6f6f5;     /* Secondary inset surface */
-  --color-ash: #dedede;           /* Crisp architectural hairlines */
-  --color-smoke: #a3a3a3;         /* Muted text on dark only */
-  --color-slate: #525252;         /* Balanced muted text on light */
-  --color-graphite: #262626;
-  --color-mint: #d1ffca;          /* Signature pastel mint tags & active marks */
-  --color-mint-tint: #eefce9;     /* Soft botanical wash for featured/winner rows */
-  --color-mint-border: #a8e89e;   /* Crisp botanical border for featured/winner rows */
-  --color-volt: #c8ff3d;          /* High-attention electric lime for viral marketing cards */
-  --color-coral: #ff4d4f;         /* High-urgency FOMO badge / live arena accent */
-  --color-cobalt: #2563eb;        /* Telegram / secondary feature gradient accent */
-  --color-ink-card: #111113;      /* Elevated dark bento surface inside [data-surface='ink'] */
-  --color-ink-border: #26262a;    /* Crisp hairline on dark bento cards */
-  --color-voltage: #fff100;       /* Small chess board state accents only */
-  --color-brand-tile: #000000;    /* Typographic metadata icon */
-  --color-brand-symbol: #ffffff;  /* C initial on the dark icon tile */
-  --color-brand-ink: #000000;     /* Text-only website lockup */
+  --color-canvas-gray: #f4f3ef;   /* Gallery Alabaster: warm architectural paper ground */
+  --color-mist-gray: #ebe9e2;     /* Secondary inset stone surface */
+  --color-ash: #dcdad3;           /* Crisp architectural hairlines */
+  --color-smoke: #a1a6b0;         /* Muted text on dark */
+  --color-slate: #4b505a;         /* Balanced muted text on light (>=7.5:1) */
+  --color-graphite: #1b1e25;
+  --color-mint: #dcfce7;          /* Harmonized pale emerald badge wash */
+  --color-mint-tint: #ecfdf3;     /* Soft emerald wash for featured/winner rows */
+  --color-mint-border: #86efac;   /* Crisp emerald border for featured/winner rows */
+  --color-volt: #22c55e;          /* Retired electric lime -> unified Grandmaster Emerald */
+  --color-coral: #e11d48;         /* Danger/check accent */
+  --color-cobalt: #2563eb;        /* Telegram brand accent */
+  --color-brass: #f5c451;         /* Tournament Brass prestige accent */
+  --color-ink-card: #0d0e11;      /* Primary dark architectural card */
+  --color-ink-border: #1e2128;    /* Crisp dark hairline */
+  --color-voltage: #fff100;       /* Chess board move highlights only */
+  --color-brand-tile: #0b0c0e;    /* Typographic metadata icon */
+  --color-brand-symbol: #ffffff;  /* C initial on dark icon tile */
+  --color-brand-ink: #0b0c0e;     /* Text-only website lockup */
 
-  /* Semantic aliases kept so existing pages resolve */
-  --color-ink: #000000;
-  --color-royal: #000000;
-  --color-steel: #525252;
-  --color-dusk: #525252;
-  --color-silver: #dedede;
-  --color-hyacinth: #dedede;
-  --color-mist: #f6f6f5;
-  --color-fog: #ebebea;
+  /* Minimal compatibility aliases for compiled utilities */
+  --color-ink: #0b0c0e;
   --color-paper: #ffffff;
-  --color-abyss: #000000;
-  --color-night: #000000;
-  --color-night-raised: #171717;
-  --color-signal: #d1ffca;
-  --color-signal-ink: #000000;
-  --color-signal-soft: #eefce9;
-  --color-king: #fff100;
+  --color-fog: #f4f3ef;
+  --color-mist: #ebe9e2;
+  --color-night: #060608;
+  --color-night-raised: #14161b;
+  --color-signal: #dcfce7;
+  --color-signal-ink: #0b0c0e;
+  --color-signal-soft: #ecfdf3;
 
-  /* Game semantics — harmonized onto the exact botanical hue of --color-mint (zero cyan/purple clash) */
-  --color-win: #166534;
-  --color-win-fill: #22a559;
-  --color-win-soft: #d1ffca;
+  /* Game semantics — harmonized onto Grandmaster Emerald + Crimson */
+  --color-win: #15803d;
+  --color-win-fill: #22c55e;
+  --color-win-soft: #86efac;
   --color-loss: #be123c;
   --color-loss-fill: #e11d48;
   --color-loss-soft: #fda4af;
-  --color-premium: #166534;
-  --color-premium-soft: #d1ffca;
-  --color-caution: #525252;
-  --color-caution-soft: #a3a3a3;
+  --color-premium: #a16207;
+  --color-premium-soft: #f5c451;
+  --color-caution: #4b505a;
+  --color-caution-soft: #a1a6b0;
 
-  /* Type scale: condensed uppercase display, 0.9 leading, -0.03em tracking.
-     Each --text-X carries its own line-height, tracking and weight. */
-  --text-display-xl: clamp(4rem, 2rem + 8.4vw, 8.125rem);
-  --text-display-xl--line-height: 0.9;
-  --text-display-xl--letter-spacing: -0.03em;
+  /* Type scale: Grandmaster Editorial hierarchy */
+  --text-display-xl: clamp(3.25rem, 2rem + 5.2vw, 5.75rem);
+  --text-display-xl--line-height: 0.92;
+  --text-display-xl--letter-spacing: -0.025em;
   --text-display-xl--font-weight: 700;
 
-  --text-display: clamp(3.25rem, 2rem + 4.6vw, 5.5rem);
-  --text-display--line-height: 0.9;
-  --text-display--letter-spacing: -0.03em;
+  --text-display: clamp(2.85rem, 1.85rem + 4vw, 4.75rem);
+  --text-display--line-height: 0.92;
+  --text-display--letter-spacing: -0.025em;
   --text-display--font-weight: 700;
 
-  --text-heading-xl: clamp(2.75rem, 1.8rem + 3.6vw, 4.5rem);
-  --text-heading-xl--line-height: 0.9;
+  --text-heading-xl: clamp(2.125rem, 1.4rem + 2.4vw, 3.375rem);
+  --text-heading-xl--line-height: 1.06;
   --text-heading-xl--letter-spacing: -0.03em;
-  --text-heading-xl--font-weight: 700;
+  --text-heading-xl--font-weight: 600;
 
-  --text-heading-lg: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
-  --text-heading-lg--line-height: 0.92;
-  --text-heading-lg--letter-spacing: -0.03em;
-  --text-heading-lg--font-weight: 700;
+  --text-heading-lg: clamp(1.85rem, 1.3rem + 1.8vw, 2.75rem);
+  --text-heading-lg--line-height: 1.1;
+  --text-heading-lg--letter-spacing: -0.028em;
+  --text-heading-lg--font-weight: 600;
 
-  --text-heading-md: 2rem;
-  --text-heading-md--line-height: 1.2;
+  --text-heading-md: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --text-heading-md--line-height: 1.18;
   --text-heading-md--letter-spacing: -0.02em;
-  --text-heading-md--font-weight: 500;
+  --text-heading-md--font-weight: 600;
 
-  --text-heading-sm: 1.5rem;
-  --text-heading-sm--line-height: 1.2;
-  --text-heading-sm--letter-spacing: -0.02em;
-  --text-heading-sm--font-weight: 500;
+  --text-heading-sm: 1.375rem;
+  --text-heading-sm--line-height: 1.22;
+  --text-heading-sm--letter-spacing: -0.018em;
+  --text-heading-sm--font-weight: 600;
 
-  --text-stat: clamp(2.5rem, 1.8rem + 2.4vw, 3.75rem);
-  --text-stat--line-height: 0.9;
+  --text-stat: clamp(2.25rem, 1.65rem + 2vw, 3.5rem);
+  --text-stat--line-height: 0.94;
   --text-stat--letter-spacing: -0.03em;
   --text-stat--font-weight: 700;
 
-  --text-lead: 1.25rem;
-  --text-lead--line-height: 1.4;
-  --text-title: 1.25rem;
-  --text-title--line-height: 1.25;
-  --text-title--font-weight: 500;
+  --text-lead: 1.1875rem;
+  --text-lead--line-height: 1.5;
+  --text-title: 1.1875rem;
+  --text-title--line-height: 1.28;
+  --text-title--font-weight: 600;
   --text-body: 1rem;
-  --text-body--line-height: 1.5;
-  --text-body-sm: 1rem;
-  --text-body-sm--line-height: 1.45;
+  --text-body--line-height: 1.6;
+  --text-body-sm: 0.9375rem;
+  --text-body-sm--line-height: 1.55;
   --text-caption: 0.875rem;
   --text-caption--line-height: 1.45;
   --text-label: 0.875rem;
@@ -132,24 +127,24 @@
   --text-button--line-height: 1.2;
   --text-button--font-weight: 600;
 
-  --text-section: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+  --text-section: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem);
 
-  /* Radii: each belongs to a role (Dayos: 8 / 32 / 48 / 64) */
-  --radius-control: 8px;    /* buttons, inputs */
-  --radius-board: 4px;      /* square board corners preserve edge pieces */
-  --radius-media: 16px;     /* nested tiles, thumbnails */
-  --radius-card: 24px;      /* cards */
-  --radius-card-compact: 20px; /* cards on small phones */
-  --radius-panel: 32px;     /* panels, FAQ shell */
-  --radius-frame: 40px;
-  --radius-nav: 12px;       /* nav pill */
-  --radius-block: 32px;     /* large black blocks */
-  --radius-pill: 9999px;    /* tags, chips */
+  /* Concentric nested radii */
+  --radius-control: 10px;
+  --radius-board: 4px;
+  --radius-media: 14px;
+  --radius-card: 20px;
+  --radius-card-compact: 18px;
+  --radius-panel: 28px;
+  --radius-frame: 36px;
+  --radius-nav: 12px;
+  --radius-block: 28px;
+  --radius-pill: 9999px;
 
-  /* Shared control sizes; all touch targets are at least 44px. */
+  /* Shared control sizes; all touch targets >= 44px */
   --control-sm: 44px;
   --control-md: 48px;
-  --control-lg: 56px;
+  --control-lg: 52px;
 
   /* Containers and rhythm */
   --spacing-gutter: clamp(1.25rem, 0.6rem + 2.65vw, 3rem);
@@ -171,10 +166,12 @@
   --shadow-edge: none;
   --inset-shadow-well: none;
 
-  /* Motion */
+  /* Motion — Affect UI calibrated curves + finite utility animations */
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-pop: cubic-bezier(0.06, 0.94, 0.67, 1.01);
   --animate-live: live 1.6s var(--ease-standard) infinite;
   --animate-shake: shake 400ms var(--ease-standard) both;
@@ -205,10 +202,13 @@
 
   --color-canvas: var(--surface-canvas);
   --color-surface: var(--surface-card);
+  --color-elevated: var(--surface-elevated);
   --color-inset: var(--surface-inset);
   --color-wash: var(--surface-wash);
   --color-chip: var(--surface-chip);
   --color-inverse: var(--surface-inverse);
+  --color-accent: var(--cta-bg);
+  --color-on-accent: var(--cta-fg);
 
   --color-fg: var(--fg-default);
   --color-fg-muted: var(--fg-muted);
@@ -228,67 +228,94 @@
   --color-focus: var(--focus-ring);
 }
 
-/* Canvas (default): warm gray ground, white cards, black text */
+/* Light Gallery Paper theme: warm alabaster canvas, crisp white cards, carbon ink, Grandmaster Emerald CTA */
 :root {
-  --surface-canvas: var(--color-canvas-gray);
-  --surface-card: var(--color-white);
-  --surface-inset: var(--color-mist-gray);
-  --surface-wash: var(--color-mist-gray);
+  --surface-canvas: var(--ds-color-paper-0, #f4f3ef);
+  --surface-card: var(--ds-color-paper-1, #ffffff);
+  --surface-elevated: var(--ds-color-paper-2, #faf9f6);
+  --surface-inset: var(--ds-color-paper-inset, #ebe9e2);
+  --surface-wash: rgb(11 12 14 / 0.04);
   --surface-chip: var(--color-mint);
-  --surface-inverse: var(--color-black);
+  --surface-inverse: var(--ds-color-carbon, #0b0c0e);
 
-  --fg-default: var(--color-black);
-  --fg-muted: var(--color-slate);
-  --fg-action: var(--color-black);
-  --fg-link: var(--color-black);
-  --fg-inverse: var(--color-white);
-  --fg-win: var(--color-win);
-  --fg-loss: var(--color-loss);
-  --fg-premium: var(--color-premium);
-  --fg-caution: var(--color-caution);
+  --cta-bg: var(--ds-color-emerald-deep, #15803d);
+  --cta-bg-hover: var(--ds-color-emerald-deep-hover, #166534);
+  --cta-fg: #ffffff;
+  --highlight-top: rgb(255 255 255 / 0.85);
 
-  --line-hairline: var(--color-ash);
-  --line-soft: var(--color-canvas-gray);
-  --line-strong: #bdbdbd;
-  --line-ghost: var(--color-ash);
-  --icon-default: var(--color-slate);
-  --focus-ring: var(--color-black);
+  --fg-default: var(--ds-color-carbon, #0b0c0e);
+  --fg-muted: var(--ds-color-slate-light, #4b505a);
+  --fg-action: var(--ds-color-carbon, #0b0c0e);
+  --fg-link: var(--ds-color-emerald-deep, #15803d);
+  --fg-inverse: #ffffff;
+  --fg-win: var(--ds-color-emerald-deep, #15803d);
+  --fg-loss: var(--ds-color-crimson-light, #be123c);
+  --fg-premium: var(--ds-color-brass-light, #a16207);
+  --fg-caution: var(--ds-color-slate-light, #4b505a);
+
+  --line-hairline: rgb(11 12 14 / 0.1);
+  --line-soft: rgb(11 12 14 / 0.06);
+  --line-strong: rgb(11 12 14 / 0.2);
+  --line-ghost: rgb(11 12 14 / 0.16);
+  --icon-default: var(--ds-color-slate-light, #4b505a);
+  --focus-ring: var(--ds-color-emerald-deep, #15803d);
 
   --dur-instant: 75ms;
-  --dur-fast: 100ms;
-  --dur-base: 150ms;
-  --dur-medium: 200ms;
-  --dur-slow: 500ms;
+  --dur-fast: 120ms;
+  --dur-quick: 160ms;
+  --dur-base: 160ms;
+  --dur-medium: 220ms;
+  --dur-standard: 220ms;
+  --dur-calm: 320ms;
+  --dur-slow: 420ms;
+
+  /* Crisp 0.5px optical hairlines for interactive pills & overlays */
+  --hairline-control: 0 0 0 0.5px rgb(11 12 14 / 0.1), 0 1px 2px rgb(11 12 14 / 0.06);
+  --hairline-card: 0 0 0 1px rgb(11 12 14 / 0.08), 0 1px 2px rgb(11 12 14 / 0.03);
+  --hairline-overlay: 0 0 0 0.5px rgb(11 12 14 / 0.1), 0 18px 44px -14px rgb(11 12 14 / 0.26);
 }
 
-/* Dark gallery theme & ink blocks: obsidian ground (#070709), crisp dark bento cards (#111114), and luminous mint/volt accents. */
+/* Grandmaster Obsidian Dark theme (default) & ink blocks */
 [data-surface="ink"],
 [data-surface="night"],
 [data-theme="dark"] {
-  --surface-canvas: #070709;
-  --surface-card: #111114;
-  --surface-inset: #18181c;
-  --surface-wash: rgb(255 255 255 / 0.06);
-  --surface-chip: var(--color-mint);
-  --surface-inverse: var(--color-white);
-  --fg-default: var(--color-white);
-  --fg-muted: #a1a1aa;
-  --fg-action: var(--color-white);
-  --fg-link: var(--color-mint);
-  --fg-inverse: var(--color-black);
-  --fg-win: var(--color-win-soft);
-  --fg-loss: var(--color-loss-soft);
-  --fg-premium: var(--color-premium-soft);
-  --fg-caution: var(--color-caution-soft);
-  --line-hairline: #242429;
-  --line-soft: rgb(255 255 255 / 0.08);
-  --line-strong: #3f3f46;
-  --line-ghost: rgb(255 255 255 / 0.24);
-  --icon-default: #a1a1aa;
-  --focus-ring: var(--color-volt);
-  --color-mint-tint: rgba(34, 165, 89, 0.16);
-  --color-mint-border: rgba(168, 232, 158, 0.36);
-  --color-win: #86efac;
+  --surface-canvas: var(--ds-color-obsidian-0, #060608);
+  --surface-card: var(--ds-color-obsidian-1, #0d0e11);
+  --surface-elevated: var(--ds-color-obsidian-2, #14161b);
+  --surface-inset: var(--ds-color-obsidian-inset, #0a0b0e);
+  --surface-wash: rgb(255 255 255 / 0.055);
+  --surface-chip: rgb(34 197 94 / 0.16);
+  --surface-inverse: var(--ds-color-ivory, #f5f5f4);
+
+  --cta-bg: var(--ds-color-emerald, #22c55e);
+  --cta-bg-hover: var(--ds-color-emerald-hover, #34d399);
+  --cta-fg: var(--ds-color-emerald-ink, #04120a);
+  --highlight-top: rgb(255 255 255 / 0.065);
+
+  --fg-default: var(--ds-color-ivory, #f5f5f4);
+  --fg-muted: var(--ds-color-slate-dark, #a1a6b0);
+  --fg-action: var(--ds-color-ivory, #f5f5f4);
+  --fg-link: var(--ds-color-emerald-soft, #86efac);
+  --fg-inverse: var(--ds-color-carbon, #0b0c0e);
+  --fg-win: var(--ds-color-emerald-soft, #86efac);
+  --fg-loss: var(--ds-color-crimson-dark, #fda4af);
+  --fg-premium: var(--ds-color-brass-dark, #f5c451);
+  --fg-caution: var(--ds-color-slate-dark, #a1a6b0);
+
+  --line-hairline: rgb(255 255 255 / 0.085);
+  --line-soft: rgb(255 255 255 / 0.055);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --line-ghost: rgb(255 255 255 / 0.18);
+  --icon-default: var(--ds-color-slate-dark, #a1a6b0);
+  --focus-ring: var(--ds-color-emerald, #22c55e);
+
+  --color-mint-tint: rgb(34 197 94 / 0.12);
+  --color-mint-border: rgb(74 222 128 / 0.32);
+  --color-win: var(--ds-color-emerald-soft, #86efac);
+
+  --hairline-control: 0 0 0 0.5px rgb(255 255 255 / 0.13), 0 1px 2px rgb(0 0 0 / 0.5);
+  --hairline-card: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.35);
+  --hairline-overlay: 0 0 0 0.5px rgb(255 255 255 / 0.14), 0 24px 56px -14px rgb(0 0 0 / 0.78);
 }
 
 /* Mint tile */
@@ -309,11 +336,13 @@
   html {
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 6rem;
-    scroll-padding-bottom: max(6rem, calc(5rem + env(safe-area-inset-bottom)));
+    scroll-padding-top: calc(5rem + env(safe-area-inset-top));
   }
   @media (max-width: 1023px) {
-    html { scroll-padding-top: calc(4.25rem + env(safe-area-inset-top)); }
+    html {
+      scroll-padding-top: calc(7.5rem + env(safe-area-inset-top));
+      scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
   }
 
   body {

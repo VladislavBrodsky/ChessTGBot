@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { Chess } from "chess.js";
 import { Card } from "./ui/Card";
 import { Badge } from "./ui/Badge";
@@ -8,6 +8,7 @@ import { DuotoneIcon } from "./ui/DuotoneIcon";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { BlurCrossfade } from "./ui/BlurCrossfade";
 import { useGlideIndicator } from "./ui/useGlideIndicator";
+import { FogBoard } from "./FogBoard";
 import { Icon, type IconName } from "@/icons";
 import sample from "@/content/fair-play-example.json";
 
@@ -32,21 +33,33 @@ function MoveExample() {
     // chess.js rejects moves that would put the moving side's king in check.
   }
 
+  const displayFen = accepted ? board.fen() : sample.fen;
+  const squareStyles: Record<string, CSSProperties> = accepted
+    ? {
+        g1: { backgroundColor: "rgba(34, 197, 94, 0.22)" },
+        f3: { backgroundColor: "rgba(34, 197, 94, 0.36)" },
+      }
+    : {
+        e8: { backgroundColor: "rgba(225, 29, 72, 0.24)" },
+        e2: { boxShadow: "inset 0 0 0 2px rgba(225, 29, 72, 0.75)", backgroundColor: "rgba(225, 29, 72, 0.16)" },
+        e1: { boxShadow: "inset 0 0 0 2px rgba(225, 29, 72, 0.75)" },
+      };
+
   return (
-    <div className="space-y-3">
-      <p className="text-caption text-fg-muted">White to move: a black rook on e8 pins the white bishop on e2 to the king on e1.</p>
-      <SegmentedControl
-        label="Try a sample chess move"
-        columns={2}
-        options={["legal", "illegal"] as const}
-        value={moveId}
-        onChange={setMoveId}
-        renderLabel={(id) => id === "legal" ? "Nf3" : "Bd3"}
-      />
-      <div aria-live="polite" aria-atomic="true">
-        <BlurCrossfade contentKey={moveId}>
-          <div className={`rounded-media border border-line bg-surface p-4 space-y-2 ${!accepted ? "input-error-shake" : ""}`}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,13.5rem)] sm:items-start">
+      <div className="space-y-3 min-w-0">
+        <p className="text-caption text-fg-muted">White to move: a black rook on e8 pins the white bishop on e2 to the king on e1.</p>
+        <SegmentedControl
+          label="Try a sample chess move"
+          columns={2}
+          options={["legal", "illegal"] as const}
+          value={moveId}
+          onChange={setMoveId}
+          renderLabel={(id) => id === "legal" ? "Nf3" : "Bd3"}
+        />
+        <div aria-live="polite" aria-atomic="true">
+          <BlurCrossfade contentKey={moveId}>
+            <div className={`rounded-media border border-line bg-surface p-4 space-y-2 ${!accepted ? "input-error-shake" : ""}`}>
               <span className={`inline-flex items-center gap-2 text-title font-semibold ${accepted ? "text-fg-win" : "text-fg-loss"}`}>
                 {accepted ? (
                   <svg
@@ -73,16 +86,23 @@ function MoveExample() {
                 )}
                 {accepted ? "Legal move" : "Illegal move"}
               </span>
-              <span className={`affect-status-chip ${accepted ? "affect-status-chip--active" : ""}`}>
-                {accepted ? "200 PASS" : "403 REJECTED"}
-              </span>
+              <p className="text-body-sm text-fg-muted">
+                {accepted ? "The knight can move from g1 to f3 without exposing the king." : "Moving the bishop from e2 to d3 would expose the king to the rook. The board stays unchanged."}
+              </p>
+              <p className="text-caption text-fg-muted">Local chess rules example · No live server request</p>
             </div>
-            <p className="text-body-sm text-fg-muted">
-              {accepted ? "The knight can move from g1 to f3 without exposing the king." : "Moving the bishop from e2 to d3 would expose the king to the rook. The board stays unchanged."}
-            </p>
-            <p className="text-caption text-fg-muted">Local chess rules example · No live server request</p>
-          </div>
-        </BlurCrossfade>
+          </BlurCrossfade>
+        </div>
+      </div>
+
+      <div className="mx-auto w-full max-w-[13.5rem]">
+        <FogBoard
+          key={moveId}
+          position={displayFen}
+          label={accepted ? "Board after legal move Nf3" : "Board unchanged: bishop on e2 is pinned by rook on e8"}
+          showNotation
+          squareStyles={squareStyles}
+        />
       </div>
     </div>
   );
@@ -103,7 +123,7 @@ export function FairPlayVerifier() {
 
   return (
     <Card className="border border-line bg-surface" data-interactive-workspace data-fair-play-example>
-      <div className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
+      <div className="grid gap-5 lg:grid-cols-[0.72fr_1.28fr] lg:items-start">
         <div className="space-y-3 min-w-0">
           <Badge icon="shield-check">Fair play guide</Badge>
           <div

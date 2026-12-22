@@ -48,7 +48,7 @@ export default function TermsPage() {
               <DuotoneIcon name="scales" tone="accent" size="md" />
               <Eyebrow>Legal Protocol</Eyebrow>
             </div>
-            <h1 className="poster text-heading-xl text-fg">Terms of Service</h1>
+            <h1 className="page-title text-fg">Terms of Service</h1>
             <p className="text-body sm:text-lead text-fg-muted">
               By accessing Web3Chess via the Telegram Mini App or web interface,
               you agree to comply with these terms.

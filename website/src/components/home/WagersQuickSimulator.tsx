@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { UsdtIcon } from "@/components/UsdtIcon";
 import { MagicCard } from "@/components/magicui/magic-card";
+import { RollingNumber } from "@/components/ui/RollingNumber";
+import { BlurCrossfade } from "@/components/ui/BlurCrossfade";
+import { useGlideIndicator } from "@/components/ui/useGlideIndicator";
 import { Icon } from "@/icons";
 import { MATCH_RULES, SETTLEMENT, winnerReceives } from "@/lib/config";
 import { STAKE_LADDER } from "@/content/home-sections";
@@ -11,13 +14,14 @@ import { STAKE_LADDER } from "@/content/home-sections";
 const SIMULATOR_PRESETS = STAKE_LADDER.filter((item) => item.stake !== 10);
 const DEFAULT_STAKE = 50;
 
-const usd = (value: number) => `$${value.toFixed(2)}`;
-
-/** Single-container interactive fintech payout estimator (zero nested card borders). */
+/** Single-container interactive fintech payout estimator with Affect UI RollingNumber & gliding preset pill. */
 export function WagersQuickSimulator() {
   const [selectedStake, setSelectedStake] = useState<number>(DEFAULT_STAKE);
+  const railRef = useRef<HTMLDivElement>(null);
   const current =
     SIMULATOR_PRESETS.find((item) => item.stake === selectedStake) ?? SIMULATOR_PRESETS[3];
+
+  useGlideIndicator(railRef, current.stake);
 
   const pot = current.stake * 2;
   const win = winnerReceives(current.stake);
@@ -36,9 +40,11 @@ export function WagersQuickSimulator() {
           <UsdtIcon />
           <span>Match Payout Estimator</span>
         </span>
-        <span className="font-mono text-caption font-semibold text-fg-win">
-          {current.tier} · {current.pace}
-        </span>
+        <BlurCrossfade contentKey={current.stake}>
+          <span className="font-mono text-caption font-semibold text-fg-win">
+            {current.tier} · {current.pace}
+          </span>
+        </BlurCrossfade>
       </div>
 
       {/* Hero Tabular Payout Readout (directly on card surface) */}
@@ -49,9 +55,12 @@ export function WagersQuickSimulator() {
           </span>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <strong className="wager-sim-figure">
-              {usd(win)} <span className="text-body font-semibold text-fg">USDT</span>
+              <RollingNumber value={win} prefix="$" />{" "}
+              <span className="text-body font-semibold text-fg">USDT</span>
             </strong>
-            <span className="wager-net-pill">+{usd(netGain)} net</span>
+            <span className="wager-net-pill">
+              <RollingNumber value={netGain} prefix="+$" suffix=" net" />
+            </span>
           </div>
         </div>
 
@@ -64,26 +73,34 @@ export function WagersQuickSimulator() {
         <div className="wager-sim-split-grid border-t border-line pt-3">
           <div className="wager-sim-split-cell">
             <span>{SETTLEMENT.winnerPercent}% Winner</span>
-            <strong className="text-fg-win">{usd(win)}</strong>
+            <strong className="text-fg-win">
+              <RollingNumber value={win} prefix="$" />
+            </strong>
           </div>
           <div className="wager-sim-split-cell">
             <span>{SETTLEMENT.platformFeePercent}% Platform</span>
-            <strong className="text-fg">{usd(platformFee)}</strong>
+            <strong className="text-fg">
+              <RollingNumber value={platformFee} prefix="$" />
+            </strong>
           </div>
           <div className="wager-sim-split-cell">
             <span>{SETTLEMENT.referralFeePercent}% Referral</span>
-            <strong className="text-fg">{usd(referralFee)}</strong>
+            <strong className="text-fg">
+              <RollingNumber value={referralFee} prefix="$" />
+            </strong>
           </div>
         </div>
       </div>
 
-      {/* Single Segmented Preset Rail */}
+      {/* Single Gliding Segmented Preset Rail */}
       <div className="space-y-3">
         <div
-          className="wager-segmented-rail"
+          ref={railRef}
+          className="wager-segmented-rail glide-container"
           role="group"
           aria-label="Select sample match stake"
         >
+          <span aria-hidden="true" className="glide-pill" />
           {SIMULATOR_PRESETS.map((item) => {
             const active = item.stake === current.stake;
             return (
@@ -92,7 +109,7 @@ export function WagersQuickSimulator() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedStake(item.stake)}
-                className="wager-segmented-pill"
+                className="wager-segmented-pill relative z-10"
               >
                 ${item.stake}
               </button>

@@ -56,4 +56,16 @@ for(const p of posts){
     else if(target.translations?.[lang]!==p.slug)errors.push(`${p.file}: ${slug} does not link back to it`);
   }
 }
+// Shared fixture for the public fair-play demonstration; verify both outcomes and board preservation.
+try {
+  const sample = JSON.parse(await readFile(resolve(process.cwd(), 'src/content/fair-play-example.json'), 'utf8'));
+  const legal = new Chess(sample.fen);
+  if (legal.move(sample.moves.legal).san !== 'Nf3') throw new Error('Expected legal knight move');
+  const illegal = new Chess(sample.fen);
+  const before = illegal.fen();
+  let rejected = false;
+  try { illegal.move(sample.moves.illegal); } catch { rejected = true; }
+  if (!rejected || illegal.fen() !== before) throw new Error('Pinned bishop must be rejected without changing position');
+  console.log('Fair play example verified: legal Nf3, pinned bishop rejected.');
+} catch (error) { errors.push(`fair-play-example.json: ${error.message}`); }
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log(`Verified ${posts.length} articles: slugs, metadata, dates, categories, sources, CTA links, chess positions, related links and translations.`);

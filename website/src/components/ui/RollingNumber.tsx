@@ -159,7 +159,7 @@ export function RollingNumber({
   const accessibleText = `${prefix}${formattedNumber}${suffix}`;
 
   return (
-    <span className={`rolling-number ${className}`}>
+    <span className={`rolling-number relative ${className}`}>
       <span className="sr-only">{accessibleText}</span>
       <span aria-hidden="true" className="inline-flex items-baseline">
         {prefix ? <span style={{ whiteSpace: "pre" }}>{prefix}</span> : null}

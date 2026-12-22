@@ -28,7 +28,6 @@ import { ArticleToc } from "@/components/ArticleToc";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
 import { PlayButton } from "@/components/PlayButton";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
-import { ShineBorder } from "@/components/magicui/shine-border";
 import { headingId } from "@/lib/format";
 
 interface PageProps {
@@ -372,8 +371,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             </ul>
           </Card>
         ) : null}
-        <Card className="relative max-w-3xl overflow-hidden border border-line">
-          <ShineBorder duration={12} borderWidth={1.25} />
+        <Card variant="elevated" className="relative max-w-3xl overflow-hidden border-mint-border">
           <div className="relative z-10">
             <div className="mb-3 flex items-center gap-3">
               <DuotoneIcon name="graduation-cap" tone="accent" size="md" />
@@ -381,7 +379,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             </div>
             <p className="text-body text-fg-muted">{labels.practiceBody}</p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <PlayButton size="md" pulsating trackingLocation="article_bottom_cta" />
+              <PlayButton size="md" trackingLocation="article_bottom_cta" />
               <ButtonLink href={post.cta?.href ?? "/play"} variant="secondary">
                 {post.cta?.label ?? "Practise free with Free Coach"}
                 <Icon name="arrow-up-right" size={18} />

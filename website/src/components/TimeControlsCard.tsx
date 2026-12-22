@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { MagicCard } from "./magicui/magic-card";
 import { Badge } from "./ui/Badge";
+import { BlurCrossfade } from "./ui/BlurCrossfade";
+import { useGlideIndicator } from "./ui/useGlideIndicator";
 import { Icon } from "@/icons";
 import { MATCH_RULES } from "@/lib/config";
 
@@ -44,10 +46,13 @@ const CLOCK_PRESETS = [
   },
 ] as const;
 
-/** Interactive FIDE clock & flagging explorer for /rules Section 04. */
+/** Interactive FIDE clock & flagging explorer for /rules Section 04 with gliding selector & BlurCrossfade. */
 export function TimeControlsCard() {
   const [selectedMinutes, setSelectedMinutes] = useState<number>(5);
+  const stripRef = useRef<HTMLDivElement>(null);
   const current = CLOCK_PRESETS.find((p) => p.minutes === selectedMinutes) ?? CLOCK_PRESETS[2];
+
+  useGlideIndicator(stripRef, current.minutes);
 
   return (
     <div data-interactive-workspace className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
@@ -58,10 +63,12 @@ export function TimeControlsCard() {
         </div>
 
         <div
-          className="grid grid-cols-[repeat(4,minmax(0,1fr))_minmax(4.25rem,1.5fr)] gap-1"
+          ref={stripRef}
+          className="glide-container grid grid-cols-[repeat(4,minmax(0,1fr))_minmax(4.25rem,1.5fr)] gap-1 rounded-media border border-line bg-inset p-1"
           role="group"
           aria-label="Inspect match time controls"
         >
+          <span aria-hidden="true" className="glide-pill" />
           {CLOCK_PRESETS.map((preset) => {
             const active = preset.minutes === current.minutes;
             return (
@@ -70,10 +77,8 @@ export function TimeControlsCard() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedMinutes(preset.minutes)}
-                className={`min-h-11 rounded-control border px-1 text-caption font-mono font-bold transition-colors cursor-pointer ${
-                  active
-                    ? "border-mint-border bg-mint-tint text-fg-win"
-                    : "border-line bg-inset text-fg-muted hover:text-fg"
+                className={`relative z-10 min-h-11 rounded-control px-1 text-caption font-mono font-bold transition-colors cursor-pointer ${
+                  active ? "text-fg-win" : "text-fg-muted hover:text-fg"
                 }`}
               >
                 {preset.minutes === 15 ? "15–60m" : `${preset.minutes}m`}
@@ -82,12 +87,16 @@ export function TimeControlsCard() {
           })}
         </div>
 
-        <div className="affiliate-payout-dock space-y-1.5" aria-live="polite">
-          <div className="flex items-center justify-between gap-2">
-            <strong className="text-title font-semibold text-fg">{current.title}</strong>
-            <span className="font-mono text-caption font-semibold text-fg-win">{current.pace}</span>
-          </div>
-          <p className="text-body-sm text-fg-muted">{current.detail}</p>
+        <div className="affiliate-payout-dock" aria-live="polite">
+          <BlurCrossfade contentKey={current.minutes}>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <strong className="text-title font-semibold text-fg">{current.title}</strong>
+                <span className="font-mono text-caption font-semibold text-fg-win">{current.pace}</span>
+              </div>
+              <p className="text-body-sm text-fg-muted">{current.detail}</p>
+            </div>
+          </BlurCrossfade>
         </div>
 
         <p className="text-caption text-fg-muted">

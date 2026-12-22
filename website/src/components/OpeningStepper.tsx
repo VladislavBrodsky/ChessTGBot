@@ -6,7 +6,6 @@ import { Eyebrow } from "@/components/ui/Badge";
 import { BlurCrossfade } from "@/components/ui/BlurCrossfade";
 import { Button } from "@/components/ui/Button";
 import { FogBoard } from "@/components/FogBoard";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 import { Icon } from "@/icons";
 
 const ITALIAN_STEPS = [
@@ -53,7 +52,7 @@ export function OpeningStepper() {
     squareStyles[current.origin] = { backgroundColor: "rgba(34, 165, 89, 0.22)" };
   }
   for (const sq of current.highlights) {
-    squareStyles[sq] = { backgroundColor: "rgba(200, 255, 61, 0.36)" };
+    squareStyles[sq] = { backgroundColor: "rgba(34, 197, 94, 0.32)" };
   }
   if (current.target) {
     squareStyles[current.target] = { boxShadow: "inset 0 0 0 2px rgba(255, 77, 79, 0.65)" };
@@ -99,7 +98,6 @@ export function OpeningStepper() {
       </div>
 
       <Card className="relative mx-auto w-full max-w-100 overflow-hidden border border-line">
-        <DotPattern width={18} height={18} cr={1} className="opacity-35" />
         <div className="relative z-10">
           <div className="mb-4 flex items-center justify-between gap-2">
             <Eyebrow>Opening principles</Eyebrow>

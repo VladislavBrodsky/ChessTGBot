@@ -9,7 +9,7 @@ import { pageMetadata, jsonLd, breadcrumbData } from "@/lib/seo";
 import { Icon } from "@/icons";
 import { PageHero } from "@/components/PageHero";
 import { PlayButton } from "@/components/PlayButton";
-import { ChessSculpture } from "@/components/ChessSculpture";
+import { HeroBoardArt } from "@/components/HeroBoardArt";
 import { ButtonLink } from "@/components/ui/Button";
 import { PageFinalCta } from "@/components/PageFinalCta";
 
@@ -76,17 +76,12 @@ export default function BlogHubPage() {
           }}
         />
         <PageHero
+          variant="editorial"
           eyebrow="The Web3Chess journal"
           icon="book-open-text"
-          title={
-            <>
-              Moves worth
-              <br />
-              reading
-            </>
-          }
+          title="Moves worth reading"
           lead="Opening ideas, tactical patterns, and a closer look at the game we’re building. Take something useful into your next match."
-          visual={<ChessSculpture variant="journal" />}
+          visual={<HeroBoardArt variant="journal" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
             <PlayButton size="lg" trackingLocation="blog_hero" />

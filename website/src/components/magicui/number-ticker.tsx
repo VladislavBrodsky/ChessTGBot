@@ -55,7 +55,7 @@ export function NumberTicker({
   }, [springValue, decimalPlaces, prefix, suffix, reduced]);
 
   return (
-    <span className={`inline-block tabular-nums ${className}`}>
+    <span className={`relative inline-block tabular-nums ${className}`}>
       <span className="sr-only">{formattedValue}</span>
       <span ref={ref} aria-hidden="true">{formattedValue}</span>
     </span>

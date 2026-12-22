@@ -71,13 +71,7 @@ export default function HowItWorksPage() {
         <PageHero
           eyebrow="From chat to checkmate"
           icon="telegram-logo"
-          title={
-            <>
-              How to play chess
-              <br />
-              in Telegram
-            </>
-          }
+          title="How to play chess in Telegram"
           lead="Launch Web3Chess in Telegram, invite friends, and choose your pace. Enjoy Free Coach practice or explore optional USDT matches."
           visual={<ChessSculpture variant="howItWorks" />}
         >

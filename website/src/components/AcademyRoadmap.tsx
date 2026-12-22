@@ -4,7 +4,6 @@ import { useState } from "react";
 import Image from "next/image";
 import { Icon, type IconName } from "@/icons";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
-import { BorderBeam } from "@/components/magicui/border-beam";
 import { trackPlayClick } from "@/lib/analytics";
 import { telegramLink, WEBSITE_CAMPAIGNS } from "@/lib/config";
 import { buttonClass } from "@/components/ui/button-styles";
@@ -138,15 +137,6 @@ export function AcademyRoadmap() {
               aria-labelledby={`roadmap-${track.id}-title`}
               onClick={() => setSelectedTrack(track.id)}
             >
-              {isSelected && (
-                <BorderBeam
-                  size={180}
-                  duration={11}
-                  colorFrom="var(--color-win-fill)"
-                  colorTo="var(--color-mint-border)"
-                  radius={18}
-                />
-              )}
               <div className="roadmap-card-meta relative z-10">
                 <span className="roadmap-step-number">{track.step}</span>
                 <span>{track.levels}</span>

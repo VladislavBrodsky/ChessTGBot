@@ -122,7 +122,7 @@ export function PieceMovementExplorer() {
     squareStyles[sq] = { backgroundColor: "rgba(34, 165, 89, 0.28)" };
   }
   for (const sq of current.targets) {
-    squareStyles[sq] = { backgroundColor: "rgba(200, 255, 61, 0.36)" };
+    squareStyles[sq] = { backgroundColor: "rgba(34, 197, 94, 0.32)" };
   }
   for (const sq of current.captures ?? []) {
     squareStyles[sq] = { boxShadow: "inset 0 0 0 2px rgba(255, 77, 79, 0.72)", backgroundColor: "rgba(255, 77, 79, 0.16)" };

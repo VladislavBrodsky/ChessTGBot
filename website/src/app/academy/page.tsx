@@ -60,15 +60,10 @@ export default function AcademyPage() {
           }}
         />
         <PageHero
+          variant="editorial"
           eyebrow="Free Chess Tactics Academy"
           icon="graduation-cap"
-          title={
-            <>
-              Free chess puzzles
-              <br />
-              &amp; computer practice
-            </>
-          }
+          title="Free chess puzzles & computer practice"
           lead="Sharpen your tactical vision. Solve 100 interactive puzzle levels, master opening traps, and play unlimited practice games vs Free Coach for free."
           visual={<ChessSculpture variant="academy" />}
         >
@@ -86,10 +81,6 @@ export default function AcademyPage() {
         <AcademyPracticeTabs
           challengeSection={
             <section id="challenge" aria-label="Try a chess challenge">
-              <div className="section-index">
-                <span>01 / Test your board vision</span>
-                <span>A preview of tactical practice</span>
-              </div>
               <MoveOfTheDay />
               <p className="mt-4 text-caption text-fg-muted">
                 These website challenges are practice examples. Open the Mini App

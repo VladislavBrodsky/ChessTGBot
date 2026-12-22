@@ -15,7 +15,6 @@ import { Icon } from "@/icons";
 import { Faq } from "@/components/Faq";
 import { pageMetadata, jsonLd, breadcrumbData, faqData } from "@/lib/seo";
 import { RelatedGuides } from "@/components/RelatedGuides";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 import { FAIR_PLAY_FAQS } from "@/content/subpages";
 
 export const metadata = pageMetadata(
@@ -57,13 +56,7 @@ export default function FairPlayPage() {
         <PageHero
           eyebrow="Integrity &amp; Anti-Cheat"
           icon="shield-check"
-          title={
-            <>
-              Fair play &amp;
-              <br />
-              anti-cheat rules
-            </>
-          }
+          title="Fair play & anti-cheat rules"
           lead="Great chess needs clear rules, tamper-proof clocks, and honest opponents. The server validates every move and keeps both clocks, so no client can force an illegal position."
           visual={<ChessSculpture variant="fairPlay" />}
         >
@@ -84,7 +77,6 @@ export default function FairPlayPage() {
           <FairPlayVerifier />
         </section>
         <section data-surface="ink" className="statement-panel relative overflow-hidden border border-line">
-          <DotPattern width={20} height={20} cr={1} className="opacity-15" />
           <div className="relative z-10">
             <Eyebrow>A clear distinction</Eyebrow>
             <div className="statement-cta">

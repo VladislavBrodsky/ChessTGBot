@@ -46,6 +46,9 @@ const imports = ['@import "tailwindcss";', '@import "../../../design-system/webs
 if (!globals.startsWith(imports.join("\n"))) errors.push("globals.css: preserve Tailwind → website theme → showcase import order");
 if (!globals.includes('@source "../"')) errors.push("globals.css: source scanning must include all website/src, including data files");
 if (!globals.includes("--site-safe-gutter: max(")) errors.push("globals.css: missing symmetric safe-area gutter");
+if (/\.home-main\s*>\s*\.home-section[^{]*\{[^}]*content-visibility:\s*auto/.test(globals)) {
+  errors.push("globals.css: do not set content-visibility: auto on primary .home-section blocks (causes blank-void paint artifacts)");
+}
 
 let stylesheet;
 if (process.argv.includes("--compiled")) {
@@ -76,9 +79,30 @@ const emitted = (candidate) => {
 for (const [candidate, location] of candidates) {
   if (!emitted(candidate)) errors.push(`${location}: ${candidate} has no generated CSS; use a defined website token`);
 }
-for (const keyframe of ["orbit", "marquee", "rippling"]) {
+for (const keyframe of ["orbit", "marquee", "rippling", "route-appear", "loading-sheen", "showcase-selection-feedback"]) {
   if (!keyframes.has(keyframe)) errors.push(`Missing animation keyframes: ${keyframe}`);
 }
+// Guard the touch targets in both development and minified production styles.
+for (const [selector, size] of [[".match-sim-btn", "min-height"], [".detail-slider-dot", "height"], [".detail-slider-arrow", "height"], [".affiliate-pot-pill", "min-height"], [".match-mini-pill", "min-height"], [".match-mini-pill", "min-width"]]) {
+  let valid = false;
+  css.walkRules((rule) => {
+    if (!rule.selectors.includes(selector)) return;
+    rule.walkDecls(size, ({ value }) => {
+      if (value === "var(--control-sm)" || value === "44px") valid = true;
+    });
+  });
+  if (!valid) errors.push(`${selector}: expected ${size} from the 44px control token`);
+}
+// The selection transition must never run when reduced motion is requested.
+let selectionAnimations = 0;
+css.walkDecls("animation", (declaration) => {
+  if (!declaration.value.includes("showcase-selection-feedback")) return;
+  selectionAnimations++;
+  let scope = declaration.parent;
+  while (scope && !(scope.type === "atrule" && scope.name === "media" && /prefers-reduced-motion:\s*no-preference/.test(scope.params))) scope = scope.parent;
+  if (!scope || /infinite/.test(declaration.value)) errors.push("Showcase selection animation must be finite and reduced-motion gated");
+});
+if (!selectionAnimations) errors.push("Missing scoped showcase selection feedback animation");
 if (process.argv.includes("--self-test")) {
   for (const invalid of ["bg-emerald-500", "text-fg-default", "text-heading-xs", "bg-surface-inverse", "shadow-md"]) {
     if (emitted(invalid)) errors.push(`Regression fixture unexpectedly resolves: ${invalid}`);
