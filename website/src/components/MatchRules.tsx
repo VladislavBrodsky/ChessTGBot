@@ -7,7 +7,6 @@ import { Badge } from "./ui/Badge";
 import { Card } from "./ui/Card";
 import { DuotoneIcon } from "./ui/DuotoneIcon";
 import { UsdtIcon } from "./UsdtIcon";
-import { DotPattern } from "./magicui/dot-pattern";
 
 const minutes = MATCH_RULES.clockMinutes;
 const feePercent = SETTLEMENT.platformFeePercent + SETTLEMENT.referralFeePercent;
@@ -181,7 +180,7 @@ export function MatchRules() {
             type="button"
             aria-pressed={mobileGroup === tab.id}
             onClick={() => setMobileGroup(tab.id)}
-            className={`min-h-9 rounded-full border px-3 text-caption font-semibold cursor-pointer ${
+            className={`min-h-11 rounded-full border px-3 text-caption font-semibold cursor-pointer ${
               mobileGroup === tab.id
                 ? "border-mint-border bg-mint-tint text-fg-win"
                 : "border-line bg-surface text-fg-muted"
@@ -204,7 +203,6 @@ export function MatchRules() {
               className={`match-rule ${hiddenOnMobile ? "hidden sm:block" : ""}`}
               data-featured={rule.featured ? "" : undefined}
             >
-            {rule.featured && <DotPattern width={16} height={16} cr={1} className="opacity-45" />}
             <dt className="relative z-10">
               <div className="match-rule-head">
                 <DuotoneIcon name={rule.icon} tone={rule.tone} size="sm" />

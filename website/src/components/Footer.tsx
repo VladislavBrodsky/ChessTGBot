@@ -5,142 +5,139 @@ import { home } from "@/content/home";
 import { SITE, telegramLink, WEBSITE_CAMPAIGNS } from "@/lib/config";
 import { qrSvg } from "@/lib/qr";
 import { Badge } from "./ui/Badge";
-import { Dock, DockIcon } from "@/components/magicui/dock";
-import { Icon } from "@/icons";
+import { Icon, type IconName } from "@/icons";
+
+const CHANNELS: readonly {
+  href: string;
+  label: string;
+  ariaLabel: string;
+  analytics: string;
+  icon?: IconName;
+  github?: boolean;
+}[] = [
+  {
+    href: telegramLink(WEBSITE_CAMPAIGNS.footer),
+    label: "Bot",
+    ariaLabel: "Open Telegram bot",
+    analytics: "Footer Channel: Telegram Bot",
+    icon: "telegram-logo",
+  },
+  {
+    href: SITE.telegramChannel,
+    label: "News",
+    ariaLabel: "Join Announcements channel",
+    analytics: "Footer Channel: Announcements Channel",
+    icon: "lightning",
+  },
+  {
+    href: SITE.telegramChat,
+    label: "Chat",
+    ariaLabel: "Join Community chat",
+    analytics: "Footer Channel: Player Community Chat",
+    icon: "chats-circle",
+  },
+  {
+    href: "https://tonviewer.com",
+    label: "Explorer",
+    ariaLabel: "Open the Tonviewer blockchain explorer",
+    analytics: "Footer Channel: GRAM Explorer",
+    icon: "wallet",
+  },
+  {
+    href: "https://github.com/VladislavBrodsky/ChessTGBot",
+    label: "GitHub",
+    ariaLabel: "View open source repository on GitHub",
+    analytics: "Footer Channel: GitHub Repo",
+    github: true,
+  },
+];
 
 export async function Footer() {
   const footerQr = await qrSvg(telegramLink(WEBSITE_CAMPAIGNS.qr));
 
   return (
-    <footer className="shell-wide pb-6 pt-4 sm:pb-8 sm:pt-6">
+    <footer className="shell-wide pb-28 pt-4 sm:pt-6 lg:pb-8">
       <div data-surface="ink" className="site-footer-panel">
-        {/* Top Header Row with Logo and Play Button */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-          <Logo inverse />
+        {/* Top Architectural Brand + Primary Launch Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
+          <div className="flex flex-wrap items-center gap-4">
+            <Logo inverse />
+            <p className="hidden max-w-[34ch] text-caption text-fg-muted sm:block">
+              Server-validated chess inside Telegram. Free Coach practice and optional equal-stake USDT matches.
+            </p>
+          </div>
           <PlayButton variant="primary" size="md" trackingLocation="footer_header" className="w-full sm:w-auto" />
         </div>
 
-        {/* ── Community & Channels Interactive macOS Dock ── */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 py-3.5 border-b border-line">
-          <div>
-            <span className="font-mono text-overline font-semibold uppercase text-fg-muted tracking-wider block">
-              Official Channels &amp; Ecosystem
-            </span>
-            <p className="text-body-sm text-fg-muted mt-0.5">
-              Connect with developers, check on-chain rails, and challenge rivals worldwide.
-            </p>
+        {/* Navigation Columns + Channel Rail + Desktop QR */}
+        <div className="grid items-start gap-8 py-6 lg:grid-cols-[1fr_auto] lg:gap-12">
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+              {home.footer.columns.map((col, index) => (
+                <div
+                  key={col.title}
+                  className={`space-y-2 ${index === 2 ? "col-span-2 border-t border-line pt-4 sm:col-span-1 sm:border-t-0 sm:pt-0" : ""}`}
+                >
+                  <p className="font-mono text-overline font-semibold uppercase text-fg-muted">
+                    {col.title}
+                  </p>
+                  <ul className={`grid gap-0.5 ${index === 2 ? "grid-cols-2 gap-x-6 sm:grid-cols-1" : ""}`}>
+                    {col.links.map((l) => {
+                      const isExternal = l.href.startsWith("http");
+                      return (
+                        <li key={l.label}>
+                          {isExternal ? (
+                            <a
+                              href={l.href}
+                              className="link inline-flex min-h-11 items-center py-1 text-caption sm:text-body-sm text-fg-muted hover:text-fg transition-colors"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {l.label}
+                            </a>
+                          ) : (
+                            <Link
+                              href={l.href}
+                              className="link inline-flex min-h-11 items-center py-1 text-caption sm:text-body-sm text-fg-muted hover:text-fg transition-colors"
+                            >
+                              {l.label}
+                            </Link>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            {/* Clean Architectural Channel Strip (replaces macOS zooming Dock) */}
+            <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5">
+              {CHANNELS.map((ch) => (
+                <a
+                  key={ch.label}
+                  href={ch.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={ch.ariaLabel}
+                  data-analytics-label={ch.analytics}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line bg-elevated px-3 text-caption font-medium text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
+                >
+                  {ch.github ? (
+                    <svg className="size-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+                    </svg>
+                  ) : ch.icon ? (
+                    <Icon name={ch.icon} size={16} className="shrink-0" />
+                  ) : null}
+                  <span>{ch.label}</span>
+                </a>
+              ))}
+            </div>
           </div>
 
-          <div className="flex w-full justify-center sm:justify-end md:w-auto md:shrink-0">
-            <Dock iconMagnification={50} iconDistance={90} className="bg-inset/80 border-line">
-              <a
-                href={telegramLink(WEBSITE_CAMPAIGNS.footer)}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open Telegram bot"
-                data-analytics-label="Footer Dock: Telegram Bot"
-              >
-                <DockIcon title="Telegram Bot" size={44}>
-                  <Icon name="telegram-logo" size={20} className="text-fg" />
-                </DockIcon>
-              </a>
-
-              <a
-                href={SITE.telegramChannel}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Join Announcements channel"
-                data-analytics-label="Footer Dock: Announcements Channel"
-              >
-                <DockIcon title="Announcements" size={44}>
-                  <Icon name="lightning" size={19} className="text-fg" />
-                </DockIcon>
-              </a>
-
-              <a
-                href={SITE.telegramChat}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Join Community chat"
-                data-analytics-label="Footer Dock: Player Community Chat"
-              >
-                <DockIcon title="Player Chat" size={44}>
-                  <Icon name="chats-circle" size={19} className="text-fg" />
-                </DockIcon>
-              </a>
-
-              <a
-                href="https://tonviewer.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open the Tonviewer blockchain explorer"
-                data-analytics-label="Footer Dock: GRAM Explorer"
-              >
-                <DockIcon title="GRAM Explorer" size={44}>
-                  <Icon name="wallet" size={19} className="text-fg" />
-                </DockIcon>
-              </a>
-
-              <a
-                href="https://github.com/VladislavBrodsky/ChessTGBot"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="View open source repository on GitHub"
-                data-analytics-label="Footer Dock: GitHub Repo"
-              >
-                <DockIcon title="GitHub" size={44}>
-                  <svg className="size-[19px] fill-current text-fg" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-                  </svg>
-                </DockIcon>
-              </a>
-            </Dock>
-          </div>
-        </div>
-
-        {/* Footer Navigation Columns & QR Box */}
-        <div className="grid items-start gap-6 py-4 sm:py-5 lg:grid-cols-[1fr_auto] lg:gap-10">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
-            {home.footer.columns.map((col, index) => (
-              <div
-                key={col.title}
-                className={`space-y-1.5 ${index === 2 ? "col-span-2 sm:col-span-1" : ""}`}
-              >
-                <p className="font-mono text-overline font-semibold uppercase text-fg-muted tracking-wider">
-                  {col.title}
-                </p>
-                <ul className={`grid gap-0.5 ${index === 2 ? "grid-cols-2 gap-x-6 sm:grid-cols-1" : ""}`}>
-                  {col.links.map((l) => {
-                    const isExternal = l.href.startsWith("http");
-
-                    return (
-                      <li key={l.label}>
-                        {isExternal ? (
-                          <a
-                            href={l.href}
-                            className="link inline-flex min-h-9 min-w-10 items-center py-1 text-caption sm:text-body-sm text-fg-muted hover:text-fg transition-colors"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {l.label}
-                          </a>
-                        ) : (
-                          <Link
-                            href={l.href}
-                            className="link inline-flex min-h-9 min-w-10 items-center py-1 text-caption sm:text-body-sm text-fg-muted hover:text-fg transition-colors"
-                          >
-                            {l.label}
-                          </Link>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </div>
           <div className="hidden max-w-40 text-center lg:block">
-            <div className="inline-block rounded-media bg-white border border-line p-2.5 shadow-none">
+            <div className="inline-block rounded-media bg-white border border-line p-2.5">
               <div
                 className="size-24 [&>svg]:size-full"
                 dangerouslySetInnerHTML={{ __html: footerQr }}
@@ -148,7 +145,7 @@ export async function Footer() {
                 aria-label="QR code that opens Web3Chess in Telegram"
               />
             </div>
-            <p className="mt-2 text-caption font-medium text-fg">Scan to play in Telegram</p>
+            <p className="mt-2 text-caption font-medium text-fg">Scan to play</p>
           </div>
         </div>
 

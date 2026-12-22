@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Image from "next/image";
 import { BentoGrid } from "./magicui/bento-grid";
-import { DotPattern } from "./magicui/dot-pattern";
 import { ShineBorder } from "./magicui/shine-border";
 import { Card } from "@/components/ui/Card";
 import { FeatureCardIntro } from "@/components/ui/FeatureCardIntro";
@@ -89,7 +88,6 @@ export function RewardsBento() {
       >
         <FeatureCardIntro id="vault-card-title" label="Free Mystery Box" status="One per account" icon="gift" title="Play 3 games, earn a box" body="Finish three qualifying games to claim one free box. The current box awards XP, a 24-hour XP boost, or a profile border." href="/how-it-works" action="Explore box rules" />
         <div className="reward-demo vault-demo">
-          <DotPattern width={16} height={16} cr={1} />
           <IconCloud
             ariaLabel="Mystery Box rewards orbiting the Web3Chess ceramic Mystery Box"
             center={

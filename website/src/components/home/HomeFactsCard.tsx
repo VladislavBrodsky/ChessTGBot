@@ -7,7 +7,6 @@ import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { MetaLine } from "@/components/ui/MetaLine";
 import { Modal } from "@/components/ui/Modal";
 import { PlayButton } from "@/components/PlayButton";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 import { NumberTicker } from "@/components/magicui/number-ticker";
 import { Icon } from "@/icons";
 import { MATCH_RULES, SETTLEMENT, winnerReceives } from "@/lib/config";
@@ -22,7 +21,6 @@ export function HomeFactsCard() {
   return (
     <section className="shell-wide facts-section" aria-label="Web3Chess at a glance">
       <Card className="relative overflow-hidden border border-line">
-        <DotPattern width={18} height={18} cr={1} className="opacity-30" />
         <dl className="facts-grid relative z-10">
           <div className="fact-item">
             <dt className="flex items-center gap-2 text-caption text-fg-muted">
