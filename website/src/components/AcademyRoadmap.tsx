@@ -5,7 +5,6 @@ import Image from "next/image";
 import { Icon, type IconName } from "@/icons";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { BorderBeam } from "@/components/magicui/border-beam";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 import { trackPlayClick } from "@/lib/analytics";
 import { telegramLink, WEBSITE_CAMPAIGNS } from "@/lib/config";
 import { buttonClass } from "@/components/ui/button-styles";
@@ -140,21 +139,20 @@ export function AcademyRoadmap() {
               onClick={() => setSelectedTrack(track.id)}
             >
               {isSelected && (
-                <>
-                  <DotPattern width={18} height={18} cr={1} className="opacity-45" />
-                  <BorderBeam
-                    size={180}
-                    duration={11}
-                    colorFrom="var(--color-win-fill)"
-                    colorTo="var(--color-mint-border)"
-                    radius={18}
-                  />
-                </>
+                <BorderBeam
+                  size={180}
+                  duration={11}
+                  colorFrom="var(--color-win-fill)"
+                  colorTo="var(--color-mint-border)"
+                  radius={18}
+                />
               )}
               <div className="roadmap-card-meta relative z-10">
                 <span className="roadmap-step-number">{track.step}</span>
                 <span>{track.levels}</span>
-                <span className="roadmap-card-status">{track.status}</span>
+                <span className={`affect-status-chip ms-auto ${isSelected ? "affect-status-chip--active" : ""}`}>
+                  {track.status}
+                </span>
               </div>
               <div className="roadmap-card-title relative z-10">
                 <DuotoneIcon

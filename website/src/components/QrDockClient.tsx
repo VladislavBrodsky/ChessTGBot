@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Icon } from "@/icons";
-import { ShineBorder } from "@/components/magicui/shine-border";
 import { Modal } from "@/components/ui/Modal";
 import { PlayButton } from "@/components/PlayButton";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
@@ -24,7 +23,9 @@ export function QrDockClient({
     let frame = 0;
     const check = () => {
       frame = 0;
-      setVisible(window.scrollY > 280);
+      const footer = document.querySelector<HTMLElement>("footer");
+      const footerVisible = footer ? footer.getBoundingClientRect().top < window.innerHeight + 24 : false;
+      setVisible(window.scrollY > 360 && !footerVisible);
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(check);
@@ -39,34 +40,31 @@ export function QrDockClient({
 
   return (
     <>
-      {/* Compact laptop/desktop bridge pill (1024px-1599px) */}
+      {/* Compact laptop/desktop bridge pill (1024px-1599px) — cleanly inset, zero right-edge clip */}
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Open Telegram QR code and launch options"
         aria-hidden={!visible}
         tabIndex={visible ? 0 : -1}
-        className={`group fixed bottom-5 end-5 z-50 hidden items-center gap-1.5 rounded-full border border-mint-border bg-surface/95 px-3 py-2 text-caption font-semibold text-fg backdrop-blur-md transition-[opacity,transform,background-color] duration-200 hover:bg-inset min-[1024px]:flex min-[1600px]:hidden ${
+        style={{ insetInlineEnd: "max(1.25rem, env(safe-area-inset-right))" }}
+        className={`group fixed bottom-5 z-40 hidden min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface/95 px-3.5 py-2 text-caption font-semibold text-fg backdrop-blur-md transition-[opacity,transform,background-color,border-color] duration-200 hover:border-mint-border hover:bg-elevated min-[1024px]:flex min-[1600px]:hidden ${
           visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
         }`}
       >
-        <i className="size-1.5 rounded-full bg-win-fill" aria-hidden="true" />
-        <Icon name="qr-code" size={16} className="text-fg-win" />
-        <span>QR</span>
-        <span className="max-w-0 overflow-hidden whitespace-nowrap transition-all duration-200 group-hover:max-w-16 group-focus-visible:max-w-16">
-          · Play
-        </span>
+        <Icon name="qr-code" size={16} className="shrink-0 text-fg-win" />
+        <span className="whitespace-nowrap">Scan QR</span>
       </button>
 
       {/* Wide-screen side-gutter QR dock (1600px+) */}
       <aside
         aria-label="Scan to play in Telegram"
         aria-hidden={!visible}
-        className={`fixed bottom-5 end-5 z-50 hidden flex-col items-center justify-center overflow-hidden rounded-media border border-mint-border bg-surface/95 p-3 backdrop-blur-md transition-[opacity,transform] duration-200 min-[1600px]:flex ${
+        style={{ insetInlineEnd: "max(1.25rem, env(safe-area-inset-right))" }}
+        className={`fixed bottom-5 z-40 hidden flex-col items-center justify-center overflow-hidden rounded-media border border-line-strong bg-surface/95 p-3 backdrop-blur-md transition-[opacity,transform] duration-200 min-[1600px]:flex ${
           visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
         }`}
       >
-        <ShineBorder duration={12} borderWidth={1} />
         <button
           type="button"
           tabIndex={visible ? 0 : -1}
@@ -81,8 +79,7 @@ export function QrDockClient({
             aria-label="QR code that opens Web3Chess in Telegram"
           />
           <div className="mt-2 flex items-center justify-center gap-1.5">
-            <i className="size-1.5 rounded-full bg-win-fill" aria-hidden="true" />
-            <p className="font-mono text-overline font-bold uppercase text-fg leading-tight">
+            <p className="font-mono text-overline font-semibold uppercase text-fg-muted leading-tight">
               Scan to play
             </p>
           </div>

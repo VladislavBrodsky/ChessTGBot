@@ -5,12 +5,9 @@ import { Badge } from "@/components/ui/Badge";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { SnapRail } from "@/components/ui/SnapRail";
 import { Icon } from "@/icons";
-import { BorderBeam } from "@/components/magicui/border-beam";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 import { NumberTicker } from "@/components/magicui/number-ticker";
 import { MetaLine } from "@/components/ui/MetaLine";
-import { OrbitingCircles } from "@/components/magicui/orbiting-circles";
-import { BorderEmblem, BoostEmblem, CoachEmblem, XpEmblem } from "./RewardBadges";
+import { BorderEmblem, BoostEmblem, XpEmblem } from "./RewardBadges";
 import { UsdtIcon } from "./UsdtIcon";
 import { MATCH_RULES, SETTLEMENT, winnerReceives } from "@/lib/config";
 
@@ -28,15 +25,7 @@ export function ArenaBento() {
   return (
     <SnapRail className="arena-bento" label="Web3Chess ecosystem features" breakpoint="sm">
       {/* ── 1. Real crypto PvP wagers ── */}
-      <Card className="arena-card relative overflow-hidden sm:col-span-2">
-        <DotPattern width={18} height={18} cr={1} className="opacity-40" />
-        <BorderBeam
-          size={240}
-          duration={12}
-          colorFrom="var(--color-win-fill)"
-          colorTo="var(--color-mint-border)"
-          radius={24}
-        />
+      <Card variant="elevated" className="arena-card relative overflow-hidden sm:col-span-2">
         <div className="arena-card-copy relative z-10">
           <div className="arena-card-meta">
             <div className="flex items-center gap-2.5">
@@ -60,32 +49,32 @@ export function ArenaBento() {
               <i className="size-2 rounded-full bg-win-fill" aria-hidden="true" />
               Example 3 min Blitz match
             </span>
-            <span className="inline-flex items-center gap-1 text-caption font-medium text-fg-muted">
+            <span className="affect-status-chip affect-status-chip--active">
               <UsdtIcon className="size-3.5 text-fg-win" />
-              Illustrative {EXAMPLE_STAKE} USDT stakes
+              {EXAMPLE_STAKE} USDT Example
             </span>
           </div>
           <dl className="arena-pot">
             <div>
-              <dt>Player Stake</dt>
+              <dt>Stake</dt>
               <dd>
-                <NumberTicker value={EXAMPLE_STAKE} decimalPlaces={2} suffix=" USDT" />
+                <NumberTicker value={EXAMPLE_STAKE} prefix="$" decimalPlaces={2} />
               </dd>
-              <dd>Equal stake</dd>
+              <dd>Equal USDT</dd>
             </div>
             <div>
-              <dt>Combined Pot</dt>
+              <dt>Pot</dt>
               <dd>
-                <NumberTicker value={EXAMPLE_POT} decimalPlaces={2} suffix=" USDT" />
+                <NumberTicker value={EXAMPLE_POT} prefix="$" decimalPlaces={2} />
               </dd>
-              <dd>Locked in pot</dd>
+              <dd>Locked USDT</dd>
             </div>
             <div data-highlight>
-              <dt>Winner Payout</dt>
+              <dt>Winner</dt>
               <dd className="text-fg-win">
-                <NumberTicker value={EXAMPLE_PAYOUT} prefix="+" decimalPlaces={2} suffix=" USDT" />
+                <NumberTicker value={EXAMPLE_PAYOUT} prefix="+$" decimalPlaces={2} />
               </dd>
-              <dd>{SETTLEMENT.winnerPercent}% payout</dd>
+              <dd>{SETTLEMENT.winnerPercent}% USDT</dd>
             </div>
           </dl>
         </div>
@@ -99,7 +88,7 @@ export function ArenaBento() {
               <DuotoneIcon name="gift" tone="accent" size="md" />
               <Badge tone="accent">Free Mystery Box</Badge>
             </div>
-            <span className="arena-card-status">One per account</span>
+            <span className="affect-status-chip">One per account</span>
           </div>
           <h3 className="arena-card-title">
             Play 3 games to earn a Mystery Box
@@ -109,19 +98,13 @@ export function ArenaBento() {
           </p>
         </div>
 
-        <div className="arena-vault" aria-hidden="true">
-          <DotPattern width={16} height={16} cr={1} />
-          <span className="arena-vault-core">
-            <Image src="/illustrations/mystery-box-3d.webp" alt="" width={68} height={68} sizes="68px" />
-          </span>
-          <OrbitingCircles radius={46} duration={16} iconSize={30} path>
-            <span className="arena-vault-token"><XpEmblem className="size-5" /></span>
-            <span className="arena-vault-token"><BoostEmblem className="size-5" /></span>
-          </OrbitingCircles>
-          <OrbitingCircles radius={74} reverse duration={22} iconSize={30} path>
-            <span className="arena-vault-token"><BorderEmblem className="size-5" /></span>
-            <span className="arena-vault-token"><CoachEmblem className="size-5" /></span>
-          </OrbitingCircles>
+        <div className="flex items-center justify-center gap-4 rounded-media border border-line bg-inset p-5" aria-hidden="true">
+          <Image src="/illustrations/mystery-box-3d.webp" alt="" width={68} height={68} sizes="68px" />
+          <div className="flex flex-col gap-2">
+            <span className="inline-flex items-center gap-1.5 text-caption font-medium text-fg"><XpEmblem className="size-4" />250 XP</span>
+            <span className="inline-flex items-center gap-1.5 text-caption font-medium text-fg"><BoostEmblem className="size-4" />24h Boost</span>
+            <span className="inline-flex items-center gap-1.5 text-caption font-medium text-fg"><BorderEmblem className="size-4" />Gold Border</span>
+          </div>
         </div>
 
         <ul className="arena-list">

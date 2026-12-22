@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/Badge";
 import { BlurCrossfade } from "@/components/ui/BlurCrossfade";
 import { FogBoard } from "@/components/FogBoard";
 import { ChessPieceIcon, type ChessPiece } from "@/components/ChessPieceIcon";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 
 interface PieceDemo {
   id: string;
@@ -130,13 +129,12 @@ export function PieceMovementExplorer() {
   }
 
   return (
-    <Card data-interactive-workspace className="relative mb-6 overflow-hidden border border-line">
-      <DotPattern width={18} height={18} cr={1} className="opacity-30" />
+    <Card data-interactive-workspace className="bento-canopy relative mb-6 overflow-hidden border border-line">
       <div className="relative z-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Badge tone="accent" icon="strategy">Interactive 8×8 Board</Badge>
-            <span className="hidden sm:inline font-mono text-overline text-fg-muted">{current.tag}</span>
+            <span className="affect-status-chip">{current.tag}</span>
           </div>
 
           <div className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap" role="group" aria-label="Select a chess piece or special rule">
@@ -174,16 +172,17 @@ export function PieceMovementExplorer() {
             <div className="rounded-media border border-line bg-inset p-4 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-title font-semibold text-fg">{current.label}</h3>
-                <span className="text-caption font-medium text-fg-win">{current.targets.length} legal squares shown</span>
+                <span className="affect-status-chip affect-status-chip--active">
+                  {current.targets.length} legal {current.targets.length === 1 ? "square" : "squares"}
+                </span>
               </div>
-              <p className="font-mono text-overline text-fg-muted sm:hidden">{current.tag}</p>
               <p className="text-body-sm text-fg-muted">{current.summary}</p>
               <p className="text-caption font-medium text-fg pt-1 border-t border-line">{current.tip}</p>
             </div>
           </BlurCrossfade>
         </div>
 
-        <div className="mx-auto w-full max-w-[20rem]">
+        <div className="mx-auto w-full max-w-[20rem] space-y-2.5">
           <FogBoard
             key={current.id}
             position={current.fen}
@@ -191,6 +190,22 @@ export function PieceMovementExplorer() {
             showNotation
             squareStyles={squareStyles}
           />
+          <div className="flex flex-wrap items-center justify-center gap-3 text-caption text-fg-muted" aria-hidden="true">
+            <span className="inline-flex items-center gap-1.5">
+              <i className="size-2.5 rounded-full bg-win-fill" />
+              Origin
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <i className="size-2.5 rounded-full bg-volt border border-line" />
+              Legal square
+            </span>
+            {current.captures && current.captures.length > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <i className="size-2.5 rounded-full bg-loss-fill" />
+                Capture
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </Card>
