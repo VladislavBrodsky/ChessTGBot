@@ -487,7 +487,7 @@ export default function ChallengesPage() {
                     {stats ? t('next_level', { xp: nextLevelXp }) : <Skeleton textRole="caption" width="16ch" />}
                   </div>
                 </div>
-                <Badge variant="secondary" className="shrink-0">{stats ? `${Math.round(progressPercentage)}%` : '—'}</Badge>
+                <Badge variant="secondary" className="shrink-0 tabular-nums">{stats ? `${Math.round(progressPercentage)}%` : '—'}</Badge>
               </div>
               {stats ? (
                 <XPProgressBar

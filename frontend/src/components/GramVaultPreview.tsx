@@ -32,11 +32,10 @@ export function VibingGramIcon({
       className={`relative inline-flex items-center justify-center shrink-0 ${className}`}
       style={{ width: size, height: size }}
     >
-      {/* Ambient glowing radial halo */}
+      {/* Static ambient radial halo (no GPU blur animation) */}
       <div
-        className={`absolute inset-0 rounded-full bg-sky-400/25 blur-md pointer-events-none ${
-          animationsEnabled ? 'animate-pulse' : ''
-        }`}
+        className="absolute inset-0 rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, transparent 72%)' }}
         aria-hidden="true"
       />
       <motion.div
@@ -138,7 +137,11 @@ export function GramVaultPreview() {
         onClick={handleOpenModal}
         aria-labelledby="gram-vault-preview-title"
       >
-        <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-sky-500/10 blur-2xl pointer-events-none group-hover:bg-sky-500/20 transition-colors" />
+        <div
+          className="absolute -top-10 -end-10 w-32 h-32 rounded-full pointer-events-none"
+          style={{ background: 'radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, transparent 70%)' }}
+          aria-hidden="true"
+        />
 
         <div className="relative z-10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -161,7 +164,7 @@ export function GramVaultPreview() {
             className="shrink-0 flex items-center gap-1.5 px-3 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 group-hover:text-white group-hover:border-sky-400/50 transition-all text-xs font-semibold cursor-pointer active:scale-95 whitespace-nowrap"
             aria-label={t('details')}
           >
-            <FiInfo size={13} className="text-sky-400" aria-hidden="true" />
+            <FiInfo size={14} className="text-sky-400" aria-hidden="true" />
             <span className="max-[380px]:sr-only">{t('details')}</span>
           </Button>
         </div>
@@ -189,18 +192,23 @@ export function GramVaultPreview() {
         <div className="space-y-4 pt-1">
           {/* Hero Banner with Celestial Glow & Floating Vibing GRAM */}
           <div className="relative overflow-hidden rounded-3xl border border-sky-500/30 bg-gradient-to-b from-sky-950/40 via-brand-surface to-brand-surface p-5 sm:p-6 text-center shadow-[inset_0_0_30px_rgba(56,189,248,0.12)]">
-            {/* Concentric ambient atmospheric glows */}
-            <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-48 rounded-full bg-sky-500/20 blur-3xl pointer-events-none animate-pulse" />
-            <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-36 h-20 rounded-full bg-amber-400/10 blur-2xl pointer-events-none" />
+            {/* Static concentric ambient atmospheric glows */}
+            <div
+              className="absolute -top-10 left-1/2 -translate-x-1/2 w-56 h-56 rounded-full pointer-events-none"
+              style={{ background: 'radial-gradient(circle, rgba(56, 189, 248, 0.2) 0%, transparent 68%)' }}
+              aria-hidden="true"
+            />
+            <div
+              className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-40 h-24 rounded-full pointer-events-none"
+              style={{ background: 'radial-gradient(circle, rgba(251, 191, 36, 0.12) 0%, transparent 72%)' }}
+              aria-hidden="true"
+            />
 
             <div className="relative z-10 flex flex-col items-center">
-              {/* Grand Jackpot Live Beacon */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 shadow-[0_0_12px_rgba(56,189,248,0.2)] mb-3">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-400" />
-                </span>
-                <span className="text-xs font-bold text-sky-300">
+              {/* Grand Jackpot Vault Pill */}
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 mb-3">
+                <span className="inline-flex rounded-full h-2 w-2 bg-sky-400" aria-hidden="true" />
+                <span className="text-xs font-bold text-sky-400">
                   100 GRAM Jackpot Vault
                 </span>
               </div>
@@ -210,13 +218,13 @@ export function GramVaultPreview() {
 
               {/* Grand Prize Hero Figure */}
               <div className="flex items-center justify-center gap-2 mt-1 mb-2">
-                <span className="text-3xl sm:text-4xl font-black tracking-tight text-white drop-shadow-[0_0_16px_rgba(56,189,248,0.5)]">
+                <span className="text-3xl sm:text-4xl font-black tracking-tight tabular-nums text-brand-primary">
                   100
                 </span>
-                <span className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-sky-300 via-cyan-200 to-amber-300 bg-clip-text text-transparent">
+                <span className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-sky-400 via-cyan-400 to-amber-400 bg-clip-text text-transparent">
                   GRAM
                 </span>
-                <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 self-center">
+                <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-brand-gold-ink self-center">
                   GRAND PRIZE
                 </span>
               </div>
@@ -250,8 +258,9 @@ export function GramVaultPreview() {
                       {t('phase_one_title')}
                     </span>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30 shrink-0">
-                    ⚡ Live Meter
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-400 border border-sky-400/30 shrink-0">
+                    <FiZap size={12} aria-hidden="true" />
+                    Live Meter
                   </span>
                 </div>
                 <p className="text-xs text-brand-muted leading-relaxed pl-9">
@@ -278,8 +287,9 @@ export function GramVaultPreview() {
                       {t('phase_two_title')}
                     </span>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/25 text-amber-300 border border-amber-400/40 animate-pulse shrink-0">
-                    🔥 Jackpot Surge
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-brand-gold-ink border border-amber-400/40 shrink-0">
+                    <FaFire size={12} aria-hidden="true" />
+                    Jackpot Surge
                   </span>
                 </div>
                 <p className="text-xs text-brand-muted leading-relaxed pl-9">

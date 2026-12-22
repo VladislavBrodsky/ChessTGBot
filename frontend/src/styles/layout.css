@@ -32,7 +32,8 @@
 /* Obsidian Chess composition system. Page geometry is owned here, not per route. */
 .app-content { padding-top: calc(12px + var(--app-safe-top)); }
 .app-content--mobile { padding-bottom: calc(var(--nav-height) + 24px + var(--app-safe-bottom)); }
-.app-content--desktop { padding-inline-start: var(--sidebar-width); padding-bottom: 40px; }
+.app-content--desktop,
+html[data-desktop-nav='true'] .app-content--mobile { padding-inline-start: var(--sidebar-width); padding-bottom: 40px; }
 /*
  * A live game swaps the navbar for the fixed Resign/Draw tray (GameActionBar), so content clears the tray's measured
  * footprint (--action-tray-space: bottom offset + height) plus a 16px gap. The fallback is the tallest default tray

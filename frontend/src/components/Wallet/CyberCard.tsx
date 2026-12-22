@@ -70,11 +70,17 @@ export default function CyberCard({
       {/* ── Connected Web3 TON Wallet Tile ── */}
       <div className="border-t border-brand-border pt-3">
         {loading ? (
-          <div className="flex items-center gap-3 p-2.5 sm:p-3 rounded-xl bg-brand-surface border border-brand-border">
-            <Skeleton variant="rectangular" width={36} height={36} className="rounded-lg shrink-0" />
-            <div className="space-y-1.5 flex-1">
-              <Skeleton textRole="caption" width="14ch" />
-              <Skeleton textRole="caption" width="20ch" />
+          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 sm:p-3 rounded-xl bg-brand-surface border border-brand-border">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Skeleton variant="rectangular" width={36} height={36} className="rounded-lg shrink-0" />
+              <div className="space-y-1.5">
+                <Skeleton textRole="caption" width="14ch" />
+                <Skeleton textRole="caption" width="12ch" />
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Skeleton variant="rectangular" width={72} height={44} className="rounded-xl" />
+              <Skeleton variant="rectangular" width={104} height={44} className="rounded-xl" />
             </div>
           </div>
         ) : walletAddress ? (

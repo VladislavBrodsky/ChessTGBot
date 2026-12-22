@@ -556,7 +556,7 @@ export default function GameReviewClient({ gameId }: GameReviewClientProps) {
         )}
 
         {isAnalyzing && (
-          <div className="w-full p-4 rounded-2xl border border-brand-border-opacity-10 bg-brand-surface text-center space-y-3 animate-pulse">
+          <div className="w-full p-4 rounded-2xl border border-brand-border-opacity-10 bg-brand-surface text-center space-y-3" role="status" aria-busy="true">
             <span className="text-caption font-semibold text-brand-muted normal-case tracking-normal block">
               {tg('review_analyzing')}
             </span>

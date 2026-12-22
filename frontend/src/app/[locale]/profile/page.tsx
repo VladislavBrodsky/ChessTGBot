@@ -13,7 +13,7 @@ import { FaFire } from "react-icons/fa";
 import XPProgressBar from "@/components/XPProgressBar";
 import DailyTasks from "@/components/DailyTasks";
 import ReferralDashboard from "@/components/ReferralDashboard";
-import { Skeleton, SkeletonList, StatTileSkeleton, BreakdownSkeleton } from "@/components/ui/Skeleton";
+import { Skeleton, SkeletonList, StatTileSkeleton, BreakdownSkeleton, RatingTrendSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useUser } from "@/context/UserContext";
@@ -132,7 +132,13 @@ export default function ProfilePage() {
       {stats ? <Avatar className={`profile-avatar ${unlockedItems.includes('border_platinum') ? 'profile-avatar--platinum' : unlockedItems.includes('border_gold') ? 'profile-avatar--gold' : unlockedItems.includes('border_silver') ? 'profile-avatar--silver' : unlockedItems.includes('border_bronze') ? 'profile-avatar--bronze' : ''}`} size="xl" src={getFullPhotoUrl(stats.photo_url)} name={displayName} /> : <Skeleton variant="circular" width={64} height={64} className="shrink-0" />}
       <div className="min-w-0 flex-1 space-y-2">
         <h2 className="t-title-2 text-brand-primary break-words">{displayName}</h2>
-        {stats && stats.study_streak > 0 && <Badge variant="amber" icon={<FaFire />}>{stats.study_streak} {t('day_streak')}</Badge>}
+        <div className="min-h-[26px] flex items-center">
+          {!stats ? (
+            <Skeleton variant="rectangular" width={96} height={26} className="rounded-chip" />
+          ) : stats.study_streak > 0 ? (
+            <Badge variant="amber" icon={<FaFire />}>{stats.study_streak} {t('day_streak')}</Badge>
+          ) : null}
+        </div>
       </div>
     </div>
     {stats ? <XPProgressBar xp={stats.xp} level={stats.level} levelLabel={t('level')} /> : <div aria-busy="true" className="space-y-2"><Skeleton textRole="label" width="60%" /><Skeleton variant="rectangular" height={12} className="rounded-full" /></div>}
@@ -195,18 +201,18 @@ export default function ProfilePage() {
       <div className="grid grid-cols-3 gap-2 text-center pt-0.5">
         <div className="flex flex-col">
           <span className="text-caption font-semibold normal-case text-brand-success tracking-normal">{tp('wins')}</span>
-          <span className="text-sm font-semibold text-brand-primary mt-0.5">{stats.wins || 0}</span>
-          <span className="text-caption font-bold text-brand-muted">({stats.win_rate?.toFixed(0) || 0}%)</span>
+          <span className="text-sm font-semibold tabular-nums text-brand-primary mt-0.5">{stats.wins || 0}</span>
+          <span className="text-caption font-bold tabular-nums text-brand-muted">({stats.win_rate?.toFixed(0) || 0}%)</span>
         </div>
         <div className="flex flex-col border-x border-brand-border-opacity-10">
           <span className="text-caption font-semibold text-brand-muted">{tp('draws')}</span>
-          <span className="text-sm font-semibold text-brand-primary mt-0.5">{stats.draws || 0}</span>
-          <span className="text-caption font-bold text-brand-muted">({stats.draw_rate?.toFixed(0) || 0}%)</span>
+          <span className="text-sm font-semibold tabular-nums text-brand-primary mt-0.5">{stats.draws || 0}</span>
+          <span className="text-caption font-bold tabular-nums text-brand-muted">({stats.draw_rate?.toFixed(0) || 0}%)</span>
         </div>
         <div className="flex flex-col">
           <span className="text-caption font-semibold normal-case text-brand-danger tracking-normal">{tp('losses')}</span>
-          <span className="text-sm font-semibold text-brand-primary mt-0.5">{stats.losses || 0}</span>
-          <span className="text-caption font-bold text-brand-muted">({stats.loss_rate?.toFixed(0) || 0}%)</span>
+          <span className="text-sm font-semibold tabular-nums text-brand-primary mt-0.5">{stats.losses || 0}</span>
+          <span className="text-caption font-bold tabular-nums text-brand-muted">({stats.loss_rate?.toFixed(0) || 0}%)</span>
         </div>
       </div>
     </div>
@@ -214,11 +220,13 @@ export default function ProfilePage() {
   </section>
 
   {/* ELO History Chart */}
-  {stats && Number.isFinite(stats.elo) && (
+  {!stats ? (
+    <RatingTrendSkeleton />
+  ) : Number.isFinite(stats.elo) && (
     <section aria-labelledby="elo-history-heading" className="w-full p-3 rounded-2xl border border-brand-border bg-brand-surface space-y-1">
       <div className="flex justify-between items-center px-1">
         <h2 id="elo-history-heading" className="t-title-3 text-brand-primary">{t('rating_trend')}</h2>
-        <span className="text-caption font-medium text-brand-muted">{t('recent_games_count', { count: Math.min(stats.recent_games?.length ?? 0, 10) })}</span>
+        <span className="text-caption font-medium tabular-nums text-brand-muted">{t('recent_games_count', { count: Math.min(stats.recent_games?.length ?? 0, 10) })}</span>
       </div>
       <EloHistoryChart recentGames={stats.recent_games} currentElo={Number.isFinite(stats.elo) ? stats.elo : 0} />
     </section>

@@ -10,7 +10,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { SkeletonList } from '@/components/ui/Skeleton';
+import { Skeleton, SkeletonList } from '@/components/ui/Skeleton';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -18,8 +18,8 @@ import { useSWRFetch } from '@/hooks/useSWRFetch';
 import { Drawer } from '@/components/ui/Drawer';
 import { telegramHaptic, telegramAlert, telegramConfirm } from '@/lib/telegram';
 import { apiFetch } from '@/lib/api';
-import { FaGem, FaCrown, FaChessBoard, FaEye, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
-import { FiShoppingBag, FiGrid, FiSliders } from 'react-icons/fi';
+import { FaGem, FaCrown, FaChessBoard, FaEye, FaChevronLeft, FaChevronRight, FaPuzzlePiece } from 'react-icons/fa';
+import { FiShoppingBag, FiGrid, FiSliders, FiZap, FiUsers } from 'react-icons/fi';
 import MysteryBoxCard from '@/components/Marketplace/MysteryBoxCard';
 import RecentDrops from '@/components/Marketplace/RecentDrops';
 import UnboxingModal from '@/components/Marketplace/UnboxingModal';
@@ -319,7 +319,7 @@ export default function MarketplacePage() {
                                 <div className="space-y-1 text-start">
                                     <span className="ui-eyebrow">{t('xp_balance')}</span>
                                     {loadingStats ? (
-                                        <span className="mt-2 block h-8 w-28 animate-pulse rounded-lg bg-brand-elevated" />
+                                        <Skeleton textRole="numeric-xl" width="7rem" className="mt-2" />
                                     ) : (
                                         <motion.span key={userXP} initial={{ opacity: 0.4, y: -4 }} animate={{ opacity: 1, y: 0 }}
                                             className="mt-2 block text-3xl font-semibold leading-none tabular-nums text-brand-primary">
@@ -363,21 +363,21 @@ export default function MarketplacePage() {
                                     href={`/${locale}/game`}
                                     className="ui-tap-target px-2.5 py-1.5 rounded-lg bg-brand-elevated border border-brand-border-opacity-10 text-caption font-semibold text-brand-primary hover:text-brand-gold hover:border-brand-gold transition-colors flex items-center gap-1.5"
                                 >
-                                    <span>⚡ Play Blitz</span>
-                                    <span className="text-emerald-400 font-bold">+50 XP</span>
+                                    <span className="inline-flex items-center gap-1.5"><FiZap size={14} className="text-brand-gold-ink shrink-0" aria-hidden="true" />Play Blitz</span>
+                                    <span className="text-brand-success font-bold tabular-nums">+50 XP</span>
                                 </Link>
                                 <Link
                                     href={`/${locale}/academy`}
                                     className="ui-tap-target px-2.5 py-1.5 rounded-lg bg-brand-elevated border border-brand-border-opacity-10 text-caption font-semibold text-brand-primary hover:text-brand-gold hover:border-brand-gold transition-colors flex items-center gap-1.5"
                                 >
-                                    <span>🧩 Tactics</span>
-                                    <span className="text-emerald-400 font-bold">+25 XP</span>
+                                    <span className="inline-flex items-center gap-1.5"><FaPuzzlePiece size={14} className="text-brand-success shrink-0" aria-hidden="true" />Tactics</span>
+                                    <span className="text-brand-success font-bold tabular-nums">+25 XP</span>
                                 </Link>
                                 <Link
                                     href={`/${locale}/profile`}
                                     className="ui-tap-target px-2.5 py-1.5 rounded-lg bg-brand-elevated border border-brand-border-opacity-10 text-caption font-semibold text-brand-primary hover:text-brand-gold hover:border-brand-gold transition-colors flex items-center gap-1.5"
                                 >
-                                    <span>👥 Invite</span>
+                                    <span className="inline-flex items-center gap-1.5"><FiUsers size={14} className="text-brand-muted shrink-0" aria-hidden="true" />Invite</span>
                                     <span className="text-emerald-400 font-bold">+500 XP</span>
                                 </Link>
                             </div>

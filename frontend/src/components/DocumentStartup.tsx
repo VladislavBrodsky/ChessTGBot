@@ -44,6 +44,13 @@ export default function DocumentStartup() {
                                     var platform = pm ? pm[1] : (window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp.platform : '');
                                     if (platform === 'ios' || platform === 'android') lite = true;
                                     if (lite) document.documentElement.classList.add('lite-fx');
+
+                                    var hasWebAuth = false;
+                                    try { hasWebAuth = !!sessionStorage.getItem('telegram_web_auth'); } catch (e2) {}
+                                    var isTelegram = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || window.self !== window.top;
+                                    if (!isTelegram && hasWebAuth && window.matchMedia && window.matchMedia('(min-width: 1024px)').matches) {
+                                        document.documentElement.setAttribute('data-desktop-nav', 'true');
+                                    }
                                 } catch (e) {}
                             })();
                         `

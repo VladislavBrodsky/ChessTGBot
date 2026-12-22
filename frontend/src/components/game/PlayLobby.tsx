@@ -616,8 +616,8 @@ export default function PlayLobby() {
                 </span>
               </div>
 
-              <div className="flex items-center justify-center gap-2 text-caption font-bold text-emerald-400/60 normal-case tracking-normal animate-pulse">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+              <div className="flex items-center justify-center gap-2 text-caption font-bold text-brand-success normal-case tracking-normal">
+                <span className="w-1.5 h-1.5 rounded-full bg-brand-action" aria-hidden="true" />
                 <span>{tg('entering_arena')}</span>
               </div>
             </motion.div>

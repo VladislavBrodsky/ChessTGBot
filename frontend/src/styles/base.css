@@ -24,7 +24,6 @@ body {
   text-rendering: optimizeLegibility;
   overflow-x: clip !important;
   scrollbar-gutter: stable;
-  background-attachment: fixed;
 }
 
 /* 2026 Typography Standards: Anti-Orphan & Balanced Wrapping */
@@ -54,11 +53,6 @@ p, li, blockquote {
 :where(a, button, [role='button']) {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-}
-
-/* Fix iOS Safari border-radius clipping bug on overflow-hidden elements */
-.overflow-hidden {
-  -webkit-mask-image: -webkit-radial-gradient(white, black);
 }
 
 .app-premium-surface {
@@ -112,8 +106,7 @@ p, li, blockquote {
   pointer-events: none;
 }
 
-/* High-Contrast Chess Piece Legibility & Depth */
-div[role="group"] svg,
+/* High-Contrast Chess Piece Legibility & Depth (scoped to chessboards only) */
 [data-testid="live-chessboard"] svg,
 div[class*="chessboard"] svg {
   filter: drop-shadow(0px 1px 3px rgba(0, 0, 0, 0.6));

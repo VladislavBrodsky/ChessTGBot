@@ -88,16 +88,29 @@ export function StatTileSkeleton({ metaLines = 1 }: { metaLines?: number }) {
 /** Mirrors the profile W-D-L breakdown card: header, 10px bar, three label/value/percent columns. */
 export function BreakdownSkeleton() {
   return (
-    <div className="w-full space-y-3.5 rounded-2xl border border-brand-border bg-brand-surface p-4" aria-hidden="true">
-      <div className="flex items-center justify-between px-0.5"><Skeleton height={18} width={110} /><Skeleton height={18} width={56} /></div>
+    <div className="w-full space-y-2.5 rounded-2xl border border-brand-border bg-brand-surface p-3" aria-hidden="true">
+      <div className="flex items-center justify-between px-0.5"><Skeleton textRole="caption" width={110} /><Skeleton textRole="caption" width={64} /></div>
       <Skeleton variant="rectangular" width="100%" height={10} className="rounded-full" />
       <div className="grid grid-cols-3 gap-2 pt-0.5 text-center">
         {[0, 1, 2].map(i => (
-          <div key={i} className={`flex flex-col items-center gap-0.5 ${i === 1 ? 'border-x border-brand-border-opacity-10' : ''}`}>
-            <Skeleton height={18} width={44} /><Skeleton height={20} width={28} className="mt-0.5" /><Skeleton height={18} width={36} />
+          <div key={i} className={`flex flex-col items-center ${i === 1 ? 'border-x border-brand-border-opacity-10' : ''}`}>
+            <Skeleton textRole="caption" width={40} /><Skeleton textRole="body" width={28} className="mt-0.5" /><Skeleton textRole="caption" width={36} />
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Mirrors the profile Rating trend sparkline card so Daily Tasks does not shift on load. */
+export function RatingTrendSkeleton() {
+  return (
+    <div className="w-full space-y-1 rounded-2xl border border-brand-border bg-brand-surface p-3" aria-hidden="true">
+      <div className="flex items-center justify-between px-1">
+        <Skeleton textRole="title-3" width={112} />
+        <Skeleton textRole="caption" width={76} />
+      </div>
+      <Skeleton variant="rectangular" width="100%" height={72} className="rounded-xl" />
     </div>
   );
 }
@@ -131,15 +144,15 @@ export function HeroCardSkeleton({ label }: { label?: string }) {
   return (
     <Busy label={label} className="ui-hero-card space-y-3 p-4">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3.5">
-          <Skeleton variant="rectangular" className="size-avatar-lg rounded-full" width={48} height={48} />
-          <div className="flex flex-col gap-2"><Skeleton textRole="numeric-lg" width={120} /><Skeleton textRole="caption" width={72} /></div>
+        <div className="flex min-h-11 items-center gap-3">
+          <Skeleton variant="rectangular" className="size-avatar-lg rounded-2xl" width={52} height={52} />
+          <div className="flex flex-col gap-1"><Skeleton textRole="numeric-lg" width={104} /><Skeleton textRole="caption" width={80} /></div>
         </div>
-        <Skeleton variant="rectangular" width={92} height="var(--size-control-sm)" className="rounded-control" />
+        <Skeleton variant="rectangular" width={92} height="var(--size-control-sm)" className="rounded-xl" />
       </div>
-      <div className="flex flex-col gap-2"><div className="flex justify-between"><Skeleton textRole="label" width={64} /><Skeleton textRole="caption" width={96} /></div><Skeleton variant="rectangular" height="var(--size-track-lg)" className="rounded-full" /></div>
-      <div className="grid grid-cols-3 gap-3 border-t border-brand-border pt-4">
-        {[0, 1, 2].map(i => <div key={i} className="flex flex-col gap-1.5"><Skeleton textRole="eyebrow" width="70%" /><Skeleton textRole="numeric" width="50%" /></div>)}
+      <div className="flex flex-col gap-1.5"><div className="flex justify-between"><Skeleton textRole="label" width={64} /><Skeleton textRole="caption" width={96} /></div><Skeleton variant="rectangular" height={10} className="rounded-full" /></div>
+      <div className="grid grid-cols-3 gap-2 border-t border-brand-border pt-3">
+        {[0, 1, 2].map(i => <div key={i} className="flex flex-col justify-between gap-1"><Skeleton textRole="caption" width="70%" /><Skeleton textRole="numeric" width="50%" /></div>)}
       </div>
     </Busy>
   );

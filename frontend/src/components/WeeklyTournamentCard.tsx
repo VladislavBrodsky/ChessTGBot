@@ -86,17 +86,17 @@ export default function WeeklyTournamentCard() {
 
   return <>
     <Card variant="solid" className="p-4 space-y-3 border-amber-400/40" aria-labelledby="weekly-tournament-title">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="ui-icon-tile ui-icon-tile--gold"><FaTrophy size={19} aria-hidden="true" /></span>
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="ui-icon-tile ui-icon-tile--gold shrink-0"><FaTrophy size={18} aria-hidden="true" /></span>
           <div className="min-w-0">
-            <h2 id="weekly-tournament-title" className="t-title-3 truncate">{t('title')}</h2>
-            <p className="t-caption text-amber-300 font-semibold truncate">{t('pool', { amount: nf(data.prize_pool_gram) })}</p>
+            <h2 id="weekly-tournament-title" className="t-title-3 leading-snug">{t('title')}</h2>
+            <p className="t-caption text-brand-gold-ink font-semibold leading-snug tabular-nums">{t('pool', { amount: nf(data.prize_pool_gram) })}</p>
           </div>
         </div>
         <Button variant="secondary" size="sm" className="shrink-0 flex items-center gap-1.5 rounded-full text-xs"
           onClick={() => { telegramHaptic('selection'); setRules(true); }} aria-label={t('rules_title')}>
-          <FiInfo size={13} aria-hidden="true" /><span>{t('rules_button')}</span>
+          <FiInfo size={14} aria-hidden="true" /><span>{t('rules_button')}</span>
         </Button>
       </div>
 

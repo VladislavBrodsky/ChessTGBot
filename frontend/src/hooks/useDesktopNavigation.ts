@@ -13,7 +13,13 @@ export function useDesktopNavigation() {
     const update = () => {
       const browserAuth = !!getStoredWebAuth();
       const telegram = !!window.Telegram?.WebApp?.initData || window.self !== window.top;
-      setDesktop(media.matches && !telegram && (browserAuth || hasE2ETestIdentity()));
+      const isDesktop = media.matches && !telegram && (browserAuth || hasE2ETestIdentity());
+      setDesktop(isDesktop);
+      if (isDesktop) {
+        document.documentElement.setAttribute('data-desktop-nav', 'true');
+      } else {
+        document.documentElement.removeAttribute('data-desktop-nav');
+      }
     };
     update();
     media.addEventListener('change', update);

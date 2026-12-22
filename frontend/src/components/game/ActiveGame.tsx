@@ -891,50 +891,63 @@ export default function ActiveGame({ gameId }: ActiveGameProps) {
         </div>
       </div>
 
-      {/* Game Notice Toast */}
-      <AnimatePresence>
-        {gameNotice && (
-          <motion.div
-            initial={{ opacity: 0, y: -50, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            className="fixed top-6 left-1/2 -translate-x-1/2 z-[100] pointer-events-none w-[90vw] max-w-[280px]"
-          >
-            <div className={`p-3.5 rounded-2xl border bg-brand-surface shadow-premium text-center pointer-events-auto transition-all transform-gpu will-change-transform ${
-              gameNotice.type === 'error' 
-                ? 'border-red-500/30 text-red-400' 
-                : gameNotice.type === 'warning'
-                ? 'border-amber-500/30 text-amber-400'
-                : 'border-brand-primary/20 text-brand-primary'
-            }`}>
-              <span className="text-caption font-semibold normal-case tracking-normal block mb-1">
-                {gameNotice.type === 'error'
-                  ? tg('notice_attention')
-                  : gameNotice.type === 'warning'
-                  ? tg('notice_warning')
-                  : tg('notice_info')}
-              </span>
-              <span className="text-caption font-semibold normal-case tracking-normal leading-tight block">
-                {gameNotice.message}
-              </span>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Error Toast */}
-      {error && (
-        <motion.div
-          initial={{ opacity: 0, y: -50, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -20, scale: 0.95 }}
-          className="fixed top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[90vw] max-w-[280px]"
+      {/* Game Notices & Errors (stacked cleanly below iOS/Telegram safe-top at toast layer z-140) */}
+      {(gameNotice || error) && (
+        <div
+          className="fixed inset-x-0 z-[140] pointer-events-none flex flex-col items-center gap-2 px-4"
+          style={{ top: 'calc(12px + var(--app-safe-top))' }}
         >
-          <div className="p-3 rounded-2xl border border-red-500/20 bg-brand-surface shadow-premium text-center pointer-events-auto transform-gpu will-change-transform">
-            <span className="text-caption font-semibold text-red-500 normal-case tracking-normal block mb-0.5">{tg('system_warning')}</span>
-            <span className="text-caption font-bold text-brand-primary normal-case tracking-normal leading-tight">{error}</span>
-          </div>
-        </motion.div>
+          <AnimatePresence>
+            {gameNotice && (
+              <motion.div
+                key="game-notice"
+                initial={{ opacity: 0, y: -24, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -16, scale: 0.96 }}
+                className="w-full max-w-[300px]"
+              >
+                <div
+                  role="status"
+                  className={`p-3.5 rounded-2xl border bg-brand-surface shadow-premium text-center pointer-events-auto transition-all transform-gpu will-change-transform ${
+                    gameNotice.type === 'error'
+                      ? 'border-brand-rose-opacity-20 text-brand-danger'
+                      : gameNotice.type === 'warning'
+                      ? 'border-amber-500/30 text-brand-gold-ink'
+                      : 'border-brand-border text-brand-primary'
+                  }`}
+                >
+                  <span className="text-caption font-semibold normal-case tracking-normal block mb-1">
+                    {gameNotice.type === 'error'
+                      ? tg('notice_attention')
+                      : gameNotice.type === 'warning'
+                      ? tg('notice_warning')
+                      : tg('notice_info')}
+                  </span>
+                  <span className="text-caption font-semibold normal-case tracking-normal leading-tight block">
+                    {gameNotice.message}
+                  </span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -24, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -16, scale: 0.96 }}
+              className="w-full max-w-[300px]"
+            >
+              <div
+                role="alert"
+                className="p-3 rounded-2xl border border-brand-rose-opacity-20 bg-brand-surface shadow-premium text-center pointer-events-auto transform-gpu will-change-transform"
+              >
+                <span className="text-caption font-semibold text-brand-danger normal-case tracking-normal block mb-0.5">{tg('system_warning')}</span>
+                <span className="text-caption font-bold text-brand-primary normal-case tracking-normal leading-tight">{error}</span>
+              </div>
+            </motion.div>
+          )}
+        </div>
       )}
 
       {/* Main Game Area */}

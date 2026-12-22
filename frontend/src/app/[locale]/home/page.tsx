@@ -10,7 +10,6 @@ import { getFullPhotoUrl } from '@/lib/api';
 import Leaderboard from '@/components/Leaderboard';
 import { useClaimableTasks } from '@/hooks/useClaimableTasks';
 import { useUser } from '@/context/UserContext';
-import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { MetaLine } from '@/components/ui/MetaLine';
 import { PageHeader, SectionHeader, ActionLink } from '@/components/ui/PageHeader';
@@ -61,11 +60,11 @@ export default function Home() {
     <NotificationModal isOpen={showNotifications} onClose={() => setShowNotifications(false)} />
     <main className="app-page">
       <PageHeader align="start" eyebrow={t('welcome_greeting')} title={displayName} actions={<>
-        <Button variant="secondary" className="h-11 w-11 p-0" aria-label={tc('notifications')} onClick={() => setShowNotifications(true)}><FiBell size={20} /></Button>
-        <Link href={`/${locale}/settings`} aria-label={t('nav_settings')} className="ui-icon-button" onClick={() => telegramHaptic('selection')}><FiSettings size={20} /></Link>
+        <button type="button" className="ui-icon-button cursor-pointer" aria-label={tc('notifications')} onClick={() => { telegramHaptic('selection'); setShowNotifications(true); }}><FiBell size={20} aria-hidden="true" /></button>
+        <Link href={`/${locale}/settings`} aria-label={t('nav_settings')} className="ui-icon-button" onClick={() => telegramHaptic('selection')}><FiSettings size={20} aria-hidden="true" /></Link>
       </>} />
       <div className="grid w-full gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start">
-        <div className="min-w-0 space-y-3 lg:sticky lg:top-6">
+        <div className="min-w-0 space-y-3">
           {!stats && !loadingStats && statsError ? (
             <ErrorState title={t('load_failed')} onRetry={() => syncStats()} retryLabel={t('retry')} />
           ) : !stats ? (

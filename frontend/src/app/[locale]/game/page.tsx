@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 
 import PlayLobby from "@/components/game/PlayLobby";
+import { PageSkeleton } from "@/components/ui/Skeleton";
 
 // ActiveGame pulls in react-chessboard + chess.js. Only an active game (a
 // gameId in the URL) needs it, but a static import loaded that bundle for the
@@ -34,11 +35,7 @@ function GameContent() {
 export default function GamePage() {
   const tg = useTranslations('Game');
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center text-brand-muted font-semibold normal-case tracking-normal animate-pulse">
-        {tg('initializing_board')}
-      </div>
-    }>
+    <Suspense fallback={<PageSkeleton label={tg('initializing_board')} />}>
       <GameContent />
     </Suspense>
   );

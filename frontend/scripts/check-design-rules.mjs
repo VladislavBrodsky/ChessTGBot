@@ -59,9 +59,9 @@ const RULES = [
   },
   {
     id: 'opacity-on-text',
-    why: 'Opacity-dimmed text fails AA contrast. Use text-brand-muted instead of text-*/NN.',
+    why: 'Opacity-dimmed text fails AA contrast. Use semantic tokens (text-brand-muted, text-brand-success) instead of text-*/NN.',
     files: /\.tsx?$/,
-    re: /\btext-(?:white|black|brand-(?:primary|muted|void|surface))\/\d{1,3}\b/g,
+    re: /\btext-(?:white|black|brand-(?:primary|muted|void|surface)|(?:emerald|amber|rose|red|cyan|purple|sky|blue|green)-\d{2,3})\/\d{1,3}\b/g,
   },
   {
     id: 'arbitrary-tracking',

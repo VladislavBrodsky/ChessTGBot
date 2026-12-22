@@ -370,7 +370,7 @@ export default function AcademyPage() {
               {allSolved
                 ? t('all_levels_solved')
                 : nextPuzzle
-                  ? `${t('level_prefix')} ${nextPuzzle.id}: ${nextPuzzle.title.replace(/\s*[—\-]\s*Level\s*\d+/i, '')}`
+                  ? `${t('level_prefix')} ${nextPuzzle.id}: ${(nextPuzzle.title ?? '').replace(/\s*[—\-]\s*Level\s*\d+/i, '')}`
                   : t('all_levels_solved')
               }
             </h2>
@@ -491,13 +491,13 @@ export default function AcademyPage() {
               {!allSolved && nextPuzzle && (
                 <div className="mx-4 mt-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 rounded-xl border border-amber-500/30 bg-brand-elevated p-3 shadow-sm">
                   <div className="flex min-w-0 flex-1 basis-40 items-center gap-2.5 text-start">
-                    <div className="w-10 h-10 rounded-xl bg-amber-500 text-brand-void flex items-center justify-center font-extrabold text-sm shrink-0 shadow-sm animate-pulse">
+                    <div className="w-10 h-10 rounded-xl bg-amber-500 text-brand-void flex items-center justify-center font-extrabold text-sm tabular-nums shrink-0 shadow-sm">
                       {nextPuzzle.id}
                     </div>
                     <div className="min-w-0">
-                      <span className="ui-eyebrow text-amber-400">Current Objective</span>
+                      <span className="ui-eyebrow text-brand-gold-ink">Current Objective</span>
                       <h4 className="text-sm font-bold text-brand-primary truncate">
-                        {nextPuzzle.title.replace(/\s*[—\-]\s*Level\s*\d+/i, '') || `${t('level_prefix')} ${nextPuzzle.id}`}
+                        {(nextPuzzle.title ?? '').replace(/\s*[—\-]\s*Level\s*\d+/i, '') || `${t('level_prefix')} ${nextPuzzle.id}`}
                       </h4>
                     </div>
                   </div>
@@ -565,7 +565,7 @@ export default function AcademyPage() {
                       bgClass = "bg-emerald-500/15 border-emerald-500/40 text-emerald-400 font-bold hover:scale-105 shadow-[0_0_10px_rgba(16,185,129,0.1)]";
                       statusMark = <FaCheckCircle className="absolute top-1.5 right-1.5 text-xs text-emerald-400" aria-hidden="true" />;
                     } else if (isActive) {
-                      bgClass = "bg-amber-500/20 border-amber-400 text-amber-300 font-extrabold z-10 scale-105 shadow-[0_0_16px_rgba(245,158,11,0.35)] animate-pulse";
+                      bgClass = "bg-amber-500/20 border-amber-400 text-brand-gold-ink font-extrabold z-10 scale-105 shadow-[0_0_16px_rgba(245,158,11,0.28)]";
                       statusMark = <FaBolt className="absolute top-1.5 right-1.5 text-xs text-amber-400" aria-hidden="true" />;
                     } else if (isSequentialLocked) {
                       bgClass = "bg-brand-void/40 border-brand-border-opacity-10 text-brand-muted cursor-not-allowed";
@@ -799,7 +799,7 @@ export default function AcademyPage() {
                   <span className="text-emerald-400 text-lg">💡</span>
                   <div>
                     <p className="text-caption font-semibold normal-case tracking-normal text-emerald-400">{t('hint_available')}</p>
-                    <p className="text-caption text-emerald-400/70 font-medium">{t('hint_description')}</p>
+                    <p className="text-caption text-brand-success font-medium">{t('hint_description')}</p>
                   </div>
                 </div>
               )}
@@ -807,7 +807,7 @@ export default function AcademyPage() {
               {/* XP reward */}
               {info?.xp_reward && (
                 <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                  <span className="text-caption font-semibold normal-case tracking-normal text-emerald-400/70">{t('solve_reward')}</span>
+                  <span className="text-caption font-semibold normal-case tracking-normal text-brand-success">{t('solve_reward')}</span>
                   <span className="text-sm font-semibold text-emerald-400">+{info.xp_reward} XP</span>
                 </div>
               )}
