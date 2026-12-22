@@ -102,7 +102,7 @@ export function OutcomeRulesExplorer() {
             <Badge tone={current.accentType === "win" ? "accent" : "neutral"} icon="scales">
               {current.badge}
             </Badge>
-            <span className="font-mono text-caption font-semibold text-fg-win">
+            <span className="affect-status-chip affect-status-chip--active">
               {current.payoutLabel}
             </span>
           </div>

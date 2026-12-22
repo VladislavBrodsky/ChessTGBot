@@ -18,12 +18,17 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
   const isDraw = outcome === "draw";
 
   return (
-    <Card className={`settlement-example mb-4 grid gap-5 border border-line ${className}`} data-interactive-workspace>
-      <div>
-        <h3 className="text-heading-sm font-semibold">How a match settles</h3>
-        <p className="mt-1 text-body-sm text-fg-muted">
-          An illustrative app-balance example. Change the stake or result to see what happens to the combined pot.
-        </p>
+    <Card className={`settlement-example bento-canopy mb-4 grid gap-5 border border-line ${className}`} data-interactive-workspace>
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
+        <div>
+          <h3 className="text-heading-sm font-semibold">How a match settles</h3>
+          <p className="mt-1 text-body-sm text-fg-muted">
+            An illustrative app-balance example. Change the stake or result to see what happens to the combined pot.
+          </p>
+        </div>
+        <span className="affect-status-chip affect-status-chip--active">
+          {isDraw ? "0% Draw Fee" : `${SETTLEMENT.winnerPercent}% Winner Pot`}
+        </span>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -42,21 +47,32 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
       <div aria-live="polite" aria-atomic="true">
         <ol className="settlement-example-stages">
           <li>
-            <h4 className="text-body-sm font-semibold">1. Players commit</h4>
+            <div className="affect-trace-stage-head">
+              <h4 className="text-body-sm font-semibold">01 · Players commit</h4>
+              <span className="affect-status-chip">Committed</span>
+            </div>
             <dl className="settlement-example-rows">
               <div><dt>Player A</dt><dd><RollingNumber value={example.stakeCents / 100} suffix=" USDT" /></dd></div>
               <div><dt>Player B</dt><dd><RollingNumber value={example.stakeCents / 100} suffix=" USDT" /></dd></div>
             </dl>
           </li>
           <li className="settlement-example-pot">
-            <h4 className="text-body-sm font-semibold">2. Combined pot</h4>
+            <div className="affect-trace-stage-head">
+              <h4 className="text-body-sm font-semibold">02 · Combined pot</h4>
+              <span className="affect-status-chip affect-status-chip--active">Locked</span>
+            </div>
             <strong className="text-heading-sm tabular-nums">
               <RollingNumber value={example.potCents / 100} suffix=" USDT" />
             </strong>
             <p className="text-caption text-fg-muted">Held in the app until the result</p>
           </li>
           <li>
-            <h4 className="text-body-sm font-semibold">3. Balance allocation</h4>
+            <div className="affect-trace-stage-head">
+              <h4 className="text-body-sm font-semibold">03 · Balance allocation</h4>
+              <span className="affect-status-chip affect-status-chip--active">
+                {isDraw ? "Refunded" : "Settled"}
+              </span>
+            </div>
             <BlurCrossfade contentKey={outcome}>
               <dl className="settlement-example-rows">
                 {isDraw ? (

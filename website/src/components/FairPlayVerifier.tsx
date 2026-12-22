@@ -46,32 +46,37 @@ function MoveExample() {
       <div aria-live="polite" aria-atomic="true">
         <BlurCrossfade contentKey={moveId}>
           <div className={`rounded-media border border-line bg-surface p-4 space-y-2 ${!accepted ? "input-error-shake" : ""}`}>
-            <span className={`inline-flex items-center gap-2 text-title font-semibold ${accepted ? "text-fg-win" : "text-fg-loss"}`}>
-              {accepted ? (
-                <svg
-                  aria-hidden="true"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 18 18"
-                  fill="none"
-                  className="check-draw-svg"
-                >
-                  <circle cx="9" cy="9" r="7.5" stroke="currentColor" strokeWidth="1.5" opacity="0.35" />
-                  <path
-                    d="M5.75 9.25L8 11.5L12.5 6.75"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    pathLength={1}
-                    className="check-draw-path"
-                  />
-                </svg>
-              ) : (
-                <Icon name="x" size={18} />
-              )}
-              {accepted ? "Legal move" : "Illegal move"}
-            </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className={`inline-flex items-center gap-2 text-title font-semibold ${accepted ? "text-fg-win" : "text-fg-loss"}`}>
+                {accepted ? (
+                  <svg
+                    aria-hidden="true"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 18 18"
+                    fill="none"
+                    className="check-draw-svg"
+                  >
+                    <circle cx="9" cy="9" r="7.5" stroke="currentColor" strokeWidth="1.5" opacity="0.35" />
+                    <path
+                      d="M5.75 9.25L8 11.5L12.5 6.75"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      pathLength={1}
+                      className="check-draw-path"
+                    />
+                  </svg>
+                ) : (
+                  <Icon name="x" size={18} />
+                )}
+                {accepted ? "Legal move" : "Illegal move"}
+              </span>
+              <span className={`affect-status-chip ${accepted ? "affect-status-chip--active" : ""}`}>
+                {accepted ? "200 PASS" : "403 REJECTED"}
+              </span>
+            </div>
             <p className="text-body-sm text-fg-muted">
               {accepted ? "The knight can move from g1 to f3 without exposing the king." : "Moving the bishop from e2 to d3 would expose the king to the rook. The board stays unchanged."}
             </p>

@@ -54,7 +54,7 @@ export function TimeControlsCard() {
       <MagicCard className="border border-line space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
           <Badge tone="accent" icon="clock">{current.category} Tempo</Badge>
-          <span className="font-mono text-caption text-fg-muted">Flat clocks · 0s increment</span>
+          <span className="affect-status-chip">0s increment</span>
         </div>
 
         <div
@@ -99,7 +99,7 @@ export function TimeControlsCard() {
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2 border-b border-line pb-3">
             <Badge tone="neutral" icon="lightning">Timeout Rules</Badge>
-            <span className="font-mono text-caption text-fg-muted">0:00 Flagfall</span>
+            <span className="affect-status-chip affect-status-chip--active">0:00 Flagfall</span>
           </div>
           <h3 className="text-heading-sm font-semibold text-fg">
             What happens when a clock hits 0:00

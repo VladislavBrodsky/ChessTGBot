@@ -56,11 +56,11 @@ export function SettlementBreakdown() {
             </p>
           </div>
 
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="affect-custody-list divide-y divide-line border-y border-line">
             {RAIL_STEPS.map((item, idx) => {
               const selected = activeStep === idx;
               return (
-                <li key={item.id}>
+                <li key={item.id} className="affect-custody-item">
                   <button
                     type="button"
                     aria-expanded={selected}
@@ -69,7 +69,7 @@ export function SettlementBreakdown() {
                     className="flex min-h-11 w-full items-start gap-3 py-3 text-left transition-colors cursor-pointer"
                   >
                     <span
-                      className={`mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-control border font-mono text-overline font-bold ${
+                      className={`relative z-10 mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-control border font-mono text-overline font-bold ${
                         selected
                           ? "border-mint-border bg-mint-tint text-fg-win"
                           : "border-line bg-inset text-fg-muted"
@@ -80,7 +80,11 @@ export function SettlementBreakdown() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <strong className="text-body-sm font-semibold text-fg">{item.name}</strong>
-                        <span className="font-mono text-overline font-semibold text-fg-win">
+                        <span
+                          className={`affect-status-chip ${
+                            selected ? "affect-status-chip--active" : ""
+                          }`}
+                        >
                           {item.tag}
                         </span>
                       </div>
