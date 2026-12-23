@@ -8,7 +8,6 @@ import { Icon } from "@/icons";
 import { MagicCard } from "@/components/magicui/magic-card";
 import { BorderBeam } from "@/components/magicui/border-beam";
 import { Marquee } from "@/components/magicui/marquee";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 import { useShowcaseActivity } from "./useShowcaseActivity";
 import { ShowcaseMotionControl } from "@/components/ui/ShowcaseMotionControl";
 
@@ -92,7 +91,6 @@ export function TelegramNativeConsole() {
 
   return (
     <MagicCard className="viral-dark-card telegram-console-card relative overflow-hidden" data-interactive-workspace>
-      <DotPattern width={18} height={18} cr={1} className="opacity-20" />
       <BorderBeam
         size={220}
         duration={14}

@@ -5,7 +5,6 @@ import Image from "next/image";
 import { SETTLEMENT } from "@/lib/config";
 import { KnightIcon, RookIcon, PawnIcon } from "@/components/ChessPieceIcon";
 import { MagicCard } from "@/components/magicui/magic-card";
-import { DotPattern } from "@/components/magicui/dot-pattern";
 import { useShowcaseActivity } from "./useShowcaseActivity";
 import { Badge } from "@/components/ui/Badge";
 import { ShowcaseMotionControl } from "@/components/ui/ShowcaseMotionControl";
@@ -65,7 +64,6 @@ export function AffiliateNetworkCard() {
 
   return (
     <MagicCard className="viral-dark-card affiliate-bento-card relative overflow-hidden" data-interactive-workspace>
-      <DotPattern width={18} height={18} cr={1} className="opacity-20" />
       <div ref={stageRef} className="relative z-10 flex h-full flex-col justify-between gap-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-caption">
           <span className="inline-flex items-center gap-2 font-semibold text-fg-win">

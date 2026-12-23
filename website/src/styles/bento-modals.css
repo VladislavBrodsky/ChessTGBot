@@ -892,8 +892,11 @@
     padding-block: 0.3125rem;
     padding-inline: var(--site-safe-gutter, 1rem);
     scroll-padding-inline: 1rem;
-    mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 18px), transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 18px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 34px), transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 34px), transparent);
+  }
+  main section[id] {
+    scroll-margin-top: 8.5rem;
   }
   .mobile-jump-pill:last-child {
     margin-inline-end: 0.5rem;
@@ -1556,6 +1559,10 @@
     height: 5.5rem;
     object-fit: contain;
     filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.48));
+  }
+  .telegram-marquee-row {
+    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
   }
   .telegram-marquee-chip {
     display: inline-flex;

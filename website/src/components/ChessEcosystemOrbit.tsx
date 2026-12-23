@@ -111,9 +111,9 @@ export function ChessEcosystemOrbit() {
   const [paused, setPaused] = useState(false);
   const { ref, active } = useShowcaseActivity();
 
-  // Guaranteed >= 8px gap between 38px circular medallions across 280px–360px stages
+  // Guaranteed radial clearance between 44px circular medallions across 280px–300px stages
   const outerRadius = "calc(50cqw - 24px)";
-  const innerRadius = "calc(32cqw - 12px)";
+  const innerRadius = "calc(29cqw - 10px)";
   const activeItem = hovered ?? selected;
   const motionPaused = !active || paused || hovered !== null;
 

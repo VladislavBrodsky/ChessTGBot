@@ -234,7 +234,7 @@
   .ecosystem-orbit { min-width: 0; container-type: inline-size; container-name: ecosystem; }
   .ecosystem-chess-ring { display: none; }
   @container ecosystem (min-width: 340px) { .ecosystem-orbit .ecosystem-chess-ring { display: contents; } .ecosystem-orbit .ecosystem-piece-grid { display: none; } }
-  .ecosystem-orbit-stage { position: relative; display: grid; place-items: center; aspect-ratio: 1; width: 100%; max-width: 284px; height: auto; margin-inline: auto; container-type: inline-size; }
+  .ecosystem-orbit-stage { position: relative; display: grid; place-items: center; aspect-ratio: 1; width: 100%; max-width: 300px; height: auto; margin-inline: auto; container-type: inline-size; }
   .ecosystem-core {
     position: relative;
     z-index: 2;
@@ -248,13 +248,13 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 22px -8px rgba(22, 101, 52, 0.24);
   }
   .ecosystem-core-art { width: 3.875rem; height: 3.875rem; object-fit: contain; filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.14)); }
-  /* Circular 38px ceramic medallions with a 44x44px hit-area ring eliminate corner collisions between inner/outer orbits */
+  /* Native 44x44px circular ceramic medallions satisfy WCAG/Apple HIG tap-target size with radial clearance */
   .ecosystem-node {
     position: relative;
     display: grid;
     place-items: center;
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     flex: none;
     border: 1px solid var(--line-hairline);
@@ -264,7 +264,6 @@
     box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.08);
     transition: background var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast), box-shadow var(--dur-fast);
   }
-  .ecosystem-node::after { content: ""; position: absolute; inset: -3px; border-radius: inherit; }
   .ecosystem-node[aria-pressed='true'], .ecosystem-piece-button[aria-pressed='true'] {
     border-color: var(--color-mint-border);
     background: var(--color-mint);
