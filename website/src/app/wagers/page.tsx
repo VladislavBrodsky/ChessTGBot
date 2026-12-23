@@ -143,7 +143,7 @@ export default function WagersPage() {
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <strong className="text-body-sm font-semibold text-fg">
-                        <span className="me-1.5 font-mono text-overline text-fg-muted">{item.step}</span>
+                        <span className="me-1.5 font-mono text-overline tabular-nums text-fg-muted">{item.step}</span>
                         {item.title}
                       </strong>
                       <span className="rounded-pill border border-line bg-inset px-2.5 py-0.5 font-mono text-overline font-semibold text-fg-win">

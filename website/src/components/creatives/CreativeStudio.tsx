@@ -277,26 +277,26 @@ export function CreativeStudio() {
 
   return (
     <div className="space-y-6" id="creative-studio" data-interactive-workspace>
-      <div className="rounded-panel bg-inverse p-4 text-fg-inverse sm:p-5">
+      <div className="rounded-panel border border-line bg-surface p-4 text-fg sm:p-5">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           <div className="min-w-0">
-            <p className="text-overline uppercase tracking-[0.16em] text-mint">Current canvas</p>
+            <p className="text-overline uppercase tracking-[0.16em] text-fg-win">Current canvas</p>
             <h2 className="mt-1 break-words text-title font-medium leading-tight sm:text-heading-sm">{project.name}</h2>
-            <p className="mt-2 text-caption text-white/75">{project.width} × {project.height} px <span aria-hidden="true">·</span> {!ready ? "Loading your draft" : storageAvailable ? "Auto-saved on this device" : "Save JSON to keep your work"}</p>
+            <p className="mt-2 text-caption text-fg-muted">{project.width} × {project.height} px <span aria-hidden="true">·</span> {!ready ? "Loading your draft" : storageAvailable ? "Auto-saved on this device" : "Save JSON to keep your work"}</p>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:justify-end">
             <button type="button" onClick={() => importRef.current?.click()}
-              className="min-h-11 rounded-control border border-white/30 px-3 text-caption font-semibold transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint sm:px-4">
+              className="min-h-11 rounded-control border border-line bg-wash px-3 text-caption font-semibold text-fg transition-colors hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-4">
               Import JSON
             </button>
             <input ref={importRef} type="file" accept="application/json,.json" className="sr-only"
               aria-label="Import editable project" onChange={(event) => void handleProjectImport(event.target.files?.[0])} />
             <button type="button" onClick={handleProjectDownload}
-              className="min-h-11 rounded-control border border-white/30 px-3 text-caption font-semibold transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint sm:px-4">
+              className="min-h-11 rounded-control border border-line bg-wash px-3 text-caption font-semibold text-fg transition-colors hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-4">
               Save JSON
             </button>
             <button type="button" onClick={() => void handleExport()} disabled={exporting || warnings.length > 0}
-              className="col-span-2 min-h-11 rounded-control bg-mint px-4 text-caption font-semibold text-black transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint disabled:cursor-not-allowed disabled:opacity-50 sm:col-auto">
+              className="site-button site-button-primary col-span-2 min-h-11 px-4 text-caption font-semibold disabled:cursor-not-allowed disabled:opacity-50 sm:col-auto">
               {exporting ? "Preparing PNG…" : "Export PNG"}
             </button>
           </div>
@@ -363,7 +363,7 @@ export function CreativeStudio() {
             <div className="mt-4 grid grid-cols-2 gap-2">
               {FORMATS.map((item) => <button key={item.id} type="button" aria-pressed={project.format === item.id}
                 onClick={() => chooseFormat(item.id)}
-                className={`min-h-14 rounded-control border px-3 text-start text-caption font-semibold ${project.format === item.id ? "border-black bg-inverse text-white" : "border-line bg-wash hover:border-line-strong"}`}>
+                className={`min-h-14 rounded-control border px-3 text-start text-caption font-semibold ${project.format === item.id ? "border-mint-border bg-mint-tint text-fg-win" : "border-line bg-wash hover:border-line-strong"}`}>
                 {item.label} <span className="ms-1 opacity-70">{item.detail}</span>
               </button>)}
             </div>

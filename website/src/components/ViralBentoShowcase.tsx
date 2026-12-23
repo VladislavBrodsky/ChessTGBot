@@ -35,13 +35,13 @@ export function ViralBentoShowcase() {
               <UsdtIcon className="size-3.5" />
               Winner share
             </span>
-            <span className="font-mono text-caption font-bold whitespace-nowrap text-fg-win">
+            <span className="font-mono text-caption font-bold tabular-nums whitespace-nowrap text-fg-win">
               +{SETTLEMENT.winnerNetGainPercent}% if you win
             </span>
           </div>
 
           <div className="relative z-10 my-4 space-y-2">
-            <div className="poster viral-volt-figure text-display leading-none text-fg-win">
+            <div className="poster viral-volt-figure text-display leading-none tabular-nums text-fg-win">
               {SETTLEMENT.winnerPercent}%
             </div>
             <h3 className="text-heading-sm font-bold tracking-tight text-fg">

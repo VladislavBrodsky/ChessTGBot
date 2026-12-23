@@ -58,7 +58,7 @@
   --color-signal-soft: #ecfdf3;
 
   /* Game semantics — harmonized onto Grandmaster Emerald + Crimson */
-  --color-win: #15803d;
+  --color-win: var(--ds-color-emerald-deep, #0f6a30);
   --color-win-fill: #22c55e;
   --color-win-soft: #86efac;
   --color-loss: #be123c;
@@ -238,17 +238,17 @@
   --surface-chip: var(--color-mint);
   --surface-inverse: var(--ds-color-carbon, #0b0c0e);
 
-  --cta-bg: var(--ds-color-emerald-deep, #15803d);
-  --cta-bg-hover: var(--ds-color-emerald-deep-hover, #166534);
+  --cta-bg: var(--ds-color-emerald-deep, #0f6a30);
+  --cta-bg-hover: var(--ds-color-emerald-deep-hover, #0b5225);
   --cta-fg: #ffffff;
   --highlight-top: rgb(255 255 255 / 0.85);
 
   --fg-default: var(--ds-color-carbon, #0b0c0e);
   --fg-muted: var(--ds-color-slate-light, #4b505a);
   --fg-action: var(--ds-color-carbon, #0b0c0e);
-  --fg-link: var(--ds-color-emerald-deep, #15803d);
+  --fg-link: var(--ds-color-emerald-deep, #0f6a30);
   --fg-inverse: #ffffff;
-  --fg-win: var(--ds-color-emerald-deep, #15803d);
+  --fg-win: var(--ds-color-emerald-deep, #0f6a30);
   --fg-loss: var(--ds-color-crimson-light, #be123c);
   --fg-premium: var(--ds-color-brass-light, #a16207);
   --fg-caution: var(--ds-color-slate-light, #4b505a);
@@ -258,7 +258,7 @@
   --line-strong: rgb(11 12 14 / 0.2);
   --line-ghost: rgb(11 12 14 / 0.16);
   --icon-default: var(--ds-color-slate-light, #4b505a);
-  --focus-ring: var(--ds-color-emerald-deep, #15803d);
+  --focus-ring: var(--ds-color-emerald-deep, #0f6a30);
 
   --dur-instant: 75ms;
   --dur-fast: 120ms;

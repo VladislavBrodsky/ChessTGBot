@@ -12,14 +12,22 @@ function Lines() {
   );
 }
 
-function HeroPlaceholder({ home }: { home: boolean }) {
+type HeroArtVariant = "sculpture" | "board" | "chronicle";
+
+function HeroPlaceholder({
+  home,
+  heroArt = "sculpture",
+}: {
+  home: boolean;
+  heroArt?: HeroArtVariant;
+}) {
   return (
     <div className={home ? "home-landing-hero" : "page-hero content-first-hero"}>
       <div className={home ? "home-landing-copy" : "page-hero-copy"}>
         <Skeleton shape="pill" className="h-7 w-44 max-w-full" />
         <div className={home ? "hero-title w-full" : "page-title w-full"}>
-          <Skeleton shape="line" className="h-[0.8em] w-3/5" />
-          <Skeleton shape="line" className="mt-[0.16em] h-[0.8em] w-4/5" />
+          <Skeleton shape="line" className={home ? "h-[0.8em] w-3/5" : "h-[0.92em] w-3/5"} />
+          <Skeleton shape="line" className={home ? "mt-[0.16em] h-[0.8em] w-4/5" : "mt-[0.18em] h-[0.92em] w-4/5"} />
         </div>
         <Lines />
         <div className="flex w-full flex-wrap gap-2.5">
@@ -29,11 +37,34 @@ function HeroPlaceholder({ home }: { home: boolean }) {
         <Skeleton shape="line" className="h-5 w-3/4" />
       </div>
       <div className={home ? "home-landing-art" : "hero-visual"}>
-        <div className="chess-stage">
-          <div className="sculpture-scene">
-            <Skeleton shape="circle" className="chess-sculpture aspect-square w-full" />
+        {heroArt === "board" ? (
+          <div className="mx-auto w-full max-w-[360px] rounded-card border border-line bg-surface p-4 grid gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <Skeleton shape="line" className="h-4 w-28" />
+              <Skeleton shape="pill" className="h-6 w-20" />
+            </div>
+            <Skeleton shape="media" className="aspect-square w-full" />
+            <Skeleton shape="line" className="h-4 w-4/5" />
           </div>
-        </div>
+        ) : heroArt === "chronicle" ? (
+          <div className="mx-auto w-full max-w-[380px] rounded-card border border-line bg-surface p-5 grid gap-4">
+            <div className="flex items-center justify-between gap-2">
+              <Skeleton shape="pill" className="h-6 w-28" />
+              <Skeleton shape="line" className="h-4 w-16" />
+            </div>
+            <Skeleton shape="media" className="h-44 w-full" />
+            <div className="grid gap-2">
+              <Skeleton shape="line" className="h-4 w-full" />
+              <Skeleton shape="line" className="h-4 w-2/3" />
+            </div>
+          </div>
+        ) : (
+          <div className="chess-stage">
+            <div className="sculpture-scene">
+              <Skeleton shape="circle" className="chess-sculpture aspect-square w-full" />
+            </div>
+          </div>
+        )}
         <Skeleton shape="line" className="mx-auto h-5 w-3/5" />
       </div>
     </div>
@@ -42,7 +73,15 @@ function HeroPlaceholder({ home }: { home: boolean }) {
 
 type Layout = "play" | "home" | "guide" | "article" | "legal" | "studio";
 
-export function RouteSkeleton({ layout, children }: { layout: Layout; children?: ReactNode }) {
+export function RouteSkeleton({
+  layout,
+  heroArt = "sculpture",
+  children,
+}: {
+  layout: Layout;
+  heroArt?: HeroArtVariant;
+  children?: ReactNode;
+}) {
   const legal = layout === "legal";
   const home = layout === "home";
   return (
@@ -55,7 +94,7 @@ export function RouteSkeleton({ layout, children }: { layout: Layout; children?:
         </div>
         <div aria-hidden="true" className={legal ? "shell-prose page-flow py-8 md:py-14" : home ? "shell-wide" : "shell-wide page-flow"}>
           {home || layout === "guide" ? (
-            <HeroPlaceholder home={home} />
+            <HeroPlaceholder home={home} heroArt={home ? "sculpture" : heroArt} />
           ) : layout === "play" ? (
             <div className="mx-auto max-w-5xl play-page">
               <div className="play-launch-intro mb-8 sm:mb-10">

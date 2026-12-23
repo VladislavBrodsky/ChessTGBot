@@ -219,10 +219,10 @@ export function CanvasStudio({
                     key={fmt}
                     type="button"
                     onClick={() => setFormat(fmt)}
-                    className={`min-h-11 px-3 py-2 text-caption font-semibold rounded-control transition-colors duration-fast ${
+                    className={`min-h-11 px-3 py-2 text-caption font-semibold rounded-control border transition-colors duration-fast ${
                       isSelected
-                        ? "bg-mint text-black"
-                        : "bg-inset text-fg hover:bg-wash"
+                        ? "border-mint-border bg-mint-tint text-fg-win"
+                        : "border-transparent bg-inset text-fg hover:bg-wash"
                     }`}
                     aria-pressed={isSelected}
                   >
@@ -287,7 +287,7 @@ export function CanvasStudio({
               onClick={() => setShowGuides(!showGuides)}
               className={`inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-control text-caption font-medium transition-colors ${
                 showGuides
-                  ? "bg-mint/20 text-mint border border-mint/40"
+                  ? "border border-mint-border bg-mint-tint text-fg-win"
                   : "bg-inset hover:bg-wash text-fg"
               }`}
               title="Toggle safe margin guide overlays"
@@ -301,7 +301,7 @@ export function CanvasStudio({
             <button
               type="button"
               onClick={handleCopyBotCommand}
-              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-control bg-inset hover:bg-wash text-caption font-medium text-fg transition-colors"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-3 py-2 rounded-control bg-inset hover:bg-wash text-caption font-medium text-fg transition-colors"
               title="Copy /post command for Telegram bot"
             >
               <Icon name="copy" size={16} />
@@ -325,7 +325,7 @@ export function CanvasStudio({
             <button
               type="button"
               onClick={() => setShowBroadcastModal(true)}
-              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-control bg-wash hover:bg-surface text-caption font-semibold text-mint transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-control border border-mint-border bg-mint-tint hover:bg-surface text-caption font-semibold text-fg-win transition-colors"
               title="View caption and Telegram command"
             >
               <Icon name="telegram-logo" size={16} />
@@ -337,7 +337,7 @@ export function CanvasStudio({
               type="button"
               disabled={exporting}
               onClick={handleExportPng}
-              className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-control bg-mint text-black font-semibold text-caption hover:opacity-90 transition-opacity"
+              className="site-button site-button-primary min-h-11 gap-1.5 px-4 py-2 text-caption font-semibold"
               title="Download high-resolution PNG"
             >
               <Icon name="arrow-up-right" size={16} className="rotate-90" />
@@ -353,7 +353,7 @@ export function CanvasStudio({
         <div
           role="status"
           aria-live="polite"
-          className="bg-inverse text-mint text-caption px-4 py-2.5 rounded-control font-medium border border-mint/30 self-center flex items-center gap-2 transition-all"
+          className="bg-surface text-fg-win text-caption px-4 py-2.5 rounded-control font-medium border border-mint-border shadow-card self-center flex items-center gap-2 transition-all"
         >
           <span>{toastMessage}</span>
         </div>

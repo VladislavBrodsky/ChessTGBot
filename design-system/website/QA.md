@@ -2,6 +2,25 @@
 
 [Live phone audit and route inventory](LIVE_ROUTE_AUDIT.md)
 
+## 23 December 2026 • Deep visual, contrast, touch-target & skeleton audit pass
+
+**Verified locally (CI, build, and Lighthouse gates).**
+- `npm run tokens -- --check`: PASS (`color.emerald-deep` deepened `#15803d → #0f6a30`, `emerald-deep-hover` `#166534 → #0b5225`, synced to `tokens.generated.css` and `theme.css` `--color-win`).
+- `npm run typecheck` + `npm run lint` (`eslint src`): PASS (0 errors, 0 warnings).
+- `npm run content:check` + `node scripts/stakes.spec-node.mjs` (3/3) + `node --test scripts/requests.spec-node.mjs` (1/1): PASS.
+- `npm run build` (`next build --webpack`): PASS (107/107 static pages).
+- `npm run ui:check`, `--self-test`, and `--compiled`: PASS (103 generated utility classes plus new static guards forbidding `bg-inverse` paired with `text-mint`/`text-white`, sub-12px CSS `font-size`, `background-attachment: fixed` on `.loading-sheen::after`, and enforcing `.detail-slider-dot` `min-width: var(--control-sm)`).
+- `npm run seo:check`: PASS (50 public pages, 49 sitemap URLs, 2,513 internal links, 150 unique keywords).
+- **Lighthouse CI (`audit:lighthouse:desktop` & `audit:lighthouse` mobile):** PASS (all assertions green; Mobile **A11y 100 / BP 100 / SEO 100 / CLS 0** across `/`, `/how-it-works`, `/wagers`, `/academy` — Perf 90 / 92 / 91 / 80).
+
+**Verified in headless Chromium (13-route × 6-profile + 10-breakpoint-seam Playwright forensic sweep against `next start`):**
+- **0 / 13 routes with any findings** across all 6 profiles (`dark1440`, `light1440`, `dark375`, `light375`, `tablet768`, `laptop1024` scrolled), **0 / 130 breakpoint-seam overflows** (`320–1600px`), and **0 console errors**.
+- **Sticky header bleed-through eliminated:** switched `.site-sticky-wrap` in `Nav.tsx` from `opacity`+`transform` to `transform`+`visibility` only and consolidated solid `var(--surface-canvas)` without `backdrop-filter` in `globals.css`.
+- **Dark-mode `1.01:1` invisible text & legacy pastel mint toolbar fixed:** migrated `/canvas` & `/CREATIVES` (`CanvasStyleGuide`, `CanvasStudio`, `CreativeStudio`) off `bg-inverse` + `text-mint`/`text-white` and `bg-mint text-black` onto `bg-mint-tint text-fg-win border-mint-border`, `bg-surface text-fg`, and `.site-button-primary`.
+- **Light Mode WCAG AA contrast fixed across 6 core routes:** deepening `emerald-deep` (`#0f6a30`) and binding `--color-win` in `theme.css` resolved all 25+ `4.04–4.13:1` inset-surface contrast failures.
+- **100% 44×44px touch targets & zero mobile clipping:** fixed `/academy` `375px` `ShareButtons` clipping, raised `Footer` links (`min-w-11`), `ChessEcosystemOrbit` (`iconSize={44}`), `.detail-slider-dot` (`min-width: var(--control-sm)`), `BlogCard` `.journal-link` (`min-h-11`), article breadcrumbs + mobile TOC `<summary>`, and `CanvasStudio` `Bot Command` button.
+- **12px floor, tabular numerals & GPU skeletons:** lifted all `0.6875rem`/`0.625rem` CSS rules to `0.75rem`, added `tabular-nums` to all KPIs/stakes/steppers (`ViralBentoShowcase`, `EscrowFlowDiagram`, `SettlementBreakdown`, `wagers/page.tsx`, `globals.css`, `bento-modals.css`), replaced `background-attachment: fixed` in `.loading-sheen::after` with GPU `transform`, and added `heroArt="board"|"chronicle"` skeletons for `/rules` and `/blog`.
+
 ## 22 December 2026 • Design System 3.0 ("Grandmaster Editorial") overhaul
 
 **Verified locally (CI & build gates).**

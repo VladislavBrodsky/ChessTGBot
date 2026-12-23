@@ -30,7 +30,12 @@ for (const filename of await filesIn(path.join(root, "src"))) {
     }
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)
       || [ts.SyntaxKind.TemplateHead, ts.SyntaxKind.TemplateMiddle, ts.SyntaxKind.TemplateTail].includes(node.kind)) {
-      for (const candidate of node.text.split(/\s+/)) {
+      const tokens = node.text.split(/\s+/);
+      if (tokens.includes("bg-inverse") && (tokens.includes("text-mint") || tokens.includes("text-white"))) {
+        const line = source.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+        errors.push(`${path.relative(root, filename)}:${line}: do not pair bg-inverse with text-mint or text-white (1.01:1 invisible in dark mode); use text-fg-inverse or bg-mint-tint text-fg-win`);
+      }
+      for (const candidate of tokens) {
         if (!classPattern.test(candidate)) continue;
         const line = source.getLineAndCharacterOfPosition(node.getStart()).line + 1;
         if (!candidates.has(candidate)) candidates.set(candidate, `${path.relative(root, filename)}:${line}`);
@@ -48,6 +53,15 @@ if (!globals.includes('@source "../"')) errors.push("globals.css: source scannin
 if (!globals.includes("--site-safe-gutter: max(")) errors.push("globals.css: missing symmetric safe-area gutter");
 if (/\.home-main\s*>\s*\.home-section[^{]*\{[^}]*content-visibility:\s*auto/.test(globals)) {
   errors.push("globals.css: do not set content-visibility: auto on primary .home-section blocks (causes blank-void paint artifacts)");
+}
+if (/\.loading-sheen::after[^{]*\{[^}]*background-attachment:\s*fixed/.test(globals)) {
+  errors.push("globals.css: do not use background-attachment: fixed on .loading-sheen::after (causes WebKit shimmer clipping); use GPU transform");
+}
+for (const cssFile of (await filesIn(path.join(root, "src"))).filter((name) => name.endsWith(".css"))) {
+  const cssSource = await fs.readFile(cssFile, "utf8");
+  if (/font-size:\s*(?:0\.6875rem|0\.625rem|11px|10px)\b/.test(cssSource)) {
+    errors.push(`${path.relative(root, cssFile)}: sub-12px font-size violates the 0.75rem legibility floor`);
+  }
 }
 
 let stylesheet;
@@ -83,7 +97,7 @@ for (const keyframe of ["orbit", "marquee", "rippling", "route-appear", "loading
   if (!keyframes.has(keyframe)) errors.push(`Missing animation keyframes: ${keyframe}`);
 }
 // Guard the touch targets in both development and minified production styles.
-for (const [selector, size] of [[".match-sim-btn", "min-height"], [".detail-slider-dot", "height"], [".detail-slider-arrow", "height"], [".affiliate-pot-pill", "min-height"], [".match-mini-pill", "min-height"], [".match-mini-pill", "min-width"]]) {
+for (const [selector, size] of [[".match-sim-btn", "min-height"], [".detail-slider-dot", "height"], [".detail-slider-dot", "min-width"], [".detail-slider-arrow", "height"], [".affiliate-pot-pill", "min-height"], [".match-mini-pill", "min-height"], [".match-mini-pill", "min-width"]]) {
   let valid = false;
   css.walkRules((rule) => {
     if (!rule.selectors.includes(selector)) return;

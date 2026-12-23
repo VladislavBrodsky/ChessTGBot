@@ -48,7 +48,7 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
         <ol className="settlement-example-stages">
           <li>
             <div className="affect-trace-stage-head">
-              <h4 className="text-body-sm font-semibold">01 · Players commit</h4>
+              <h4 className="text-body-sm font-semibold tabular-nums">01 · Players commit</h4>
               <span className="affect-status-chip">Committed</span>
             </div>
             <dl className="settlement-example-rows">
@@ -58,7 +58,7 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
           </li>
           <li className="settlement-example-pot">
             <div className="affect-trace-stage-head">
-              <h4 className="text-body-sm font-semibold">02 · Combined pot</h4>
+              <h4 className="text-body-sm font-semibold tabular-nums">02 · Combined pot</h4>
               <span className="affect-status-chip affect-status-chip--active">Locked</span>
             </div>
             <strong className="text-heading-sm tabular-nums">
@@ -68,7 +68,7 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
           </li>
           <li>
             <div className="affect-trace-stage-head">
-              <h4 className="text-body-sm font-semibold">03 · Balance allocation</h4>
+              <h4 className="text-body-sm font-semibold tabular-nums">03 · Balance allocation</h4>
               <span className="affect-status-chip affect-status-chip--active">
                 {isDraw ? "Refunded" : "Settled"}
               </span>

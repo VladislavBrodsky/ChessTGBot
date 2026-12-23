@@ -89,7 +89,7 @@ export async function Footer() {
                           {isExternal ? (
                             <a
                               href={l.href}
-                              className="link inline-flex min-h-11 items-center py-1 text-caption sm:text-body-sm text-fg-muted hover:text-fg transition-colors"
+                              className="link inline-flex min-h-11 min-w-11 items-center py-1 text-caption sm:text-body-sm text-fg-muted hover:text-fg transition-colors"
                               target="_blank"
                               rel="noopener noreferrer"
                             >
@@ -98,7 +98,7 @@ export async function Footer() {
                           ) : (
                             <Link
                               href={l.href}
-                              className="link inline-flex min-h-11 items-center py-1 text-caption sm:text-body-sm text-fg-muted hover:text-fg transition-colors"
+                              className="link inline-flex min-h-11 min-w-11 items-center py-1 text-caption sm:text-body-sm text-fg-muted hover:text-fg transition-colors"
                             >
                               {l.label}
                             </Link>

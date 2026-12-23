@@ -69,7 +69,7 @@ export function SettlementBreakdown() {
                     className="flex min-h-11 w-full items-start gap-3 py-3 text-left transition-colors cursor-pointer"
                   >
                     <span
-                      className={`relative z-10 mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-control border font-mono text-overline font-bold ${
+                      className={`relative z-10 mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-control border font-mono text-overline font-bold tabular-nums ${
                         selected
                           ? "border-mint-border bg-mint-tint text-fg-win"
                           : "border-line bg-inset text-fg-muted"

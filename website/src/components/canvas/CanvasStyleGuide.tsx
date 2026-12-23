@@ -93,7 +93,7 @@ export function CanvasStyleGuide() {
                 {rule.title}
               </h3>
 
-              <div className="text-caption font-semibold text-mint bg-inverse px-2.5 py-1 rounded-control w-fit">
+              <div className="text-caption font-semibold border border-mint-border bg-mint-tint text-fg-win px-2.5 py-1 rounded-control w-fit">
                 {rule.rule}
               </div>
 

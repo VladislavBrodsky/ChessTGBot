@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/Card";
 
 export default function JournalLoading() {
   return (
-    <RouteSkeleton layout="guide">
+    <RouteSkeleton layout="guide" heroArt="chronicle">
       <Card className="grid items-center gap-6 md:grid-cols-[1fr_15rem]">
         <div className="grid gap-4">
           <Skeleton shape="pill" className="h-7 w-36" />

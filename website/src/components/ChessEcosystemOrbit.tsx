@@ -169,7 +169,7 @@ export function ChessEcosystemOrbit() {
               radius={innerRadius}
               duration={34}
               delay={0}
-              iconSize={38}
+              iconSize={44}
             >
               {CHESS_PIECES.map((item) => inspectButton(item))}
             </OrbitingCircles>
@@ -180,7 +180,7 @@ export function ChessEcosystemOrbit() {
             duration={46}
             delay={0}
             reverse
-            iconSize={38}
+            iconSize={44}
           >
             {CRYPTO_TOKENS.map((item) => inspectButton(item))}
           </OrbitingCircles>

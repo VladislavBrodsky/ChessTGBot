@@ -68,13 +68,13 @@ export function BlogCard({
         </div>
         {featured ? (
           <h2 className="journal-title mt-4 font-medium">
-            <Link href={`/blog/${post.slug}`} className="journal-link">
+            <Link href={`/blog/${post.slug}`} className="journal-link inline-flex min-h-11 items-center">
               {post.title}
             </Link>
           </h2>
         ) : (
           <h3 className="journal-title mt-4 font-medium">
-            <Link href={`/blog/${post.slug}`} className="journal-link">
+            <Link href={`/blog/${post.slug}`} className="journal-link inline-flex min-h-11 items-center">
               {post.title}
             </Link>
           </h3>

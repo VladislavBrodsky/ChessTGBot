@@ -64,7 +64,7 @@ export function ShareButtons({
       <p className="mb-3 text-caption font-medium text-fg-muted">
         {compact ? "Make it a friendly rivalry" : labels?.heading ?? "Share this story"}
       </p>
-      <div className={compact ? "grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" : "flex flex-wrap gap-2"}>
+      <div className={compact ? "flex flex-wrap gap-2" : "flex flex-wrap gap-2"}>
         <a
           href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(shareText)}`}
           target="_blank"
@@ -72,7 +72,7 @@ export function ShareButtons({
           onClick={() =>
             trackShareClick("telegram", compact ? "challenge" : "article", url)
           }
-          className={buttonClass("secondary", compact ? "whitespace-nowrap px-3!" : "", "sm")}
+          className={buttonClass("secondary", compact ? "flex-1 min-w-[10.5rem] whitespace-nowrap px-3! sm:flex-none" : "", "sm")}
         >
           <Icon name="paper-plane-tilt" size={16} />
           {compact ? "Challenge friend" : "Telegram"}
@@ -81,7 +81,7 @@ export function ShareButtons({
           variant="secondary"
           onClick={copy}
           size="sm"
-          className={compact ? "whitespace-nowrap px-3!" : ""}
+          className={compact ? "flex-1 min-w-[8.5rem] whitespace-nowrap px-3! sm:flex-none" : ""}
         >
           <Icon name="copy" size={16} />
           {labels?.copy ?? "Copy link"}
