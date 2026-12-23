@@ -68,7 +68,7 @@ export default function PrivacyPage() {
                 <span className="text-fg-muted">Signed login only, no passwords</span>
               </div>
             </div>
-            <nav aria-label="Privacy sections" className="flex flex-wrap gap-1.5 pt-1">
+            <nav aria-label="Privacy sections" className="flex flex-wrap gap-2 pt-1">
               {[
                 { href: "#telegram-data", label: "Telegram Auth" },
                 { href: "#wallet-records", label: "Wallets" },
@@ -78,7 +78,7 @@ export default function PrivacyPage() {
                 <a
                   key={item.href}
                   href={item.href}
-                  className="link-inline inline-flex min-h-11 items-center pe-3 text-caption font-medium text-fg"
+                  className="inline-flex min-h-11 items-center rounded-pill border border-line bg-surface px-3.5 text-caption font-medium text-fg transition-colors hover:border-mint-border hover:text-fg-win"
                 >
                   {item.label}
                 </a>

@@ -226,7 +226,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         {/* Breadcrumb Navigation */}
         <nav
           aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-2 text-caption text-fg-muted [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center"
+          className="flex flex-wrap items-center gap-2 text-caption text-fg-muted [&>a]:inline-flex [&>a]:min-h-11 [&>a]:min-w-11 [&>a]:items-center"
         >
           <Link href="/" className="transition-colors hover:text-fg">
             {labels.home}
@@ -301,8 +301,8 @@ export default async function BlogPostPage({ params }: PageProps) {
         <div className="article-layout">
         <div className="article-column space-y-8 md:space-y-12">
         {toc.length > 1 && (
-          <details className="group rounded-media border border-line bg-surface p-4 lg:hidden">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-body-sm font-semibold text-fg marker:hidden">
+          <details className="group rounded-media border border-line bg-surface px-4 py-1.5 lg:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-body-sm font-semibold text-fg marker:hidden">
               <span>{labels.onThisPage}</span>
               <Icon
                 name="caret-right"
@@ -378,9 +378,9 @@ export default async function BlogPostPage({ params }: PageProps) {
               <h2 className="text-heading-sm font-semibold">{labels.practiceTitle}</h2>
             </div>
             <p className="text-body text-fg-muted">{labels.practiceBody}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <PlayButton size="md" trackingLocation="article_bottom_cta" />
-              <ButtonLink href={post.cta?.href ?? "/play"} variant="secondary">
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <PlayButton size="md" trackingLocation="article_bottom_cta" className="w-full sm:w-auto" />
+              <ButtonLink href={post.cta?.href ?? "/play"} variant="secondary" className="w-full sm:w-auto">
                 {post.cta?.label ?? "Practise free with Free Coach"}
                 <Icon name="arrow-up-right" size={18} />
               </ButtonLink>
