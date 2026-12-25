@@ -23,51 +23,53 @@
 @theme static {
   --color-*: initial;
 
-  /* Grandmaster Editorial palette — architectural obsidian/alabaster neutrals + Grandmaster Emerald */
+  /* Grandmaster Felt & Warm Brass palette — warm obsidian/limestone neutrals + Baize Emerald + Champagne Brass */
   --color-black: #000000;
   --color-white: #ffffff;
-  --color-canvas-gray: #f4f3ef;   /* Gallery Alabaster: warm architectural paper ground */
-  --color-mist-gray: #ebe9e2;     /* Secondary inset stone surface */
-  --color-ash: #dcdad3;           /* Crisp architectural hairlines */
-  --color-smoke: #a1a6b0;         /* Muted text on dark */
-  --color-slate: #4b505a;         /* Balanced muted text on light (>=7.5:1) */
-  --color-graphite: #1b1e25;
-  --color-mint: #dcfce7;          /* Harmonized pale emerald badge wash */
-  --color-mint-tint: #ecfdf3;     /* Soft emerald wash for featured/winner rows */
-  --color-mint-border: #86efac;   /* Crisp emerald border for featured/winner rows */
-  --color-volt: #22c55e;          /* Retired electric lime -> unified Grandmaster Emerald */
+  --color-canvas-gray: #f5f3ee;   /* Warm Limestone: architectural paper ground */
+  --color-mist-gray: #ece9e1;     /* Secondary inset stone surface */
+  --color-ash: #dcd7cc;           /* Crisp warm architectural hairlines */
+  --color-smoke: #a8a29e;         /* Warm stone muted text on dark */
+  --color-slate: #57534e;         /* Warm charcoal muted text on light (>=7.3:1) */
+  --color-graphite: #23211e;
+  --color-mint: #d1fae5;          /* Harmonized pale jade badge wash */
+  --color-mint-tint: #ecfdf5;     /* Soft jade wash for featured/winner rows */
+  --color-mint-border: #a7f3d0;   /* Crisp jade border for featured/winner rows */
+  --color-volt: #10b981;          /* Unified Grandmaster Baize Emerald */
   --color-coral: #e11d48;         /* Danger/check accent */
   --color-cobalt: #2563eb;        /* Telegram brand accent */
-  --color-brass: #f5c451;         /* Tournament Brass prestige accent */
-  --color-ink-card: #0d0e11;      /* Primary dark architectural card */
-  --color-ink-border: #1e2128;    /* Crisp dark hairline */
+  --color-brass: #e5b85c;         /* Champagne Tournament Brass prestige accent */
+  --color-brass-tint: #fef9ec;    /* Soft champagne wash for prestige rows/badges (light) */
+  --color-brass-border: #e5c985;  /* Crisp champagne hairline (light) */
+  --color-ink-card: #111110;      /* Primary warm obsidian card */
+  --color-ink-border: #23211e;    /* Crisp warm dark hairline */
   --color-voltage: #fff100;       /* Chess board move highlights only */
-  --color-brand-tile: #0b0c0e;    /* Typographic metadata icon */
+  --color-brand-tile: #121110;    /* Typographic metadata icon */
   --color-brand-symbol: #ffffff;  /* C initial on dark icon tile */
-  --color-brand-ink: #0b0c0e;     /* Text-only website lockup */
+  --color-brand-ink: #121110;     /* Text-only website lockup */
 
   /* Minimal compatibility aliases for compiled utilities */
-  --color-ink: #0b0c0e;
+  --color-ink: #121110;
   --color-paper: #ffffff;
-  --color-fog: #f4f3ef;
-  --color-mist: #ebe9e2;
-  --color-night: #060608;
-  --color-night-raised: #14161b;
-  --color-signal: #dcfce7;
-  --color-signal-ink: #0b0c0e;
-  --color-signal-soft: #ecfdf3;
+  --color-fog: #f5f3ee;
+  --color-mist: #ece9e1;
+  --color-night: #080807;
+  --color-night-raised: #1a1917;
+  --color-signal: #d1fae5;
+  --color-signal-ink: #121110;
+  --color-signal-soft: #ecfdf5;
 
-  /* Game semantics — harmonized onto Grandmaster Emerald + Crimson */
-  --color-win: var(--ds-color-emerald-deep, #0f6a30);
-  --color-win-fill: #22c55e;
-  --color-win-soft: #86efac;
+  /* Game semantics — harmonized onto Grandmaster Baize Emerald, Champagne Brass & Crimson */
+  --color-win: var(--ds-color-emerald-deep, #0b6b46);
+  --color-win-fill: #10b981;
+  --color-win-soft: #6ee7b7;
   --color-loss: #be123c;
   --color-loss-fill: #e11d48;
   --color-loss-soft: #fda4af;
-  --color-premium: #a16207;
-  --color-premium-soft: #f5c451;
-  --color-caution: #4b505a;
-  --color-caution-soft: #a1a6b0;
+  --color-premium: #9a6700;
+  --color-premium-soft: #e5b85c;
+  --color-caution: #57534e;
+  --color-caution-soft: #a8a29e;
 
   /* Type scale: Grandmaster Editorial hierarchy */
   --text-display-xl: clamp(3.25rem, 2rem + 5.2vw, 5.75rem);
@@ -228,37 +230,37 @@
   --color-focus: var(--focus-ring);
 }
 
-/* Light Gallery Paper theme: warm alabaster canvas, crisp white cards, carbon ink, Grandmaster Emerald CTA */
+/* Warm Limestone Light theme: architectural paper, crisp white cards, warm carbon ink, Deep Baize Emerald CTA */
 :root {
-  --surface-canvas: var(--ds-color-paper-0, #f4f3ef);
+  --surface-canvas: var(--ds-color-paper-0, #f5f3ee);
   --surface-card: var(--ds-color-paper-1, #ffffff);
-  --surface-elevated: var(--ds-color-paper-2, #faf9f6);
-  --surface-inset: var(--ds-color-paper-inset, #ebe9e2);
-  --surface-wash: rgb(11 12 14 / 0.04);
+  --surface-elevated: var(--ds-color-paper-2, #faf8f4);
+  --surface-inset: var(--ds-color-paper-inset, #ece9e1);
+  --surface-wash: rgb(18 17 16 / 0.04);
   --surface-chip: var(--color-mint);
-  --surface-inverse: var(--ds-color-carbon, #0b0c0e);
+  --surface-inverse: var(--ds-color-carbon, #121110);
 
-  --cta-bg: var(--ds-color-emerald-deep, #0f6a30);
-  --cta-bg-hover: var(--ds-color-emerald-deep-hover, #0b5225);
+  --cta-bg: var(--ds-color-emerald-deep, #0b6b46);
+  --cta-bg-hover: var(--ds-color-emerald-deep-hover, #085437);
   --cta-fg: #ffffff;
   --highlight-top: rgb(255 255 255 / 0.85);
 
-  --fg-default: var(--ds-color-carbon, #0b0c0e);
-  --fg-muted: var(--ds-color-slate-light, #4b505a);
-  --fg-action: var(--ds-color-carbon, #0b0c0e);
-  --fg-link: var(--ds-color-emerald-deep, #0f6a30);
+  --fg-default: var(--ds-color-carbon, #121110);
+  --fg-muted: var(--ds-color-slate-light, #57534e);
+  --fg-action: var(--ds-color-carbon, #121110);
+  --fg-link: var(--ds-color-emerald-deep, #0b6b46);
   --fg-inverse: #ffffff;
-  --fg-win: var(--ds-color-emerald-deep, #0f6a30);
+  --fg-win: var(--ds-color-emerald-deep, #0b6b46);
   --fg-loss: var(--ds-color-crimson-light, #be123c);
-  --fg-premium: var(--ds-color-brass-light, #a16207);
-  --fg-caution: var(--ds-color-slate-light, #4b505a);
+  --fg-premium: var(--ds-color-brass-light, #9a6700);
+  --fg-caution: var(--ds-color-slate-light, #57534e);
 
-  --line-hairline: rgb(11 12 14 / 0.1);
-  --line-soft: rgb(11 12 14 / 0.06);
-  --line-strong: rgb(11 12 14 / 0.2);
-  --line-ghost: rgb(11 12 14 / 0.16);
-  --icon-default: var(--ds-color-slate-light, #4b505a);
-  --focus-ring: var(--ds-color-emerald-deep, #0f6a30);
+  --line-hairline: rgb(18 17 16 / 0.1);
+  --line-soft: rgb(18 17 16 / 0.06);
+  --line-strong: rgb(18 17 16 / 0.2);
+  --line-ghost: rgb(18 17 16 / 0.16);
+  --icon-default: var(--ds-color-slate-light, #57534e);
+  --focus-ring: var(--ds-color-emerald-deep, #0b6b46);
 
   --dur-instant: 75ms;
   --dur-fast: 120ms;
@@ -275,43 +277,45 @@
   --hairline-overlay: 0 0 0 0.5px rgb(11 12 14 / 0.1), 0 18px 44px -14px rgb(11 12 14 / 0.26);
 }
 
-/* Grandmaster Obsidian Dark theme (default) & ink blocks */
+/* Grandmaster Warm Obsidian Dark theme (default) & ink blocks */
 [data-surface="ink"],
 [data-surface="night"],
 [data-theme="dark"] {
-  --surface-canvas: var(--ds-color-obsidian-0, #060608);
-  --surface-card: var(--ds-color-obsidian-1, #0d0e11);
-  --surface-elevated: var(--ds-color-obsidian-2, #14161b);
-  --surface-inset: var(--ds-color-obsidian-inset, #0a0b0e);
-  --surface-wash: rgb(255 255 255 / 0.055);
-  --surface-chip: rgb(34 197 94 / 0.16);
-  --surface-inverse: var(--ds-color-ivory, #f5f5f4);
+  --surface-canvas: var(--ds-color-obsidian-0, #080807);
+  --surface-card: var(--ds-color-obsidian-1, #111110);
+  --surface-elevated: var(--ds-color-obsidian-2, #1a1917);
+  --surface-inset: var(--ds-color-obsidian-inset, #0c0c0b);
+  --surface-wash: rgb(246 244 239 / 0.055);
+  --surface-chip: rgb(16 185 129 / 0.15);
+  --surface-inverse: var(--ds-color-ivory, #f6f4ef);
 
-  --cta-bg: var(--ds-color-emerald, #22c55e);
+  --cta-bg: var(--ds-color-emerald, #10b981);
   --cta-bg-hover: var(--ds-color-emerald-hover, #34d399);
-  --cta-fg: var(--ds-color-emerald-ink, #04120a);
-  --highlight-top: rgb(255 255 255 / 0.065);
+  --cta-fg: var(--ds-color-emerald-ink, #03140e);
+  --highlight-top: rgb(246 244 239 / 0.065);
 
-  --fg-default: var(--ds-color-ivory, #f5f5f4);
-  --fg-muted: var(--ds-color-slate-dark, #a1a6b0);
-  --fg-action: var(--ds-color-ivory, #f5f5f4);
-  --fg-link: var(--ds-color-emerald-soft, #86efac);
-  --fg-inverse: var(--ds-color-carbon, #0b0c0e);
-  --fg-win: var(--ds-color-emerald-soft, #86efac);
+  --fg-default: var(--ds-color-ivory, #f6f4ef);
+  --fg-muted: var(--ds-color-slate-dark, #a8a29e);
+  --fg-action: var(--ds-color-ivory, #f6f4ef);
+  --fg-link: var(--ds-color-emerald-soft, #6ee7b7);
+  --fg-inverse: var(--ds-color-carbon, #121110);
+  --fg-win: var(--ds-color-emerald-soft, #6ee7b7);
   --fg-loss: var(--ds-color-crimson-dark, #fda4af);
-  --fg-premium: var(--ds-color-brass-dark, #f5c451);
-  --fg-caution: var(--ds-color-slate-dark, #a1a6b0);
+  --fg-premium: var(--ds-color-brass-dark, #e5b85c);
+  --fg-caution: var(--ds-color-slate-dark, #a8a29e);
 
-  --line-hairline: rgb(255 255 255 / 0.085);
-  --line-soft: rgb(255 255 255 / 0.055);
-  --line-strong: rgb(255 255 255 / 0.16);
-  --line-ghost: rgb(255 255 255 / 0.18);
-  --icon-default: var(--ds-color-slate-dark, #a1a6b0);
-  --focus-ring: var(--ds-color-emerald, #22c55e);
+  --line-hairline: rgb(246 244 239 / 0.085);
+  --line-soft: rgb(246 244 239 / 0.055);
+  --line-strong: rgb(246 244 239 / 0.16);
+  --line-ghost: rgb(246 244 239 / 0.18);
+  --icon-default: var(--ds-color-slate-dark, #a8a29e);
+  --focus-ring: var(--ds-color-emerald, #10b981);
 
-  --color-mint-tint: rgb(34 197 94 / 0.12);
-  --color-mint-border: rgb(74 222 128 / 0.32);
-  --color-win: var(--ds-color-emerald-soft, #86efac);
+  --color-mint-tint: rgb(16 185 129 / 0.12);
+  --color-mint-border: rgb(52 211 153 / 0.3);
+  --color-brass-tint: rgb(229 184 92 / 0.12);
+  --color-brass-border: rgb(229 184 92 / 0.32);
+  --color-win: var(--ds-color-emerald-soft, #6ee7b7);
 
   --hairline-control: 0 0 0 0.5px rgb(255 255 255 / 0.13), 0 1px 2px rgb(0 0 0 / 0.5);
   --hairline-card: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.35);
