@@ -26,7 +26,8 @@ export default function TermsPage() {
     <div className="min-h-screen bg-canvas text-fg">
       <Nav />
 
-      <main id="main" className="shell-prose page-flow py-8 md:py-14">
+      <main id="main" className="shell-wide page-flow">
+        <div className="max-w-4xl space-y-8">
         {/* Top Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link
@@ -90,7 +91,7 @@ export default function TermsPage() {
         {/* Content Card */}
         <Card className="legal-copy space-y-6 border border-line text-body text-fg-muted">
           <section id="eligibility" className="space-y-3">
-            <h2 className="text-fg">
+            <h2 className="text-heading-sm font-semibold text-fg">
               1. ELIGIBILITY &amp; AGE REQUIREMENTS
             </h2>
             <p>
@@ -102,7 +103,7 @@ export default function TermsPage() {
           </section>
 
           <section id="fair-play" className="space-y-3">
-            <h2 className="text-fg">
+            <h2 className="text-heading-sm font-semibold text-fg">
               2. FAIR PLAY
             </h2>
             <p>
@@ -116,7 +117,7 @@ export default function TermsPage() {
           </section>
 
           <section id="wagers" className="space-y-3">
-            <h2 className="text-fg">
+            <h2 className="text-heading-sm font-semibold text-fg">
               3. WAGERS &amp; SETTLEMENT RULES
             </h2>
             <p>
@@ -132,7 +133,7 @@ export default function TermsPage() {
           </section>
 
           <section id="withdrawals" className="space-y-3">
-            <h2 className="text-fg">
+            <h2 className="text-heading-sm font-semibold text-fg">
               4. PLATFORM BALANCE &amp; WITHDRAWALS
             </h2>
             <p>
@@ -146,7 +147,7 @@ export default function TermsPage() {
           </section>
 
           <section id="responsible" className="space-y-3">
-            <h2 className="text-fg">
+            <h2 className="text-heading-sm font-semibold text-fg">
               5. RESPONSIBLE GAMING SAFEGUARDS
             </h2>
             <p>
@@ -157,6 +158,7 @@ export default function TermsPage() {
             </p>
           </section>
         </Card>
+        </div>
       </main>
 
       <Footer />

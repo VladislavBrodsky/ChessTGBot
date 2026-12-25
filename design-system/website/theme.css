@@ -262,6 +262,12 @@
   --icon-default: var(--ds-color-slate-light, #57534e);
   --focus-ring: var(--ds-color-emerald-deep, #0b6b46);
 
+  /* Canonical page rhythm & safe-zone tokens shared across all 11 public routes */
+  --page-pad-top: clamp(1.5rem, 3vw, 2.75rem);
+  --page-section-gap: clamp(2.5rem, 5vw, 4.25rem);
+  --page-safe-bottom: max(5.5rem, calc(5rem + var(--site-safe-bottom, 0px)));
+  --section-head-gap: clamp(1.25rem, 2.5vw, 1.75rem);
+
   --dur-instant: 75ms;
   --dur-fast: 120ms;
   --dur-quick: 160ms;

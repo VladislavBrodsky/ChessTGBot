@@ -93,7 +93,7 @@ export default function RulesPage() {
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
             <PlayButton size="lg" label="Practise free in Telegram" trackingLocation="rules_hero" />
-            <ButtonLink href="/academy" variant="secondary">
+            <ButtonLink href="/academy" variant="ghost">
               Solve beginner puzzles
               <Icon name="arrow-right" size={16} />
             </ButtonLink>

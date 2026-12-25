@@ -49,14 +49,14 @@
   --ds-type-display-leading: 0.92;
   --ds-type-display-weight: 700;
   --ds-type-display-tracking: -0.025em;
-  --ds-type-page-title-size: clamp(2.5rem, 1.8rem + 3.2vw, 4.25rem);
+  --ds-type-page-title-size: clamp(2.35rem, 1.7rem + 3vw, 4rem);
   --ds-type-page-title-leading: 0.96;
   --ds-type-page-title-weight: 700;
   --ds-type-page-title-tracking: -0.025em;
-  --ds-type-article-title-size: clamp(2.25rem, 1.6rem + 3vw, 3.85rem);
-  --ds-type-article-title-leading: 0.98;
+  --ds-type-article-title-size: clamp(2.35rem, 1.7rem + 3vw, 4rem);
+  --ds-type-article-title-leading: 0.96;
   --ds-type-article-title-weight: 700;
-  --ds-type-article-title-tracking: -0.02em;
+  --ds-type-article-title-tracking: -0.025em;
   --ds-type-section-title-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem);
   --ds-type-section-title-leading: 1.12;
   --ds-type-section-title-weight: 600;

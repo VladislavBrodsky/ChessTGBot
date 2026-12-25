@@ -221,7 +221,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       <main
         id="main"
         lang={lang === "en" ? undefined : LANGUAGE_META[lang].tag}
-        className="reading-page shell-wide space-y-8 py-6 md:space-y-12 md:py-10"
+        className="reading-page shell-wide page-flow"
       >
         {/* Breadcrumb Navigation */}
         <nav

@@ -27,7 +27,8 @@ export default function PrivacyPage() {
     <div className="min-h-screen bg-canvas text-fg">
       <Nav />
 
-      <main id="main" className="shell-prose page-flow py-8 md:py-14">
+      <main id="main" className="shell-wide page-flow">
+        <div className="max-w-4xl space-y-8">
         {/* Top Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link
@@ -90,7 +91,7 @@ export default function PrivacyPage() {
         {/* Content Card */}
         <Card className="legal-copy space-y-6 border border-line text-body text-fg-muted">
           <section id="telegram-data" className="space-y-3">
-            <h2 className="text-fg">
+            <h2 className="text-heading-sm font-semibold text-fg">
               1. TELEGRAM DATA &amp; AUTHENTICATION
             </h2>
             <p>
@@ -103,7 +104,7 @@ export default function PrivacyPage() {
           </section>
 
           <section id="wallet-records" className="space-y-3">
-            <h2 className="text-fg">
+            <h2 className="text-heading-sm font-semibold text-fg">
               2. WALLET ADDRESSES &amp; TRANSACTION RECORDS
             </h2>
             <p>
@@ -116,7 +117,7 @@ export default function PrivacyPage() {
           </section>
 
           <section id="game-data" className="space-y-3">
-            <h2 className="text-fg">
+            <h2 className="text-heading-sm font-semibold text-fg">
               3. GAME DATA &amp; ABUSE PREVENTION
             </h2>
             <p>
@@ -130,7 +131,7 @@ export default function PrivacyPage() {
           </section>
 
           <section id="storage-tracking" className="space-y-3">
-            <h2 className="text-fg">
+            <h2 className="text-heading-sm font-semibold text-fg">
               4. STORAGE &amp; THIRD-PARTY TRACKING
             </h2>
             <p>
@@ -159,6 +160,7 @@ export default function PrivacyPage() {
             </p>
           </section>
         </Card>
+        </div>
       </main>
 
       <Footer />

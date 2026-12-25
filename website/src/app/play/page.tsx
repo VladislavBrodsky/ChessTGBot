@@ -55,7 +55,6 @@ export default async function PlayPage() {
         }}
       />
       <main id="main" className="shell-wide page-flow">
-        <div className="mx-auto w-full max-w-5xl space-y-8">
           <div className="play-launch-intro">
             <Badge tone="accent" icon="telegram-logo">Instant Launch · Zero Downloads</Badge>
             <h1 className="poster page-title text-fg">Play chess online</h1>
@@ -173,7 +172,6 @@ export default async function PlayPage() {
             heading="New to chess in Telegram?"
             slugs={["why-telegram-mini-apps-for-chess", "the-future-of-chess-in-the-telegram-ecosystem", "free-ai-chess-practice-three-game-threat-drill"]}
           />
-        </div>
       </main>
       <Footer />
     </div>
