@@ -1,9 +1,11 @@
 import { Icon } from "@/icons";
-import { ChessPieceIcon } from "./ChessPieceIcon";
+import { board } from "../../../design-system/website/tokens";
+import { BoardFrame } from "./BoardFrame";
 
 /**
  * Bespoke architectural chess visuals for /rules and /blog heroes,
- * eliminating the duplicated 3D open-book sculpture across 3 major routes.
+ * unified on the shared Fog/Grandmaster board tokens so every board across
+ * Home, Rules, Academy, Fair Play, and Journal shares one visual language.
  */
 export function HeroBoardArt({ variant }: { variant: "rules" | "journal" }) {
   if (variant === "rules") {
@@ -22,47 +24,54 @@ export function HeroBoardArt({ variant }: { variant: "rules" | "journal" }) {
           </span>
           <span className="font-mono text-overline text-fg-win">Ne4 · 8 squares</span>
         </div>
-        <div
-          aria-hidden="true"
-          className="grid grid-cols-8 overflow-hidden rounded-control border border-line"
-        >
-          {ranks.map((rank, rIdx) =>
-            files.map((file, fIdx) => {
-              const sq = `${file}${rank}`;
-              const isDark = (rIdx + fIdx) % 2 === 1;
-              const isOrigin = sq === "e4";
-              const isTarget = targets.has(sq);
-              return (
-                <div
-                  key={sq}
-                  className={`relative aspect-square flex items-center justify-center ${
-                    isOrigin
-                      ? "bg-mint-tint"
-                      : isDark
-                        ? "bg-inset"
-                        : "bg-elevated"
-                  }`}
-                >
-                  {isOrigin && (
-                    <ChessPieceIcon piece="knight" className="size-5 text-fg-win" />
-                  )}
-                  {isTarget && (
-                    <span className="size-2.5 rounded-full bg-win-fill" />
-                  )}
-                  {fIdx === 0 && (
-                    <span className="absolute start-0.5 top-0.5 font-mono text-[9px] leading-none text-fg-muted">
-                      {rank}
-                    </span>
-                  )}
-                  {rIdx === 7 && (
-                    <span className="absolute bottom-0.5 end-0.5 font-mono text-[9px] leading-none text-fg-muted">
-                      {file}
-                    </span>
-                  )}
-                </div>
-              );
-            }),
-          )}
+        <div aria-hidden="true">
+          <BoardFrame notation>
+            <div className="static-board">
+              {ranks.map((rank, rIdx) =>
+                files.map((file, fIdx) => {
+                  const sq = `${file}${rank}`;
+                  const isDark = (rIdx + fIdx) % 2 === 1;
+                  const isOrigin = sq === "e4";
+                  const isTarget = targets.has(sq);
+                  return (
+                    <div
+                      key={sq}
+                      className="static-board-square relative"
+                      style={{
+                        background: isOrigin
+                          ? board.selected
+                          : isDark
+                            ? board.squareDark
+                            : board.squareLight,
+                      }}
+                    >
+                      {isOrigin && (
+                        <svg
+                          viewBox="0 0 48 48"
+                          fill={board.pieceWhite.fill}
+                          stroke={board.pieceWhite.stroke}
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M15 37c0-6 3.5-9.5 4.5-13.5-2.5.5-5.5 1.5-7 3.5l-2.5-3.5c1-4.5 5-9.5 9-12.5l1-4.5 4.5 3c2.5 0 6.5 1.5 8.5 6 2 4.5 2 11 1.5 21.5Z" />
+                          <circle cx="21.5" cy="15.5" r="1.4" fill="#000000" stroke="none" />
+                          <path d="M12 37h24l2.5 5h-29Z" />
+                        </svg>
+                      )}
+                      {isTarget && (
+                        <span
+                          className="size-2.5 rounded-full"
+                          style={{ background: board.moveHint }}
+                        />
+                      )}
+                    </div>
+                  );
+                }),
+              )}
+            </div>
+          </BoardFrame>
         </div>
         <figcaption className="mt-3 flex items-center justify-between gap-2 text-caption text-fg-muted">
           <span>64 squares · 6 piece laws</span>

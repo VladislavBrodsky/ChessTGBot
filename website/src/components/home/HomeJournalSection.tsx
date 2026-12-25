@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BlogCard } from "@/components/BlogCard";
 import { Icon } from "@/icons";
-import { getPublishedEnglishPosts } from "@/content/blog";
+import { firstArticleFen, getPublishedEnglishPosts } from "@/content/blog";
 
 export function HomeJournalSection() {
   return (
@@ -20,7 +20,21 @@ export function HomeJournalSection() {
       </div>
       <div className="home-journal-grid">
         {getPublishedEnglishPosts().slice(0, 3).map((post) => (
-          <BlogCard key={post.slug} post={post} />
+          <BlogCard
+            key={post.slug}
+            post={{
+              slug: post.slug,
+              title: post.title,
+              subtitle: post.subtitle,
+              excerpt: post.excerpt,
+              category: post.category,
+              author: post.author,
+              readingTime: post.readingTime,
+              publishedAt: post.publishedAt,
+              lang: post.lang,
+              previewFen: firstArticleFen(post),
+            }}
+          />
         ))}
       </div>
     </section>

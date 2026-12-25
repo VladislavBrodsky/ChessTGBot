@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-/** Event-driven motion: no WebGL, idle loop, or React renders on pointer move. */
+/**
+ * Weighted alabaster/obsidian 3D motion: smooth rAF lerp damping toward pointer target
+ * (no React re-renders, zero idle loop when centered, halts offscreen & under reduced motion).
+ */
 export function SculptureMotion({ children }: { children: ReactNode }) {
   const scene = useRef<HTMLDivElement>(null);
   const object = useRef<HTMLDivElement>(null);
@@ -17,14 +20,48 @@ export function SculptureMotion({ children }: { children: ReactNode }) {
     );
     let visible = true;
     let frame = 0;
-    let pointerX = 0;
-    let pointerY = 0;
-    const reset = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      surface.dataset.tracking = "false";
-      sculpture.style.removeProperty("transform");
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+
+    const step = () => {
+      currentX += (targetX - currentX) * 0.14;
+      currentY += (targetY - currentY) * 0.14;
+      const settled =
+        Math.abs(targetX - currentX) < 0.002 &&
+        Math.abs(targetY - currentY) < 0.002;
+
+      if (settled && targetX === 0 && targetY === 0) {
+        frame = 0;
+        surface.dataset.tracking = "false";
+        sculpture.style.removeProperty("transform");
+        return;
+      }
+
+      sculpture.style.transform = `translate3d(${(currentX * 10).toFixed(2)}px, ${(currentY * 7).toFixed(2)}px, 0) rotateX(${(-currentY * 2.4).toFixed(2)}deg) rotateY(${(currentX * 3.2).toFixed(2)}deg)`;
+      frame = settled ? 0 : requestAnimationFrame(step);
     };
+
+    const ensureLoop = () => {
+      if (!frame) frame = requestAnimationFrame(step);
+    };
+
+    const reset = () => {
+      targetX = 0;
+      targetY = 0;
+      if (!preference.matches || !visible || document.hidden) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        currentX = 0;
+        currentY = 0;
+        surface.dataset.tracking = "false";
+        sculpture.style.removeProperty("transform");
+      } else {
+        ensureLoop();
+      }
+    };
+
     const move = (event: PointerEvent) => {
       if (
         !preference.matches ||
@@ -33,24 +70,19 @@ export function SculptureMotion({ children }: { children: ReactNode }) {
         event.pointerType !== "mouse"
       )
         return;
-      pointerX = event.clientX;
-      pointerY = event.clientY;
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const bounds = surface.getBoundingClientRect();
-        const x = Math.max(
-          -1,
-          Math.min(1, ((pointerX - bounds.left) / bounds.width) * 2 - 1),
-        );
-        const y = Math.max(
-          -1,
-          Math.min(1, ((pointerY - bounds.top) / bounds.height) * 2 - 1),
-        );
-        surface.dataset.tracking = "true";
-        sculpture.style.transform = `translate3d(${x * 8}px, ${y * 6}px, 0) rotateX(${-y * 1.5}deg) rotateY(${x * 2}deg)`;
-      });
+      const bounds = surface.getBoundingClientRect();
+      targetX = Math.max(
+        -1,
+        Math.min(1, ((event.clientX - bounds.left) / bounds.width) * 2 - 1),
+      );
+      targetY = Math.max(
+        -1,
+        Math.min(1, ((event.clientY - bounds.top) / bounds.height) * 2 - 1),
+      );
+      surface.dataset.tracking = "true";
+      ensureLoop();
     };
+
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (!visible) reset();
@@ -62,7 +94,7 @@ export function SculptureMotion({ children }: { children: ReactNode }) {
     preference.addEventListener("change", reset);
     document.addEventListener("visibilitychange", reset);
     return () => {
-      reset();
+      cancelAnimationFrame(frame);
       observer.disconnect();
       surface.removeEventListener("pointermove", move);
       surface.removeEventListener("pointerleave", reset);

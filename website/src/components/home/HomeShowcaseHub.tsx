@@ -247,7 +247,6 @@ export function HomeShowcaseHub({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <PlayButton
               size="md"
-              pulsating
               trackingLocation={tab === "arena" ? "facts_banner" : "infrastructure"}
               className="w-full sm:w-auto"
             />

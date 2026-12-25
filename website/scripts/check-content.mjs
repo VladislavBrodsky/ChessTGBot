@@ -69,3 +69,38 @@ try {
   console.log('Fair play example verified: legal Nf3, pinned bishop rejected.');
 } catch (error) { errors.push(`fair-play-example.json: ${error.message}`); }
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log(`Verified ${posts.length} articles: slugs, metadata, dates, categories, sources, CTA links, chess positions, related links and translations.`);
+
+// Guard against TON/GRAM network confusion and unverified withdrawal claims across all website source files.
+const FORBIDDEN_COPY = [
+  "USDT on GRAM",
+  "GRAM Blockchain",
+  "GRAM Connect",
+  "GRAM wallet",
+  "GRAM rails",
+  "GRAM address",
+  "GRAM block explorer",
+  "Instant TON wallet withdrawal",
+];
+async function walkSource(root) {
+  const entries = await readdir(root, { withFileTypes: true });
+  const out = [];
+  for (const entry of entries) {
+    const full = resolve(root, entry.name);
+    if (entry.isDirectory()) out.push(...await walkSource(full));
+    else if (/\.(ts|tsx|json)$/.test(entry.name)) out.push(full);
+  }
+  return out;
+}
+const copyErrors = [];
+for (const file of await walkSource(resolve(process.cwd(), 'src'))) {
+  const text = await readFile(file, 'utf8');
+  for (const phrase of FORBIDDEN_COPY) {
+    if (text.includes(phrase)) copyErrors.push(`${file.replace(process.cwd() + '/', '')}: forbidden copy "${phrase}"`);
+  }
+}
+if (copyErrors.length) {
+  console.error('Copy integrity check failed:\n' + copyErrors.join('\n'));
+  process.exitCode = 1;
+} else {
+  console.log(`Verified copy integrity: ${FORBIDDEN_COPY.length} TON/GRAM and withdrawal guardrails clean.`);
+}

@@ -16,6 +16,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Railway variables need ARG declarations to reach the Next.js build stage.
 ARG NEXT_PUBLIC_SITE_URL=https://web3chess.online
 ARG NEXT_PUBLIC_APP_URL=https://app.web3chess.online
+ARG NEXT_PUBLIC_API_URL=https://api.web3chess.online
+ARG NEXT_PUBLIC_TREASURY_EXPLORER_URL
 ARG NEXT_PUBLIC_BOT_USERNAME=chess_matbot
 ARG NEXT_PUBLIC_TELEGRAM_CHANNEL=https://t.me/chess_hub
 ARG NEXT_PUBLIC_TELEGRAM_CHAT=https://t.me/chesshub_chat

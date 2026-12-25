@@ -5,12 +5,17 @@ export function ChallengeIntro({
   solvedCount = 0,
   totalCount = 3,
   explanation,
+  headingId = "challenge-title",
+  headingAs = "h2",
 }: {
   solved?: boolean;
   solvedCount?: number;
   totalCount?: number;
   explanation?: string;
+  headingId?: string;
+  headingAs?: "h2" | "h3";
 }) {
+  const Heading = headingAs;
   return (
     <div className="challenge-intro">
       <div className="space-y-2.5">
@@ -35,9 +40,9 @@ export function ChallengeIntro({
             </span>
           </div>
         </div>
-        <h2 id="challenge-title" className="text-heading-sm font-semibold tracking-tight text-fg">
+        <Heading id={headingId} className="text-heading-sm font-semibold tracking-tight text-fg">
           {solved ? "Checkmate — nicely calculated" : "Find the winning move"}
-        </h2>
+        </Heading>
       </div>
       <p className="max-w-[44ch] text-body-sm text-fg-muted">
         {explanation || "Tap or drag on the board — or pick one of the candidate moves below."}

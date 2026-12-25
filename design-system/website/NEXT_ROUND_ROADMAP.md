@@ -1,0 +1,66 @@
+# Web3Chess Website — Next-Round Improvement Roadmap & Tracker
+
+**Date:** 2026-12-25 · **Scope:** `https://web3chess.online/` (`website/` & `design-system/website/`)
+
+---
+
+## Executive Diagnosis
+
+1. **Production deploy drift (P0):** Live `web3chess.online` was still serving a pre-Dec-14 build (`#C8FF3D` lime footer CTA, old icon dock, `58%` count-up lag) while `origin/main` carried 15+ newer commits. Current CI failures in `pilot-reliability.yml` and `backend` (`ImportError: cannot import name 'LoopOutageMonitor' from 'app.core.async_errors'`) need resolution in the backend workstream to keep CI-gated deploys green.
+2. **TON vs GRAM financial copy bugs (P0 — fixed):** Multiple public pages and legal docs mistakenly referred to `"USDT on GRAM"`, `"GRAM Blockchain"`, `"GRAM Connect & CryptoBot"`, `"GRAM wallet"`, and `"Instant TON wallet withdrawal"`. All corrected and guarded by `website/scripts/check-content.mjs`.
+3. **Product specificity, consolidated story & subpage craft (P0/P1 — completed):** Added an interactive playable chess puzzle directly on `/` (`MoveOfTheDay` with full 6-piece `StaticChessBoard`), consolidated `HomeWagersSection` into a clean 2-column `ViralBentoShowcase` (`WagersQuickSimulator` + `MatchLifecycleTrace`), unified `/rules` `HeroBoardArt` onto `BoardFrame` + `board` tokens, hid internal `/canvas` from the public footer and sitemap (`noindex`), trimmed nav 7 → 5, removed clipped mobile jump-pills on marketing pages and the mid-desktop floating QR pill, simplified `/fair-play` hero CTAs, restored sentence-case `Onest 600` H1s on long reading/legal pages, and added balanced Tactical Diagram FEN preview strips to `/blog` and Home journal cards.
+4. **Alive, Vibing & Ultra-Premium Broadcast Craft (completed):** Added the factual `ArenaPulseRibbon` spec marquee below Hero, highlighted Hero H1 line 2 (`Win real crypto`) in emerald, upgraded `ArenaMatchPreview` into an auto-stepping 4-ply Grandmaster Tactical Replay Theater (3 famous tactical finishes, clickable SAN move-scrub pills, synced clocks, checkmate pill, 44px Play/Pause), added smooth rAF lerp inertia + emerald/brass dark-stage halo to `SculptureMotion`, upgraded `MagicCard` with a masked `1px` emerald border + surface pointer spotlight, synced `AppScreens` pill/bezel highlights, and added opt-in Web Audio wooden piece sounds + dual square highlights to `ChessChallenge`.
+5. **Bundle, dependency & CI gate hygiene (Wave 4 — completed):** Replaced `NumberTicker` in `ArenaBento` with zero-dependency `RollingNumber`, deleted 28 redundant component files (`HomeWagersSection`, `GlobeShowcase`, `RewardsBento`, `HomeFactsCard`, `InfoGrid`, `PlayOfferStrip`, `FeatureList`, `ui/ripple-button`, `ChessEcosystemOrbit`, `ShowcaseSkeleton`, and 18 unused `magicui/*` files), removed `framer-motion` and `cobe` from `website/package.json` and regenerated `website/package-lock.json` under npm `10.8.2`, deleted 23 unused `public/avatars/*` files, pruned dead CSS blocks, and promoted `lighthouserc.json` & `lighthouserc.desktop.json` assertions from `"warn"` to `"error"`.
+
+---
+
+## Master Progress Checklist
+
+### Wave 0 — Production Sync & Trust Blockers (P0)
+- [ ] Unblock backend CI (`ImportError: LoopOutageMonitor` in `app.core.async_errors`) in the backend session so `main` deploys cleanly
+- [ ] Inspect Railway `website` service logs/watch paths (`RAILWAY_DOCKERFILE_PATH=website/Dockerfile`) and confirm `https://web3chess.online/` serves `main` HEAD
+- [x] Fix all `TON` vs `GRAM` network/wallet/explorer copy bugs (`home.ts`, `wagers/page.tsx`, `terms/page.tsx`, `privacy/page.tsx`, `SettlementBreakdown.tsx`, `wagers.ts`, `howItWorks.ts`, `subpages.ts`, `Footer.tsx`)
+- [x] Remove unverified `CryptoBot` and `Instant TON wallet withdrawal` claims (`howItWorks.ts`, `canvas/templates.ts`)
+- [x] Add automated `TON`/`GRAM` & withdrawal-policy copy guardrail to `website/scripts/check-content.mjs`
+- [x] Remove `/canvas` from public footer, mark `noindex, nofollow`, and exclude from `sitemap.ts`
+
+### Wave 1 — Homepage Playable Chess, Consolidated Wagers & Alive Broadcast Layer (P0/P1)
+- [x] Upgrade `StaticChessBoard.tsx` with accurate filled SVGs for all 6 chess pieces (`k`, `q`, `r`, `b`, `n`, `p`), square `highlights`, and `compact` thumbnail mode
+- [x] Add immediate playable chess puzzle section (`#challenge`) directly on Home (`/`) before `#app-screens`, with opt-in Web Audio wooden piece sounds and dual square highlights
+- [x] Add kinetic factual `ArenaPulseRibbon` spec marquee between Hero and `#challenge` with 44px Play/Pause control and reduced-motion pause
+- [x] Upgrade `ArenaMatchPreview` into a 4-ply auto-stepping Grandmaster Tactical Replay Theater (Fried Liver, Morphy Opera Mate, Philidor Smothered Mate) with clickable SAN move-scrubbing, synced clocks, and checkmate badge
+- [x] Consolidate overlapping homepage stake/flow chapters: merge `WagersQuickSimulator` into 2-column `ViralBentoShowcase` beside `MatchLifecycleTrace` and delete duplicate `HomeWagersSection.tsx`
+- [x] Reframe `AppScreens` header to confident product tour with synced pill-to-phone bezel spotlight and quiet truthful disclosure footer
+- [x] Ground 3D hero sculptures with emerald/brass dark-stage halo + pedestal shadow ellipse, smooth rAF lerp pointer inertia (`SculptureMotion.tsx`), and dual-layer `MagicCard` pointer border glow
+- [x] Update `viewport.themeColor` in `layout.tsx` to media-aware light (`#f4f3ef`) and dark (`#060608`) values
+- [ ] Owner decision: Keep Obsidian Dark default vs switch default to Gallery Alabaster Light
+- [ ] Owner decision: Keep `CHESS / Play-to-Earn` wordmark vs refresh to `WEB3CHESS` lockup
+
+### Wave 2 — Navigation, Mobile Chrome & Subpage Craft (P1)
+- [x] Streamline primary nav from 7 links to 5 (`How it works`, `Wagers`, `Academy`, `Fair Play`, `Journal`)
+- [x] Restrict sticky mobile jump-pill bar in `Nav.tsx` to long reading/reference/studio routes only
+- [x] Remove mid-desktop (`1024–1599px`) floating `Scan QR` pill from `QrDockClient.tsx`
+- [x] Declutter `/fair-play` hero CTAs to max 2 actions
+- [x] Restore sentence-case `Onest 600` H1s on `/blog/[slug]`, `/terms`, and `/privacy`; sync `tokens.json` & `tokens.generated.css`
+- [x] Add balanced Tactical Diagram FEN preview strips (`firstArticleFen`) to `/blog` and Home journal cards
+
+### Wave 3 — Real Product Proof & Transparency (P1)
+- [x] Add ISR public stats consumer (`website/src/lib/public-stats.ts`, 1.2s timeout, 300s revalidate, `>= 100` threshold, graceful fallback) wired into Home Hero `MetaLine` (ready for backend `GET /api/public/stats`)
+- [x] Point Footer `TON Explorer` to configurable `NEXT_PUBLIC_TREASURY_EXPLORER_URL` (`config.ts`, `.env.production.example`, `Dockerfile`, `Footer.tsx`)
+- [x] Unify visual board tokens across `HeroBoardArt` (`/rules` upgraded onto `BoardFrame` + `board` tokens + Staunton knight SVG), `FogBoard`, `StaticChessBoard`, and `ChessPositionCard` (`showNotation` prop)
+
+### Wave 4 — Performance, CSS/Dependency Hygiene & Blocking CI (P1/P2)
+- [x] Replace `NumberTicker` in `ArenaBento.tsx` with zero-dependency `RollingNumber`
+- [x] Delete 28 unused/redundant component files (`HomeWagersSection`, `GlobeShowcase`, `RewardsBento`, `HomeFactsCard`, `InfoGrid`, `PlayOfferStrip`, `FeatureList`, `ui/ripple-button`, `ChessEcosystemOrbit`, `ShowcaseSkeleton`, and 18 unused `magicui/*` files)
+- [x] Remove `framer-motion` and `cobe` from `website/package.json` & `next.config.ts` `optimizePackageImports`, regenerate `website/package-lock.json` under npm `10.8.2` (preserving `swc-linux` optional binaries), and verify `npm ci --include=optional`
+- [x] Remove dead `pulsating` prop from `PlayButton.tsx` and callers
+- [x] Prune 23 unused `public/avatars/avatar-*.jpg` files (retaining `avatar-04.jpg` for articles and `*-social.png` for `SocialImage.tsx` OpenGraph generation) and prune dead CSS blocks (`offer-steps`, `viral-live-badge`, `viral-feed-*`, `viral-volt-*`, `viral-bento-subgrid`, `shine-border`, `vault-asset-legend`, `feature-list`, `globe-*`, `ecosystem-*`)
+- [x] Promote `lighthouserc.json` & `lighthouserc.desktop.json` assertions from `"warn"` to `"error"`
+- [ ] Optional follow-up: split remaining `globals.css` by domain (< 2,500 lines) and lazy-mount collapsed `<details>` content if future Lighthouse budgets tighten
+
+### Wave 5 — Grandmaster Broadcast & Interactive Delight (Completed 2026-12-25)
+- [x] Extracted opt-in tactile wooden chess audio synthesizer (`website/src/lib/chess-audio.ts`) with layered move thock, capture snap, soft error double-tap, and Grandmaster C-major checkmate chime
+- [x] Upgraded `StaticChessBoard.tsx` with SVG tactical attack arrows (`win` emerald & `sacrifice` tournament brass) and destination arrival settle micro-animation
+- [x] Added live broadcast Evaluation Bar (`+0.3 → +4.6`, `+M2 → #`), tactical arrows, checkmate confetti burst, opt-in SFX toggle, and `ArrowLeft`/`ArrowRight` keyboard scrubbing to `ArenaMatchPreview.tsx`
+- [x] Upgraded `ChessChallenge.tsx` with chess.js legal-move destination dots & capture rings, brass visual hint highlight, session-local solve stopwatch, and 3/3 Mate-in-1 Mastery banner with emerald+brass `Confetti`
+- [x] Added zero-dependency keyboard-first `⌘K` / `Ctrl+K` Quick-Jump `CommandPalette.tsx` wired into `Nav.tsx` (desktop/sticky header triggers + mobile drawer row) covering Quick Actions, all 8 public routes, and featured verified strategy guides

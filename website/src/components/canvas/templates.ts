@@ -223,7 +223,7 @@ export const CANVAS_TEMPLATES: CanvasTemplate[] = [
     proof: [
       "Synchronized 15-min pairing window",
       "Live spectator lounge open",
-      "Instant TON wallet withdrawal",
+      "Bot-confirmed TON withdrawal",
     ],
     proofIcons: ["trophy", "lightning", "wallet"],
     theme: "ink",

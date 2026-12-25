@@ -60,7 +60,7 @@ export function MatchLifecycleTrace() {
 
   return (
     <Card
-      className="viral-dark-card flex flex-col gap-3 border border-line bg-surface lg:col-span-2"
+      className="viral-dark-card flex flex-col gap-3 border border-line bg-surface"
       data-interactive-workspace
       data-match-trace="example"
     >

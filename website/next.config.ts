@@ -21,7 +21,6 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 31536000,
   },
   experimental: {
-    optimizePackageImports: ["framer-motion", "cobe"],
     agentUpgrade: "security",
   },
   async redirects() {

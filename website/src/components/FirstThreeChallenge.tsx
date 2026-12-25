@@ -105,7 +105,6 @@ export function FirstThreeChallenge() {
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-1">
         <PlayButton
           size="md"
-          pulsating
           label="Start 3 free games"
           trackingLocation="mystery_box_card"
           className="w-full sm:w-auto whitespace-nowrap"
@@ -124,7 +123,6 @@ export function FirstThreeChallenge() {
         footer={
           <PlayButton
             size="md"
-            pulsating
             trackingLocation="mystery_box_modal"
             className="w-full"
           />

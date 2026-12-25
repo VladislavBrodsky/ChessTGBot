@@ -63,7 +63,7 @@ export const WAGERS_FAQS = [
       "In decided draws (by stalemate, threefold repetition, 50-move rule, or mutual agreement), both players receive 100% of their staked capital returned to their balance. There is zero house fee deduction on drawn matches.",
   },
   {
-    question: "How fast are crypto withdrawals on GRAM rails?",
+    question: "How fast are crypto withdrawals on TON rails?",
     answer:
       "Withdrawal timing depends on processing and network confirmation. Follow the status in Wallet; eligible requests may require a confirmation step in the Telegram bot before payout.",
   },

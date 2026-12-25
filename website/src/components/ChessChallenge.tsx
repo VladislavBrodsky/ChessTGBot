@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Chess } from "chess.js";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
+import { Chess, type Square } from "chess.js";
 import { FogBoard } from "./FogBoard";
 import { ChallengeIntro } from "./ChallengeIntro";
 import { ChallengePicker } from "./ChallengePicker";
@@ -11,12 +11,21 @@ import { ShareButtons } from "./ShareButtons";
 import { CHALLENGES } from "@/content/challenges";
 import { SITE } from "@/lib/config";
 import { trackPuzzleInteraction } from "@/lib/analytics";
+import { playChessAudio } from "@/lib/chess-audio";
 import { board } from "../../../design-system/website/tokens";
 import { Icon } from "@/icons";
 import { Confetti } from "./magicui/confetti";
 
-export function ChessChallenge() {
+export function ChessChallenge({
+  headingId,
+  headingAs,
+}: {
+  headingId?: string;
+  headingAs?: "h2" | "h3";
+} = {}) {
   const startedPuzzle = useRef<string | null>(null);
+  const startedAtRef = useRef<number | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(false);
   const [index, setIndex] = useState(() => {
     const id = new URLSearchParams(window.location.search).get("puzzle");
     return Math.max(
@@ -26,6 +35,7 @@ export function ChessChallenge() {
   });
   const puzzle = CHALLENGES[index];
   const [solvedIds, setSolvedIds] = useState<string[]>([]);
+  const [solveTimes, setSolveTimes] = useState<Record<string, number>>({});
   const [position, setPosition] = useState<string>(puzzle.fen);
   const [outcome, setOutcome] = useState<"playing" | "solved" | "revealed">(
     "playing",
@@ -39,12 +49,63 @@ export function ChessChallenge() {
     "White to move. Find checkmate in one.",
   );
 
+  const allSolved = solvedIds.length === CHALLENGES.length;
+  const totalSolveTime = useMemo(
+    () =>
+      CHALLENGES.reduce((sum, item) => sum + (solveTimes[item.id] ?? 0), 0),
+    [solveTimes],
+  );
+
+  const squareStyles = useMemo<Record<string, CSSProperties>>(() => {
+    if (outcome !== "playing") {
+      return {
+        [puzzle.from]: { backgroundColor: "rgba(34, 197, 94, 0.28)" },
+        [puzzle.to]: { backgroundColor: board.selected },
+      };
+    }
+    const styles: Record<string, CSSProperties> = {};
+    if (hint) {
+      styles[puzzle.from] = {
+        backgroundColor: "rgba(245, 196, 81, 0.42)",
+        boxShadow: "inset 0 0 0 2px rgba(245, 196, 81, 0.9)",
+      };
+    }
+    if (selected) {
+      styles[selected] = { backgroundColor: board.selected };
+      const game = new Chess(puzzle.fen);
+      const legalMoves = game.moves({ square: selected as Square, verbose: true });
+      for (const mv of legalMoves) {
+        if (mv.captured) {
+          styles[mv.to] = {
+            ...(styles[mv.to] ?? {}),
+            backgroundImage:
+              "radial-gradient(circle, transparent 56%, rgba(11, 12, 14, 0.34) 58%, rgba(11, 12, 14, 0.34) 72%, transparent 74%)",
+          };
+        } else {
+          styles[mv.to] = {
+            ...(styles[mv.to] ?? {}),
+            backgroundImage:
+              "radial-gradient(circle, rgba(11, 12, 14, 0.30) 21%, transparent 23%)",
+          };
+        }
+      }
+    }
+    return styles;
+  }, [outcome, puzzle.from, puzzle.to, puzzle.fen, hint, selected]);
+
+  function markStarted() {
+    if (startedAtRef.current === null) {
+      startedAtRef.current = performance.now();
+    }
+  }
+
   function reset(next = index) {
     if (next !== index) {
       trackPuzzleInteraction(CHALLENGES[next].id, "switch");
     }
     setIndex(next);
     startedPuzzle.current = null;
+    startedAtRef.current = null;
     setPosition(CHALLENGES[next].fen);
     setOutcome("playing");
     setSelected(null);
@@ -56,6 +117,7 @@ export function ChessChallenge() {
 
   function tryMove(move: string | { from: string; to: string }) {
     if (outcome !== "playing") return false;
+    markStarted();
     if (startedPuzzle.current !== puzzle.id) {
       trackPuzzleInteraction(puzzle.id, "start");
       startedPuzzle.current = puzzle.id;
@@ -73,18 +135,24 @@ export function ChessChallenge() {
         });
         setMoveError(true);
         setErrorCount((c) => c + 1);
+        if (soundEnabled) playChessAudio("error");
         setFeedback(`${moveNotation} is legal, but not checkmate. Try another move.`);
         return false;
       }
+      const elapsed = startedAtRef.current !== null
+        ? Math.max(0.8, Math.round(((performance.now() - startedAtRef.current) / 1000) * 10) / 10)
+        : 0.8;
       trackPuzzleInteraction(puzzle.id, "solve", {
         winning_move: moveNotation,
       });
       setPosition(game.fen());
       setMoveError(false);
       setOutcome("solved");
+      setSolveTimes((prev) => (prev[puzzle.id] ? prev : { ...prev, [puzzle.id]: elapsed }));
       setSolvedIds((current) => (current.includes(puzzle.id) ? current : [...current, puzzle.id]));
       setSelected(null);
-      setFeedback(`Checkmate with ${puzzle.answer}. Nicely calculated.`);
+      if (soundEnabled) playChessAudio("checkmate");
+      setFeedback(`Checkmate with ${puzzle.answer} in ${elapsed.toFixed(1)}s. Nicely calculated.`);
       return true;
     } catch {
       trackPuzzleInteraction(puzzle.id, "move_try", {
@@ -93,6 +161,7 @@ export function ChessChallenge() {
       });
       setMoveError(true);
       setErrorCount((c) => c + 1);
+      if (soundEnabled) playChessAudio("error");
       setFeedback("That move isn’t legal here. Drag a piece or tap one of the candidate moves.");
       return false;
     }
@@ -117,16 +186,41 @@ export function ChessChallenge() {
         solvedCount={solvedIds.length}
         totalCount={CHALLENGES.length}
         explanation={outcome === "playing" ? undefined : puzzle.explanation}
+        headingId={headingId}
+        headingAs={headingAs}
       />
       <ChallengePicker index={index} solvedIds={solvedIds} onSelect={reset} />
       <div className="challenge-board">
         <div className="relative mx-auto min-w-0 w-full max-w-100">
-          <Confetti key={puzzle.id} burst={outcome === "solved" ? puzzle.id : null} />
+          <Confetti
+            key={`${puzzle.id}-${allSolved ? "mastery" : "solve"}`}
+            burst={outcome === "solved" ? `${puzzle.id}-${allSolved ? "all" : "one"}` : null}
+            celebration={allSolved ? "mastery" : "default"}
+          />
           <div className="challenge-board-heading">
             <span className="truncate font-semibold text-fg">{puzzle.name}</span>
-            <span className="shrink-0 whitespace-nowrap font-mono tabular-nums text-fg-muted">
-              {outcome === "playing" ? "Mate in 1" : "Checkmate"} · 0{index + 1}/03
-            </span>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="whitespace-nowrap font-mono tabular-nums text-fg-muted">
+                {outcome === "playing" ? "Mate in 1" : "Checkmate"} · 0{index + 1}/03
+              </span>
+              <button
+                type="button"
+                aria-pressed={soundEnabled}
+                onClick={() => {
+                  const next = !soundEnabled;
+                  setSoundEnabled(next);
+                  if (next) playChessAudio("move");
+                }}
+                aria-label={soundEnabled ? "Mute board sound effects" : "Enable tactile board sound effects"}
+                className={`inline-flex min-h-11 items-center gap-1 rounded-pill border px-2.5 font-mono text-overline uppercase transition-colors cursor-pointer ${
+                  soundEnabled
+                    ? "border-mint-border bg-mint-tint text-fg-win"
+                    : "border-line bg-inset text-fg-muted hover:text-fg"
+                }`}
+              >
+                <span>{soundEnabled ? "Sound on" : "Sound off"}</span>
+              </button>
+            </div>
           </div>
           <FogBoard
             position={position}
@@ -144,6 +238,7 @@ export function ChessChallenge() {
             }
             onSquareClick={({ square }) => {
               if (outcome !== "playing") return;
+              markStarted();
               const game = new Chess(puzzle.fen);
               const piece = game.get(square as Parameters<typeof game.get>[0]);
               if (piece && piece.color === game.turn()) {
@@ -155,13 +250,7 @@ export function ChessChallenge() {
                 setSelected(null);
               }
             }}
-            squareStyles={
-              outcome !== "playing"
-                ? { [puzzle.to]: { backgroundColor: board.selected } }
-                : selected
-                  ? { [selected]: { backgroundColor: board.selected } }
-                  : {}
-            }
+            squareStyles={squareStyles}
           />
         </div>
       </div>
@@ -202,6 +291,26 @@ export function ChessChallenge() {
         >
           {feedback}
         </p>
+        {allSolved && (
+          <div className="challenge-mastery-banner" role="status">
+            <div className="flex items-start gap-2.5">
+              <Icon name="trophy" size={20} className="mt-0.5 shrink-0 text-fg-premium" />
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <strong className="text-body-sm font-semibold text-fg">
+                    3/3 Mate-in-1 Mastery
+                  </strong>
+                  <span className="font-mono text-caption font-semibold tabular-nums text-fg-premium">
+                    {totalSolveTime.toFixed(1)}s session
+                  </span>
+                </div>
+                <p className="text-caption text-fg-muted">
+                  All three checkmate patterns solved in this session. Ready to test your tactics against real opponents?
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
         {hint && outcome === "playing" && (
           <p className="rounded-control border border-mint-border bg-mint-tint px-3 py-2 text-caption text-fg">
             {puzzle.hint}

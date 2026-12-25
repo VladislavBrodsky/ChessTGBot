@@ -270,7 +270,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           </div>
 
           {/* Headline */}
-          <h1 className="poster article-title text-fg">
+          <h1 className="article-title text-fg">
             {post.title}
           </h1>
 

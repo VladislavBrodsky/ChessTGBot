@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { PlayButton } from "@/components/PlayButton";
 import { UsdtIcon } from "@/components/UsdtIcon";
 import { MagicCard } from "@/components/magicui/magic-card";
 import { RollingNumber } from "@/components/ui/RollingNumber";
@@ -15,7 +16,11 @@ const SIMULATOR_PRESETS = STAKE_LADDER.filter((item) => item.stake !== 10);
 const DEFAULT_STAKE = 50;
 
 /** Single-container interactive fintech payout estimator with Affect UI RollingNumber & gliding preset pill. */
-export function WagersQuickSimulator() {
+export function WagersQuickSimulator({
+  showLaunchCta = false,
+}: {
+  showLaunchCta?: boolean;
+} = {}) {
   const [selectedStake, setSelectedStake] = useState<number>(DEFAULT_STAKE);
   const railRef = useRef<HTMLDivElement>(null);
   const current =
@@ -119,14 +124,37 @@ export function WagersQuickSimulator() {
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-caption text-fg-muted">
           <span>0% draw fee · From {MATCH_RULES.minStakeUsdt} USDT</span>
-          <Link
-            href="/wagers"
-            className="inline-flex min-h-11 items-center gap-1 font-semibold text-fg-win transition-colors hover:text-fg"
-          >
-            <span>Full calculator</span>
-            <Icon name="arrow-right" size={14} />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/fair-play"
+              className="inline-flex min-h-11 items-center gap-1 font-medium text-fg-muted transition-colors hover:text-fg"
+            >
+              <span>Fair play</span>
+            </Link>
+            <Link
+              href="/wagers"
+              className="inline-flex min-h-11 items-center gap-1 font-semibold text-fg-win transition-colors hover:text-fg"
+            >
+              <span>Full calculator</span>
+              <Icon name="arrow-right" size={14} />
+            </Link>
+          </div>
         </div>
+
+        {showLaunchCta && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+            <PlayButton
+              size="md"
+              label="Find a match"
+              startapp="arena"
+              trackingLocation="viral_volt_cta"
+              className="w-full sm:w-auto"
+            />
+            <span className="text-caption text-fg-muted">
+              18+ only · You can lose your stake
+            </span>
+          </div>
+        )}
       </div>
     </MagicCard>
   );

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE.url}/privacy` },
   title: "Privacy Policy",
   description:
-    "How Web3Chess handles data privacy, Telegram WebApp authentication, and GRAM wallet routing.",
+    "How Web3Chess handles data privacy, Telegram WebApp authentication, and TON wallet routing.",
   openGraph: {
     title: "Privacy Policy · Web3Chess",
     description:
@@ -49,7 +49,7 @@ export default function PrivacyPage() {
               <DuotoneIcon name="shield-check" tone="accent" size="md" />
               <Eyebrow>Data Protection</Eyebrow>
             </div>
-            <h1 className="poster page-title text-fg">Privacy Policy</h1>
+            <h1 className="page-title page-title--editorial text-fg">Privacy Policy</h1>
             <p className="text-body sm:text-lead text-fg-muted">
               This page explains the account, game, wallet, and device information
               used to run Web3Chess. The website does not use third-party ad trackers.

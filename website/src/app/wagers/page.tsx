@@ -112,7 +112,7 @@ export default function WagersPage() {
                 {
                   step: "01",
                   icon: "wallet" as const,
-                  title: "Deposit USDT on GRAM",
+                  title: "Deposit USDT on TON",
                   chip: "ref_ comment required",
                   body: "Use the deposit instructions in the Wallet tab, including your unique reference comment. Verify network, token, address, and displayed fee before sending; your app balance credits once confirmed on-chain.",
                 },

@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/Badge";
 import { BlurCrossfade } from "@/components/ui/BlurCrossfade";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { MetaLine } from "@/components/ui/MetaLine";
 import { Modal } from "@/components/ui/Modal";
 import { SnapRail } from "@/components/ui/SnapRail";
 import { PlayButton } from "@/components/PlayButton";
@@ -70,6 +69,7 @@ const SCREEN_HEIGHT = 1688;
 
 export function AppScreens({ screens, className = "" }: { screens: readonly AppScreenKey[]; className?: string }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [highlightedIndex, setHighlightedIndex] = useState<number>(0);
   const activeKey = activeIndex !== null ? screens[activeIndex] : null;
   const activeScreen = activeKey ? APP_SCREENS[activeKey] : null;
 
@@ -91,10 +91,9 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
       <Card data-interactive-workspace className={`app-screens ${className}`}>
         <div className="app-screens-head">
           <div className="flex flex-wrap items-center gap-2.5">
-            <Badge tone="accent" icon="device-mobile">Mini App Preview</Badge>
-            <p className="app-screens-label">Example screens from the Mini App · Tap any screen to zoom</p>
+            <Badge tone="accent" icon="device-mobile">Inside the Mini App</Badge>
+            <p className="app-screens-label">Interactive product tour · Tap any screen to inspect</p>
           </div>
-          <MetaLine className="app-screens-meta" items={["Sample names and balances", "Not live data"]} />
         </div>
         <div
           className="mb-4 flex flex-wrap items-center gap-1.5"
@@ -103,12 +102,23 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
         >
           {screens.map((key, index) => {
             const screen = APP_SCREENS[key];
+            const isHighlighted = highlightedIndex === index;
             return (
               <button
                 key={key}
                 type="button"
-                onClick={() => setActiveIndex(index)}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-line bg-inset px-3 text-caption font-medium text-fg-muted transition-colors hover:border-mint-border hover:bg-mint-tint hover:text-fg-win cursor-pointer"
+                aria-pressed={isHighlighted}
+                onMouseEnter={() => setHighlightedIndex(index)}
+                onFocus={() => setHighlightedIndex(index)}
+                onClick={() => {
+                  setHighlightedIndex(index);
+                  setActiveIndex(index);
+                }}
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-pill border px-3 text-caption font-medium transition-colors cursor-pointer ${
+                  isHighlighted
+                    ? "border-mint-border bg-mint-tint text-fg-win font-semibold"
+                    : "border-line bg-inset text-fg-muted hover:border-mint-border hover:bg-mint-tint hover:text-fg-win"
+                }`}
               >
                 <span className="font-mono text-overline font-semibold text-fg-win">
                   0{index + 1}
@@ -122,12 +132,22 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
         <SnapRail as="ol" className="app-screens-list" label="Example Mini App screens" breakpoint="lg">
           {screens.map((key, index) => {
             const screen = APP_SCREENS[key];
+            const isHighlighted = highlightedIndex === index;
             return (
-              <li key={key} className="app-screens-item">
+              <li
+                key={key}
+                className="app-screens-item"
+                data-highlighted={isHighlighted ? "true" : undefined}
+                onMouseEnter={() => setHighlightedIndex(index)}
+              >
                 <figure className="app-screens-figure">
                   <button
                     type="button"
-                    onClick={() => setActiveIndex(index)}
+                    onFocus={() => setHighlightedIndex(index)}
+                    onClick={() => {
+                      setHighlightedIndex(index);
+                      setActiveIndex(index);
+                    }}
                     aria-label={`Inspect ${screen.title} Mini App screen`}
                     className="app-screens-frame block w-full cursor-pointer border-0 text-start"
                   >
@@ -151,6 +171,9 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
             );
           })}
         </SnapRail>
+        <p className="border-t border-line pt-3 text-caption text-fg-muted">
+          Illustrative sample names and balances · Not live player data.
+        </p>
       </Card>
 
       <Modal

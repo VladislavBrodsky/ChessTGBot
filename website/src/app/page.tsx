@@ -1,4 +1,3 @@
-import dynamic from "next/dynamic";
 import { Badge, HeroContext } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { MetaLine } from "@/components/ui/MetaLine";
@@ -12,22 +11,19 @@ import { ChessSculpture } from "@/components/ChessSculpture";
 import { Faq } from "@/components/Faq";
 import { Footer } from "@/components/Footer";
 import { ViralBentoShowcase } from "@/components/ViralBentoShowcase";
-import { ShowcaseSkeleton } from "@/components/ShowcaseSkeleton";
 import { FirstThreeChallenge } from "@/components/FirstThreeChallenge";
+import { MoveOfTheDay } from "@/components/MoveOfTheDay";
 import { AppScreens } from "@/components/AppScreens";
 import { PageFinalCta } from "@/components/PageFinalCta";
 import { HomeShowcaseHub } from "@/components/home/HomeShowcaseHub";
 import { HomeAcademySection } from "@/components/home/HomeAcademySection";
-import { HomeWagersSection } from "@/components/home/HomeWagersSection";
 import { HomeJournalSection } from "@/components/home/HomeJournalSection";
+import { ArenaMatchPreview } from "@/components/home/ArenaMatchPreview";
+import { ArenaPulseRibbon } from "@/components/home/ArenaPulseRibbon";
 import { Icon } from "@/icons";
 import { buildHomeStructuredData } from "@/content/home-sections";
+import { getPublicPlatformStats } from "@/lib/public-stats";
 import { jsonLd, pageMetadata } from "@/lib/seo";
-
-const ChessEcosystemOrbit = dynamic(
-  () => import("@/components/ChessEcosystemOrbit").then((m) => m.ChessEcosystemOrbit),
-  { loading: () => <ShowcaseSkeleton /> },
-);
 
 export const metadata = pageMetadata(
   "Play Chess Online in Telegram & Win Real Crypto",
@@ -51,8 +47,19 @@ export const metadata = pageMetadata(
 // Re-render regularly so newly scheduled articles reach the home page on time.
 export const revalidate = 60;
 
-export default function HomePage() {
-  const structuredData = buildHomeStructuredData();
+export default async function HomePage() {
+  const [structuredData, liveStats] = await Promise.all([
+    Promise.resolve(buildHomeStructuredData()),
+    getPublicPlatformStats(),
+  ]);
+  const heroProofItems = liveStats
+    ? [
+        `${liveStats.completedGames.toLocaleString("en-US")}+ matches played`,
+        "Free Coach AI",
+        "100 Puzzles",
+        "95% Winner Pot",
+      ]
+    : "Free Coach AI · 100 Puzzles · 95% Winner Pot";
 
   return (
     <div id="top">
@@ -67,7 +74,7 @@ export default function HomePage() {
             <HeroContext tone="accent" icon="telegram-logo">Telegram Chess Bot · Live PvP Arena · Real Crypto Stakes</HeroContext>
             <h1 id="home-title" className="poster hero-title">
               <span className="block">Play chess</span>{" "}
-              <span className="block">Win real crypto</span>
+              <span className="block text-fg-win">Win real crypto</span>
             </h1>
             <p className="hero-lead text-fg-muted">
               Play free against Free Coach and 100 tactics levels, or enter optional equal-stake USDT matches in Telegram.
@@ -78,7 +85,7 @@ export default function HomePage() {
                 See how it works <Icon name="arrow-right" size={18} />
               </ButtonLink>
             </div>
-            <MetaLine className="hero-proof" items="Free Coach AI · 100 Puzzles · 95% Winner Pot" />
+            <MetaLine className="hero-proof" items={heroProofItems} />
           </div>
           <div className="home-landing-art">
             <ChessSculpture footer={null} />
@@ -86,7 +93,28 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Real Mini App screens with sample data, always labelled as examples (see AppScreens). */}
+        <ArenaPulseRibbon />
+
+        {/* Immediate playable chess moment directly on the landing page */}
+        <section id="challenge" className="shell-wide home-section" aria-labelledby="home-challenge-title">
+          <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 id="home-challenge-title" className="editorial-title">
+                Try a winning move right now
+              </h2>
+              <p className="mt-2 max-w-[50ch] section-lead text-fg-muted">
+                Solve a real mate-in-one directly on the board. No account or deposit required.
+              </p>
+            </div>
+            <ButtonLink href="/academy" variant="ghost" className="self-start sm:self-auto">
+              All 100 tactics levels
+              <Icon name="arrow-right" size={16} />
+            </ButtonLink>
+          </div>
+          <MoveOfTheDay headingId="home-challenge-board-title" headingAs="h3" />
+        </section>
+
+        {/* Real Mini App screens with sample data, labelled quietly at the footer (see AppScreens). */}
         <section id="app-screens" className="shell-wide home-section" aria-labelledby="app-screens-heading">
           <div className="sr-only">
             <span>Inside the Mini App</span>
@@ -113,10 +141,9 @@ export default function HomePage() {
           <FirstThreeChallenge />
         </section>
 
-        <HomeShowcaseHub orbitVisual={<ChessEcosystemOrbit />} />
+        <HomeShowcaseHub orbitVisual={<ArenaMatchPreview />} />
 
         <HomeAcademySection />
-        <HomeWagersSection />
         <HomeJournalSection />
 
         <section id="faq" className="shell-wide home-section" aria-labelledby="faq-heading">

@@ -131,12 +131,12 @@ export function SettlementBreakdown() {
         }
       >
         <p>
-          Web3Chess separates your personal wallet from your in-app platform balance. Review each step before transferring USDT on GRAM rails:
+          Web3Chess separates your personal wallet from your in-app platform balance. Review each step before transferring USDT on TON rails:
         </p>
         <ul className="space-y-2.5 text-fg">
           <li className="flex items-start gap-2">
             <Icon name="check-circle" size={16} className="mt-0.5 shrink-0 text-fg-win" />
-            <span><strong>Deposit with ref_ comment:</strong> Copy the exact GRAM address and unique <code className="font-mono">ref_</code> memo from the Wallet tab so your transfer credits automatically.</span>
+            <span><strong>Deposit with ref_ comment:</strong> Copy the exact TON address and unique <code className="font-mono">ref_</code> memo from the Wallet tab so your transfer credits automatically.</span>
           </li>
           <li className="flex items-start gap-2">
             <Icon name="check-circle" size={16} className="mt-0.5 shrink-0 text-fg-win" />

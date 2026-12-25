@@ -12,7 +12,6 @@ type Props = {
   startapp?: "arena";
   label?: string;
   className?: string;
-  pulsating?: boolean;
   trackingLocation?: string;
 };
 
@@ -29,10 +28,8 @@ export function PlayButton({
   startapp,
   label = "Play in Telegram",
   className = "",
-  pulsating: _pulsating = false,
   trackingLocation = "play_button",
 }: Props) {
-  void _pulsating;
   const [ripples, setRipples] = useState<Ripple[]>([]);
   const rippleSequence = useRef(0);
   const launchParameter = startapp === "arena" ? WEBSITE_CAMPAIGNS.play : campaignForCta(trackingLocation);

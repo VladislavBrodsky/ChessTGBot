@@ -2,16 +2,24 @@
 
 import { useEffect, useRef } from "react";
 
-const COLORS = ["#d1ffca", "#a8e89e", "#22a559", "#166534"];
-const PARTICLES = 72;
+const DEFAULT_COLORS = ["#d1ffca", "#a8e89e", "#22a559", "#166534"];
+const MASTERY_COLORS = ["#d1ffca", "#a8e89e", "#22c55e", "#f5c451", "#fde68a", "#166534"];
 const LIFETIME_MS = 1500;
 
 /**
- * Dependency-free Magic UI `Confetti` burst in the botanical mint family. Mount it inside a
- * `relative` container and change `burst` (any truthy, changing value) to fire it once. Skipped
- * entirely under `prefers-reduced-motion`; the canvas is decorative and ignores pointer events.
+ * Dependency-free Magic UI `Confetti` burst in the botanical mint family (with Tournament Brass
+ * added on 3/3 mastery). Mount inside a `relative` container and change `burst` (any truthy,
+ * changing value) to fire once. Skipped entirely under `prefers-reduced-motion`.
  */
-export function Confetti({ burst, className = "" }: { burst: unknown; className?: string }) {
+export function Confetti({
+  burst,
+  celebration = "default",
+  className = "",
+}: {
+  burst: unknown;
+  celebration?: "default" | "mastery";
+  className?: string;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -22,6 +30,9 @@ export function Confetti({ burst, className = "" }: { burst: unknown; className?
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const colors = celebration === "mastery" ? MASTERY_COLORS : DEFAULT_COLORS;
+    const particleCount = celebration === "mastery" ? 96 : 72;
+
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = rect.width * dpr;
@@ -30,8 +41,8 @@ export function Confetti({ burst, className = "" }: { burst: unknown; className?
 
     const originX = rect.width / 2;
     const originY = rect.height * 0.55;
-    const particles = Array.from({ length: PARTICLES }, (_, i) => {
-      const angle = (Math.PI * 2 * i) / PARTICLES + (i % 5) * 0.11;
+    const particles = Array.from({ length: particleCount }, (_, i) => {
+      const angle = (Math.PI * 2 * i) / particleCount + (i % 5) * 0.11;
       const speed = 3 + (i % 7) * 0.9;
       return {
         x: originX,
@@ -39,7 +50,7 @@ export function Confetti({ burst, className = "" }: { burst: unknown; className?
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 3.2,
         size: 4 + (i % 4),
-        color: COLORS[i % COLORS.length],
+        color: colors[i % colors.length],
         spin: (i % 2 ? 1 : -1) * (0.1 + (i % 5) * 0.03),
         rot: i,
       };
@@ -70,7 +81,7 @@ export function Confetti({ burst, className = "" }: { burst: unknown; className?
     };
     frame = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frame);
-  }, [burst]);
+  }, [burst, celebration]);
 
   return (
     <canvas

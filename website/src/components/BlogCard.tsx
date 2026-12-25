@@ -5,6 +5,7 @@ import type { BlogPost } from "@/content/blog";
 import { LANGUAGE_META } from "@/content/blog-i18n";
 import { Icon, type IconName } from "@/icons";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
+import { StaticChessBoard } from "@/components/StaticChessBoard";
 import { articleArt, chessArt } from "@/lib/chess-art";
 
 export type BlogSummary = Pick<
@@ -18,7 +19,7 @@ export type BlogSummary = Pick<
   | "readingTime"
   | "publishedAt"
   | "lang"
->;
+> & { previewFen?: string };
 const categoryIcons: Record<BlogPost["category"], IconName> = {
   Tactics: "target",
   Openings: "strategy",
@@ -80,6 +81,25 @@ export function BlogCard({
           </h3>
         )}
         <p className="journal-excerpt mt-3 text-body-sm text-fg-muted">{post.excerpt}</p>
+        {!featured && post.previewFen && (
+          <div
+            className="mt-4 flex items-center gap-3.5 rounded-control border border-line bg-inset p-2.5"
+            aria-hidden="true"
+          >
+            <div className="w-20 shrink-0">
+              <StaticChessBoard fen={post.previewFen} compact />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="inline-flex items-center gap-1.5 font-mono text-overline font-semibold uppercase tracking-wider text-fg-win">
+                <Icon name="strategy" size={13} className="shrink-0" />
+                Verified diagram
+              </span>
+              <p className="mt-1 text-caption text-fg-muted">
+                FEN position &amp; move breakdown inside guide
+              </p>
+            </div>
+          </div>
+        )}
         <div className="journal-foot">
           <time dateTime={post.publishedAt} className="text-caption text-fg-muted">
             {formatCardDate(post.publishedAt)}

@@ -1,5 +1,5 @@
 import { QrDock } from "@/components/QrDock";
-import { articleLanguage, getPublishedPosts } from "@/content/blog";
+import { articleLanguage, firstArticleFen, getPublishedPosts } from "@/content/blog";
 import { BlogCard } from "@/components/BlogCard";
 import { BlogFeed } from "@/components/BlogFeed";
 import { Nav } from "@/components/Nav";
@@ -36,8 +36,8 @@ export default function BlogHubPage() {
   // The featured slot heads an English page, so it is always an English article.
   const englishPosts = BLOG_POSTS.filter((p) => articleLanguage(p) === "en");
   const featured = englishPosts.find((p) => p.featured) || englishPosts[0];
-  const summaries = BLOG_POSTS.map(
-    ({
+  const summaries = BLOG_POSTS.map((post) => {
+    const {
       slug,
       title,
       subtitle,
@@ -47,7 +47,8 @@ export default function BlogHubPage() {
       readingTime,
       publishedAt,
       lang,
-    }) => ({
+    } = post;
+    return {
       lang,
       slug,
       title,
@@ -57,8 +58,9 @@ export default function BlogHubPage() {
       author,
       readingTime,
       publishedAt,
-    }),
-  );
+      previewFen: firstArticleFen(post),
+    };
+  });
   return (
     <div>
       <Nav />

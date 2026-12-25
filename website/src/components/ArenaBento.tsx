@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/Badge";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { SnapRail } from "@/components/ui/SnapRail";
 import { Icon } from "@/icons";
-import { NumberTicker } from "@/components/magicui/number-ticker";
+import { RollingNumber } from "@/components/ui/RollingNumber";
 import { MetaLine } from "@/components/ui/MetaLine";
 import { BorderEmblem, BoostEmblem, XpEmblem } from "./RewardBadges";
 import { UsdtIcon } from "./UsdtIcon";
@@ -58,21 +58,21 @@ export function ArenaBento() {
             <div>
               <dt>Stake</dt>
               <dd>
-                <NumberTicker value={EXAMPLE_STAKE} prefix="$" decimalPlaces={2} />
+                <RollingNumber value={EXAMPLE_STAKE} prefix="$" decimals={2} />
               </dd>
               <dd>Equal USDT</dd>
             </div>
             <div>
               <dt>Pot</dt>
               <dd>
-                <NumberTicker value={EXAMPLE_POT} prefix="$" decimalPlaces={2} />
+                <RollingNumber value={EXAMPLE_POT} prefix="$" decimals={2} />
               </dd>
               <dd>Locked USDT</dd>
             </div>
             <div data-highlight>
               <dt>Winner</dt>
               <dd className="text-fg-win">
-                <NumberTicker value={EXAMPLE_PAYOUT} prefix="+$" decimalPlaces={2} />
+                <RollingNumber value={EXAMPLE_PAYOUT} prefix="+$" decimals={2} />
               </dd>
               <dd>{SETTLEMENT.winnerPercent}% USDT</dd>
             </div>
@@ -185,7 +185,7 @@ export function ArenaBento() {
               <span className="text-fg-muted">Paid on every decided pot</span>
             </div>
             <span className="poster text-stat text-fg-win">
-              <NumberTicker value={SETTLEMENT.referralFeePercent} suffix="%" />
+              <RollingNumber value={SETTLEMENT.referralFeePercent} decimals={0} suffix="%" />
             </span>
           </div>
           <div className="arena-tier-bars" aria-hidden="true">

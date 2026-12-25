@@ -1,38 +1,6 @@
 import { home } from "@/content/home";
 import { BOT_USERNAME, SITE } from "@/lib/config";
 
-export const FEATURE_STRIP = [
-  { amount: "Free Coach", text: "Practice against the computer", dot: "bg-win-fill", tone: "text-fg-win" },
-  { amount: "3 games", text: "Earn one free Mystery Box", dot: "bg-win-fill", tone: "text-fg" },
-  { amount: "In-app rewards", text: "XP, XP boost, or profile border", dot: "bg-fg-muted", tone: "text-fg" },
-  { amount: "100 levels", text: "Learn chess tactics in the Academy", dot: "bg-fg-muted", tone: "text-fg-muted" },
-  { amount: "95% of pot", text: "Winner share in an optional wager match", dot: "bg-win-fill", tone: "text-fg-win" },
-] as const;
-
-export const FAIR_PILLARS = [
-  {
-    icon: "cpu" as const,
-    tag: "Server game state",
-    title: "Authoritative server moves",
-    body: "The server validates every move and clock tick outside the browser.",
-    metric: "Server-verified",
-  },
-  {
-    icon: "users-three" as const,
-    tag: "Rated opponents",
-    title: "Fair ELO matchmaking",
-    body: "Time control, rating band, and stake terms match before play starts.",
-    metric: "Equal terms",
-  },
-  {
-    icon: "scales" as const,
-    tag: "Draw protection",
-    title: "100% draw stake refund",
-    body: "Drawn matches return both locked stakes cleanly with zero platform fee.",
-    metric: "0% fee on draws",
-  },
-];
-
 export const ACADEMY_TRACKS = [
   { name: "Foundations", desc: "Board · Core rules", tag: "Start here", levels: "Lv 01–25", icon: "graduation-cap" as const },
   { name: "Openings", desc: "Center · King safety", tag: "Develop", levels: "Lv 26–50", icon: "strategy" as const },
@@ -49,15 +17,6 @@ export const STAKE_LADDER = [
   { tier: "Championship Pot", pace: "3 min Blitz", stake: 50, tag: "Championship" },
   { tier: "Grandmaster Table", pace: "15 min Rapid", stake: 100, tag: "VIP Table" },
   { tier: "Whales Arena", pace: "5 min Blitz", stake: 250, tag: "Whales Club" },
-];
-
-export const TRENDING_GUIDES = [
-  { title: "Can You Make Money on Chess.com?", href: "/blog/can-you-make-money-on-chess-com", cat: "Chess Culture" },
-  { title: "The Fried Liver Attack: Punish f7", href: "/blog/the-fried-liver-attack-punish-weak-f7-pawns", cat: "Openings" },
-  { title: "Dirty Blitz Tricks & Mind Games", href: "/blog/dirty-blitz-tricks-and-psychological-warfare", cat: "Tactics" },
-  { title: "Smith-Morra Gambit: Beat Sicilian", href: "/blog/smith-morra-gambit-crush-the-sicilian-defense", cat: "Openings" },
-  { title: "Chess Rules for Beginners (Step-by-Step)", href: "/rules", cat: "FIDE Rules" },
-  { title: "Chess Cheating Scandals & Telemetry", href: "/blog/chess-cheating-scandals-and-stockfish-telemetry", cat: "Chess News" },
 ];
 
 export function buildHomeStructuredData() {

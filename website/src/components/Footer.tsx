@@ -37,10 +37,10 @@ const CHANNELS: readonly {
     icon: "chats-circle",
   },
   {
-    href: "https://tonviewer.com",
-    label: "Explorer",
-    ariaLabel: "Open the Tonviewer blockchain explorer",
-    analytics: "Footer Channel: GRAM Explorer",
+    href: SITE.treasuryExplorerUrl,
+    label: "TON Explorer",
+    ariaLabel: "Open the Tonviewer blockchain explorer on TON",
+    analytics: "Footer Channel: TON Explorer",
     icon: "wallet",
   },
   {

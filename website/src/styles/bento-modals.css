@@ -187,27 +187,6 @@
     .first-three-rail { display: none; }
   }
 
-  /* ViralBento subgrid mobile SnapRail layout overrides */
-  @media (max-width: 767px) {
-    .detail-slider-region > .viral-bento-subgrid {
-      display: flex;
-      gap: 0.75rem;
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: var(--site-safe-gutter);
-      scrollbar-width: none;
-      padding-block: 2px 6px;
-      margin-inline: calc(-1 * var(--site-safe-gutter));
-      padding-inline: var(--site-safe-gutter);
-    }
-    .detail-slider-region > .viral-bento-subgrid::-webkit-scrollbar { display: none; }
-    .detail-slider-region > .viral-bento-subgrid > .viral-dark-card {
-      flex: 0 0 min(85vw, 21rem);
-      scroll-snap-align: start;
-    }
-  }
-
   /* FactsGrid collision fix on narrow mobile viewports (320px-430px) */
   .facts-grid .fact-item .fact-value {
     block-size: auto;
@@ -331,50 +310,12 @@
     100% { box-shadow: 0 0 0 0 rgba(34, 165, 89, 0); }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .viral-live-badge > i,
     .match-micro-live > i,
     .settlement-status-title i {
       animation: status-beacon-pulse 2.2s ease-out infinite;
     }
   }
 
-  /* 4. ViralBentoShowcase Z-Stack Fixes & Interactive Micro-Widgets */
-  .viral-bento-shell .viral-feed-item {
-    position: relative;
-    border-inline-start-width: 1px;
-    padding-inline-start: 1rem;
-  }
-  .viral-bento-shell .viral-feed-item::before {
-    content: "";
-    position: absolute;
-    left: 0.375rem;
-    top: 0.75rem;
-    bottom: 0.75rem;
-    width: 3px;
-    border-radius: 999px;
-    background: rgba(168, 232, 158, 0.35);
-  }
-  .viral-bento-shell .viral-feed-item[data-tone='volt']::before {
-    background: var(--color-win-fill);
-  }
-  html[data-theme='dark'] .viral-bento-shell .viral-feed-item[data-tone='volt']::before {
-    background: var(--color-volt);
-  }
-  .viral-bento-shell .viral-feed-item .viral-feed-pill.site-badge {
-    border: 1px solid var(--line-hairline);
-    background: var(--surface-card);
-    color: var(--fg-default);
-  }
-  html[data-theme='dark'] .viral-bento-shell .viral-feed-item .viral-feed-pill.site-badge {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(255, 255, 255, 0.14);
-    color: var(--fg-default);
-  }
-  html[data-theme='dark'] .viral-bento-shell .viral-feed-item[data-tone='volt'] .viral-feed-pill.site-badge {
-    background: var(--color-mint-tint);
-    border-color: var(--color-mint-border);
-    color: var(--color-win);
-  }
   .viral-stake-steps > button {
     display: grid;
     min-height: 2.75rem;
@@ -898,7 +839,6 @@
     border-color: var(--color-mint-border);
     color: var(--color-win);
   }
-  html[data-theme='dark'] .viral-volt-badge,
   html[data-theme='dark'] body .site-nav-current,
   html[data-theme='dark'] body .first-three-num,
   html[data-theme='dark'] body .app-screens-step,
@@ -910,14 +850,6 @@
     border: 1px solid var(--color-mint-border);
     background: var(--color-mint-tint);
     color: var(--color-win);
-  }
-  .shine-border::before {
-    opacity: 0;
-  }
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    :is(.site-card, .offer-card, .viral-dark-card, .viral-volt-card, .wager-ledger-winner):hover > .shine-border::before {
-      opacity: 0.85;
-    }
   }
 
   /* 11. Anchor Clearance, Pot-Split Contrast & Mobile Leaf Fit */

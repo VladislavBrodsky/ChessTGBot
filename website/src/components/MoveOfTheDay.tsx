@@ -11,7 +11,13 @@ const Challenge = dynamic(
 );
 
 /** Defer the rules engine and board until this section approaches the viewport. */
-export function MoveOfTheDay() {
+export function MoveOfTheDay({
+  headingId,
+  headingAs,
+}: {
+  headingId?: string;
+  headingAs?: "h2" | "h3";
+} = {}) {
   const ref = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -37,7 +43,11 @@ export function MoveOfTheDay() {
     <Card className="challenge-card border border-line min-w-0 p-4! sm:p-6! lg:p-7!" data-interactive-workspace>
       <div ref={ref}>
         <ChallengeBoundary>
-          {ready ? <Challenge /> : <ChallengePlaceholder />}
+          {ready ? (
+            <Challenge headingId={headingId} headingAs={headingAs} />
+          ) : (
+            <ChallengePlaceholder headingId={headingId} headingAs={headingAs} />
+          )}
         </ChallengeBoundary>
       </div>
     </Card>

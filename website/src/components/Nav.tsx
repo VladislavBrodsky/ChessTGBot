@@ -7,6 +7,7 @@ import { Logo } from "./Logo";
 import { MetaLine } from "./ui/MetaLine";
 import { PlayButton } from "./PlayButton";
 import { AnimatedThemeToggler } from "./magicui/animated-theme-toggler";
+import { CommandPalette } from "./CommandPalette";
 import { home } from "@/content/home";
 import { Icon } from "@/icons";
 import { BRAND } from "@/lib/brand";
@@ -69,6 +70,7 @@ export function Nav() {
   const path = usePathname();
   const [stuck, setStuck] = useState(false);
   const [open, setOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [sections, setSections] = useState<SectionAnchor[]>([]);
   const [activeSection, setActiveSection] = useState<string>("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -123,10 +125,23 @@ export function Nav() {
     };
   }, [path]);
 
-  // Discover in-page sections for the compact mobile section-jump rail & sync active section on scroll
+  const showJumpRail =
+    path === "/terms" ||
+    path === "/privacy" ||
+    path === "/rules" ||
+    path === "/canvas" ||
+    path === "/CREATIVES" ||
+    path.startsWith("/blog/");
+
+  // Discover in-page sections for the compact mobile section-jump rail on long reading/reference routes
   useEffect(() => {
     let cleanupScroll: (() => void) | null = null;
     const frame = window.requestAnimationFrame(() => {
+      if (!showJumpRail) {
+        setSections([]);
+        setActiveSection("");
+        return;
+      }
       const mobile = window.matchMedia("(max-width: 1023px)");
       const nodes = Array.from(
         document.querySelectorAll<HTMLElement>("main section[id], main div[id='challenge'], main div[id='studio']"),
@@ -186,7 +201,7 @@ export function Nav() {
       window.cancelAnimationFrame(frame);
       cleanupScroll?.();
     };
-  }, [path]);
+  }, [path, showJumpRail]);
 
   // Keep active mobile jump pill scrolled into view horizontally without scrolling the page
   useEffect(() => {
@@ -222,6 +237,19 @@ export function Nav() {
       if (node.open) node.close();
     };
   }, [open]);
+
+  // Global ⌘K / Ctrl+K shortcut for quick-jump Command Palette
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setOpen(false);
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const links = (mobile = false) =>
     home.nav.map((item) => {
@@ -291,6 +319,16 @@ export function Nav() {
           {links()}
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            aria-label="Quick search (⌘K)"
+            title="Quick search (⌘K)"
+            className="hidden min-h-11 items-center gap-2 rounded-control border border-line bg-surface px-2.5 text-fg-muted transition-colors hover:border-line-strong hover:text-fg sm:inline-flex cursor-pointer"
+          >
+            <Icon name="magnifying-glass" size={18} />
+            <kbd className="command-kbd hidden xl:inline-flex">⌘K</kbd>
+          </button>
           <AnimatedThemeToggler />
           <PlayButton trackingLocation="nav_header" className="hidden! sm:inline-flex!" />
           <button
@@ -340,6 +378,16 @@ export function Nav() {
             {links()}
           </div>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Quick search (⌘K)"
+              title="Quick search (⌘K)"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 text-fg-muted transition-colors hover:border-line-strong hover:text-fg cursor-pointer"
+            >
+              <Icon name="magnifying-glass" size={16} />
+              <kbd className="command-kbd hidden xl:inline-flex">⌘K</kbd>
+            </button>
             <AnimatedThemeToggler size="sm" />
             <PlayButton trackingLocation="nav_sticky" size="sm" />
           </div>
@@ -441,12 +489,27 @@ export function Nav() {
             </button>
           </div>
           <nav aria-label="Mobile" className="my-4 grid divide-y divide-line border-y border-line">
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setPaletteOpen(true);
+              }}
+              className="flex min-h-12 w-full items-center justify-between rounded-control px-3 text-title font-medium text-fg hover:bg-surface cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <Icon name="magnifying-glass" size={18} className="text-fg-win" />
+                Quick search
+              </span>
+              <Icon name="arrow-right" size={18} />
+            </button>
             {links(true)}
           </nav>
-          <PlayButton trackingLocation="nav_mobile_drawer" size="lg" pulsating className="w-full" />
+          <PlayButton trackingLocation="nav_mobile_drawer" size="lg" className="w-full" />
           <MetaLine className="mt-4 text-fg-muted" items="No download · Free Coach practice" />
         </div>
       </dialog>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </>
   );
 }

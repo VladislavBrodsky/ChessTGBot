@@ -6,11 +6,19 @@ import { Icon } from "@/icons";
 import { CHALLENGES } from "@/content/challenges";
 
 /** Match the loaded workspace instead of guessing heights with blank bars. */
-export function ChallengePlaceholder({ error = false }: { error?: boolean }) {
+export function ChallengePlaceholder({
+  error = false,
+  headingId,
+  headingAs,
+}: {
+  error?: boolean;
+  headingId?: string;
+  headingAs?: "h2" | "h3";
+}) {
   const puzzle = CHALLENGES[0];
   return (
     <div className="challenge-layout" aria-busy={!error} data-error={error}>
-      <ChallengeIntro solvedCount={0} totalCount={CHALLENGES.length} />
+      <ChallengeIntro solvedCount={0} totalCount={CHALLENGES.length} headingId={headingId} headingAs={headingAs} />
       {!error && <ChallengePicker disabled />}
       <div className="challenge-board">
         <div className="mx-auto min-w-0 w-full max-w-100">

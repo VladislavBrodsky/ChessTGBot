@@ -63,10 +63,6 @@ export default function FairPlayPage() {
           <div className="page-hero-actions flex flex-wrap gap-3">
             <PlayButton size="lg" trackingLocation="fair_play_hero" />
             <FairPlayAuditButton />
-            <ButtonLink href="#fair-play-rules" variant="ghost">
-              Read the essentials
-              <Icon name="arrow-right" size={16} />
-            </ButtonLink>
           </div>
         </PageHero>
         <section id="fair-play-rules" aria-labelledby="rules-heading">

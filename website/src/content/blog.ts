@@ -113,6 +113,11 @@ export function getRelatedBlogPosts(slug: string): BlogPost[] {
     : published.filter((post) => post.slug !== slug && articleLanguage(post) === "en").slice(0, 3);
 }
 
+/** Returns the first verified chess diagram FEN inside an article for compact card previews. */
+export function firstArticleFen(post: Pick<BlogPost, "content">): string | undefined {
+  return post.content.find((block) => block.type === "chess_position" && typeof block.fen === "string")?.fen;
+}
+
 /** English articles only: the homepage and the blog's featured slot are English pages. */
 export function getPublishedEnglishPosts(now: Date = new Date()): BlogPost[] {
   return getPublishedPosts(now).filter((post) => articleLanguage(post) === "en");

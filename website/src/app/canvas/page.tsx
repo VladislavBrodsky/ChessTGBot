@@ -33,19 +33,22 @@ const CANVAS_FAQS = [
   },
 ] as const;
 
-export const metadata = pageMetadata(
-  "Chess Marketing Canvas Studio: Templates & Design",
-  "Design, preview, and download high-conversion marketing graphics for Telegram, X, and Instagram. 12 viral templates, 4 aspect ratios, and instant PNG export.",
-  "/canvas",
-  [
-    "chess marketing templates",
-    "chess canvas studio",
-    "telegram chess graphics",
-    "chess social media templates",
-    "web3chess canvas",
-    "chess post generator",
-  ]
-);
+export const metadata = {
+  ...pageMetadata(
+    "Chess Marketing Canvas Studio: Templates & Design",
+    "Design, preview, and download high-conversion marketing graphics for Telegram, X, and Instagram. 12 viral templates, 4 aspect ratios, and instant PNG export.",
+    "/canvas",
+    [
+      "chess marketing templates",
+      "chess canvas studio",
+      "telegram chess graphics",
+      "chess social media templates",
+      "web3chess canvas",
+      "chess post generator",
+    ],
+  ),
+  robots: { index: false, follow: false },
+};
 
 export default function CanvasPage() {
   return (

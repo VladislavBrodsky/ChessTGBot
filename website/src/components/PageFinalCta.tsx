@@ -31,7 +31,7 @@ export function PageFinalCta({
         <div className="grid gap-5">
           <p className="max-w-[46ch] text-body text-fg-muted">{body}</p>
           <div className="flex flex-wrap items-center gap-3">
-            <PlayButton size="lg" pulsating trackingLocation={location} />
+            <PlayButton size="lg" trackingLocation={location} />
             <ButtonLink href={secondaryHref} variant="ghost">
               {secondaryLabel}
               <Icon name="arrow-right" size={18} />
