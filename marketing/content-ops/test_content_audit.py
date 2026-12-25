@@ -473,7 +473,7 @@ class TestGrowthFunnelAttributionAndWeeklyMix(unittest.TestCase):
     def test_fetch_product_kpis_handles_unconfigured_and_live_payload(self):
         from pipeline import analytics
 
-        with mock.patch.dict(os.environ, {"W3_ADMIN_TOKEN": ""}):
+        with mock.patch.dict(os.environ, {"W3_ADMIN_TOKEN": "", "METRICS_READ_TOKEN": ""}):
             unconf = analytics.fetch_product_kpis()
             self.assertFalse(unconf["available"])
             self.assertEqual(unconf["error"], "not_configured")
@@ -491,8 +491,13 @@ class TestGrowthFunnelAttributionAndWeeklyMix(unittest.TestCase):
             ],
         }
         with mock.patch.dict(os.environ, {"W3_ADMIN_TOKEN": "test-tok", "W3_API_BASE": "https://api.web3chess.online"}):
-            with mock.patch.object(analytics.requests, "get", return_value=fake_resp):
+            with mock.patch.object(analytics.requests, "get", return_value=fake_resp) as mocked_get:
                 live = analytics.fetch_product_kpis()
+        mocked_get.assert_called_once_with(
+            "https://api.web3chess.online/api/v1/admin/player-metrics",
+            headers={"Authorization": "Bearer test-tok", "X-Metrics-Token": "test-tok"},
+            timeout=10,
+        )
         self.assertTrue(live["available"])
         self.assertEqual(live["waep_7d"], 42)
         self.assertEqual(live["attributed_play_starts"], 8)

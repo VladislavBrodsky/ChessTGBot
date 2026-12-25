@@ -164,3 +164,46 @@ async def test_bot_start_uses_intent_aware_copy_for_academy_and_practice(db_sess
         assert expected_word in sent_text
         assert f'startapp={param}' in markup_json
         assert (await db_session.get(PlayerAcquisition, uid)).campaign == param
+
+
+async def test_player_metrics_endpoint_accepts_readonly_metrics_token_only(client, monkeypatch):
+    from app.api.v1 import deps
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, 'TESTING', False)
+    monkeypatch.setattr(settings, 'ENV', 'production')
+    deps._auth_fail_memory.clear()
+
+    valid_token = 'm' * 32
+    monkeypatch.setenv('METRICS_READ_TOKEN', valid_token)
+
+    # Unauthenticated request in production mode is rejected
+    unauth = await client.get('/api/v1/admin/player-metrics')
+    assert unauth.status_code == 401
+
+    # Wrong token is rejected
+    bad = await client.get('/api/v1/admin/player-metrics', headers={'X-Metrics-Token': 'x' * 32})
+    assert bad.status_code == 401
+
+    # Weak (<24 chars) configured token is rejected even if matched
+    monkeypatch.setenv('METRICS_READ_TOKEN', 'short-token-123')
+    weak = await client.get('/api/v1/admin/player-metrics', headers={'X-Metrics-Token': 'short-token-123'})
+    assert weak.status_code == 401
+
+    # Valid >=24-char token succeeds via X-Metrics-Token and Authorization: Bearer
+    monkeypatch.setenv('METRICS_READ_TOKEN', valid_token)
+    ok_header = await client.get('/api/v1/admin/player-metrics', headers={'X-Metrics-Token': valid_token})
+    assert ok_header.status_code == 200
+    body = ok_header.json()
+    assert 'waep_7d' in body and 'sources' in body
+
+    ok_bearer = await client.get('/api/v1/admin/player-metrics', headers={'Authorization': f'Bearer {valid_token}'})
+    assert ok_bearer.status_code == 200
+
+    # Strictly read-only: METRICS_READ_TOKEN MUST NOT unlock admin write endpoints
+    write_attempt = await client.post(
+        '/api/v1/admin/player-campaigns',
+        json={'campaign': 'unauthorized_probe', 'destination': 'home'},
+        headers={'X-Metrics-Token': valid_token, 'Authorization': f'Bearer {valid_token}'},
+    )
+    assert write_attempt.status_code == 401

@@ -94,12 +94,14 @@ def fetch_meta_metrics(days: int = 28) -> Dict[str, Any]:
 
 
 def fetch_product_kpis() -> Dict[str, Any]:
-    """Optionally fetches live North Star & Play/Academy KPIs from backend /api/v1/admin/pilot-metrics.
+    """Optionally fetches live North Star & Play/Academy KPIs from backend /api/v1/admin/player-metrics.
 
-    Gracefully returns available=False when W3_ADMIN_TOKEN is unset or the API is unreachable.
+    Gracefully returns available=False when W3_ADMIN_TOKEN (or METRICS_READ_TOKEN) is unset
+    or the API is unreachable.
     """
     api_base = (os.environ.get("W3_API_BASE") or "https://api.web3chess.online").rstrip("/")
-    token = (os.environ.get("W3_ADMIN_TOKEN") or "").strip()
+    raw_token = os.environ.get("W3_ADMIN_TOKEN") or os.environ.get("METRICS_READ_TOKEN") or ""
+    token = raw_token.strip().strip('"').strip("'")
     empty = {
         "available": False,
         "error": "not_configured",
@@ -118,8 +120,8 @@ def fetch_product_kpis() -> Dict[str, Any]:
         return empty
     try:
         res = requests.get(
-            f"{api_base}/api/v1/admin/pilot-metrics",
-            headers={"Authorization": f"Bearer {token}", "X-Admin-Token": token},
+            f"{api_base}/api/v1/admin/player-metrics",
+            headers={"Authorization": f"Bearer {token}", "X-Metrics-Token": token},
             timeout=10,
         )
         if not res.ok:
@@ -206,8 +208,8 @@ def audit_performance() -> Dict[str, Any]:
         )
     elif not product_kpis.get("available"):
         bottleneck = (
-            "Product KPIs unavailable (set W3_ADMIN_TOKEN in marketing/.env to join WAEP, "
-            "attributed Play Starts, and Academy Starts with social reach)."
+            "Product KPIs unavailable (set W3_ADMIN_TOKEN in marketing/.env matching backend "
+            "METRICS_READ_TOKEN to join WAEP, attributed Play Starts, and Academy Starts with social reach)."
         )
     else:
         bottleneck = (

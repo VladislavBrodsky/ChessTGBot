@@ -1,3 +1,5 @@
+import hmac
+import os
 import time
 from fastapi import Header, HTTPException, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -276,6 +278,71 @@ async def get_admin_user(current_user: User = Depends(get_current_user)) -> User
             detail="Access denied: admin privileges required"
         )
     return current_user
+
+
+METRICS_READ_TOKEN_MIN_LEN = 24
+
+
+async def get_admin_or_metrics_reader(
+    request: Request,
+    x_metrics_token: Optional[str] = Header(None, alias="X-Metrics-Token"),
+    x_admin_token: Optional[str] = Header(None, alias="X-Admin-Token"),
+    authorization: Optional[str] = Header(None, alias="Authorization"),
+    x_telegram_init_data: Optional[str] = Header(None, alias="X-Telegram-Init-Data"),
+    db: AsyncSession = Depends(get_db),
+) -> Optional[User]:
+    """
+    Read-only authentication dependency scoped strictly to GET /admin/player-metrics.
+    Accepts either a configured METRICS_READ_TOKEN (>= 24 chars, constant-time compared)
+    or a normal Telegram Mini App admin session.
+    """
+    has_token_header = any(
+        h is not None and h.strip() != ""
+        for h in (x_metrics_token, x_admin_token, authorization)
+    )
+    if has_token_header and not x_telegram_init_data:
+        ip_hash = hash_ip(extract_client_ip_from_request(request))
+        if await auth_ip_is_blocked(ip_hash):
+            raise HTTPException(
+                status_code=429,
+                detail="Too many authentication attempts. Please slow down.",
+            )
+
+        candidate = ""
+        if x_metrics_token and x_metrics_token.strip():
+            candidate = x_metrics_token.strip()
+        elif x_admin_token and x_admin_token.strip():
+            candidate = x_admin_token.strip()
+        elif authorization and authorization.strip():
+            parts = authorization.strip().split(None, 1)
+            if len(parts) == 2 and parts[0].lower() == "bearer":
+                candidate = parts[1].strip()
+
+        from app.core.config import get_settings
+        raw_expected = os.getenv("METRICS_READ_TOKEN")
+        if raw_expected is None:
+            raw_expected = get_settings().METRICS_READ_TOKEN
+        expected = (raw_expected or "").strip().strip('"').strip("'")
+
+        if (
+            len(expected) >= METRICS_READ_TOKEN_MIN_LEN
+            and candidate
+            and hmac.compare_digest(candidate.encode("utf-8"), expected.encode("utf-8"))
+        ):
+            return None
+
+        await register_auth_failure(ip_hash)
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or unconfigured metrics token",
+        )
+
+    current_user = await get_current_user(
+        request=request,
+        x_telegram_init_data=x_telegram_init_data,
+        db=db,
+    )
+    return await get_admin_user(current_user)
 
 
 # ---------------------------------------------------------------------------

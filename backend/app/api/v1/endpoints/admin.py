@@ -17,7 +17,7 @@ from pydantic import BaseModel
 from sqlalchemy import select, func, or_, desc, update, union, union_all, case
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.deps import get_admin_user, get_db
+from app.api.v1.deps import get_admin_or_metrics_reader, get_admin_user, get_db
 from app.core.database import AsyncSessionLocal
 from app.models.user import User
 from app.models.transaction import Transaction
@@ -1585,7 +1585,10 @@ async def trigger_benchmark(
 # ---------------------------------------------------------------------------
 
 @router.get("/player-metrics")
-async def get_player_metrics(db: AsyncSession = Depends(get_db), _admin: User = Depends(get_admin_user)):
+async def get_player_metrics(
+    db: AsyncSession = Depends(get_db),
+    _auth: Optional[User] = Depends(get_admin_or_metrics_reader),
+):
     from app.services.player_tracking import pilot_metrics
     return await pilot_metrics(db)
 

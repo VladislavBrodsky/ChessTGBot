@@ -134,6 +134,9 @@ class Settings(BaseSettings):
     # so a future ingress can be added explicitly rather than trusting headers
     # from every direct client.
     TRUSTED_PROXY_CIDRS: str = os.getenv("TRUSTED_PROXY_CIDRS", "100.0.0.0/8")
+    # Optional read-only bearer token (>=24 chars) scoped strictly to GET /api/v1/admin/player-metrics
+    # for marketing/CMO KPI ingestion without exposing full admin write endpoints.
+    METRICS_READ_TOKEN: str | None = os.getenv("METRICS_READ_TOKEN")
 
     # Frontend WebApp URL (Mini App client)
     WEBAPP_URL: str = os.getenv("WEBAPP_URL", "https://app.web3chess.online")
