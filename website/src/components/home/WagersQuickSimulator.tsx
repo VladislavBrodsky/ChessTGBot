@@ -40,13 +40,13 @@ export function WagersQuickSimulator({
       aria-label="Interactive stake payout preview"
     >
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 text-caption">
-        <span className="inline-flex items-center gap-2 font-semibold text-fg">
+      <div className="flex min-w-0 flex-nowrap items-center justify-between gap-2 border-b border-line pb-3 text-caption">
+        <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-semibold text-fg">
           <UsdtIcon />
-          <span>Match Payout Estimator</span>
+          <span>Payout<span className="hidden sm:inline"> Estimator</span></span>
         </span>
-        <BlurCrossfade contentKey={current.stake}>
-          <span className="font-mono text-caption font-semibold text-fg-win">
+        <BlurCrossfade contentKey={current.stake} className="min-w-0">
+          <span className="block truncate whitespace-nowrap font-mono text-overline font-semibold text-fg-win sm:text-caption">
             {current.tier} · {current.pace}
           </span>
         </BlurCrossfade>

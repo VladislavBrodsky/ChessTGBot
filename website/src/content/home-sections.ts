@@ -10,13 +10,13 @@ export const ACADEMY_TRACKS = [
 
 // Winner credit and net gain come from the shared settlement split, so the ladder can never drift from it.
 export const STAKE_LADDER = [
-  { tier: "Micro Duel", pace: "1 min Bullet", stake: 1, tag: "1-Min Duel" },
-  { tier: "Blitz Favorite", pace: "3 min Blitz", stake: 5, tag: "Most Popular" },
-  { tier: "Arena Contender", pace: "5 min Blitz", stake: 10, tag: "Active Pool" },
-  { tier: "High Roller", pace: "10 min Rapid", stake: 25, tag: "Trending" },
-  { tier: "Championship Pot", pace: "3 min Blitz", stake: 50, tag: "Championship" },
-  { tier: "Grandmaster Table", pace: "15 min Rapid", stake: 100, tag: "VIP Table" },
-  { tier: "Whales Arena", pace: "5 min Blitz", stake: 250, tag: "Whales Club" },
+  { tier: "Micro Duel", pace: "1m Bullet", stake: 1, tag: "1-Min Duel" },
+  { tier: "Blitz Club", pace: "3m Blitz", stake: 5, tag: "Most Popular" },
+  { tier: "Contender", pace: "5m Blitz", stake: 10, tag: "Active Pool" },
+  { tier: "High Roller", pace: "10m Rapid", stake: 25, tag: "Trending" },
+  { tier: "Championship", pace: "3m Blitz", stake: 50, tag: "Championship" },
+  { tier: "Grandmaster", pace: "15m Rapid", stake: 100, tag: "VIP Table" },
+  { tier: "Whales Arena", pace: "5m Blitz", stake: 250, tag: "Whales Club" },
 ];
 
 export function buildHomeStructuredData() {
