@@ -501,6 +501,82 @@ class TestGrowthFunnelAttributionAndWeeklyMix(unittest.TestCase):
         self.assertEqual(live["by_bucket"]["tg_academy"]["academy_active"], 6)
         self.assertEqual(live["by_bucket"]["tg_play"]["players"], 5)
 
+    def test_wave2a_shorts_product_benefits_traps_guess_elo_and_comment_loop(self):
+        from pipeline import idea_bank, qa, shorts_renderer
+
+        self.assertEqual(idea_bank.verify_catalog(), [])
+
+        wave2a_ids = [
+            "product-free-coach-drill",
+            "product-academy-5-stages",
+            "product-friend-duel-1tap",
+            "product-stockfish-review",
+            "petroff-queen-loss-trap",
+            "vienna-copycat-trap",
+            "italian-kiddie-f7-trap",
+            "sicilian-alapin-queen-trap",
+            "french-milner-barry-trap",
+            "london-bishop-trap",
+            "scandinavian-trap-b5",
+            "guess-elo-philidor-m3",
+            "guess-elo-black-smother-m3",
+            "guess-elo-backrank-decoy-m2",
+            "guess-elo-arabian-sac-m2",
+            "scramble-5s-black-anastasia",
+            "scramble-8s-black-bishop-sac",
+        ]
+        ideas_by_id = {i["id"]: i for i in idea_bank.IDEAS}
+        for iid in wave2a_ids:
+            self.assertIn(iid, ideas_by_id)
+            idea = ideas_by_id[iid]
+            script = shorts_renderer.build_script_from_idea(iid)
+            meta = {
+                "kind": "youtube",
+                "category": idea["category"],
+                "format": "short",
+                "idea_id": iid,
+                "title": script["title"],
+                "description": script["description"],
+                "tags": script["tags"],
+            }
+            qa_res = qa.check_video(meta, require_file=False)
+            self.assertTrue(qa_res["passed"], f"{iid}: {qa_res['issues']}")
+            self.assertNotIn("http", script["description"].lower())
+            self.assertIn("subscribe", script["description"].lower())
+            self.assertIn("@chess_matbot", script["description"].lower())
+            cta = next(s for s in script["scenes"] if s["id"] == "cta")
+            self.assertEqual(cta["move_badge"], "@CHESS_MATBOT")
+            self.assertIn("subscribe", cta["narration"].lower())
+
+        # Product-benefit CTAs are distinct and highlight real features
+        product_checks = {
+            "product-free-coach-drill": "free coach",
+            "product-academy-5-stages": "100",
+            "product-friend-duel-1tap": "friend",
+            "product-stockfish-review": "stockfish",
+        }
+        for iid, needle in product_checks.items():
+            cta = next(s for s in shorts_renderer.build_script_from_idea(iid)["scenes"] if s["id"] == "cta")
+            self.assertIn(needle, f"{cta['headline']} {cta['accent']} {cta['sub']} {cta['narration']}".lower())
+
+        # Multi-move puzzles include the PAUSE & SOLVE comment-bait countdown before step_1
+        for iid in ("product-free-coach-drill", "product-academy-5-stages"):
+            scenes = shorts_renderer.build_script_from_idea(iid)["scenes"]
+            self.assertEqual(scenes[1]["id"], "countdown")
+            self.assertEqual(scenes[1]["headline"], "PAUSE & SOLVE")
+            self.assertEqual(scenes[1]["accent"], "DROP YOUR MOVE")
+            self.assertEqual(scenes[2]["id"], "step_1")
+
+        # Diversity check across a 5-slot slate using fresh Wave 2A pool
+        picked = []
+        excluded = {i["id"] for i in idea_bank.IDEAS if i["id"] not in set(wave2a_ids)}
+        for _ in range(5):
+            nxt = shorts_renderer.next_unposted_idea_id(exclude_ids=excluded | set(picked), recent_ids=picked)
+            picked.append(nxt)
+        self.assertEqual(len(set(picked)), 5)
+        buckets = {(ideas_by_id[p]["kind"], ideas_by_id[p]["category"]) for p in picked}
+        self.assertGreaterEqual(len(buckets), 3, f"expected >=3 distinct buckets, got {buckets} for {picked}")
+
 
 if __name__ == "__main__":
     unittest.main()

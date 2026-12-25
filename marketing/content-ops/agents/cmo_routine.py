@@ -601,12 +601,17 @@ class CmoDailyRoutine:
                 tts_provider = manifest.get("tts_provider")
                 duration_seconds = manifest.get("duration_seconds")
 
+            from pipeline import brand, idea_bank
+            idea_obj = next((i for i in idea_bank.IDEAS if i["id"] == idea_id), None)
+            raw_cat = (idea_obj or {}).get("category") or "Tactics"
+            slot_category = raw_cat if raw_cat in brand.CATEGORIES else "Tactics"
+
             entry: Dict[str, Any] = {
                 "id": entry_id,
                 "kind": "youtube",
                 "date": d_str,
                 "slot": slot_idx,
-                "category": "Tactics",
+                "category": slot_category,
                 "format": "short",
                 "is_short": True,
                 "idea_id": idea_id,

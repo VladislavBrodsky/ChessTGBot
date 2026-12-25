@@ -129,6 +129,8 @@ def build_seo_description_and_tags(
     move_line: str,
     theme: str,
     extra_tags: Optional[List[str]] = None,
+    intent: str = "play",
+    comment_prompt: Optional[str] = None,
 ) -> Tuple[str, List[str]]:
     """Builds a link-free, VidIQ-aligned SEO viral YouTube Shorts description & tags using keywords-150.json."""
     kw_file = HERE.parent / "keywords-150.json"
@@ -150,11 +152,33 @@ def build_seo_description_and_tags(
             "how to think faster in chess",
         ]
 
+    default_prompts = {
+        "guess_elo": "Drop your Elo guess in the comments BEFORE the reveal!",
+        "trap": "Did you spot this trap before the reveal? Comment below!",
+        "free_coach": "Would you find this against Free Coach? Comment your first move!",
+        "academy_stages": "Which move did you calculate first? Comment below!",
+        "friend_duel": "Tag a friend who would fall for this in 8 moves!",
+        "stockfish_review": "Did you catch the winning sacrifice before Stockfish? Comment below!",
+        "academy": "Comment your move 1 before watching the reveal!",
+        "play": "Could you spot this under 3-minute blitz pressure? Comment move 1!",
+    }
+    cta_lines = {
+        "free_coach": "Warm up unlimited free games vs Free Coach (Easy, Medium, Hard) in @chess_matbot on Telegram — link in the channel bio",
+        "academy_stages": "Train 100 structured tactical levels (Levels 1-10 free) in @chess_matbot on Telegram — link in the channel bio",
+        "friend_duel": "Send a 1-tap friend duel inside Telegram via @chess_matbot with zero install — link in the channel bio",
+        "stockfish_review": "Review every game free with Stockfish post-game analysis in @chess_matbot on Telegram — link in the channel bio",
+        "academy": "Train 100 tactical levels (first 10 free) inside @chess_matbot on Telegram — link in the channel bio",
+        "play": "Challenge real players in fast 60s bullet & 3+2 blitz inside @chess_matbot on Telegram — link in the channel bio",
+    }
+    prompt_line = comment_prompt or default_prompts.get(intent, default_prompts["play"])
+    cta_line = cta_lines.get(intent, cta_lines["play"])
+
     description = (
         f"{hook_summary}\n\n"
+        f"{prompt_line}\n"
         f"Winning line: {move_line}\n\n"
-        "Could you spot this under 3-minute blitz pressure? "
-        "Challenge real players in fast 60s bullet & 3+2 blitz inside our Web3Chess Telegram bot — link in the channel bio\n\n"
+        f"{cta_line}\n"
+        "Subscribe for daily chess traps, tactics & Guess the ELO Shorts.\n\n"
         f"Pattern: {theme} · Practice calculation, avoid blunders in blitz chess, and learn how to think faster in chess.\n\n"
         "#Shorts #Chess #ChessTactics #BlitzChess #Checkmate #Web3Chess #TelegramChess"
     )
@@ -380,7 +404,7 @@ def build_morphy_opera_script() -> Dict[str, Any]:
         {
             "id": "cta",
             "kind": "cta",
-            "badge": "WEB3CHESS ACADEMY",
+            "badge": "SUBSCRIBE · WEB3CHESS ACADEMY",
             "headline": "TRAIN 100 LEVELS",
             "accent": "FREE IN ACADEMY",
             "sub": "web3chess.online/academy · @chess_matbot",
@@ -394,7 +418,7 @@ def build_morphy_opera_script() -> Dict[str, Any]:
             "eval_pct": 100,
             "eval_label": "#",
             "move_badge": "@CHESS_MATBOT",
-            "narration": "Master one hundred tactical levels, with levels one through ten completely free. Visit web3chess dot online slash academy, or search chess underscore matbot on Telegram.",
+            "narration": "Subscribe for daily tactics, and master one hundred tactical levels with levels one through ten free. Visit web3chess dot online slash academy, or search chess underscore matbot on Telegram.",
             "min_duration": 4.2,
         },
     ]
@@ -404,6 +428,7 @@ def build_morphy_opera_script() -> Dict[str, Any]:
         move_line="14.Bxd7+ Nxd7 16.Qb8+!! Nxb8 17.Rd8#",
         theme="Queen Sacrifice",
         extra_tags=["paul morphy", "opera game", "queen sacrifice", "chess brilliancy"],
+        intent="academy",
     )
 
     return {
@@ -526,6 +551,16 @@ def next_unposted_idea_id(
 
     excluded = set(exclude_ids or set())
     priority = [
+        "product-free-coach-drill",
+        "product-academy-5-stages",
+        "product-friend-duel-1tap",
+        "product-stockfish-review",
+        "guess-elo-philidor-m3",
+        "italian-kiddie-f7-trap",
+        "guess-elo-black-smother-m3",
+        "petroff-queen-loss-trap",
+        "french-milner-barry-trap",
+        "scramble-5s-black-anastasia",
         "morphy-opera-finish",
         "double-check-smother",
         "history-anderssen-1851",
@@ -750,6 +785,129 @@ VIRAL_HOOKS: Dict[str, Dict[str, str]] = {
         "accent": "GREEDY KING STORM",
         "narration_hook": "When your opponent over-pushes pawns in three-minute blitz, sacrifice on g5 to rip open the King.",
     },
+    # Wave 2A: 4 Dedicated Product-Benefit Shorts
+    "product-free-coach-drill": {
+        "title": "Stop Blundering in Blitz: Warm Up Free with Free Coach #Shorts",
+        "eyebrow": "FREE COACH DRILL · MATE IN 2",
+        "headline": "STOP BLUNDERING",
+        "accent": "TRAIN FREE FIRST",
+        "narration_hook": "Stop dropping games in three-minute blitz. Pause and spot this forced mate in two, then drill free with Free Coach.",
+    },
+    "product-academy-5-stages": {
+        "title": "100 Tactical Chess Levels — First 10 Free in Telegram #Shorts",
+        "eyebrow": "5-STAGE ACADEMY · MATE IN 3",
+        "headline": "100 TACTICAL",
+        "accent": "LEVELS FREE",
+        "narration_hook": "Can you solve a Master-stage mate in three? Spot the sequence that opens our five-stage Chess Academy.",
+    },
+    "product-friend-duel-1tap": {
+        "title": "Spring This Queen-Sac Mate on Your Friend in Telegram #Shorts",
+        "eyebrow": "1-TAP FRIEND DUEL · OWEN'S DEFENSE",
+        "headline": "CHECKMATE YOUR",
+        "accent": "FRIEND IN 8 MOVES",
+        "narration_hook": "Want to checkmate your friend with a shock queen sacrifice inside Telegram? Watch this brutal eight-move Owen's Defense trap.",
+    },
+    "product-stockfish-review": {
+        "title": "The Mate in 3 Most Players Miss — Caught by Stockfish Review #Shorts",
+        "eyebrow": "STOCKFISH REVIEW · MATE IN 3",
+        "headline": "MISSED MATE",
+        "accent": "IN THREE MOVES",
+        "narration_hook": "Most blitz players miss this forced mate in three. See how free Stockfish post-game review catches the winning sacrifice.",
+    },
+    # Wave 2A: 7 Opening Traps
+    "petroff-queen-loss-trap": {
+        "title": "The 5-Move Petroff Trap That Wins the Queen #Shorts",
+        "eyebrow": "OPENING TRAP · PETROFF",
+        "headline": "NEVER COPY",
+        "accent": "IN THE PETROFF",
+        "narration_hook": "Copy White's knight capture in the Petroff and watch your Queen disappear on move five.",
+    },
+    "vienna-copycat-trap": {
+        "title": "Why Copying Moves in the Vienna Crushes You #Shorts",
+        "eyebrow": "OPENING TRAP · VIENNA",
+        "headline": "GREEDY CAPTURE",
+        "accent": "LOSES THE ROOK",
+        "narration_hook": "Black grabs the e4 pawn in the Vienna and walks straight into a Queen fork on c7.",
+    },
+    "italian-kiddie-f7-trap": {
+        "title": "Free Queen? The Deadly 7-Move Italian Pin Trap #Shorts",
+        "eyebrow": "OPENING TRAP · ITALIAN GAME",
+        "headline": "NEVER GRAB",
+        "accent": "THE FREE QUEEN",
+        "narration_hook": "Black takes the free Queen in the Italian Game and gets checkmated two moves later.",
+    },
+    "sicilian-alapin-queen-trap": {
+        "title": "How One Greedy Pawn Traps Black's Queen in the Sicilian #Shorts",
+        "eyebrow": "OPENING TRAP · SICILIAN ALAPIN",
+        "headline": "POISONED PAWN",
+        "accent": "TRAPS THE QUEEN",
+        "narration_hook": "One greedy capture on c3 leaves Black's Queen completely hunted in the Sicilian Alapin.",
+    },
+    "french-milner-barry-trap": {
+        "title": "The French Defense Trap That Wins the Queen with Check #Shorts",
+        "eyebrow": "OPENING TRAP · FRENCH ADVANCE",
+        "headline": "DISCOVERED CHECK",
+        "accent": "WINS THE QUEEN",
+        "narration_hook": "Take the d4 pawn twice in the French Advance and Bishop b5 check wins the Queen on the spot.",
+    },
+    "london-bishop-trap": {
+        "title": "Punish the London System with This Clean Counter-Trap #Shorts",
+        "eyebrow": "OPENING TRAP · LONDON SYSTEM",
+        "headline": "PUNISH 8. E4",
+        "accent": "VS THE LONDON",
+        "narration_hook": "White pushes e4 too fast against the London counter-setup and walks straight into a brutal pin.",
+    },
+    "scandinavian-trap-b5": {
+        "title": "Trap Black's Bishop Inside the Scandinavian Defense #Shorts",
+        "eyebrow": "OPENING TRAP · SCANDINAVIAN",
+        "headline": "NOWHERE TO RUN",
+        "accent": "TRAPPED BISHOP",
+        "narration_hook": "Watch h4 and h5 slowly lock Black's light-squared Bishop inside the Scandinavian Defense.",
+    },
+    # Wave 2A: 4 Interactive Multi-Move Guess the Elo Shorts
+    "guess-elo-philidor-m3": {
+        "title": "Guess the Elo: 1200 or 2300? Double Check Queen Sac #Shorts",
+        "eyebrow": "GUESS THE ELO · 1200 OR 2300",
+        "headline": "1200 OR 2300?",
+        "accent": "GUESS THE ELO",
+        "narration_hook": "White to move. Is this twelve hundred or twenty-three hundred Elo? Watch the double check sacrifice.",
+    },
+    "guess-elo-black-smother-m3": {
+        "title": "Guess the Elo: 1100 or 2250? Black's Smothered Mate #Shorts",
+        "eyebrow": "GUESS THE ELO · 1100 OR 2250",
+        "headline": "1100 OR 2250?",
+        "accent": "GUESS THE ELO",
+        "narration_hook": "Black to move. Is this eleven hundred or twenty-two fifty Elo? Lock in your rating guess.",
+    },
+    "guess-elo-backrank-decoy-m2": {
+        "title": "Guess the Elo: 950 or 2050? Ignore the Attack on Your Queen #Shorts",
+        "eyebrow": "GUESS THE ELO · 950 OR 2050",
+        "headline": "950 OR 2050?",
+        "accent": "GUESS THE ELO",
+        "narration_hook": "White's Queen is attacked by a Bishop. Is this nine fifty or twenty fifty Elo? Watch this cold-blooded reply.",
+    },
+    "guess-elo-arabian-sac-m2": {
+        "title": "Guess the Elo: 1050 or 2150? Arabian Queen Sacrifice #Shorts",
+        "eyebrow": "GUESS THE ELO · 1050 OR 2150",
+        "headline": "1050 OR 2150?",
+        "accent": "GUESS THE ELO",
+        "narration_hook": "White to move. Sacrifice the Queen into a defended square — ten fifty or twenty-one fifty Elo?",
+    },
+    # Wave 2A: 2 Multi-Move Time Scrambles
+    "scramble-5s-black-anastasia": {
+        "title": "5 Seconds Left: Black Pulls Off Anastasia's Mate #Shorts",
+        "eyebrow": "00:05 CLOCK SCRAMBLE",
+        "headline": "5 SECONDS LEFT",
+        "accent": "QUEEN SAC MATE",
+        "narration_hook": "Five seconds left on the clock. Black to move. Spot the Queen sacrifice that seals Anastasia's mate.",
+    },
+    "scramble-8s-black-bishop-sac": {
+        "title": "8 Seconds Left: Rip Open the Corner in 3 Moves #Shorts",
+        "eyebrow": "00:08 CLOCK SCRAMBLE",
+        "headline": "8 SECONDS LEFT",
+        "accent": "MATE IN THREE",
+        "narration_hook": "Eight seconds left in bullet. Black to move. Sacrifice on f2 and hunt the King in three moves.",
+    },
 }
 
 
@@ -952,6 +1110,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         }
     ]
 
+    is_story = idea.get("duration_tier") == "story"
     if is_guess_elo:
         scenes.append({
             "id": "countdown",
@@ -973,8 +1132,28 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             "narration": "Three, two, one. Lock in your guess.",
             "min_duration": 3.3,
         })
+    elif idea_kind == "puzzle" and raw_claim in ("mate_in_2", "mate_in_3") and not is_story:
+        scenes.append({
+            "id": "countdown",
+            "kind": "countdown",
+            "countdown_from": 3,
+            "badge": "PAUSE & COMMENT",
+            "headline": "PAUSE & SOLVE",
+            "accent": "DROP YOUR MOVE",
+            "sub": f"{turn_label} · Comment move 1 before the reveal",
+            "top_player": "Opponent" if turn_is_white else "You (Black)",
+            "bottom_player": "You (White)" if turn_is_white else "Opponent",
+            "clock": "00:03",
+            "fen": fen0,
+            "arrow": None,
+            "highlight": [],
+            "eval_pct": hook_eval_pct,
+            "eval_label": hook_eval_lbl,
+            "move_badge": "COMMENT MOVE 1 · 3s",
+            "narration": "Pause and comment your move before the reveal. Three, two, one.",
+            "min_duration": 2.6,
+        })
 
-    is_story = idea.get("duration_tier") == "story"
     is_forced_puzzle = raw_claim.startswith("mate_")
     for idx, st in enumerate(steps):
         is_last = idx == len(steps) - 1
@@ -1045,57 +1224,110 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
     last_after = chess.Board(last_st["fen"])
     last_check_sq = chess.square_name(last_after.king(last_after.turn)) if last_st["is_check"] else None
     cta_eval_pct, cta_eval_lbl = chesscheck.evaluate_position_label(last_after, remaining_plies=0 if last_st["is_mate"] else None)
+    product_cta = idea.get("product_cta")
     is_academy_intent = (
         not is_time_scramble
         and not is_guess_elo
         and idea.get("category") != "Product"
         and idea_kind in ("puzzle", "trap")
     )
-    if is_time_scramble:
+    if product_cta == "free_coach":
+        cta_badge = "SUBSCRIBE · FREE COACH"
+        cta_headline = "TRAIN FREE VS"
+        cta_accent = "FREE COACH"
+        cta_sub = "Easy, Medium & Hard · @chess_matbot · web3chess.online/academy"
+        cta_pill = "@chess_matbot · Free Coach ↗"
+        cta_narration = (
+            "Subscribe for daily drills, and practice unlimited free games against Free Coach "
+            "in Easy, Medium, or Hard. Search chess underscore matbot on Telegram."
+        )
+        seo_intent = "free_coach"
+    elif product_cta == "academy_stages":
+        cta_badge = "SUBSCRIBE · 5-STAGE ACADEMY"
+        cta_headline = "100 LEVELS"
+        cta_accent = "FIRST 10 FREE"
+        cta_sub = "Levels 1-10 free, 11-29 via XP · web3chess.online/academy · @chess_matbot"
+        cta_pill = "@chess_matbot · Academy ↗"
+        cta_narration = (
+            "Subscribe for daily puzzles and climb one hundred Academy levels, with levels one through ten free. "
+            "Visit web3chess dot online slash academy or search chess underscore matbot on Telegram."
+        )
+        seo_intent = "academy_stages"
+    elif product_cta == "friend_duel":
+        cta_badge = "SUBSCRIBE · 1-TAP FRIEND DUELS"
+        cta_headline = "DUEL A FRIEND"
+        cta_accent = "IN TELEGRAM"
+        cta_sub = "Zero install · Send a 1-tap challenge via @chess_matbot"
+        cta_pill = "@chess_matbot · Duel ↗"
+        cta_narration = (
+            "Subscribe for daily traps, and challenge any friend inside Telegram with one tap and zero install. "
+            "Search chess underscore matbot on Telegram."
+        )
+        seo_intent = "friend_duel"
+    elif product_cta == "stockfish_review":
+        cta_badge = "SUBSCRIBE · STOCKFISH REVIEW"
+        cta_headline = "REVIEW EVERY"
+        cta_accent = "GAME FREE"
+        cta_sub = "Stockfish post-game analysis · web3chess.online/academy · @chess_matbot"
+        cta_pill = "@chess_matbot · Review ↗"
+        cta_narration = (
+            "Subscribe for daily chess tactics and review every game with Stockfish analysis "
+            "inside Web3Chess Academy. Search chess underscore matbot on Telegram."
+        )
+        seo_intent = "stockfish_review"
+    elif is_time_scramble:
+        cta_badge = "SUBSCRIBE · YOUR TURN ON THE CLOCK"
         cta_headline = "FASTER UNDER"
         cta_accent = "60S BULLET?"
         cta_sub = "Search @chess_matbot on Telegram · Zero install"
         cta_pill = "@chess_matbot · Play ↗"
         cta_narration = (
-            "Think you are faster under sixty-second bullet pressure? "
+            "Subscribe for daily bullet drills. Think you are faster under sixty-second bullet pressure? "
             "Search chess underscore matbot on Telegram and play live blitz with zero install."
         )
+        seo_intent = "play"
     elif is_guess_elo:
+        cta_badge = "SUBSCRIBE · PROVE YOUR ELO"
         cta_headline = "PROVE YOUR ELO"
         cta_accent = "IN REAL BLITZ"
         cta_sub = "Search @chess_matbot on Telegram · Free Coach & PvP"
         cta_pill = "@chess_matbot · Play ↗"
         cta_narration = (
-            "Did you guess the right rating? Prove your own Elo in live blitz or Free Coach practice. "
-            "Search chess underscore matbot on Telegram."
+            "Subscribe for daily Guess the Elo. Did you guess the right rating? Prove your own Elo in live blitz "
+            "or Free Coach practice. Search chess underscore matbot on Telegram."
         )
+        seo_intent = "guess_elo"
     elif is_academy_intent:
+        cta_badge = "SUBSCRIBE · WEB3CHESS ACADEMY"
         cta_headline = "TRAIN 100 LEVELS"
         cta_accent = "FREE IN ACADEMY"
         cta_sub = "web3chess.online/academy · @chess_matbot"
         cta_pill = "@chess_matbot · Academy ↗"
         cta_narration = (
-            "Master one hundred tactical levels, with levels one through ten completely free. "
+            "Subscribe for daily chess traps and tactics. Master one hundred tactical levels, with levels one through ten completely free. "
             "Visit web3chess dot online slash academy, or search chess underscore matbot on Telegram."
         )
+        seo_intent = "trap" if idea_kind == "trap" else "academy"
     else:
+        cta_badge = "SUBSCRIBE · YOUR TURN ON THE CLOCK"
         cta_headline = "PLAY 3-MIN BLITZ"
         cta_accent = "IN TELEGRAM"
         cta_sub = "Search @chess_matbot on Telegram · Zero install"
         cta_pill = "@chess_matbot · Play ↗"
         cta_narration = (
-            "Think you would spot it in three-minute blitz? "
+            "Subscribe for daily tactics. Think you would spot it in three-minute blitz? "
             "Search chess underscore matbot on Telegram to play live games or train with Free Coach."
         )
+        seo_intent = "play"
     scenes.append({
         "id": "cta",
         "kind": "cta",
-        "badge": "WEB3CHESS ACADEMY" if is_academy_intent else "YOUR TURN ON THE CLOCK",
+        "badge": cta_badge,
         "headline": cta_headline,
         "accent": cta_accent,
         "sub": cta_sub,
         "top_player": "Opponent",
-        "bottom_player": "Web3Chess Academy" if is_academy_intent else "Web3Chess Arena",
+        "bottom_player": "Web3Chess Academy" if (is_academy_intent or product_cta in ("free_coach", "academy_stages", "stockfish_review")) else "Web3Chess",
         "clock": "00:01" if is_time_scramble else "02:32",
         "low_time": is_time_scramble,
         "fen": last_st["fen"],
@@ -1114,6 +1346,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         move_line=" ".join(solution),
         theme=theme_title,
         extra_tags=[theme_title.lower()],
+        intent=seo_intent,
     )
 
     canvas_style = select_canvas_style(idea)
