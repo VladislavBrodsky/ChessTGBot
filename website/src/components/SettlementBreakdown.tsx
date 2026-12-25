@@ -51,7 +51,7 @@ export function SettlementBreakdown() {
             <h3 className="text-heading-sm font-medium tracking-tight">
               How your balance moves end-to-end
             </h3>
-            <p className="mt-1 text-caption text-fg-muted">
+            <p className="mt-1 text-body-sm text-fg-muted">
               Follow your app balance from deposit to match settlement and withdrawal. Select a stage to read its details.
             </p>
           </div>
@@ -91,7 +91,7 @@ export function SettlementBreakdown() {
                     </div>
                     <Icon name="caret-right" size={16} className={`mt-1 shrink-0 text-fg-muted transition-transform ${selected ? "rotate-90" : ""}`} />
                   </button>
-                  <p id={`${panelId}-${item.id}`} hidden={!selected} className="mb-3 ps-9 text-body-sm text-fg-muted leading-relaxed">
+                  <p id={`${panelId}-${item.id}`} hidden={!selected} className="mb-3 ps-9 text-caption text-fg-muted leading-relaxed">
                     {item.body}
                   </p>
                 </li>

@@ -38,14 +38,10 @@ export function ArenaPulseRibbon() {
       className="arena-pulse-ribbon shell-wide"
     >
       <div className="arena-pulse-bar">
-        <span
-          className="arena-pulse-dot ml-1.5 sm:hidden"
-          data-running={running ? "true" : undefined}
-          aria-hidden="true"
-        />
         <div className="arena-pulse-tag">
           <span className="arena-pulse-dot" data-running={running ? "true" : undefined} aria-hidden="true" />
-          <span>Arena Spec</span>
+          <span className="sm:hidden">Spec</span>
+          <span className="hidden sm:inline">Arena Spec</span>
         </div>
 
         <div className="arena-pulse-track">

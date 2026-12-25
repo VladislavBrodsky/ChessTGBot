@@ -11,7 +11,6 @@ import { HeroPaymentCaption } from "@/components/HeroPaymentCaption";
 import { ChessSculpture } from "@/components/ChessSculpture";
 import { Faq } from "@/components/Faq";
 import { Footer } from "@/components/Footer";
-import { MoveOfTheDay } from "@/components/MoveOfTheDay";
 import { PageFinalCta } from "@/components/PageFinalCta";
 import { HomeAcademySection } from "@/components/home/HomeAcademySection";
 import { HomeJournalSection } from "@/components/home/HomeJournalSection";
@@ -96,25 +95,6 @@ export default async function HomePage() {
         </section>
 
         <ArenaPulseRibbon />
-
-        {/* Immediate playable chess moment directly on the landing page */}
-        <section id="challenge" className="shell-wide home-section" aria-labelledby="home-challenge-title">
-          <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 id="home-challenge-title" className="editorial-title">
-                Try a winning move right now
-              </h2>
-              <p className="mt-2 max-w-[50ch] section-lead text-fg-muted">
-                Solve a real mate-in-one directly on the board. No account or deposit required.
-              </p>
-            </div>
-            <ButtonLink href="/academy" variant="ghost" className="self-start sm:self-auto">
-              All 100 tactics levels
-              <Icon name="arrow-right" size={16} />
-            </ButtonLink>
-          </div>
-          <MoveOfTheDay headingId="home-challenge-board-title" headingAs="h3" />
-        </section>
 
         {/* Real Mini App screens with sample data, labelled quietly at the footer (see AppScreens). */}
         <section id="app-screens" className="shell-wide home-section" aria-labelledby="app-screens-heading">

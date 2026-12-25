@@ -25,10 +25,10 @@ const COMMAND_ITEMS: readonly CommandItem[] = [
     id: "act-puzzle",
     group: "Quick Actions",
     label: "Try Mate-in-1 Puzzle",
-    hint: "Play on #challenge",
+    hint: "/academy#challenge",
     icon: "target",
     keywords: "puzzle tactic mate challenge play board sound",
-    href: "/#challenge",
+    href: "/academy#challenge",
   },
   {
     id: "act-payout",

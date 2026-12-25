@@ -796,11 +796,6 @@ textarea,
     color: var(--fg-default);
   }
   .hero-proof { width: 100%; }
-  @media (max-width: 639px) {
-    .hero-proof .meta-line-track { justify-content: center; margin-inline-start: 0; }
-    .hero-proof .meta-line-item:first-child { padding-inline-start: 0; border: 0; }
-    .hero-proof .meta-line-item:last-child { padding-inline-start: 0; border: 0; flex-basis: 100%; justify-content: center; }
-  }
   .page-hero {
     display: grid;
     align-items: center;
@@ -1162,13 +1157,12 @@ textarea,
   .hero-payment-label, .hero-payment-currencies { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; white-space: nowrap; }
   .hero-payment-label svg { flex: none; }
   .hero-payment-currencies > span:last-child { color: var(--fg-default); font-weight: 500; }
-  .hero-payment-note { flex-basis: 100%; }
-  .hero-payment-note { container-type: inline-size; }
+  .hero-payment-note { flex-basis: 100%; width: 100%; }
   .hero-payment-note .meta-line-track { justify-content: center; margin-inline-start: 0; }
   .hero-payment-note .meta-line-item:first-child { padding-inline-start: 0; border-inline-start: 0; }
-  /* Centred MetaLine cannot clip a wrapped row's leading divider, so a column too narrow for one
+  /* Centred MetaLine cannot clip a wrapped row's leading divider, so a viewport too narrow for one
      line stacks the two facts without dividers instead of wrapping them. */
-  @container (max-width: 21.5rem) {
+  @media (max-width: 400px) {
     .hero-payment-note .meta-line-track { flex-direction: column; align-items: center; row-gap: 0.125rem; margin-inline-start: 0; }
     .hero-payment-note .meta-line-item { padding-inline-start: 0; border-inline-start: 0; }
   }
@@ -1595,7 +1589,7 @@ textarea,
   /* Facts on one line: each item carries its own hairline divider; the track is shifted left by one
      divider and clipped, so the divider that would start a wrapped line is never visible. */
   .meta-line { overflow: hidden; padding-block: 1px; margin-block: -1px; min-width: 0; }
-  .meta-line-track { display: flex; flex-wrap: wrap; column-gap: 0.625rem; row-gap: 0.25rem; margin: 0; margin-inline-start: calc(-0.625rem - 1px); padding: 0; list-style: none; }
+  .meta-line-track { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.625rem; row-gap: 0.25rem; margin: 0; margin-inline-start: calc(-0.625rem - 1px); padding: 0; list-style: none; }
   .meta-line-item { display: inline-flex; align-items: center; gap: 0.375rem; min-width: 0; padding-inline-start: 0.625rem; border-inline-start: 1px solid var(--line-hairline); font-size: var(--text-caption); line-height: 1.45; }
 
   /* Sculpted Ceramic Duotone Medallions */
@@ -1757,7 +1751,7 @@ textarea,
     transition: background-color var(--dur-fast), border-color var(--dur-fast), opacity var(--dur-fast);
   }
   .detail-slider-bar[inert] { visibility: hidden; }
-  @container (max-width: 360px) {
+  @container (max-width: 440px) {
     .detail-slider-markers { display: none; }
     .detail-slider-count { font-size: var(--text-caption); }
   }
@@ -2886,11 +2880,11 @@ textarea,
     box-shadow: var(--hairline-card);
   }
   .arena-pulse-tag {
-    display: none;
+    display: inline-flex;
     align-items: center;
     gap: 0.45rem;
     flex-shrink: 0;
-    padding: 0.375rem 0.75rem;
+    padding: 0.3rem 0.55rem;
     border-radius: var(--radius-control);
     border: 1px solid var(--color-mint-border);
     background: var(--color-mint-tint);
@@ -2902,7 +2896,7 @@ textarea,
     color: var(--fg-win);
   }
   @media (min-width: 640px) {
-    .arena-pulse-tag { display: inline-flex; }
+    .arena-pulse-tag { padding: 0.375rem 0.75rem; }
   }
   .arena-pulse-dot {
     display: inline-block;
@@ -2922,8 +2916,14 @@ textarea,
     min-width: 0;
     flex: 1 1 auto;
     overflow: hidden;
-    mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  }
+  @media (min-width: 640px) {
+    .arena-pulse-track {
+      mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+    }
   }
   .arena-pulse-chip {
     display: inline-flex;
@@ -3097,7 +3097,6 @@ textarea,
     .home-landing-art .sculpture-scene { max-width: 420px; }
   }
   @media (max-width: 639px) {
-    .home-landing-copy .hero-proof .meta-line-item:last-child { flex-basis: auto; justify-content: flex-start; }
     .home-landing-art .sculpture-scene { max-width: 200px; }
   }
 }
