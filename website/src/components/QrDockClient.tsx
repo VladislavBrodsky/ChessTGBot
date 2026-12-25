@@ -6,6 +6,7 @@ import { Modal } from "@/components/ui/Modal";
 import { PlayButton } from "@/components/PlayButton";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
 import { buttonClass } from "@/components/ui/button-styles";
+import { getGtmAttribution, trackEvent } from "@/lib/analytics";
 
 export function QrDockClient({
   href,
@@ -40,23 +41,7 @@ export function QrDockClient({
 
   return (
     <>
-      {/* Compact laptop/desktop bridge pill (1024px-1599px) — cleanly inset, zero right-edge clip */}
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label="Open Telegram QR code and launch options"
-        aria-hidden={!visible}
-        tabIndex={visible ? 0 : -1}
-        style={{ insetInlineEnd: "max(1.25rem, env(safe-area-inset-right))" }}
-        className={`group fixed bottom-5 z-40 hidden min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface/95 px-3.5 py-2 text-caption font-semibold text-fg backdrop-blur-md transition-[opacity,transform,background-color,border-color] duration-200 hover:border-mint-border hover:bg-elevated min-[1024px]:flex min-[1600px]:hidden ${
-          visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
-        }`}
-      >
-        <Icon name="qr-code" size={16} className="shrink-0 text-fg-win" />
-        <span className="whitespace-nowrap">Scan QR</span>
-      </button>
-
-      {/* Wide-screen side-gutter QR dock (1600px+) */}
+      {/* Wide-screen side-gutter QR dock (1600px+) — /play and Footer serve 1024–1599px cleanly */}
       <aside
         aria-label="Scan to play in Telegram"
         aria-hidden={!visible}
@@ -99,6 +84,14 @@ export function QrDockClient({
               href={webUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                trackEvent("play_in_browser", {
+                  funnel_stage: "browser_handoff_click",
+                  click_location: "qr_modal",
+                  destination_url: webUrl,
+                  ...getGtmAttribution(),
+                })
+              }
               className={buttonClass("secondary", "w-full", "md")}
             >
               Play in browser

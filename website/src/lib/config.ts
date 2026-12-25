@@ -47,12 +47,27 @@ export function campaignForCta(location: string): WebsiteLaunchParameter {
   if (location.startsWith("academy") || location === "puzzle_solved_banner") return WEBSITE_CAMPAIGNS.academy;
   if (location.startsWith("rules")) return WEBSITE_CAMPAIGNS.rules;
   if (location.startsWith("how_it_works")) return WEBSITE_CAMPAIGNS.howItWorks;
-  if (location.startsWith("wagers")) return WEBSITE_CAMPAIGNS.wagers;
+  if (location.startsWith("wager")) return WEBSITE_CAMPAIGNS.wagers;
   if (location.startsWith("fair_play")) return WEBSITE_CAMPAIGNS.fairPlay;
+  if (location.startsWith("play_")) return WEBSITE_CAMPAIGNS.play;
   if (location.startsWith("nav_")) return WEBSITE_CAMPAIGNS.navigation;
   if (location.startsWith("footer_")) return WEBSITE_CAMPAIGNS.footer;
   if (location === "sticky_mobile_dock") return WEBSITE_CAMPAIGNS.mobile;
-  if (["hero", "final_banner", "facts_banner", "infrastructure"].includes(location)) return WEBSITE_CAMPAIGNS.home;
+  if (location === "qr_modal") return WEBSITE_CAMPAIGNS.qr;
+  if (
+    [
+      "hero",
+      "final_banner",
+      "facts_banner",
+      "infrastructure",
+      "viral_volt_cta",
+      "app_screen_modal",
+      "mystery_box_card",
+      "mystery_box_modal",
+    ].includes(location)
+  ) {
+    return WEBSITE_CAMPAIGNS.home;
+  }
   return WEBSITE_CAMPAIGNS.other;
 }
 
@@ -98,6 +113,9 @@ export const SITE = {
   /** Set NEXT_PUBLIC_SITE_URL once the final domain is decided. */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://web3chess.online",
   appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "https://app.web3chess.online",
+  apiUrl: process.env.NEXT_PUBLIC_API_URL ?? "https://api.web3chess.online",
+  treasuryExplorerUrl:
+    process.env.NEXT_PUBLIC_TREASURY_EXPLORER_URL?.trim() || "https://tonviewer.com",
   gaMeasurementId: GA_MEASUREMENT_ID,
   description:
     "Play chess in Telegram. Practice free with Free Coach, a computer opponent, explore the Academy, and challenge opponents in USDT matches with clear stakes and rules.",
