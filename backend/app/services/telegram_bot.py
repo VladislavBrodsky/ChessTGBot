@@ -235,7 +235,6 @@ class TelegramService:
         },
     }
 
-    @staticmethod
     ACADEMY_WELCOME_MESSAGES = {
         "en": {
             "academy_btn": "🎓  Open Web3Chess Academy",
