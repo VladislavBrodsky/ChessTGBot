@@ -2301,7 +2301,7 @@ textarea,
   .app-screens-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-block-end: 0.875rem; border-block-end: 1px solid var(--line-hairline); font-size: var(--text-caption); line-height: 1.45; }
   .app-screens-label { font-weight: 600; }
   .app-screens-meta .meta-line-item { color: var(--fg-muted); }
-  .app-screens-list { display: grid; grid-auto-flow: column; grid-auto-columns: min(15rem, 72%); gap: 1rem; margin: 0; padding: 0 0 0.75rem; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+  .app-screens-list { display: grid; grid-auto-flow: column; grid-auto-columns: min(15rem, 72%); gap: 1rem; margin: -0.5rem 0 0; padding: 0.5rem 0.125rem 0.875rem; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; }
   .app-screens-list:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: var(--radius-control); }
   .app-screens-item { min-width: 0; scroll-snap-align: start; }
   .app-screens-figure { display: grid; gap: 0.875rem; max-width: 17rem; margin: 0; }
@@ -2319,7 +2319,7 @@ textarea,
   .app-screens-caption strong { font-size: var(--text-body); line-height: 1.35; font-weight: 600; }
   .app-screens-caption span { font-size: var(--text-caption); line-height: 1.5; color: var(--fg-muted); }
   @media (min-width: 1024px) {
-    .app-screens-list { grid-auto-columns: minmax(0, 1fr); gap: 1.5rem; padding-block-end: 0; overflow: visible; scroll-snap-type: none; }
+    .app-screens-list { grid-auto-columns: minmax(0, 1fr); gap: 1.5rem; padding: 0.5rem 0 0; overflow: visible; scroll-snap-type: none; }
     .app-screens-figure { margin-inline: auto; }
   }
 }
@@ -2530,7 +2530,7 @@ textarea,
       scroll-snap-type: x mandatory;
       scroll-padding-inline: var(--site-safe-gutter);
       scrollbar-width: none;
-      padding-block: 2px 6px;
+      padding-block: 6px 8px;
       margin-inline: calc(-1 * var(--site-safe-gutter));
       padding-inline: var(--site-safe-gutter);
     }
@@ -2550,7 +2550,7 @@ textarea,
       overscroll-behavior-x: contain;
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
-      padding-block: 2px 6px;
+      padding-block: 6px 8px;
       margin-inline: 0;
       padding-inline: 0;
     }

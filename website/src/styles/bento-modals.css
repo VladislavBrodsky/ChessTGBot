@@ -707,7 +707,6 @@
   /* 9. Frosted Emerald Mobile Sticky Jump Pill, Solid Backdrop, Hidden AppScreens Scrollbar & 2-Line Stake Row */
   .app-screens .app-screens-list {
     scrollbar-width: none;
-    padding-bottom: 0.25rem;
   }
   .app-screens .app-screens-list::-webkit-scrollbar {
     display: none;
