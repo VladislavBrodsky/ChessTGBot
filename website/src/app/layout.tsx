@@ -127,7 +127,7 @@ export default function RootLayout({
       <body>
         <Script
           id="gtag-init"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `
               window.dataLayer = window.dataLayer || [];
@@ -162,7 +162,7 @@ export default function RootLayout({
             tracker blockers that match Google's domains don't drop it. */}
         <Script
           id="gtag-base"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           src={`${GA_GATEWAY_PATH}?id=${SITE.gaMeasurementId}`}
         />
         <GoogleAnalytics />

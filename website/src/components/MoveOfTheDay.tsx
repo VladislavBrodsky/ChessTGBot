@@ -21,26 +21,61 @@ export function MoveOfTheDay({
   const ref = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
+    if (ready) return;
     const node = ref.current;
     if (!node) return;
+
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
+    const activate = () => {
+      if (idleTimer !== null) {
+        clearTimeout(idleTimer);
+        idleTimer = null;
+      }
+      setReady(true);
+    };
+
+    const scheduleActivate = () => {
+      if (idleTimer !== null) return;
+      // Defer heavy chess.js + react-chessboard hydration past initial LCP/TBT window
+      // unless the user interacts first (handled by pointer/focus listeners below).
+      idleTimer = setTimeout(() => {
+        if ("requestIdleCallback" in window) {
+          window.requestIdleCallback(() => activate(), { timeout: 1500 });
+        } else {
+          activate();
+        }
+      }, 1500);
+    };
+
     if (!("IntersectionObserver" in window)) {
-      const fallback = setTimeout(() => setReady(true), 0);
-      return () => clearTimeout(fallback);
+      scheduleActivate();
+      return () => {
+        if (idleTimer !== null) clearTimeout(idleTimer);
+      };
     }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setReady(true);
+          scheduleActivate();
           observer.disconnect();
         }
       },
-      { rootMargin: "250px" },
+      { rootMargin: "0px" },
     );
     observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      observer.disconnect();
+      if (idleTimer !== null) clearTimeout(idleTimer);
+    };
+  }, [ready]);
   return (
-    <Card className="challenge-card border border-line min-w-0 p-4! sm:p-6! lg:p-7!" data-interactive-workspace>
+    <Card
+      className="challenge-card border border-line min-w-0 p-4! sm:p-6! lg:p-7!"
+      data-interactive-workspace
+      onPointerDown={!ready ? () => setReady(true) : undefined}
+      onFocus={!ready ? () => setReady(true) : undefined}
+    >
       <div ref={ref}>
         <ChallengeBoundary>
           {ready ? (

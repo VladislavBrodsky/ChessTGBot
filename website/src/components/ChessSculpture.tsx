@@ -24,7 +24,7 @@ export function ChessSculpture({
           sizes="(max-width: 419px) 42vw, (max-width: 639px) 176px, (max-width: 767px) 280px, (max-width: 1023px) 340px, 448px"
           alt={art.alt}
           className="chess-sculpture relative z-10 h-auto w-full"
-          loading="eager"
+          priority
           fetchPriority="high"
         />
       </SculptureMotion>
