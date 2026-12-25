@@ -49,7 +49,7 @@ export default function PrivacyPage() {
               <DuotoneIcon name="shield-check" tone="accent" size="md" />
               <Eyebrow>Data Protection</Eyebrow>
             </div>
-            <h1 className="page-title text-fg">Privacy Policy</h1>
+            <h1 className="poster page-title text-fg">Privacy Policy</h1>
             <p className="text-body sm:text-lead text-fg-muted">
               This page explains the account, game, wallet, and device information
               used to run Web3Chess. The website does not use third-party ad trackers.

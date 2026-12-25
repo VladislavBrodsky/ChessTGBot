@@ -43,7 +43,7 @@ export default function GlobalError({
       >
         <title>Something went wrong · Web3Chess</title>
         <main style={{ maxWidth: 460 }}>
-          <h1 style={{ margin: "0 0 12px", font: "800 40px/1.05 system-ui, sans-serif", letterSpacing: "-0.02em" }}>
+          <h1 style={{ margin: "0 0 12px", font: "700 40px/0.96 system-ui, sans-serif", letterSpacing: "-0.025em", textTransform: "uppercase" }}>
             That move didn’t land
           </h1>
           <p style={{ margin: "0 0 24px", color: "#525252" }}>

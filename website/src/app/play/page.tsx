@@ -58,7 +58,7 @@ export default async function PlayPage() {
         <div className="mx-auto w-full max-w-5xl space-y-8">
           <div className="play-launch-intro">
             <Badge tone="accent" icon="telegram-logo">Instant Launch · Zero Downloads</Badge>
-            <h1 className="page-title text-fg">Play chess online</h1>
+            <h1 className="poster page-title text-fg">Play chess online</h1>
             <p className="hero-lead max-w-[54ch] text-fg-muted">
               Launch directly inside Telegram or play on a full desktop screen. Start free with Free Coach and 100 tactics puzzles, or explore optional USDT matches.
             </p>
