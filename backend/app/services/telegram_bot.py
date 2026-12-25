@@ -236,6 +236,140 @@ class TelegramService:
     }
 
     @staticmethod
+    ACADEMY_WELCOME_MESSAGES = {
+        "en": {
+            "academy_btn": "🎓  Open Web3Chess Academy",
+            "practice_btn": "🤖  Play vs Free Coach",
+            "f1": "🧩 <b>Academy:</b> 100 tactical levels + free Daily Challenge",
+            "f2": "🤖 <b>Free Coach:</b> Unlimited practice (Easy, Medium, Hard)",
+            "f3": "📊 <b>Post-game review:</b> Stockfish analysis & 1-tap Friend Duels",
+            "cta_academy": "👇 Tap below to open the Academy!",
+            "cta_practice": "👇 Tap below to practice free vs Free Coach!",
+            "share_btn": "🔗  Challenge a Friend",
+            "share_text": "Solve daily chess puzzles and play free vs Free Coach on Web3Chess!",
+        },
+        "ru": {
+            "academy_btn": "🎓  Открыть Академию Web3Chess",
+            "practice_btn": "🤖  Играть с Free Coach",
+            "f1": "🧩 <b>Академия:</b> 100 тактических уровней + задача дня бесплатно",
+            "f2": "🤖 <b>Free Coach:</b> Безлимитная практика (Easy, Medium, Hard)",
+            "f3": "📊 <b>Разбор партий:</b> Анализ Stockfish и дуэли с друзьями",
+            "cta_academy": "👇 Нажмите ниже, чтобы открыть Академию!",
+            "cta_practice": "👇 Нажмите ниже, чтобы сыграть с Free Coach!",
+            "share_btn": "🔗  Позвать друга",
+            "share_text": "Решай шахматные задачи дня и тренируйся бесплатно с Free Coach в Web3Chess!",
+        },
+        "de": {
+            "academy_btn": "🎓  Web3Chess Akademie öffnen",
+            "practice_btn": "🤖  Gegen Free Coach üben",
+            "f1": "🧩 <b>Akademie:</b> 100 Taktik-Level + kostenlose Tagesaufgabe",
+            "f2": "🤖 <b>Free Coach:</b> Unbegrenzt üben (Leicht, Mittel, Schwer)",
+            "f3": "📊 <b>Analyse:</b> Stockfish-Rückblick & 1-Tipp-Freundschaftsduelle",
+            "cta_academy": "👇 Tippe unten, um die Akademie zu öffnen!",
+            "cta_practice": "👇 Tippe unten, um kostenlos gegen Free Coach zu spielen!",
+            "share_btn": "🔗  Freund herausfordern",
+            "share_text": "Löse tägliche Schachrätsel und übe kostenlos gegen Free Coach auf Web3Chess!",
+        },
+        "es": {
+            "academy_btn": "🎓  Abrir Academia Web3Chess",
+            "practice_btn": "🤖  Jugar vs Free Coach",
+            "f1": "🧩 <b>Academia:</b> 100 niveles tácticos + Reto Diario gratis",
+            "f2": "🤖 <b>Free Coach:</b> Práctica ilimitada (Fácil, Medio, Difícil)",
+            "f3": "📊 <b>Análisis:</b> Revisión Stockfish y duelos con amigos en 1 toque",
+            "cta_academy": "👇 ¡Toca abajo para abrir la Academia!",
+            "cta_practice": "👇 ¡Toca abajo para practicar gratis vs Free Coach!",
+            "share_btn": "🔗  Retar a un amigo",
+            "share_text": "¡Resuelve retos tácticos diarios y practica gratis vs Free Coach en Web3Chess!",
+        },
+        "fr": {
+            "academy_btn": "🎓  Ouvrir l'Académie Web3Chess",
+            "practice_btn": "🤖  Jouer vs Free Coach",
+            "f1": "🧩 <b>Académie :</b> 100 niveaux tactiques + Défi du jour gratuit",
+            "f2": "🤖 <b>Free Coach :</b> Entraînement illimité (Facile, Moyen, Difficile)",
+            "f3": "📊 <b>Analyse :</b> Revue Stockfish et duels d'amis en 1 tap",
+            "cta_academy": "👇 Appuyez ci-dessous pour ouvrir l'Académie !",
+            "cta_practice": "👇 Appuyez ci-dessous pour jouer gratuitement vs Free Coach !",
+            "share_btn": "🔗  Défier un ami",
+            "share_text": "Résolvez les puzzles quotidiens et jouez gratuitement vs Free Coach sur Web3Chess !",
+        },
+        "ar": {
+            "academy_btn": "🎓  افتح أكاديمية Web3Chess",
+            "practice_btn": "🤖  العب ضد Free Coach",
+            "f1": "🧩 <b>الأكاديمية:</b> 100 مستوى تكتيكي + تحدي اليوم مجاناً",
+            "f2": "🤖 <b>Free Coach:</b> تدريب غير محدود (سهل، متوسط، صعب)",
+            "f3": "📊 <b>تحليل المباريات:</b> مراجعة Stockfish وتحدي الأصدقاء بنقرة واحدة",
+            "cta_academy": "👇 اضغط أدناه لفتح الأكاديمية!",
+            "cta_practice": "👇 اضغط أدناه للتدريب مجاناً ضد Free Coach!",
+            "share_btn": "🔗  تحدَّ صديقاً",
+            "share_text": "حلّ ألغاز الشطرنج اليومية وتدرّب مجاناً ضد Free Coach في Web3Chess!",
+        },
+        "hi": {
+            "academy_btn": "🎓  Web3Chess अकादमी खोलें",
+            "practice_btn": "🤖  Free Coach के खिलाफ खेलें",
+            "f1": "🧩 <b>अकादमी:</b> 100 टैक्टिकल लेवल + मुफ्त डेली चैलेंज",
+            "f2": "🤖 <b>Free Coach:</b> असीमित अभ्यास (आसान, मध्यम, कठिन)",
+            "f3": "📊 <b>समीक्षा:</b> Stockfish विश्लेषण और 1-टैप फ्रेंड ड्यूल",
+            "cta_academy": "👇 अकादमी खोलने के लिए नीचे टैप करें!",
+            "cta_practice": "👇 Free Coach के खिलाफ मुफ्त खेलने के लिए नीचे टैप करें!",
+            "share_btn": "🔗  दोस्त को चुनौती दें",
+            "share_text": "Web3Chess पर रोज़ाना शतरंज पहेलियाँ हल करें और Free Coach के साथ मुफ्त अभ्यास करें!",
+        },
+        "pt": {
+            "academy_btn": "🎓  Abrir Academia Web3Chess",
+            "practice_btn": "🤖  Jogar vs Free Coach",
+            "f1": "🧩 <b>Academia:</b> 100 níveis táticos + Desafio Diário grátis",
+            "f2": "🤖 <b>Free Coach:</b> Prática ilimitada (Fácil, Médio, Difícil)",
+            "f3": "📊 <b>Análise:</b> Revisão Stockfish e duelos com amigos em 1 toque",
+            "cta_academy": "👇 Toque abaixo para abrir a Academia!",
+            "cta_practice": "👇 Toque abaixo para treinar grátis vs Free Coach!",
+            "share_btn": "🔗  Desafiar um amigo",
+            "share_text": "Resolva desafios diários de xadrez e jogue grátis vs Free Coach no Web3Chess!",
+        },
+        "ja": {
+            "academy_btn": "🎓  Web3Chess アカデミーを開く",
+            "practice_btn": "🤖  Free Coach と対戦",
+            "f1": "🧩 <b>アカデミー:</b> 100段階の戦術レベル + 無料デイリーチャレンジ",
+            "f2": "🤖 <b>Free Coach:</b> 無制限の練習対局 (初級・中級・上級)",
+            "f3": "📊 <b>振り返り:</b> Stockfish解析とワンタップのフレンド対戦",
+            "cta_academy": "👇 下をタップしてアカデミーを開く！",
+            "cta_practice": "👇 下をタップしてFree Coachと無料で練習！",
+            "share_btn": "🔗  友達に挑戦",
+            "share_text": "Web3Chessで毎日のチェスパズルを解き、Free Coachと無料で練習しよう！",
+        },
+        "zh": {
+            "academy_btn": "🎓  打开 Web3Chess 战术学院",
+            "practice_btn": "🤖  与 Free Coach 免费对练",
+            "f1": "🧩 <b>战术学院:</b> 100 关进阶战术 + 免费每日挑战",
+            "f2": "🤖 <b>Free Coach:</b> 无限免费对练（简单 / 中等 / 困难）",
+            "f3": "📊 <b>赛后复盘:</b> Stockfish 分析与一键好友对战",
+            "cta_academy": "👇 点击下方打开战术学院！",
+            "cta_practice": "👇 点击下方与 Free Coach 免费练习！",
+            "share_btn": "🔗  挑战好友",
+            "share_text": "在 Web3Chess 解每日战术题，并与 Free Coach 免费练习！",
+        },
+    }
+
+    @staticmethod
+    def _start_intent(start_param: str | None) -> str | None:
+        """Detect free Academy/Practice intent from /start payload for tailored onboarding copy."""
+        if not start_param:
+            return None
+        low = start_param.strip().lower()
+        import re
+        if low == "academy" or re.fullmatch(r"academy_\d+", low):
+            return "academy"
+        if low == "practice":
+            return "practice"
+        if low.startswith("mk_"):
+            parts = low.split("_")
+            if len(parts) >= 3:
+                if parts[2] == "academy":
+                    return "academy"
+                if parts[2] == "practice":
+                    return "practice"
+        return None
+
+    @staticmethod
     def _get_lang(telegram_lang_code: str | None) -> str:
         """Map Telegram language_code to a supported locale, fallback to 'en'."""
         supported = {"en", "ru", "de", "es", "fr", "ar", "hi", "pt", "ja", "zh"}
@@ -414,32 +548,50 @@ class TelegramService:
             level_lbl = msgs.get("level_label", "LVL")
             xp_lbl = msgs.get("xp_label", "XP")
 
-            welcome_msg = (
-                f"{msgs['greeting'].format(name=name)}\n"
-                f"🏅 <b>{level_lbl} {user_level}</b> • <b>{user_xp} {xp_lbl}</b>\n"
-                f"[<code>{bar}</code>] (<i>+{xp_to_next}</i>)\n\n"
-                f"{msgs['f1']}\n"
-                f"{msgs['f2']}\n"
-                f"{msgs['f3']}\n"
-                f"{msgs['f4']}\n\n"
-                f"{msgs['ref_header']} <code>{referral_link}</code>\n\n"
-                f"{msgs['cta']}"
-            )
+            start_intent = TelegramService._start_intent(start_param)
+            if start_intent in ("academy", "practice"):
+                intent_msgs = TelegramService.ACADEMY_WELCOME_MESSAGES.get(lang, TelegramService.ACADEMY_WELCOME_MESSAGES["en"])
+                cta_line = intent_msgs["cta_academy"] if start_intent == "academy" else intent_msgs["cta_practice"]
+                btn_label = intent_msgs["academy_btn"] if start_intent == "academy" else intent_msgs["practice_btn"]
+                welcome_msg = (
+                    f"{msgs['greeting'].format(name=name)}\n"
+                    f"🏅 <b>{level_lbl} {user_level}</b> • <b>{user_xp} {xp_lbl}</b>\n"
+                    f"[<code>{bar}</code>] (<i>+{xp_to_next}</i>)\n\n"
+                    f"{intent_msgs['f1']}\n"
+                    f"{intent_msgs['f2']}\n"
+                    f"{intent_msgs['f3']}\n\n"
+                    f"{cta_line}"
+                )
+                share_btn_text = intent_msgs["share_btn"]
+                share_msg_text = intent_msgs["share_text"]
+            else:
+                welcome_msg = (
+                    f"{msgs['greeting'].format(name=name)}\n"
+                    f"🏅 <b>{level_lbl} {user_level}</b> • <b>{user_xp} {xp_lbl}</b>\n"
+                    f"[<code>{bar}</code>] (<i>+{xp_to_next}</i>)\n\n"
+                    f"{msgs['f1']}\n"
+                    f"{msgs['f2']}\n"
+                    f"{msgs['f3']}\n"
+                    f"{msgs['f4']}\n\n"
+                    f"{msgs['ref_header']} <code>{referral_link}</code>\n\n"
+                    f"{msgs['cta']}"
+                )
+                btn_label = msgs["btn"]
 
-            # Inline button inside the message
-            SHARE_BUTTONS = {
-                "en": ("🔗  Invite Friends", "Play chess, wager USDT, and earn rewards on Web3Chess Arena! ♟️🔥"),
-                "ru": ("🔗  Пригласить друзей", "Играй в шахматы, ставь USDT и зарабатывай на Web3Chess Arena! ♟️🔥"),
-                "de": ("🔗  Freunde einladen", "Spiele Schach, setze USDT und verdiene Belohnungen in der Web3Chess Arena! ♟️🔥"),
-                "es": ("🔗  Invitar amigos", "¡Juega al ajedrez, apuesta USDT y gana recompensas en Web3Chess Arena! ♟️🔥"),
-                "fr": ("🔗  Inviter des amis", "Jouez aux échecs, misez des USDT et gagnez des récompenses sur Web3Chess Arena ! ♟️🔥"),
-                "ar": ("🔗  دعوة الأصدقاء", "العب الشطرنج، راهن بـ USDT، واكسب الجوائز في Web3Chess Arena! ♟️🔥"),
-                "hi": ("🔗  दोस्तों को आमंत्रित करें", "Web3Chess Arena पर शतरंज खेलें, USDT दांव पर लगाएं और पुरस्कार जीतें! ♟️🔥"),
-                "pt": ("🔗  Convidar amigos", "Jogue xadrez, aposte USDT e ganhe prêmios na Web3Chess Arena! ♟️🔥"),
-                "ja": ("🔗  友達を招待", "Web3Chess Arenaでチェスをプレイし、USDTを賭けて報酬を獲得しましょう！♟️🔥"),
-                "zh": ("🔗  邀请好友", "在 Web3Chess Arena 对弈、押注 USDT 并赢取奖励！♟️🔥"),
-            }
-            share_btn_text, share_msg_text = SHARE_BUTTONS.get(lang, SHARE_BUTTONS["en"])
+                # Inline button inside the message
+                SHARE_BUTTONS = {
+                    "en": ("🔗  Invite Friends", "Play chess, wager USDT, and earn rewards on Web3Chess Arena! ♟️🔥"),
+                    "ru": ("🔗  Пригласить друзей", "Играй в шахматы, ставь USDT и зарабатывай на Web3Chess Arena! ♟️🔥"),
+                    "de": ("🔗  Freunde einladen", "Spiele Schach, setze USDT und verdiene Belohnungen in der Web3Chess Arena! ♟️🔥"),
+                    "es": ("🔗  Invitar amigos", "¡Juega al ajedrez, apuesta USDT y gana recompensas en Web3Chess Arena! ♟️🔥"),
+                    "fr": ("🔗  Inviter des amis", "Jouez aux échecs, misez des USDT et gagnez des récompenses sur Web3Chess Arena ! ♟️🔥"),
+                    "ar": ("🔗  دعوة الأصدقاء", "العب الشطرنج، راهن بـ USDT، واكسب الجوائز في Web3Chess Arena! ♟️🔥"),
+                    "hi": ("🔗  दोस्तों को आमंत्रित करें", "Web3Chess Arena पर शतरंज खेलें, USDT दांव पर लगाएं और पुरस्कार जीतें! ♟️🔥"),
+                    "pt": ("🔗  Convidar amigos", "Jogue xadrez, aposte USDT e ganhe prêmios na Web3Chess Arena! ♟️🔥"),
+                    "ja": ("🔗  友達を招待", "Web3Chess Arenaでチェスをプレイし、USDTを賭けて報酬を獲得しましょう！♟️🔥"),
+                    "zh": ("🔗  邀请好友", "在 Web3Chess Arena 对弈、押注 USDT 并赢取奖励！♟️🔥"),
+                }
+                share_btn_text, share_msg_text = SHARE_BUTTONS.get(lang, SHARE_BUTTONS["en"])
             
             import urllib.parse
             share_url = f"https://t.me/share/url?url={urllib.parse.quote(referral_link)}&text={urllib.parse.quote(share_msg_text)}"

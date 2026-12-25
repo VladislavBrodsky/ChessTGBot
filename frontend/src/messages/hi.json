@@ -521,7 +521,11 @@
     "tier_label": "स्तर {tier}",
     "mastery_tiers": "महारत के स्तर",
     "share_trophy": "उपलब्धि साझा करें",
-    "keep_playing": "खेलते रहें"
+    "keep_playing": "खेलते रहें",
+    "multi_move_progress": "चाल {current} / {total}",
+    "opponent_replying": "शानदार चाल — प्रतिद्वंद्वी जवाब दे रहा है...",
+    "continue_progression": "लेवल {level} जारी रखें",
+    "daily_challenge_free": "मुफ्त दैनिक मल्टी-मूव टैक्टिक"
   },
   "Game": {
     "review_title": "खेल समीक्षा",

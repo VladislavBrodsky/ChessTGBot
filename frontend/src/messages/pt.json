@@ -521,7 +521,11 @@
     "tier_label": "Nível {tier}",
     "mastery_tiers": "Níveis de domínio",
     "share_trophy": "Compartilhar conquista",
-    "keep_playing": "Continuar jogando"
+    "keep_playing": "Continuar jogando",
+    "multi_move_progress": "Lance {current} de {total}",
+    "opponent_replying": "Ótimo lance — o oponente está respondendo...",
+    "continue_progression": "Continuar nível {level}",
+    "daily_challenge_free": "Tática diária de vários lances grátis"
   },
   "Game": {
     "review_title": "Análise da partida",

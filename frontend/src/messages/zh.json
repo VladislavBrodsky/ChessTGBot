@@ -521,7 +521,11 @@
     "tier_label": "等级 {tier}",
     "mastery_tiers": "精通等级",
     "share_trophy": "分享成就",
-    "keep_playing": "继续游戏"
+    "keep_playing": "继续游戏",
+    "multi_move_progress": "第 {current} 步，共 {total} 步",
+    "opponent_replying": "好棋 — 对手正在回应...",
+    "continue_progression": "继续第 {level} 关",
+    "daily_challenge_free": "免费每日多步战术挑战"
   },
   "Game": {
     "review_title": "对局复盘",

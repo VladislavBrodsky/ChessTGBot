@@ -2,4 +2,4 @@
 :HL["/_next/static/css/58abc179026b5f43.css","style"]
 2:[["children",{"s":"__PAGE__","h":128}]]
 1:[["children",{"s":{"n":"locale","t":"d","k":"en","s":["_not-found","_global-error"]},"h":32,"c":"$Q2"}]]
-0:{"b":"zZJmAJ8IJxw_QZ9sIVQRZ","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"W1Z8lbScnX-8IZAXUz1Vt","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

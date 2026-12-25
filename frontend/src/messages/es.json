@@ -521,7 +521,11 @@
     "tier_label": "Nivel {tier}",
     "mastery_tiers": "Niveles de dominio",
     "share_trophy": "Compartir logro",
-    "keep_playing": "Seguir jugando"
+    "keep_playing": "Seguir jugando",
+    "multi_move_progress": "Jugada {current} de {total}",
+    "opponent_replying": "Gran jugada — el rival responde...",
+    "continue_progression": "Continuar nivel {level}",
+    "daily_challenge_free": "Táctica diaria de varias jugadas gratis"
   },
   "Game": {
     "review_title": "Revisión de partida",

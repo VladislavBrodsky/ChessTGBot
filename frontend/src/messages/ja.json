@@ -521,7 +521,11 @@
     "tier_label": "ティア {tier}",
     "mastery_tiers": "達成段階",
     "share_trophy": "実績を共有",
-    "keep_playing": "プレイを続ける"
+    "keep_playing": "プレイを続ける",
+    "multi_move_progress": "{total}手中の{current}手目",
+    "opponent_replying": "好手 — 相手が応じています...",
+    "continue_progression": "レベル{level}を続ける",
+    "daily_challenge_free": "無料の毎日マルチムーブ戦術"
   },
   "Game": {
     "review_title": "対局レビュー",

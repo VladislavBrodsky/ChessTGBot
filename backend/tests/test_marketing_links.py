@@ -137,3 +137,30 @@ async def test_bot_start_records_new_player_from_content_link_only(db_session, m
 
     assert (await db_session.get(PlayerAcquisition, 540021)).campaign == LINK
     assert await db_session.get(PlayerAcquisition, 540022) is None
+
+
+async def test_bot_start_uses_intent_aware_copy_for_academy_and_practice(db_session, monkeypatch):
+    from app.services.telegram_bot import TelegramService
+    import app.core.database as database
+
+    class Borrowed:
+        async def __aenter__(self): return db_session
+        async def __aexit__(self, *args): pass
+    monkeypatch.setattr(database, 'AsyncSessionLocal', Borrowed)
+
+    for uid, param, expected_word in (
+        (540051, 'mk_tg_academy_2026_12_25_tg_2', 'Academy'),
+        (540052, 'mk_tg_practice_2026_12_25_tg_2', 'Free Coach'),
+    ):
+        context = SimpleNamespace(args=[param], bot=SimpleNamespace(set_chat_menu_button=AsyncMock()))
+        update = SimpleNamespace(
+            effective_user=SimpleNamespace(id=uid, first_name='Learner', last_name=None, username=None, language_code='en'),
+            message=SimpleNamespace(reply_text=AsyncMock()),
+        )
+        await TelegramService.start_command(update, context)
+        sent_text = update.message.reply_text.call_args.args[0]
+        markup_json = json.dumps(update.message.reply_text.call_args.kwargs['reply_markup'].to_dict())
+        assert 'Wager USDT' not in sent_text
+        assert expected_word in sent_text
+        assert f'startapp={param}' in markup_json
+        assert (await db_session.get(PlayerAcquisition, uid)).campaign == param

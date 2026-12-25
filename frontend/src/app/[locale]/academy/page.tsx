@@ -93,6 +93,19 @@ export default function AcademyPage() {
   const unlockedLessons = academyState?.unlocked_lessons;
   const completedLessons = academyState?.completed_lessons;
   const puzzles = academyState?.puzzles;
+  const dailyChallenge = academyState?.daily_challenge as {
+    date: string;
+    id: number;
+    title: string;
+    stage: number;
+    stage_name: string;
+    theme: string;
+    difficulty: number;
+    description: string;
+    xp_reward: number;
+    move_count: number;
+    already_solved: boolean;
+  } | undefined;
   const mutateUnlocked = mutateAcademyState;
   const mutatePuzzles = mutateAcademyState;
 
@@ -359,48 +372,85 @@ export default function AcademyPage() {
               <Badge variant="secondary" icon={<FaFire />}>
                 {t('daily_challenge')}
               </Badge>
-              {!allSolved && nextPuzzle && (
-                <Badge variant="emerald" icon={<FaTrophy />}>
-                  +{nextPuzzle.xp_reward} XP
-                </Badge>
+              {dailyChallenge ? (
+                dailyChallenge.already_solved ? (
+                  <Badge variant="emerald" icon={<FaCheckCircle />}>
+                    {t('completed')}
+                  </Badge>
+                ) : (
+                  <Badge variant="emerald" icon={<FaTrophy />}>
+                    +{dailyChallenge.xp_reward} XP
+                  </Badge>
+                )
+              ) : (
+                !allSolved && nextPuzzle && (
+                  <Badge variant="emerald" icon={<FaTrophy />}>
+                    +{nextPuzzle.xp_reward} XP
+                  </Badge>
+                )
               )}
             </div>
 
             <h2 className="t-title-2 text-brand-primary mb-1">
-              {allSolved
-                ? t('all_levels_solved')
-                : nextPuzzle
-                  ? `${t('level_prefix')} ${nextPuzzle.id}: ${(nextPuzzle.title ?? '').replace(/\s*[—\-]\s*Level\s*\d+/i, '')}`
-                  : t('all_levels_solved')
+              {dailyChallenge
+                ? dailyChallenge.title
+                : allSolved
+                  ? t('all_levels_solved')
+                  : nextPuzzle
+                    ? `${t('level_prefix')} ${nextPuzzle.id}: ${(nextPuzzle.title ?? '').replace(/\s*[—\-]\s*Level\s*\d+/i, '')}`
+                    : t('all_levels_solved')
               }
             </h2>
             <p className="text-sm text-brand-muted font-medium mb-4 leading-snug">
-              {allSolved
-                ? t('all_levels_congrats')
-                : nextPuzzle
-                  ? nextPuzzle.description
-                  : t('all_levels_congrats')
+              {dailyChallenge
+                ? `${dailyChallenge.description} · ${t('daily_challenge_free')}`
+                : allSolved
+                  ? t('all_levels_congrats')
+                  : nextPuzzle
+                    ? nextPuzzle.description
+                    : t('all_levels_congrats')
               }
             </p>
 
-            <Button
-              variant="action"
-              size="lg"
-              className="w-full relative overflow-hidden"
-              leftIcon={<FaPlay className="text-caption" />}
-              onClick={() => {
-                if (!puzzlesList.length) return;
-                if (nextPuzzle) {
-                  handlePuzzleClick(nextPuzzle.id, nextPuzzle);
-                } else if (allSolved) {
-                  handlePuzzleClick(1, puzzlesList[0]);
-                }
-              }}
-            >
-              <span className="relative z-10">
-                {allSolved ? t('review_level_1') : t('start_puzzle')}
-              </span>
-            </Button>
+            <div className="space-y-2.5">
+              <Button
+                variant="action"
+                size="lg"
+                className="w-full relative overflow-hidden"
+                leftIcon={<FaPlay className="text-caption" />}
+                onClick={() => {
+                  if (dailyChallenge) {
+                    telegramHaptic('selection');
+                    router.push(`/${locale}/academy/puzzle?mode=daily`);
+                    return;
+                  }
+                  if (!puzzlesList.length) return;
+                  if (nextPuzzle) {
+                    handlePuzzleClick(nextPuzzle.id, nextPuzzle);
+                  } else if (allSolved) {
+                    handlePuzzleClick(1, puzzlesList[0]);
+                  }
+                }}
+              >
+                <span className="relative z-10">
+                  {dailyChallenge
+                    ? t('start_puzzle')
+                    : allSolved
+                      ? t('review_level_1')
+                      : t('start_puzzle')}
+                </span>
+              </Button>
+              {dailyChallenge && nextPuzzle && (
+                <Button
+                  variant="secondary"
+                  size="md"
+                  className="w-full"
+                  onClick={() => handlePuzzleClick(nextPuzzle.id, nextPuzzle)}
+                >
+                  {t('continue_progression', { level: nextPuzzle.id })}
+                </Button>
+              )}
+            </div>
           </div>
           </Card>
         </motion.div>}

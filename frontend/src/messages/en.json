@@ -521,7 +521,11 @@
     "tier_label": "Tier {tier}",
     "mastery_tiers": "Mastery tiers",
     "share_trophy": "Share achievement",
-    "keep_playing": "Keep playing"
+    "keep_playing": "Keep playing",
+    "multi_move_progress": "Move {current} of {total}",
+    "opponent_replying": "Great move — opponent replying...",
+    "continue_progression": "Continue Level {level}",
+    "daily_challenge_free": "Free daily multi-move tactic"
   },
   "Game": {
     "review_title": "Match review",

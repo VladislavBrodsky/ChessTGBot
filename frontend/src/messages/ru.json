@@ -521,7 +521,11 @@
     "tier_label": "Ступень {tier}",
     "mastery_tiers": "Ступени мастерства",
     "share_trophy": "Поделиться достижением",
-    "keep_playing": "Продолжить игру"
+    "keep_playing": "Продолжить игру",
+    "multi_move_progress": "Ход {current} из {total}",
+    "opponent_replying": "Отличный ход — соперник отвечает...",
+    "continue_progression": "Продолжить уровень {level}",
+    "daily_challenge_free": "Бесплатная тактическая задача дня"
   },
   "Game": {
     "review_title": "Разбор партии",

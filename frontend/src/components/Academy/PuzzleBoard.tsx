@@ -9,6 +9,7 @@ import { sanitizeRichContent } from "@/lib/sanitizeRichContent";
 import { useTelemetry } from "@/hooks/useTelemetry";
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
+import { telegramHaptic } from '@/lib/telegram';
 
 const ChessBoardComponent = dynamic(() => import('@/components/game/ChessBoard'), { ssr: false });
 
@@ -16,6 +17,9 @@ interface PuzzleBoardProps {
   initialFen: string;
   solution?: string[]; // Optional - used for client-validated lesson mode
   puzzleId?: number;    // Optional - used for server-validated puzzle mode
+  verifyUrl?: string;   // Optional - overrides server verify endpoint (e.g. daily challenge)
+  hintUrl?: string;     // Optional - overrides server hint endpoint (e.g. daily challenge)
+  totalMoves?: number;  // Optional - player moves count for multi-move progress indicator
   onSolve: (data?: any) => void;
   onFail: () => void;
   orientation?: 'white' | 'black';
@@ -30,6 +34,9 @@ export default function PuzzleBoard({
   initialFen, 
   solution, 
   puzzleId, 
+  verifyUrl,
+  hintUrl,
+  totalMoves,
   onSolve, 
   onFail, 
   orientation = 'white', 
@@ -42,6 +49,8 @@ export default function PuzzleBoard({
   const t = useTranslations('Academy');
   const [game, setGame] = useState(new Chess(initialFen, { skipValidation: true }));
   const [moveIndex, setMoveIndex] = useState(0);
+  const [priorMoves, setPriorMoves] = useState<string[]>([]);
+  const [replying, setReplying] = useState(false);
   const [status, setStatus] = useState<'playing' | 'correct' | 'wrong'>('playing');
   const [hintMove, setHintMove] = useState<{from: string, to: string} | null>(null);
   const [showHintText, setShowHintText] = useState(false);
@@ -78,7 +87,7 @@ export default function PuzzleBoard({
   }
 
   async function onMove(moveData: { from: string; to: string; promotion?: string }) {
-    if (status !== 'playing') return false;
+    if (status !== 'playing' || replying) return false;
     setHintMove(null);
     setShowHintText(false);
 
@@ -137,30 +146,54 @@ export default function PuzzleBoard({
       }
     }
 
-    // 2. Server-validated Mode (Puzzles)
-    if (puzzleId !== undefined) {
+    // 2. Server-validated Mode (Puzzles & Daily Challenge)
+    if (puzzleId !== undefined || verifyUrl) {
+      const targetVerifyUrl = verifyUrl || `/api/v1/gamification/academy/puzzles/${puzzleId}/verify`;
       try {
         const { apiFetch } = await import("@/lib/api");
-        const res = await apiFetch(`/api/v1/gamification/academy/puzzles/${puzzleId}/verify`, {
+        const res = await apiFetch(targetVerifyUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ move: uciMove })
+          body: JSON.stringify({
+            move: uciMove,
+            move_index: moveIndex,
+            prior_moves: priorMoves,
+          })
         });
         if (res.ok) {
           const data = await res.json();
           safeGameMutate((g) => {
             g.move(move);
           });
+          if (data && data.status === 'continue' && typeof data.reply_move === 'string') {
+            const replyUci = data.reply_move.trim().toLowerCase();
+            const rFrom = replyUci.substring(0, 2);
+            const rTo = replyUci.substring(2, 4);
+            const rPromo = replyUci.length > 4 ? replyUci.substring(4, 5) : undefined;
+            const nextIdx = typeof data.next_move_index === 'number' ? data.next_move_index : moveIndex + 2;
+            const nextPrior = [...priorMoves, uciMove, replyUci];
+            setReplying(true);
+            telegramHaptic('light');
+            setTimeout(() => {
+              safeGameMutate((g) => {
+                g.move({ from: rFrom, to: rTo, promotion: rPromo });
+              });
+              setPriorMoves(nextPrior);
+              setMoveIndex(nextIdx);
+              setReplying(false);
+            }, 420);
+            return true;
+          }
           if (data && data.explanation) {
             setDynamicSuccessExplanation(data.explanation);
           }
           setStatus('correct');
-          trackEvent('puzzle_solved', { puzzle_id: puzzleId });
+          trackEvent('puzzle_solved', { puzzle_id: verifyUrl ? 'daily_challenge' : puzzleId });
           onSolve(data);
           return true;
         } else {
           setStatus('wrong');
-          trackEvent('puzzle_failed', { puzzle_id: puzzleId });
+          trackEvent('puzzle_failed', { puzzle_id: verifyUrl ? 'daily_challenge' : puzzleId });
           onFail();
           setTimeout(() => setStatus('playing'), 1000);
           return false;
@@ -168,7 +201,7 @@ export default function PuzzleBoard({
       } catch (e) {
         console.error(e);
         setStatus('wrong');
-        trackEvent('puzzle_failed', { puzzle_id: puzzleId, error: true });
+        trackEvent('puzzle_failed', { puzzle_id: verifyUrl ? 'daily_challenge' : puzzleId, error: true });
         onFail();
         setTimeout(() => setStatus('playing'), 1000);
         return false;
@@ -196,6 +229,8 @@ export default function PuzzleBoard({
   function reset() {
     setGame(new Chess(initialFen, { skipValidation: true }));
     setMoveIndex(0);
+    setPriorMoves([]);
+    setReplying(false);
     setStatus('playing');
     setHintMove(null);
     setShowHintText(false);
@@ -219,10 +254,12 @@ export default function PuzzleBoard({
     }
 
     // Server hint
-    if (puzzleId !== undefined) {
+    if (puzzleId !== undefined || hintUrl) {
+      const targetHintBase = hintUrl || `/api/v1/gamification/academy/puzzles/${puzzleId}/hint`;
+      const sep = targetHintBase.includes('?') ? '&' : '?';
       try {
         const { apiFetch } = await import("@/lib/api");
-        const res = await apiFetch(`/api/v1/gamification/academy/puzzles/${puzzleId}/hint`);
+        const res = await apiFetch(`${targetHintBase}${sep}move_index=${moveIndex}`);
         if (res.ok) {
           const data = await res.json();
           if (data && data.from) {
@@ -234,7 +271,7 @@ export default function PuzzleBoard({
               setDynamicHintText(data.hint_text);
             }
             setShowHintText(true);
-            trackEvent('puzzle_hint_used', { puzzle_id: puzzleId });
+            trackEvent('puzzle_hint_used', { puzzle_id: hintUrl ? 'daily_challenge' : puzzleId });
           }
         }
       } catch (e) {
@@ -292,6 +329,20 @@ export default function PuzzleBoard({
 
   return (
     <div className="flex flex-col items-center gap-6 w-full">
+      {(totalMoves ?? 1) > 1 && status === 'playing' && (
+        <div
+          className="px-3 py-1 rounded-full border border-brand-border bg-brand-elevated text-caption font-semibold text-brand-muted"
+          role="status"
+          aria-live="polite"
+        >
+          {replying
+            ? t('opponent_replying')
+            : t('multi_move_progress', {
+                current: Math.min(Math.floor(moveIndex / 2) + 1, totalMoves ?? 1),
+                total: totalMoves ?? 1,
+              })}
+        </div>
+      )}
       <motion.div 
         animate={shake ? { x: [-10, 10, -10, 10, 0] } : {}}
         transition={{ duration: 0.4 }}

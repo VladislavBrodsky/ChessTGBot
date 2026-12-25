@@ -173,6 +173,7 @@ async def pilot_metrics(db):
     from sqlalchemy import case, exists, union
     from app.models.gamification import SolvedPuzzle, UnlockedLesson
     from app.models.user import User
+    from app.models.xp_transaction import XpTransaction
 
     today = utcnow().date()
     data = await gameplay_counts(db, today)
@@ -189,7 +190,8 @@ async def pilot_metrics(db):
         retention[f"d{days}"] = {"eligible": eligible, "returned": count, "rate": round(count / eligible, 4) if eligible else None}
 
     # North Star Metric: Weekly Active Engaged Players (WAEP) = distinct non-admin users who
-    # played >=1 server-accepted move OR solved >=1 Academy puzzle OR unlocked >=1 Academy lesson in last 7 days.
+    # played >=1 server-accepted move OR solved >=1 Academy puzzle OR unlocked >=1 Academy lesson
+    # OR completed the daily Academy challenge in last 7 days.
     seven_days_ago_date = today - timedelta(days=6)
     seven_days_ago_dt = datetime.combine(seven_days_ago_date, datetime.min.time())
     play_7d = select(PlayerActivity.user_id.label("uid")).where(
@@ -208,7 +210,13 @@ async def pilot_metrics(db):
         User.telegram_id > 0,
         User.telegram_id.not_in(excluded),
     )
-    engaged_union = union(play_7d, puzzle_7d, lesson_7d).subquery()
+    daily_7d = select(XpTransaction.user_id.label("uid")).where(
+        XpTransaction.reason == "academy_daily",
+        XpTransaction.created_at >= seven_days_ago_dt,
+        XpTransaction.user_id > 0,
+        XpTransaction.user_id.not_in(excluded),
+    )
+    engaged_union = union(play_7d, puzzle_7d, lesson_7d, daily_7d).subquery()
     waep_7d = int((await db.execute(select(func.count()).select_from(engaged_union))).scalar_one())
 
     sources = []
@@ -223,6 +231,7 @@ async def pilot_metrics(db):
             (
                 exists(select(SolvedPuzzle.id).join(User, User.id == SolvedPuzzle.user_id).where(User.telegram_id == PlayerAcquisition.user_id))
                 | exists(select(UnlockedLesson.id).join(User, User.id == UnlockedLesson.user_id).where(User.telegram_id == PlayerAcquisition.user_id))
+                | exists(select(XpTransaction.id).where(XpTransaction.user_id == PlayerAcquisition.user_id, XpTransaction.reason == "academy_daily"))
             ),
         ))).scalar_one()
         sources.append({

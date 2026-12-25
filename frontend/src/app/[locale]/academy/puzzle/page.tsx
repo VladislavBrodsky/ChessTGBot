@@ -39,6 +39,8 @@ interface Puzzle {
   fen: string;
   xp_reward?: number;
   hints_allowed?: boolean;
+  move_count?: number;
+  already_solved?: boolean;
 }
 
 interface VerifiedPuzzle {
@@ -73,11 +75,18 @@ function PuzzleContent() {
   const t = useTranslations('Academy');
   const ti = useTranslations('Index');
   const searchParams = useSearchParams();
+  const isDailyMode = searchParams?.get('mode') === 'daily';
   const puzzleId = Number(searchParams?.get('id') || '1');
-  const validId = Number.isSafeInteger(puzzleId) && puzzleId > 0;
+  const validId = isDailyMode || (Number.isSafeInteger(puzzleId) && puzzleId > 0);
+
+  const fetchKey = isDailyMode
+    ? '/api/v1/gamification/academy/daily'
+    : validId
+      ? `/api/v1/gamification/academy/puzzles/${puzzleId}`
+      : null;
 
   const { data, error, isLoading, mutate } = useSWRFetch<Puzzle>(
-    validId ? `/api/v1/gamification/academy/puzzles/${puzzleId}` : null,
+    fetchKey,
     { revalidateOnFocus: false },
   );
 
@@ -94,12 +103,12 @@ function PuzzleContent() {
   useEffect(() => {
     setCompletion(null);
     setShowTheory(true);
-  }, [puzzleId]);
+  }, [puzzleId, isDailyMode]);
 
   const puzzle = useMemo(() => {
     if (
       !data ||
-      data.id !== puzzleId ||
+      (!isDailyMode && data.id !== puzzleId) ||
       typeof data.title !== 'string' ||
       typeof data.fen !== 'string'
     )
@@ -110,7 +119,11 @@ function PuzzleContent() {
     } catch {
       return null;
     }
-  }, [data, puzzleId]);
+  }, [data, puzzleId, isDailyMode]);
+
+  const boardOrientation: 'white' | 'black' =
+    puzzle && puzzle.fen.split(' ')[1] === 'b' ? 'black' : 'white';
+  const totalPlayerMoves = puzzle?.move_count ? Math.ceil(puzzle.move_count / 2) : 1;
 
   const handleSolve = (result?: VerifiedPuzzle) => {
     if (result?.status !== 'success' || result.solved !== true) return;
@@ -120,9 +133,11 @@ function PuzzleContent() {
     void syncStats();
   };
 
-  const isHintsAllowed = puzzle
-    ? (puzzle.hints_allowed ?? (puzzle.id <= 20 || Boolean(stats?.is_premium)))
-    : false;
+  const isHintsAllowed = isDailyMode
+    ? true
+    : puzzle
+      ? (puzzle.hints_allowed ?? (puzzle.id <= 20 || Boolean(stats?.is_premium)))
+      : false;
 
   return (
     <LayoutWrapper>
@@ -217,9 +232,13 @@ function PuzzleContent() {
         ) : (
           <Card variant="solid" className="p-4">
             <PuzzleBoard
-              key={puzzle.id}
+              key={isDailyMode ? `daily-${puzzle.id}` : puzzle.id}
               initialFen={puzzle.fen}
-              puzzleId={puzzle.id}
+              puzzleId={isDailyMode ? undefined : puzzle.id}
+              verifyUrl={isDailyMode ? '/api/v1/gamification/academy/daily/verify' : undefined}
+              hintUrl={isDailyMode ? '/api/v1/gamification/academy/daily/hint' : undefined}
+              totalMoves={totalPlayerMoves}
+              orientation={boardOrientation}
               onSolve={handleSolve}
               onFail={() => {}}
               hintsEnabled={isHintsAllowed}
@@ -270,19 +289,27 @@ function PuzzleContent() {
 
             {/* Direct 1-Tap Next Level Retention Button */}
             <div className="space-y-3 pt-2">
-              {puzzleId < 100 ? (
-                <ActionLink primary href={`/${locale}/academy/puzzle?id=${puzzleId + 1}`}>
-                  {t('next_level')} #{puzzleId + 1}
+              {isDailyMode ? (
+                <ActionLink primary href={`/${locale}/academy`}>
+                  {ti('academy')}
                 </ActionLink>
               ) : (
-                <ActionLink primary href={`/${locale}/academy`}>
-                  {t('all_levels_solved')}
-                </ActionLink>
-              )}
+                <>
+                  {puzzleId < 100 ? (
+                    <ActionLink primary href={`/${locale}/academy/puzzle?id=${puzzleId + 1}`}>
+                      {t('next_level')} #{puzzleId + 1}
+                    </ActionLink>
+                  ) : (
+                    <ActionLink primary href={`/${locale}/academy`}>
+                      {t('all_levels_solved')}
+                    </ActionLink>
+                  )}
 
-              <ActionLink href={`/${locale}/academy`}>
-                {ti('academy')}
-              </ActionLink>
+                  <ActionLink href={`/${locale}/academy`}>
+                    {ti('academy')}
+                  </ActionLink>
+                </>
+              )}
             </div>
 
             {/* Viral Telegram Share Brag */}

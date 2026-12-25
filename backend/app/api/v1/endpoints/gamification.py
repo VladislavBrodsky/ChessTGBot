@@ -4,7 +4,7 @@ from app.api.v1.deps import get_current_user, rate_limit
 from app.core.database import get_db
 from app.services.gamification_service import GamificationService
 from app.models.user import User
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from typing import List, Optional
 from datetime import datetime, timezone, timedelta
 
@@ -263,6 +263,10 @@ async def get_academy_state(
         select(UnlockedPuzzle.puzzle_id).where(UnlockedPuzzle.user_id == current_user.id)
     )
     unlocked_puzzle_ids = set(unlock_puzzle_res.scalars().all())
+
+    daily = get_daily_puzzle()
+    today_str = datetime.now(timezone.utc).date().isoformat()
+    daily_solved = await _is_daily_puzzle_solved(db, current_user.telegram_id, today_str)
     
     puzzles_list = []
     for p in CHESS_PUZZLES:
@@ -291,6 +295,7 @@ async def get_academy_state(
             "title": p["title"],
             "description": p["description"],
             "xp_reward": p["xp_reward"],
+            "move_count": len(p["solution"]),
             "is_solved": is_solved,
             "is_sequential_locked": is_sequential_locked,
             "is_premium_locked": is_premium_locked,
@@ -301,7 +306,20 @@ async def get_academy_state(
     return {
         "unlocked_lessons": unlocked_lessons,
         "completed_lessons": completed_lessons,
-        "puzzles": puzzles_list
+        "puzzles": puzzles_list,
+        "daily_challenge": {
+            "date": today_str,
+            "id": daily["id"],
+            "title": daily["title"],
+            "stage": daily.get("stage", 2),
+            "stage_name": daily.get("stage_name", "Intermediate"),
+            "theme": daily.get("theme", "Tactics"),
+            "difficulty": daily.get("difficulty", 2),
+            "description": daily["description"],
+            "xp_reward": DAILY_CHALLENGE_XP,
+            "move_count": len(daily["solution"]),
+            "already_solved": daily_solved,
+        },
     }
 
 
@@ -347,8 +365,157 @@ async def complete_academy_task(
         "new_level": updated_user.level
     }
 
+from app.core.puzzles import get_daily_puzzle
+
+DAILY_CHALLENGE_XP = 75
+
+
 class PuzzleVerifyRequest(BaseModel):
     move: str
+    move_index: int = 0
+    prior_moves: List[str] = Field(default_factory=list)
+
+
+def _uci_matches(submitted: str, expected: str) -> bool:
+    s = submitted.strip().lower()
+    e = expected.strip().lower()
+    if len(s) not in (4, 5):
+        return False
+    if len(e) == 5:
+        return s == e
+    return s == e or s[:4] == e[:4]
+
+
+def _validate_puzzle_step(solution: List[str], req: PuzzleVerifyRequest) -> dict:
+    if req.move_index < 0 or req.move_index >= len(solution) or req.move_index % 2 != 0:
+        raise HTTPException(status_code=400, detail="Invalid move sequence.")
+    if len(req.prior_moves) != req.move_index:
+        raise HTTPException(status_code=400, detail="Invalid prior move sequence.")
+    for idx, prev_move in enumerate(req.prior_moves):
+        if not _uci_matches(prev_move, solution[idx]):
+            raise HTTPException(status_code=400, detail="Invalid prior move sequence.")
+    if not _uci_matches(req.move, solution[req.move_index]):
+        raise HTTPException(status_code=400, detail="Incorrect move. Try again!")
+    if req.move_index + 1 < len(solution):
+        return {
+            "solved": False,
+            "reply_move": solution[req.move_index + 1].strip().lower(),
+            "next_move_index": req.move_index + 2,
+            "completed_player_moves": (req.move_index // 2) + 1,
+            "total_player_moves": (len(solution) + 1) // 2,
+        }
+    return {"solved": True}
+
+
+async def _is_daily_puzzle_solved(db: AsyncSession, telegram_id: int, day_str: str) -> bool:
+    from sqlalchemy import select, and_
+    from app.models.xp_transaction import XpTransaction
+    res = await db.execute(
+        select(XpTransaction.id).where(
+            and_(
+                XpTransaction.user_id == telegram_id,
+                XpTransaction.reason == "academy_daily",
+                XpTransaction.reference_id == f"daily:{day_str}",
+            )
+        ).limit(1)
+    )
+    return res.scalars().first() is not None
+
+
+@router.get("/academy/daily")
+async def get_daily_challenge(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Return the un-gated daily multi-move tactical challenge (accessible to all players)."""
+    today_str = datetime.now(timezone.utc).date().isoformat()
+    daily = get_daily_puzzle()
+    already_solved = await _is_daily_puzzle_solved(db, current_user.telegram_id, today_str)
+    return {
+        "date": today_str,
+        "already_solved": already_solved,
+        "id": daily["id"],
+        "title": daily["title"],
+        "stage": daily.get("stage", 2),
+        "stage_name": daily.get("stage_name", "Intermediate"),
+        "theme": daily.get("theme", "Tactics"),
+        "difficulty": daily.get("difficulty", 2),
+        "description": daily["description"],
+        "coach_theory": daily.get("coach_theory"),
+        "fen": daily["fen"],
+        "xp_reward": DAILY_CHALLENGE_XP,
+        "move_count": len(daily["solution"]),
+        "hints_allowed": True,
+    }
+
+
+@router.get("/academy/daily/hint")
+async def get_daily_challenge_hint(
+    move_index: int = 0,
+    current_user: User = Depends(get_current_user),
+):
+    """Return hint for the current ply of the un-gated daily challenge."""
+    _ = current_user
+    daily = get_daily_puzzle()
+    sol = daily["solution"]
+    idx = move_index if 0 <= move_index < len(sol) and move_index % 2 == 0 else 0
+    return {
+        "from": sol[idx].strip().lower()[:2],
+        "hint_text": daily.get("hint_text", "Scan forcing checks first to narrow your opponent's replies."),
+    }
+
+
+@router.post("/academy/daily/verify", dependencies=[Depends(rate_limit(limit=12, window=60))])
+async def verify_daily_challenge(
+    req: PuzzleVerifyRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Incrementally verify the un-gated daily multi-move challenge and award daily XP once per UTC day."""
+    from sqlalchemy import select
+    res_user = await db.execute(select(User).where(User.id == current_user.id).with_for_update())
+    locked_user = res_user.scalars().first()
+    if not locked_user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    daily = get_daily_puzzle()
+    step = _validate_puzzle_step(daily["solution"], req)
+    if not step["solved"]:
+        return {"status": "continue", **step}
+
+    today_str = datetime.now(timezone.utc).date().isoformat()
+    if await _is_daily_puzzle_solved(db, locked_user.telegram_id, today_str):
+        return {
+            "status": "success",
+            "solved": True,
+            "already_solved": True,
+            "new_xp": locked_user.xp,
+            "new_level": locked_user.level,
+            "new_elo": locked_user.elo,
+            "explanation": daily.get("explanation", "Excellent! You solved today's tactical challenge."),
+        }
+
+    updated_user = await GamificationService.add_xp(
+        db,
+        locked_user,
+        DAILY_CHALLENGE_XP,
+        trigger_kickback=True,
+        apply_booster=True,
+        commit=False,
+        reason="academy_daily",
+        reference_id=f"daily:{today_str}",
+    )
+    updated_user = await GamificationService.update_study_streak(db, updated_user)
+    await db.commit()
+    return {
+        "status": "success",
+        "solved": True,
+        "already_solved": False,
+        "new_xp": updated_user.xp,
+        "new_level": updated_user.level,
+        "new_elo": updated_user.elo,
+        "explanation": daily.get("explanation", "Excellent! You solved today's tactical challenge."),
+    }
 
 @router.get("/academy/puzzles")
 async def get_puzzles(
@@ -480,6 +647,7 @@ async def get_puzzle_by_id(
 @router.get("/academy/puzzles/{puzzle_id}/hint")
 async def get_puzzle_hint(
     puzzle_id: int,
+    move_index: int = 0,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
@@ -499,7 +667,9 @@ async def get_puzzle_hint(
         
     for p in CHESS_PUZZLES:
         if p["id"] == puzzle_id:
-            solution_move = p["solution"][0].strip().lower()
+            sol = p["solution"]
+            idx = move_index if 0 <= move_index < len(sol) and move_index % 2 == 0 else 0
+            solution_move = sol[idx].strip().lower()
             return {
                 "from": solution_move[:2],
                 "hint_text": p.get("hint_text", "Focus on creating an unstoppable attack on the target.")
@@ -585,12 +755,10 @@ async def verify_puzzle_solution(
     if not target_puzzle:
         raise HTTPException(status_code=404, detail="Puzzle not found")
 
-    # Match solution moves (case-insensitive and whitespace-stripped comparison)
-    user_move = req.move.strip().lower()
-    correct_move = target_puzzle["solution"][0].strip().lower()
-    
-    if user_move != correct_move and user_move[:4] != correct_move[:4]:
-        raise HTTPException(status_code=400, detail="Incorrect move. Try again!")
+    # Incremental multi-move server-side validation (never exposes full solution to client)
+    step = _validate_puzzle_step(target_puzzle["solution"], req)
+    if not step["solved"]:
+        return {"status": "continue", **step}
         
     # Deduplicate to prevent puzzle ELO/XP farming
     from app.services.session_manager import SessionManager

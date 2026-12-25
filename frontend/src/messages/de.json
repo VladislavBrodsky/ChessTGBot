@@ -521,7 +521,11 @@
     "tier_label": "Stufe {tier}",
     "mastery_tiers": "Meisterschaftsstufen",
     "share_trophy": "Erfolg teilen",
-    "keep_playing": "Weiterspielen"
+    "keep_playing": "Weiterspielen",
+    "multi_move_progress": "Zug {current} von {total}",
+    "opponent_replying": "Starker Zug — Gegner antwortet...",
+    "continue_progression": "Weiter mit Level {level}",
+    "daily_challenge_free": "Kostenlose tägliche Mehrzug-Taktik"
   },
   "Game": {
     "review_title": "Partieanalyse",

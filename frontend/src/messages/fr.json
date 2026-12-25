@@ -521,7 +521,11 @@
     "tier_label": "Palier {tier}",
     "mastery_tiers": "Paliers de maîtrise",
     "share_trophy": "Partager la réussite",
-    "keep_playing": "Continuer à jouer"
+    "keep_playing": "Continuer à jouer",
+    "multi_move_progress": "Coup {current} sur {total}",
+    "opponent_replying": "Bien joué — l'adversaire répond...",
+    "continue_progression": "Continuer le niveau {level}",
+    "daily_challenge_free": "Tactique quotidienne multi-coups gratuite"
   },
   "Game": {
     "review_title": "Analyse de partie",

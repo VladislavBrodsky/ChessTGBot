@@ -521,7 +521,11 @@
     "tier_label": "المستوى {tier}",
     "mastery_tiers": "مستويات الإتقان",
     "share_trophy": "مشاركة الإنجاز",
-    "keep_playing": "متابعة اللعب"
+    "keep_playing": "متابعة اللعب",
+    "multi_move_progress": "النقلة {current} من {total}",
+    "opponent_replying": "نقلة رائعة — الخصم يرد...",
+    "continue_progression": "متابعة المستوى {level}",
+    "daily_challenge_free": "تكتيك يومي مجاني من عدة نقلات"
   },
   "Game": {
     "review_title": "مراجعة المباراة",
