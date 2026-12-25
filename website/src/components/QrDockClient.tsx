@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Icon } from "@/icons";
 import { Modal } from "@/components/ui/Modal";
 import { PlayButton } from "@/components/PlayButton";
+import { BrowserPlayLink } from "@/components/BrowserPlayLink";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
-import { buttonClass } from "@/components/ui/button-styles";
-import { getGtmAttribution, trackEvent } from "@/lib/analytics";
 
 export function QrDockClient({
   href,
@@ -80,23 +78,7 @@ export function QrDockClient({
         footer={
           <div className="grid gap-2 sm:grid-cols-2">
             <PlayButton size="md" trackingLocation="qr_modal" className="w-full" />
-            <a
-              href={webUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() =>
-                trackEvent("play_in_browser", {
-                  funnel_stage: "browser_handoff_click",
-                  click_location: "qr_modal",
-                  destination_url: webUrl,
-                  ...getGtmAttribution(),
-                })
-              }
-              className={buttonClass("secondary", "w-full", "md")}
-            >
-              Play in browser
-              <Icon name="arrow-up-right" size={16} />
-            </a>
+            <BrowserPlayLink href={webUrl} trackingLocation="qr_modal" size="md" />
           </div>
         }
       >

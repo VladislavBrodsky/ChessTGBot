@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Nav } from "@/components/Nav";
 import { PlayButton } from "@/components/PlayButton";
+import { BrowserPlayLink } from "@/components/BrowserPlayLink";
 import { Footer } from "@/components/Footer";
 import { PlayCardsGrid } from "@/components/PlayCardsGrid";
-import { buttonClass } from "@/components/ui/button-styles";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
@@ -110,15 +110,7 @@ export default async function PlayPage() {
                     <li><Icon name="check" size={14} /><span>Synchronized cloud profile state</span></li>
                   </ul>
                   <div className="mt-auto w-full pt-2">
-                    <a
-                      href={`${SITE.appUrl}/en/login`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={buttonClass("secondary", "w-full", "lg")}
-                    >
-                      Play in browser
-                      <Icon name="arrow-up-right" size={18} />
-                    </a>
+                    <BrowserPlayLink href={`${SITE.appUrl}/en/login`} trackingLocation="play_browser_card" size="lg" />
                   </div>
                 </div>
               </Card>
