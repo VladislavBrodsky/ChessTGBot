@@ -205,6 +205,13 @@ class CmoAgent:
             if a and b and len(a & b) / len(a | b) > 0.45:
                 issues.append(f"copy is near-identical to {other['id']}")
                 break
+        chess_spec = entry.get("chess")
+        if entry.get("format") == "puzzle" and chess_spec:
+            issues += qa.check_puzzle_quality(
+                chess_spec["fen"],
+                chess_spec.get("solution") or [],
+                chess_spec.get("claim"),
+            )
         return {"approved": not issues, "issues": issues, "viral_score": alignment["viral_score"]}
 
     def release_review(self, entry: Dict[str, Any], now: datetime, dry_run: bool = False) -> Dict[str, Any]:
@@ -218,9 +225,14 @@ class CmoAgent:
             renderer.render(entry)  # the template moved on since this was drawn; approve the pixels that would ship
         key = {"content": gate.content_hash(entry), "canvas": (entry.get("render") or {}).get("canvas")}
         previous = entry.get("cmo_review") or {}
-        if previous.get("approved") is False and {k: previous.get(k) for k in key} == key:
-            return {"id": entry["id"], "decision": "held", "reasons": previous.get("issues", [])}
         reasons = gate.content_blockers(entry)
+        if previous.get("approved") is False and {k: previous.get(k) for k in key} == key:
+            prev_issues = list(previous.get("issues") or [])
+            qa_only_hold = bool(prev_issues) and all(
+                str(i).startswith(("fails current QA:", "fails video QA:")) for i in prev_issues
+            )
+            if not qa_only_hold or (reasons and reasons == prev_issues):
+                return {"id": entry["id"], "decision": "held", "reasons": prev_issues}
         verdict = self.review_for_release(entry, now) if not reasons else {"approved": False, "issues": reasons, "viral_score": None}
         if dry_run:
             return {"id": entry["id"], "decision": "would approve" if verdict["approved"] else "would refuse", "reasons": verdict["issues"]}

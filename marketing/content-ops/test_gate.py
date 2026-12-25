@@ -19,8 +19,8 @@ from pipeline import gate, hygiene, queue, renderer, review, telegram_publisher
 NOW = datetime(2099, 5, 1, 16, 0, tzinfo=timezone.utc)
 TG = {"id": "2099-05-01-tg-4", "kind": "telegram", "date": "2099-05-01", "scheduled_at": "2099-05-01T15:30:00Z", "slot": 4,
       "category": "Tactics", "format": "puzzle", "cta": "puzzle", "hook": "Find the move before the clock does",
-      "text": "<b>Find the move before the clock does</b>\nWhite to move. Three pawns guard the king, and one rook decides it.",
-      "chess": {"fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", "solution": ["Ra8#"], "claim": "mate_in_1"}, "sources": [],
+      "text": "<b>Find the move before the clock does</b>\nBlack's king is pinned down while White's bishop covers d8.",
+      "chess": {"fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 16", "solution": ["Qb8+", "Nxb8", "Rd8#"], "claim": "mate_in_2"}, "sources": [],
       "qa": {"passed": True, "issues": []}, "status": "approved"}
 X = {"id": "2099-05-01-x-5", "kind": "x_post", "date": "2099-05-01", "scheduled_at": "2099-05-01T15:00:00Z", "slot": 5,
      "category": "Tactics", "hook": "Find the mate in one", "text": "White to move. Three pawns guard the king.",

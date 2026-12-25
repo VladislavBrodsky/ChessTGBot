@@ -60,17 +60,23 @@ def _render_and_gate(post: Dict[str, Any]) -> bool:
 # Statuses that record a send (or one a person must reconcile): never archived or rebuilt when the plan changes.
 SENT_OR_SENDING = ("published", "publishing", "failed")
 LEGACY_TG_FORMATS = ("tactics", "opening_trap", "mystery_drop", "academy_lesson", "friend_duel", "match_setup")
+ALL_TG_FORMATS = LEGACY_TG_FORMATS + ("academy_progression", "free_coach", "weekly_tournament")
 
 
-def telegram_formats(known=None) -> List[str]:
-    """The post format for each configured Telegram slot. Fails loudly when the two lists drift apart, so a config
-    edit can never silently drop or invent a slot."""
+def telegram_formats(known=None, target_date: Optional[date] = None) -> List[str]:
+    """The post format for each configured Telegram slot. Supports optional per-weekday
+    `telegram.weekly_formats` when its slot count matches `telegram.slots_utc`."""
     cfg = queue.CONFIG["telegram"]
     slots = cfg["slots_utc"]
-    formats = list(cfg.get("formats") or LEGACY_TG_FORMATS[:len(slots)])
+    weekly = cfg.get("weekly_formats") or {}
+    weekday_key = queue.WEEKDAYS[target_date.weekday()] if target_date is not None else None
+    if weekday_key and isinstance(weekly.get(weekday_key), list) and len(weekly[weekday_key]) == len(slots):
+        formats = list(weekly[weekday_key])
+    else:
+        formats = list(cfg.get("formats") or LEGACY_TG_FORMATS[:len(slots)])
     if len(formats) != len(slots):
         raise ValueError(f"telegram.formats has {len(formats)} entries but telegram.slots_utc has {len(slots)}")
-    unknown = sorted(set(formats) - set(known or LEGACY_TG_FORMATS))
+    unknown = sorted(set(formats) - set(known or ALL_TG_FORMATS))
     if unknown:
         raise ValueError(f"unknown telegram.formats: {', '.join(unknown)}")
     return formats
@@ -129,22 +135,21 @@ class ContentEngineOrchestrator:
         tg_post = self.copywriter.draft_viral_telegram_post(
             slot_id=slot_id,
             category="Tactics",
-            hook="White to move. One knight move ends the game on the spot",
+            hook="White to move. Force Black's rook to build the smothered mate",
             body=(
-                "Black's king on h8 is boxed in by its own rook on g8 and pawns on g7 and h7.\n\n"
-                "Pick the winning move and react below:\n"
-                "❤ Nf7#   🔥 Nxh7   👏 Ne6\n\n"
-                "A knight check cannot be blocked. Answer reveal lands in replies at 14:30 UTC."
+                "Black's king sits tucked in the corner behind a rook and two pawns.\n\n"
+                "Pick the first forcing move and react below:\n"
+                "❤ Qg8   🔥 Nf7   👏 Qxf8\n\n"
+                "Calculate the forced mate in 2. Answer reveal lands in replies at 14:30 UTC."
             ),
             cta="play",
             fen=tactics_spec["fen"],
             solution=tactics_spec["solution"],
             claim=tactics_spec["claim"],
             reveal_text=(
-                "<b>Solved: Nf7#.</b>\n\n"
-                "The king on h8 has no flight square: g8 holds its own rook, g7 and h7 hold its own pawns.\n"
-                "A knight check cannot be blocked, and nothing on the board can capture on f7.\n\n"
-                "Nxh7 fails to Kxh7, and Ne6 allows Black to untangle. The smothered mate is the ultimate lesson in luft."
+                "<b>Solution: 1. Qg8+ Rxg8 2. Nf7# (Philidor's Legacy)</b>\n\n"
+                "The queen sacrifice lures the f8-rook onto g8 because Black's king cannot capture (the e7-knight guards g8).\n"
+                "With g8 plugged by its own rook, Black's king has zero escape squares against 2. Nf7#."
             ),
         )
 
@@ -366,27 +371,26 @@ class ContentEngineOrchestrator:
         # 1. THE 5 TELEGRAM POSTS
         # -------------------------------------------------------------
         tg_specs = [
-            # S1: Tactics - Arabian Mate
+            # S1: Tactics - Anastasia's Mate (forced mate in 2)
             {
                 "slot": 1,
                 "category": "Tactics",
-                "hook": "White to move. The knight guards the escape squares. Find the mate",
+                "hook": "White to move. Black's king looks safe in the corner — mate in 2",
                 "body": (
-                    "Black's king on h8 is locked down by White's knight on f6.\n"
-                    "One rook move delivers instant checkmate.\n\n"
-                    "Pick the winning move and react below:\n"
-                    "❤ Rh7#   🔥 Ra8+   👏 Ne8\n\n"
-                    "The king cannot capture what is protected. Full tactical breakdown lands at 14:30 UTC."
+                    "White's knight on e7 cuts across the kingside while the rook eyes the h-file.\n"
+                    "Find the forcing sacrifice that finishes in two moves.\n\n"
+                    "Pick the first move and react below:\n"
+                    "❤ Rxh7   🔥 Qxh7   👏 Qf5\n\n"
+                    "Full tactical breakdown lands at 14:30 UTC."
                 ),
                 "cta": "play",
-                "fen": "7k/R7/5N2/8/8/8/8/6K1 w - - 0 1",
-                "solution": ["Rh7#"],
-                "claim": "mate_in_1",
+                "fen": "r2q1r1k/pp2N1pp/2p2p2/8/8/7R/PPP2QPP/4R1K1 w - - 0 1",
+                "solution": ["Rxh7+", "Kxh7", "Qh4#"],
+                "claim": "mate_in_2",
                 "reveal_text": (
-                    "<b>Solved: Rh7#. The Arabian Mate.</b>\n\n"
-                    "The knight on f6 covers g8 and h7, preventing the king from stepping away while simultaneously defending the rook on h7.\n"
-                    "Because the rook is defended, the king cannot capture it.\n"
-                    "Ra8+ fails to allow escape or lacks protection. In the corner, a rook and knight form an inescapable net."
+                    "<b>Solution: 1. Rxh7+ Kxh7 2. Qh4# (Anastasia's Mate)</b>\n\n"
+                    "The rook sacrifice drags Black's king onto the open h-file while the e7-knight seals g8 and g6.\n"
+                    "After the forced capture, White's queen slides down to h4 with an inescapable corridor checkmate."
                 ),
             },
             # S2: Chess News - Digital Clock Scramble
@@ -949,94 +953,122 @@ class ContentEngineOrchestrator:
 
         tg_tactics_pool = [
             {
-                "tactic_name": "Back Rank Corridor",
-                "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
-                "solution": ["Ra8#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. Black's king is boxed in. Spot the 1-move mate",
-                "body": (
-                    "Black's king on g8 has three pawns acting as walls.\n"
-                    "One rook move delivers instant checkmate.\n\n"
-                    "❤ Ra8#   🔥 Rd1   👏 f4\n"
-                    "Answer reveals in 6 hours."
-                ),
-            },
-            {
-                "tactic_name": "Smothered Mate",
-                "fen": "6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1",
-                "solution": ["Nf7#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. Black's rook and pawns cage their own king",
-                "body": (
-                    "Black's king on h8 has no flight squares remaining.\n"
-                    "Find the leaping knight check that seals the smothered mate.\n\n"
-                    "❤ Nf7#   🔥 Nxf7+   👏 Nh7\n"
-                    "Answer reveals in 6 hours."
-                ),
-            },
-            {
-                "tactic_name": "Anastasia's Mate",
-                "fen": "5r2/4Nppk/8/8/8/4R3/5PPP/6K1 w - - 0 1",
-                "solution": ["Rh3#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. The knight on e7 locks down g8 and g6",
-                "body": (
-                    "Black's king on h7 is boxed against the edge.\n"
-                    "One rook move finishes the corridor mate.\n\n"
-                    "❤ Rh3#   🔥 Re4   👏 f4\n"
-                    "Answer reveals in 6 hours."
-                ),
-            },
-            {
-                "tactic_name": "Boden's Mate",
-                "fen": "2kr1b1r/p2npppp/1pp5/8/5B2/2N5/PPP1BPPP/2KR3R w - - 0 1",
-                "solution": ["Ba6#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. Criss-crossing bishops slice the king's castle",
-                "body": (
-                    "The dark-square bishop holds the flight line.\n"
-                    "Deliver the light-square bishop strike for instant checkmate.\n\n"
-                    "❤ Ba6#   🔥 Bb5   👏 Rd4\n"
-                    "Answer reveals in 6 hours."
-                ),
-            },
-            {
-                "tactic_name": "Epaulette Mate",
-                "fen": "3rkr2/8/3Q4/8/8/8/5PPP/6K1 w - - 0 1",
-                "solution": ["Qe6#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. Flanked by two rooks, the king cannot move",
-                "body": (
-                    "Black's own rooks on d8 and f8 block any escape.\n"
-                    "Spot the central queen mate in 1.\n\n"
-                    "❤ Qe6#   🔥 Qd7+   👏 Qf6\n"
-                    "Answer reveals in 6 hours."
-                ),
-            },
-            {
-                "tactic_name": "Lolli's Mate",
-                "fen": "5rk1/5p1p/5PpQ/8/8/8/5PPP/6K1 w - - 0 1",
-                "solution": ["Qg7#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. Pawn on f6 guards the decisive blow",
-                "body": (
-                    "Dark square invasion: Black cannot defend g7.\n"
-                    "Execute the 1-move finish.\n\n"
-                    "❤ Qg7#   🔥 Qh4   👏 g4\n"
-                    "Answer reveals in 6 hours."
-                ),
-            },
-            {
                 "tactic_name": "Morphy's Opera Mate",
                 "fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 16",
                 "solution": ["Qb8+", "Nxb8", "Rd8#"],
                 "claim": "mate_in_2",
-                "hook": "White to move. Paul Morphy's classical queen deflection sacrifice",
+                "hook": "White to move. Morphy's Opera finish — find the forced mate in 2",
                 "body": (
-                    "Black's king on e8 is pinned down.\n"
-                    "Calculate the forced mate in 2.\n\n"
-                    "❤ Qb8+   🔥 Rd8+   👏 Bxf7+\n"
+                    "Black's king is stranded on e8 while the bishop cuts off the back rank.\n\n"
+                    "Spot the first forcing move and react below:\n"
+                    "❤ Rd8   🔥 Qb8   👏 Bxf7\n"
                     "Answer reveals in 6 hours."
+                ),
+                "reveal_text": (
+                    "<b>Solution: 16. Qb8+ Nxb8 17. Rd8# (Morphy's Opera Mate)</b>\n\n"
+                    "Sacrificing the queen deflects the knight away from d8, letting the rook finish guarded by the g5-bishop."
+                ),
+            },
+            {
+                "tactic_name": "Boden's Mate",
+                "fen": "2kr1b1r/pp1npppp/2p5/8/5B2/2Q5/PPP1BPPP/2KR3R w - - 0 1",
+                "solution": ["Qxc6+", "bxc6", "Ba6#"],
+                "claim": "mate_in_2",
+                "hook": "White to move. Both bishops slice the queenside — mate in 2",
+                "body": (
+                    "Black's king looks tucked behind castled pawns, yet the dark squares are fragile.\n\n"
+                    "Spot the first forcing move and react below:\n"
+                    "❤ Qxc6   🔥 Ba6   👏 Rxd7\n"
+                    "Answer reveals in 6 hours."
+                ),
+                "reveal_text": (
+                    "<b>Solution: 1. Qxc6+ bxc6 2. Ba6# (Boden's Mate)</b>\n\n"
+                    "The queen sacrifice rips open the a6-c8 diagonal so the light-squared bishop delivers a crisscrossing checkmate."
+                ),
+            },
+            {
+                "tactic_name": "Philidor's Legacy",
+                "fen": "r4r1k/pp2N1pp/2p5/3Q2N1/8/8/PPP2PPP/6K1 w - - 0 1",
+                "solution": ["Qg8+", "Rxg8", "Nf7#"],
+                "claim": "mate_in_2",
+                "hook": "White to move. Force Black's rook to smother its own king",
+                "body": (
+                    "Two knights dominate the kingside while Black's king hides in the h8 corner.\n\n"
+                    "Spot the first forcing move and react below:\n"
+                    "❤ Nf7   🔥 Ng6   👏 Qg8\n"
+                    "Answer reveals in 6 hours."
+                ),
+                "reveal_text": (
+                    "<b>Solution: 1. Qg8+ Rxg8 2. Nf7# (Philidor's Legacy)</b>\n\n"
+                    "Because the e7-knight guards g8, Black must capture with the rook, sealing every flight square for the smothered mate."
+                ),
+            },
+            {
+                "tactic_name": "Anastasia's Mate",
+                "fen": "r2q1r1k/pp2N1pp/2p2p2/8/8/7R/PPP2QPP/4R1K1 w - - 0 1",
+                "solution": ["Rxh7+", "Kxh7", "Qh4#"],
+                "claim": "mate_in_2",
+                "hook": "White to move. Black's king hides in the corner — mate in 2",
+                "body": (
+                    "The knight on e7 already seals two flight squares along the g-file.\n\n"
+                    "Spot the first forcing move and react below:\n"
+                    "❤ Ng6   🔥 Rxh7   👏 Qf5\n"
+                    "Answer reveals in 6 hours."
+                ),
+                "reveal_text": (
+                    "<b>Solution: 1. Rxh7+ Kxh7 2. Qh4# (Anastasia's Mate)</b>\n\n"
+                    "The rook sacrifice drags the king onto the opened h-file where the queen finishes immediately."
+                ),
+            },
+            {
+                "tactic_name": "Arabian Mate",
+                "fen": "r4r1k/pp3ppp/5N2/6n1/7Q/7R/PPP2PPP/6K1 w - - 0 1",
+                "solution": ["Qxh7+", "Nxh7", "Rxh7#"],
+                "claim": "mate_in_2",
+                "hook": "White to move. One knight defends h7 — break through in 2",
+                "body": (
+                    "Black's g5-knight appears to hold the corner against White's h-file battery.\n\n"
+                    "Spot the first forcing move and react below:\n"
+                    "❤ Qxh7   🔥 Qxg5   👏 Rxh7\n"
+                    "Answer reveals in 6 hours."
+                ),
+                "reveal_text": (
+                    "<b>Solution: 1. Qxh7+ Nxh7 2. Rxh7# (Arabian Mate)</b>\n\n"
+                    "The queen sacrifice pulls the defending knight off g5 so the rook delivers mate protected from f6."
+                ),
+            },
+            {
+                "tactic_name": "Damiano's Mate",
+                "fen": "r4rk1/pp3p2/2p3P1/8/4Q3/8/PPP2PP1/4R1KR w - - 0 1",
+                "solution": ["Rh8+", "Kxh8", "Qh4+", "Kg8", "Qh7#"],
+                "claim": "mate_in_3",
+                "hook": "White to move. The g6-pawn grips the castle — mate in 3",
+                "body": (
+                    "With the h-file wide open, Black's king has very little breathing room.\n\n"
+                    "Spot the first forcing move and react below:\n"
+                    "❤ Qh7   🔥 Rh8   👏 gxf7\n"
+                    "Answer reveals in 6 hours."
+                ),
+                "reveal_text": (
+                    "<b>Solution: 1. Rh8+ Kxh8 2. Qh4+ Kg8 3. Qh7# (Damiano's Mate)</b>\n\n"
+                    "Clearing the h-file with a rook sacrifice brings the queen in with decisive tempo."
+                ),
+            },
+            {
+                "tactic_name": "Back-Rank Deflection",
+                "fen": "2r1r1k1/pp3ppp/2p5/8/3q4/2P1Q3/PP3PPP/4R1K1 w - - 0 1",
+                "solution": ["Qxe8+", "Rxe8", "Rxe8#"],
+                "claim": "mate_in_2",
+                "hook": "White to move. Heavy pieces crowd the e-file — mate in 2",
+                "body": (
+                    "Black's queen threatens counterplay on the queenside, but the back rank is overloaded.\n\n"
+                    "Spot the first forcing move and react below:\n"
+                    "❤ cxd4   🔥 Qxd4   👏 Qxe8\n"
+                    "Answer reveals in 6 hours."
+                ),
+                "reveal_text": (
+                    "<b>Solution: 1. Qxe8+ Rxe8 2. Rxe8# (Back-Rank Deflection)</b>\n\n"
+                    "Eliminating the first rook drags the remaining defender off c8 for an immediate checkmate."
                 ),
             },
         ]
@@ -1122,99 +1154,49 @@ class ContentEngineOrchestrator:
             },
         ]
 
-        tg_evening_pool = [
-            {
-                "tactic_name": "Arabian Mate",
-                "fen": "7k/R7/5N2/8/8/8/8/6K1 w - - 0 1",
-                "solution": ["Rh7#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. The knight guards the escape squares. Find the mate",
-                "body": (
-                    "Black's king on h8 is locked down by White's knight on f6.\n"
-                    "One rook move delivers instant checkmate.\n\n"
-                    "❤ Rh7#   🔥 Ra8+   👏 Ne8\n"
-                    "Answer reveals in 6 hours."
-                ),
-            },
-            {
-                "tactic_name": "Ladder Mate",
-                "fen": "7k/1R6/8/8/8/8/8/R5K1 w - - 0 1",
-                "solution": ["Ra8#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. Two rooks seal every flight square on the back rank",
-                "body": (
-                    "Black's king on h8 is trapped behind the 7th-rank barrier.\n"
-                    "Spot the 1-move ladder mate.\n\n"
-                    "❤ Ra8#   🔥 Rb8+   👏 Kg2\n"
-                    "Answer reveals in 6 hours."
-                ),
-            },
-            {
-                "tactic_name": "Damiano's Bishop Mate",
-                "fen": "6k1/5ppp/8/8/8/8/1B3PPP/R5K1 w - - 0 1",
-                "solution": ["Ra8#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. The bishop on b2 snipes the flight square on f8",
-                "body": (
-                    "Black's king on g8 cannot step onto f8 because of the long diagonal.\n"
-                    "Spot the 1-move checkmate.\n\n"
-                    "❤ Ra8#   🔥 Rd1   👏 f4\n"
-                    "Answer reveals in 6 hours."
-                ),
-            },
-            {
-                "tactic_name": "Lolli's Mate",
-                "fen": "5rk1/5p1p/5PpQ/8/8/8/5PPP/6K1 w - - 0 1",
-                "solution": ["Qg7#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. Pawn on f6 guards the decisive blow",
-                "body": (
-                    "Dark square invasion: Black cannot defend g7.\n"
-                    "Execute the 1-move finish.\n\n"
-                    "❤ Qg7#   🔥 Qh4   👏 g4\n"
-                    "Answer reveals in 6 hours."
-                ),
-            },
-            {
-                "tactic_name": "Anastasia's Mate",
-                "fen": "5r2/4Nppk/8/8/8/4R3/5PPP/6K1 w - - 0 1",
-                "solution": ["Rh3#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. The knight on e7 locks down g8 and g6",
-                "body": (
-                    "Black's king on h7 is boxed against the edge.\n"
-                    "One rook move finishes the corridor mate.\n\n"
-                    "❤ Rh3#   🔥 Re4   👏 f4\n"
-                    "Answer reveals in 6 hours."
-                ),
-            },
-            {
-                "tactic_name": "Boden's Mate",
-                "fen": "2kr1b1r/p2npppp/1pp5/8/5B2/2N5/PPP1BPPP/2KR3R w - - 0 1",
-                "solution": ["Ba6#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. Criss-crossing bishops slice the king's castle",
-                "body": (
-                    "The dark-square bishop holds the flight line.\n"
-                    "Deliver the light-square bishop strike for instant checkmate.\n\n"
-                    "❤ Ba6#   🔥 Bb5   👏 Rd4\n"
-                    "Answer reveals in 6 hours."
-                ),
-            },
-            {
-                "tactic_name": "Epaulette Mate",
-                "fen": "3rkr2/8/3Q4/8/8/8/5PPP/6K1 w - - 0 1",
-                "solution": ["Qe6#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. Flanked by two rooks, the king cannot move",
-                "body": (
-                    "Black's own rooks on d8 and f8 block any escape.\n"
-                    "Spot the central queen mate in 1.\n\n"
-                    "❤ Qe6#   🔥 Qd7+   👏 Qf6\n"
-                    "Answer reveals in 6 hours."
-                ),
-            },
-        ]
+        tg_evening_pool = list(tg_tactics_pool)
+
+        def _plausible_distractors(board, win_raw: str) -> List[str]:
+            """Pick the two most plausible tactical candidate moves as distractors (never random Kf1/Kh1)."""
+            import chess
+
+            win_disp = win_raw.rstrip("#+")
+            scored = []
+            for mv in board.legal_moves:
+                san = board.san(mv)
+                disp = san.rstrip("#+")
+                if san == win_raw or disp == win_disp:
+                    continue
+                board.push(mv)
+                is_mate = board.is_checkmate()
+                gives_chk = board.is_check()
+                board.pop()
+                if is_mate:
+                    continue
+                piece = board.piece_at(mv.from_square)
+                score = 0
+                if gives_chk:
+                    score += 100
+                if board.is_capture(mv):
+                    score += 60
+                if piece and piece.piece_type in (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT):
+                    score += 35
+                elif piece and piece.piece_type == chess.PAWN:
+                    score += 10
+                elif piece and piece.piece_type == chess.KING:
+                    score -= 50
+                to_rank = chess.square_rank(mv.to_square)
+                if (board.turn == chess.WHITE and to_rank >= 4) or (board.turn == chess.BLACK and to_rank <= 3):
+                    score += 15
+                scored.append((score, disp))
+            scored.sort(key=lambda item: (-item[0], item[1]))
+            out: List[str] = []
+            for _, disp in scored:
+                if disp not in out:
+                    out.append(disp)
+                if len(out) == 2:
+                    break
+            return out
 
         def _pick_tg_unique(pool: List[Dict[str, Any]], seed_offset: int) -> Dict[str, Any]:
             start_idx = (d.toordinal() + seed_offset) % len(pool)
@@ -1226,12 +1208,97 @@ class ContentEngineOrchestrator:
             fallback["hook"] = f"{fallback['hook']} ({date_badge})"
             return fallback
 
+        def _idea_bank_puzzle_spec(seed_offset: int = 0) -> Optional[Dict[str, Any]]:
+            """Pulls a verified, unused multi-move puzzle from idea_bank with spoiler-free copy and plausible choices."""
+            import chess
+            from pipeline import idea_bank
+
+            eligible = [i for i in idea_bank.IDEAS if idea_bank.is_publishable_puzzle(i)]
+            if not eligible:
+                return None
+            start_idx = (d.toordinal() + seed_offset) % len(eligible)
+            for offset in range(len(eligible)):
+                idea = eligible[(start_idx + offset) % len(eligible)]
+                fen = idea_bank.position(idea)
+                sol = list(idea["solution"])
+                claim = idea["claim"]
+                claim_label = "mate in 2" if claim == "mate_in_2" else "mate in 3"
+                try:
+                    board = chess.Board(fen)
+                except ValueError:
+                    continue
+                turn = "White" if board.turn == chess.WHITE else "Black"
+                theme_title = str(idea.get("theme") or "Tactical Drill").title()
+                hook = str(idea.get("hook") or f"{turn} to move. Find the forced {claim_label} ({theme_title})").strip().rstrip(".")
+                if len(hook) > 105:
+                    hook = hook[:102].rsplit(" ", 1)[0].rstrip(" ,;:-—")
+                if hook.strip().lower() in used_tg_hooks:
+                    continue
+
+                win_raw = sol[0]
+                win_disp = win_raw.rstrip("#+")
+                distractors = _plausible_distractors(board, win_raw)
+                if len(distractors) < 2:
+                    continue
+                # Rotate winning move position deterministically so ❤ is not always the answer
+                opts = [win_disp, distractors[0], distractors[1]]
+                rot = (d.toordinal() + len(idea["id"])) % 3
+                opts = opts[rot:] + opts[:rot]
+
+                prompt = str(
+                    idea.get("prompt")
+                    or f"Look past the quiet recapture and calculate the forcing {claim_label}."
+                ).strip()
+                # Avoid leaking the winning move or duplicating the hook inside the prompt
+                import re
+                if re.search(rf"(?<![A-Za-z0-9]){re.escape(win_disp)}(?![A-Za-z0-9])", prompt):
+                    prompt = f"Look past the quiet recapture and calculate the forcing {claim_label}."
+                body = (
+                    f"{prompt}\n\n"
+                    f"Pick the first move and react below:\n"
+                    f"❤ {opts[0]}   🔥 {opts[1]}   👏 {opts[2]}\n"
+                    "Answer reveals in 6 hours."
+                )
+                numbered = self.copywriter._format_numbered_solution(fen, sol)
+                lesson = str(idea.get("lesson") or "").strip()
+                reveal_text = (
+                    f"<b>Solution: {numbered} ({theme_title})</b>\n\n"
+                    f"{lesson}\n\n"
+                    "Practice forcing combinations like this in the Web3Chess Academy."
+                )
+                return {
+                    "tactic_name": theme_title,
+                    "fen": fen,
+                    "solution": sol,
+                    "claim": claim,
+                    "hook": hook,
+                    "body": body,
+                    "reveal_text": reveal_text,
+                }
+            return None
+
         # One builder per post format; `telegram.formats` in pipeline/config.json picks the format for each slot.
         def _tactics(slot_id: str) -> Dict[str, Any]:
-            spec = _pick_tg_unique(tg_tactics_pool, 0)
+            start_idx = d.toordinal() % len(tg_tactics_pool)
+            spec = None
+            for i in range(len(tg_tactics_pool)):
+                candidate = dict(tg_tactics_pool[(start_idx + i) % len(tg_tactics_pool)])
+                if candidate["hook"].strip().lower() not in used_tg_hooks:
+                    spec = candidate
+                    break
+            if spec is None:
+                spec = _idea_bank_puzzle_spec(0)
+            if spec is None:
+                spec = _pick_tg_unique(tg_tactics_pool, 0)
             return self.copywriter.draft_interactive_academy_drill(
-                slot_id=slot_id, fen=spec["fen"], solution=spec["solution"], tactic_name=spec["tactic_name"],
-                claim=spec["claim"], hook=spec["hook"], body=spec["body"],
+                slot_id=slot_id,
+                fen=spec["fen"],
+                solution=spec["solution"],
+                tactic_name=spec["tactic_name"],
+                claim=spec["claim"],
+                hook=spec["hook"],
+                body=spec["body"],
+                reveal_text=spec.get("reveal_text"),
             )
 
         def _opening_trap(slot_id: str) -> Dict[str, Any]:
@@ -1266,10 +1333,65 @@ class ContentEngineOrchestrator:
              "Tarrasch's classic rule holds true in 2026 digital blitz:\n\n"
              "A rook behind a passed pawn controls the entire promotion file.\n\n"
              "Master practical endgame technique in the Web3Chess Academy."),
+            ("Pawn Breaks", "One timely pawn break opens more files than five quiet piece moves",
+             "Closed positions freeze your pieces until a lever cracks the center open.\n\n"
+             "Before maneuvering aimlessly, scan which pawn push challenges your opponent's chain.\n\n"
+             "Practice central pawn breaks inside the Web3Chess Academy."),
+            ("King Safety", "Delay castling one move too long and the center turns into a target",
+             "Grabbing a wing pawn while your king sits on e1 invites forcing checks.\n\n"
+             "Connect your rooks first, then hunt material once your king is sheltered.\n\n"
+             "Drill king-safety judgment inside the free Web3Chess Academy."),
+            ("Outpost Squares", "A knight anchored on the sixth rank can paralyze an entire army",
+             "An outpost protected by a pawn and unreachable by enemy pawns creates permanent pressure.\n\n"
+             "Trade off the defending minor piece and plant your knight on the hole.\n\n"
+             "Explore positional outposts in the Web3Chess Academy."),
+            ("Exchange Sacrifices", "Give up the rook for a bishop when dark squares around the king fall",
+             "A rook stuck behind closed pawns is often worth less than a monster minor piece.\n\n"
+             "When an exchange sacrifice shatters king cover or builds a passed pawn, calculate it first.\n\n"
+             "Review practical sacrifices inside the Web3Chess Academy."),
+            ("King Opposition", "Winning a pawn endgame often comes down to moving one square slower",
+             "Direct opposition forces the defending king aside so yours can infiltrate.\n\n"
+             "In pure king-and-pawn races, calculate key squares before pushing the pawn.\n\n"
+             "Train endgame opposition inside the free Web3Chess Academy."),
+            ("Time Management", "Spend your clock on the critical move, not the opening you already know",
+             "Running out of time in a winning position costs more Elo than missing obscure theory.\n\n"
+             "Play familiar moves with rhythm, pause for structure changes, and simplify when ahead.\n\n"
+             "Build sharper blitz instincts inside the Web3Chess Academy."),
+            ("Pins and Skewers", "Before moving a defender, check what stands on the same line behind it",
+             "Tactical blunders happen when players forget a bishop or rook is x-raying their king.\n\n"
+             "Every time a piece leaves its square, verify it is not shielding a more valuable target.\n\n"
+             "Drill pin and skewer geometry inside the Web3Chess Academy."),
+            ("Passed Pawns", "A protected passed pawn wins even when your opponent has the extra piece",
+             "Passed pawns act like magnets that tie down enemy rooks and kings.\n\n"
+             "Advance them smoothly while keeping your own king active on the opposite wing.\n\n"
+             "Study passed-pawn conversion inside the Web3Chess Academy."),
+            ("Bishop Pair", "Open both wings whenever you own two bishops against knight and bishop",
+             "Two bishops sweep every color complex once pawns come off the center files.\n\n"
+             "Avoid locking the structure prematurely; create diagonal lanes with pawn trades.\n\n"
+             "Practice bishop-pair strategy inside the Web3Chess Academy."),
+            ("Opening Development", "Stop moving the same piece twice before your minor pieces join the fight",
+             "Early queen raids look tempting in blitz, but active defenders gain tempo on every retreat.\n\n"
+             "Develop toward the center, castle swiftly, and only launch attacks with coordinated force.\n\n"
+             "Sharpen opening discipline inside the free Web3Chess Academy."),
+            ("Endgame King Activation", "Once the queens leave the board, your king becomes a fighting piece",
+             "Keeping your king tucked on g1 in an endgame wastes an entire tempo race.\n\n"
+             "March your king straight toward the center pawns the moment heavy threats fade.\n\n"
+             "Master endgame activity inside the Web3Chess Academy."),
+            ("Calculation Discipline", "Visualize the final board position before you let go of the piece",
+             "Hope chess assumes your opponent will miss the simplest reply.\n\n"
+             "Always check the forcing counter-response one ply deeper than your tactic looks good.\n\n"
+             "Build cleaner calculation habits inside the Web3Chess Academy."),
         ]
 
         def _academy_lesson(slot_id: str) -> Dict[str, Any]:
-            topic, hook, body = academy_topics[d.weekday() % len(academy_topics)]
+            start_idx = d.toordinal() % len(academy_topics)
+            chosen = academy_topics[start_idx]
+            for offset in range(len(academy_topics)):
+                candidate = academy_topics[(start_idx + offset) % len(academy_topics)]
+                if candidate[1].strip().lower() not in used_tg_hooks:
+                    chosen = candidate
+                    break
+            topic, hook, body = chosen
             return self.copywriter.draft_academy_lesson_telegram_post(slot_id=slot_id, topic=topic, hook=hook, body=body)
 
         def _friend_duel(slot_id: str) -> Dict[str, Any]:
@@ -1281,9 +1403,113 @@ class ContentEngineOrchestrator:
                 minutes_remaining=15, wager_entry=5,
             )
 
-        builders = {"tactics": _tactics, "opening_trap": _opening_trap, "mystery_drop": _mystery_drop,
-                    "academy_lesson": _academy_lesson, "friend_duel": _friend_duel, "match_setup": _match_setup}
-        formats = telegram_formats(builders)
+        academy_progression_pool = [
+            (
+                "100 engine-verified tactical levels — and your first 10 are completely free",
+                "Most players repeat the same tactical blindspots because they never train patterns in sequence.\n\n"
+                "Inside the Web3Chess Academy, you climb 5 structured stages from Novice to Grandmaster with GM coach theory, hints, and instant move checks.\n\n"
+                "Levels 1-10 are open free, and Levels 11-29 unlock purely with XP earned from playing and solving.",
+            ),
+            (
+                "Turn daily games into unlocked Academy levels without spending a cent",
+                "Every puzzle you solve, daily quest you claim, and game you finish builds XP on your profile.\n\n"
+                "Spend earned XP to unlock intermediate Academy levels (11-29) and even unlock full VIP access at 5,000 XP.\n\n"
+                "Start your study streak today inside @chess_matbot.",
+            ),
+            (
+                "Five tactical stages from Novice to Grandmaster — all inside Telegram",
+                "Stop jumping between random puzzles with no explanation.\n\n"
+                "Each Web3Chess Academy level pairs a verified position with Grandmaster theory, a progressive hint, and a clear post-solve breakdown.\n\n"
+                "Tap below to open your next tactical level.",
+            ),
+            (
+                "Build a daily chess study streak in under three minutes",
+                "Consistency beats marathon cram sessions. One solved combination and one reviewed motif a day sharpens pattern recognition fast.\n\n"
+                "The Web3Chess Academy tracks your study streak, unlocks achievements, and runs in 10 languages right inside Telegram.",
+            ),
+        ]
+
+        def _academy_progression(slot_id: str) -> Dict[str, Any]:
+            start_idx = d.toordinal() % len(academy_progression_pool)
+            chosen = academy_progression_pool[start_idx]
+            for offset in range(len(academy_progression_pool)):
+                cand = academy_progression_pool[(start_idx + offset) % len(academy_progression_pool)]
+                if cand[0].strip().lower() not in used_tg_hooks:
+                    chosen = cand
+                    break
+            hook, body = chosen
+            return self.copywriter.draft_academy_progression_post(slot_id=slot_id, hook=hook, body=body)
+
+        free_coach_pool = [
+            (
+                "Test a new opening against Free Coach before risking your rating",
+                "Trying a sharp gambit for the first time in a rated match is a fast way to tilt.\n\n"
+                "Open Free Coach inside @chess_matbot for unlimited free practice games on Easy, Medium, or Hard, then inspect your moves with Stockfish post-game review.",
+            ),
+            (
+                "Lost a winning position? Let Stockfish post-game review show the exact turning point",
+                "One overlooked tactic hides in almost every 3-minute blitz game.\n\n"
+                "Play a free warm-up match against Free Coach and step through the move-by-move review before entering live PvP.",
+            ),
+            (
+                "Unlimited computer practice inside Telegram — zero install, completely free",
+                "Have five minutes between meetings? Launch Free Coach directly inside Telegram.\n\n"
+                "Warm up your calculation on Easy, Medium, or Hard, earn XP toward Academy unlocks, and switch to live opponents when you feel sharp.",
+            ),
+        ]
+
+        def _free_coach(slot_id: str) -> Dict[str, Any]:
+            start_idx = d.toordinal() % len(free_coach_pool)
+            chosen = free_coach_pool[start_idx]
+            for offset in range(len(free_coach_pool)):
+                cand = free_coach_pool[(start_idx + offset) % len(free_coach_pool)]
+                if cand[0].strip().lower() not in used_tg_hooks:
+                    chosen = cand
+                    break
+            hook, body = chosen
+            return self.copywriter.draft_free_coach_spotlight(slot_id=slot_id, hook=hook, body=body)
+
+        weekly_tournament_pool = [
+            (
+                "Friday speed chess: climb the Weekly Tournament standings right in Telegram",
+                "Check the live Weekly Tournament card on Home inside @chess_matbot.\n\n"
+                "Every qualifying game adds to your weekly score with anti-collusion protections and live standings. Pick 1, 3, 5, or 10-minute clocks and play now.",
+            ),
+            (
+                "Zero app downloads: go from Telegram chat to a live 3-minute blitz game in seconds",
+                "Open @chess_matbot, pick your preferred time control, and face real opponents with server-validated legal moves and authoritative clocks.\n\n"
+                "Track your Elo, win streak, and weekly leaderboard rank from one screen.",
+            ),
+            (
+                "Your weekend chess warm-up: play live PvP or invite a friend with one link",
+                "Skip clunky browser logins. Web3Chess runs natively inside Telegram with 1-tap friend invitations, live blitz matchmaking, and post-game engine review.\n\n"
+                "Tap below to step onto the board.",
+            ),
+        ]
+
+        def _weekly_tournament(slot_id: str) -> Dict[str, Any]:
+            start_idx = d.toordinal() % len(weekly_tournament_pool)
+            chosen = weekly_tournament_pool[start_idx]
+            for offset in range(len(weekly_tournament_pool)):
+                cand = weekly_tournament_pool[(start_idx + offset) % len(weekly_tournament_pool)]
+                if cand[0].strip().lower() not in used_tg_hooks:
+                    chosen = cand
+                    break
+            hook, body = chosen
+            return self.copywriter.draft_weekly_tournament_post(slot_id=slot_id, hook=hook, body=body)
+
+        builders = {
+            "tactics": _tactics,
+            "opening_trap": _opening_trap,
+            "mystery_drop": _mystery_drop,
+            "academy_lesson": _academy_lesson,
+            "friend_duel": _friend_duel,
+            "match_setup": _match_setup,
+            "academy_progression": _academy_progression,
+            "free_coach": _free_coach,
+            "weekly_tournament": _weekly_tournament,
+        }
+        formats = telegram_formats(builders, target_date=d)
         posts = []
         for idx, (hhmm, fmt) in enumerate(zip(slots_utc, formats), start=1):
             post = builders[fmt](f"{d_str}-tg-{idx}")
@@ -1356,22 +1582,22 @@ class ContentEngineOrchestrator:
 
         tactics_pool = [
             {
-                "theme": "Ladder Mate",
-                "fen": "7k/1R6/8/8/8/8/8/R5K1 w - - 0 1",
-                "solution": ["Ra8#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. Two rooks seal every flight square",
+                "theme": "Boden's Mate",
+                "fen": "2kr1b1r/pp1npppp/2p5/8/5B2/2Q5/PPP1BPPP/2KR3R w - - 0 1",
+                "solution": ["Qxc6+", "bxc6", "Ba6#"],
+                "claim": "mate_in_2",
+                "hook": "White to move. Both bishops slice the queenside — mate in 2",
                 "body": (
-                    "Black's king on h8 is trapped behind the 7th-rank barrier.\n\n"
-                    "Spot the 1-move finish ♟️"
+                    "Black's king looks tucked behind pawns, yet a single sacrifice rips the diagonal open.\n\n"
+                    "Spot the forced mate in 2 ♟️"
                 ),
                 "reply": (
-                    "Solution: 1. Ra8# (Ladder Mate).\n"
-                    "One rook holds the 7th rank while the second delivers checkmate on the 8th.\n\n"
+                    "Solution: 1. Qxc6+ bxc6 2. Ba6# (Boden's Mate).\n"
+                    "The queen sacrifice pulls the b7-pawn off the a6-c8 diagonal.\n\n"
                     f"Practise this pattern in our free Academy:\nhttps://{self.primary_domain}/academy"
                 ),
-                "headline": "LADDER MATE\n*SEAL THE 8TH RANK*",
-                "subhead": "White to move • Mate in 1",
+                "headline": "BODEN'S MATE\n*QUEEN SAC IN 2*",
+                "subhead": "White to move • Forced Mate in 2",
             },
             {
                 "theme": "Legal's Mate",
@@ -1429,75 +1655,75 @@ class ContentEngineOrchestrator:
             },
             {
                 "theme": "Anastasia's Mate",
-                "fen": "5r2/4Nppk/8/8/8/4R3/5PPP/6K1 w - - 0 1",
-                "solution": ["Rh3#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. The knight on e7 seals g8 and g6",
+                "fen": "r2q1r1k/pp2N1pp/2p2p2/8/8/7R/PPP2QPP/4R1K1 w - - 0 1",
+                "solution": ["Rxh7+", "Kxh7", "Qh4#"],
+                "claim": "mate_in_2",
+                "hook": "White to move. The knight on e7 seals g8 and g6 — mate in 2",
                 "body": (
-                    "Black's own f7 pawn blocks the king while the knight locks the escape squares.\n\n"
-                    "Find the 1-move checkmate ♟️"
+                    "Black's king looks tucked away in the corner, yet the h-file opens with a sacrifice.\n\n"
+                    "Find the forced mate in 2 ♟️"
                 ),
                 "reply": (
-                    "Solution: 1. Rh3# (Anastasia's Mate).\n"
-                    "The knight on e7 and rook on the h-file form a lethal vertical corridor.\n\n"
+                    "Solution: 1. Rxh7+ Kxh7 2. Qh4# (Anastasia's Mate).\n"
+                    "The rook sacrifice drags the king onto the open h-file for queen mate.\n\n"
                     f"Practise blitz finishes at:\nhttps://{self.primary_domain}/academy"
                 ),
-                "headline": "ANASTASIA'S MATE\n*H-FILE CORRIDOR*",
-                "subhead": "White to move • Mate in 1",
+                "headline": "ANASTASIA'S MATE\n*ROOK SAC IN 2*",
+                "subhead": "White to move • Forced Mate in 2",
             },
             {
-                "theme": "Boden's Mate",
-                "fen": "2kr1b1r/p2npppp/1pp5/8/5B2/2N5/PPP1BPPP/2KR3R w - - 0 1",
-                "solution": ["Ba6#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. Criss-cross bishops slice the queenside castle",
+                "theme": "Arabian Mate",
+                "fen": "r4r1k/pp3ppp/5N2/6n1/7Q/7R/PPP2PPP/6K1 w - - 0 1",
+                "solution": ["Qxh7+", "Nxh7", "Rxh7#"],
+                "claim": "mate_in_2",
+                "hook": "White to move. Crack the defended h7 corner in 2 moves",
                 "body": (
-                    "The f4 bishop controls b8 and d6. One diagonal strike ends the game.\n\n"
-                    "Spot the winning bishop move ♟️"
+                    "Black's g5-knight guards h7, yet White's h-file battery leaves zero defense.\n\n"
+                    "Spot the forced mate in 2 ♟️"
                 ),
                 "reply": (
-                    "Solution: 1. Ba6# (Boden's Mate).\n"
-                    "Two crisscrossing bishops lock down every queenside escape square.\n\n"
+                    "Solution: 1. Qxh7+ Nxh7 2. Rxh7# (Arabian Mate).\n"
+                    "The queen deflection removes the defender so the rook mates guarded from f6.\n\n"
                     f"Sharpen your pattern recognition at:\nhttps://{self.primary_domain}/academy"
                 ),
-                "headline": "BODEN'S MATE\n*TWO BISHOPS NET*",
-                "subhead": "White to move • Mate in 1",
+                "headline": "ARABIAN MATE\n*QUEEN SAC IN 2*",
+                "subhead": "White to move • Forced Mate in 2",
             },
             {
-                "theme": "Epaulette Mate",
-                "fen": "3rkr2/8/3Q4/8/8/8/5PPP/6K1 w - - 0 1",
-                "solution": ["Qe6#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. Black's rooks on d8 and f8 trap their own king",
+                "theme": "Back-Rank Deflection",
+                "fen": "2r1r1k1/pp3ppp/2p5/8/3q4/2P1Q3/PP3PPP/4R1K1 w - - 0 1",
+                "solution": ["Qxe8+", "Rxe8", "Rxe8#"],
+                "claim": "mate_in_2",
+                "hook": "White to move. Two rooks crowd the back rank — mate in 2",
                 "body": (
-                    "The king on e8 is flanked by two friendly rooks blocking sideways flight.\n\n"
-                    "Find the queen mate in 1 ♟️"
+                    "Black's queen threatens counterplay, but the e-file is overloaded.\n\n"
+                    "Find the forced mate in 2 ♟️"
                 ),
                 "reply": (
-                    "Solution: 1. Qe6# (Epaulette Mate).\n"
-                    "The queen covers d7, e7, and f7 while Black's rooks block d8 and f8.\n\n"
+                    "Solution: 1. Qxe8+ Rxe8 2. Rxe8# (Back-Rank Deflection).\n"
+                    "Trading down pulls the last defender off c8 for checkmate.\n\n"
                     f"Explore mating motifs in our free Academy:\nhttps://{self.primary_domain}/academy"
                 ),
-                "headline": "EPAULETTE MATE\n*TRAPPED BY ROOKS*",
-                "subhead": "White to move • Mate in 1",
+                "headline": "BACK-RANK MATE\n*DEFLECTION SAC*",
+                "subhead": "White to move • Forced Mate in 2",
             },
             {
-                "theme": "Lolli's Mate",
-                "fen": "5rk1/5p1p/5PpQ/8/8/8/5PPP/6K1 w - - 0 1",
-                "solution": ["Qg7#"],
-                "claim": "mate_in_1",
-                "hook": "White to move. An advanced f6 pawn turns g7 into checkmate",
+                "theme": "Damiano's Mate",
+                "fen": "r4rk1/pp3p2/2p3P1/8/4Q3/8/PPP2PP1/4R1KR w - - 0 1",
+                "solution": ["Rh8+", "Kxh8", "Qh4+", "Kg8", "Qh7#"],
+                "claim": "mate_in_3",
+                "hook": "White to move. Clear the h-file with a rook sacrifice — mate in 3",
                 "body": (
-                    "Dark-square holes around a castled king are fatal once the queen enters.\n\n"
-                    "Deliver the 1-move finish ♟️"
+                    "White's g6-pawn rips into Black's shelter while the h-file stands wide open.\n\n"
+                    "Calculate the forced mate in 3 ♟️"
                 ),
                 "reply": (
-                    "Solution: 1. Qg7# (Lolli's Mate).\n"
-                    "The pawn on f6 defends the queen at point-blank range.\n\n"
-                    f"Train dark-square attacks at:\nhttps://{self.primary_domain}/academy"
+                    "Solution: 1. Rh8+ Kxh8 2. Qh4+ Kg8 3. Qh7# (Damiano's Mate).\n"
+                    "Sacrificing the rook clears the file with unstoppable tempo.\n\n"
+                    f"Train attacking combinations at:\nhttps://{self.primary_domain}/academy"
                 ),
-                "headline": "LOLLI'S MATE\n*DARK SQUARE STRIKE*",
-                "subhead": "White to move • Mate in 1",
+                "headline": "DAMIANO'S MATE\n*ROOK SAC IN 3*",
+                "subhead": "White to move • Forced Mate in 3",
             },
         ]
 
@@ -1850,8 +2076,8 @@ class ContentEngineOrchestrator:
             raise ValueError("verified_source_url is required for player spotlight campaigns")
         d = target_date or self.plan_date
         d_str = d.isoformat()
-        clean_fen = fen or "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1"
-        clean_sol = solution or ["Ra8#"]
+        clean_fen = fen or "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 16"
+        clean_sol = solution or ["Qb8+", "Nxb8", "Rd8#"]
 
         # 1. Telegram Spotlight Post
         tg_slot = f"{d_str}-tg-spotlight"
@@ -1961,9 +2187,9 @@ class ContentEngineOrchestrator:
         # 4. Group Chat 1v1 PvP Challenge
         p4 = self.copywriter.draft_group_pvp_challenge_post(
             slot_id=f"{d_str}-x-viral-group-duel",
-            fen="7k/R7/5N2/8/8/8/8/6K1 w - - 0 1",
-            solution=["Rh7#"],
-            claim="mate_in_1",
+            fen="r4r1k/pp3ppp/5N2/6n1/7Q/7R/PPP2PPP/6K1 w - - 0 1",
+            solution=["Qxh7+", "Nxh7", "Rxh7#"],
+            claim="mate_in_2",
         )
         p4["scheduled_at"] = f"{d_str}T18:00:00Z"
 

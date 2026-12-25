@@ -104,12 +104,12 @@ def rewrite(entry: dict, reason: str, now: datetime) -> dict:
     """Draft one slot through the API and attach it through the normal submit path (QA, render, status)."""
     import daily  # the CLI module owns the submit path (_attach -> _gate); imported late to avoid a cycle
 
-    brief = brief_for(entry, now)
     record = entry.get("ai_refill") or {}
     record = {**record, "attempts": record.get("attempts", 0) + 1, "last_at": queue.iso(now), "reason": reason}
     try:
+        brief = brief_for(entry, now)
         draft = writer.api_write(brief)
-    except Exception as exc:  # refusal, network, bad JSON: count the attempt and leave the slot as it was
+    except Exception as exc:  # refusal, network, bad JSON, missing brief fields: count the attempt and leave the slot as it was
         entry["ai_refill"] = {**record, "error": str(exc)[:300]}
         queue.save(entry)
         raise

@@ -18,6 +18,36 @@
       "tactics",
       "academy_lesson"
     ],
+    "weekly_formats": {
+      "mon": [
+        "tactics",
+        "academy_progression"
+      ],
+      "tue": [
+        "tactics",
+        "friend_duel"
+      ],
+      "wed": [
+        "opening_trap",
+        "match_setup"
+      ],
+      "thu": [
+        "tactics",
+        "academy_lesson"
+      ],
+      "fri": [
+        "tactics",
+        "weekly_tournament"
+      ],
+      "sat": [
+        "tactics",
+        "academy_progression"
+      ],
+      "sun": [
+        "opening_trap",
+        "free_coach"
+      ]
+    },
     "rotation": {
       "mon": [
         "Tactics",
@@ -25,11 +55,11 @@
       ],
       "tue": [
         "Tactics",
-        "Academy"
+        "Chess Culture"
       ],
       "wed": [
-        "Tactics",
-        "Academy"
+        "Openings",
+        "Match Rules"
       ],
       "thu": [
         "Tactics",
@@ -37,14 +67,14 @@
       ],
       "fri": [
         "Tactics",
-        "Academy"
+        "Product"
       ],
       "sat": [
         "Tactics",
         "Academy"
       ],
       "sun": [
-        "Tactics",
+        "Openings",
         "Academy"
       ]
     },

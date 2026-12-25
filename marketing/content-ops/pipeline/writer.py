@@ -27,7 +27,7 @@ OUTPUT_CONTRACT = {
         "cta": f"one of {sorted(brand.CTAS)}",
         "extra_buttons": "optional, at most one more CTA id",
         "creative": "image spec for marketing/templates/tg (templates puzzle|trap|poll|news|culture|tip|rules|product|cover): {template, size?, tag?, headline (use *accent*, \\n), subhead?, fen (legal), moves?, options?, steps?, panels?, source? (news), footer?, cta_label (required), theme?}; fen must equal chess.fen",
-        "chess": "{fen, solution:[SAN], claim:'mate_in_1'|'mate_in_2'|null} when a position is shown",
+        "chess": "{fen, solution:[SAN], claim:'mate_in_2'|'mate_in_3'|'wins_material'} when a position is shown (>= 3 plies, defender must have pieces, NEVER mate_in_1)",
         "sources": "[{kind:'competitor'|'primary'|'own', url, excerpt?}] — keep competitor excerpts short; they feed the originality gate",
     },
     "x_post": {
@@ -50,10 +50,22 @@ def brief_for(entry: dict, patterns: list[dict] | None = None, ideas: list[dict]
     pool = [i for i in (ideas or idea_bank.all_ideas())]
     themed = [i for i in pool if (entry["category"] in {"Tactics", "Openings", "Academy"})]
     idea = None
-    if entry["category"] == "Tactics": idea = next((i for i in themed if i["kind"] == "puzzle"), None)
+    if entry["category"] == "Tactics": idea = next((i for i in themed if idea_bank.is_publishable_puzzle(i)), None)
     if entry["category"] == "Openings": idea = next((i for i in themed if i["kind"] == "trap"), None)
+    slot_val = entry.get("slot")
+    if slot_val is None:
+        tail = str(entry.get("id", "")).rsplit("-", 1)[-1]
+        slot_val = int(tail) if tail.isdigit() else 1
+    slot_info = {
+        "id": entry.get("id"),
+        "kind": entry.get("kind"),
+        "date": entry.get("date"),
+        "slot": slot_val,
+        "category": entry.get("category"),
+        "scheduled_at": entry.get("scheduled_at"),
+    }
     brief = {
-        "slot": {k: entry[k] for k in ("id", "kind", "date", "slot", "category", "scheduled_at")},
+        "slot": slot_info,
         "tov": brand.TOV,
         "idea": idea,
         "competitor_patterns": patterns if patterns is not None else load_patterns(entry["category"]),

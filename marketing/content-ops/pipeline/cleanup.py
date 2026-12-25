@@ -163,3 +163,98 @@ def purge_published_media(dry_run: bool = False) -> Dict[str, Any]:
         "mb_freed": round(total_bytes_freed / (1024 * 1024), 2),
         "entries_cleaned": cleaned_entries_count,
     }
+
+
+def purge_old_video_artifacts(
+    retention_days: int = 7,
+    audio_cache_days: int = 14,
+    dry_run: bool = False,
+) -> Dict[str, Any]:
+    """Prunes old unreferenced rendered video directories and stale TTS audio-cache files."""
+    import shutil
+    import time
+
+    now_ts = time.time()
+    shorts_cutoff = now_ts - (retention_days * 86400)
+    audio_cutoff = now_ts - (audio_cache_days * 86400)
+
+    state_dir = queue.HERE / "state"
+    shorts_dir = state_dir / "shorts"
+    audio_dir = state_dir / "audio-cache"
+
+    # Protect any video path or idea_id still referenced by an unpublished queue entry.
+    protected_paths: set[str] = set()
+    protected_ids: set[str] = set()
+    for entry in queue.all_entries():
+        if entry.get("status") in {"planned", "draft", "approved", "publishing"}:
+            vp = entry.get("video_path")
+            if vp:
+                try:
+                    protected_paths.add(str(Path(vp).resolve()))
+                except OSError:
+                    protected_paths.add(str(vp))
+            iid = entry.get("idea_id")
+            if iid:
+                protected_ids.add(str(iid))
+                protected_ids.add(f"{iid}-16x9")
+
+    shorts_deleted = 0
+    audio_deleted = 0
+    bytes_freed = 0
+
+    if shorts_dir.exists():
+        for d in list(shorts_dir.iterdir()):
+            if not d.is_dir():
+                continue
+            if d.name in protected_ids:
+                continue
+            try:
+                resolved_d = str(d.resolve())
+            except OSError:
+                resolved_d = str(d)
+            if any(p.startswith(resolved_d) for p in protected_paths):
+                continue
+
+            marker = d / "manifest.json"
+            if not marker.exists():
+                marker = d / "short.mp4"
+            ref_path = marker if marker.exists() else d
+            try:
+                mtime = ref_path.stat().st_mtime
+            except OSError:
+                continue
+            if mtime >= shorts_cutoff:
+                continue
+
+            dir_size = sum(f.stat().st_size for f in d.rglob("*") if f.is_file())
+            if not dry_run:
+                shutil.rmtree(d, ignore_errors=True)
+            bytes_freed += dir_size
+            shorts_deleted += 1
+
+    if audio_dir.exists():
+        for f in list(audio_dir.iterdir()):
+            if not f.is_file():
+                continue
+            try:
+                st = f.stat()
+            except OSError:
+                continue
+            if st.st_mtime >= audio_cutoff:
+                continue
+            if not dry_run:
+                try:
+                    f.unlink(missing_ok=True)
+                except OSError:
+                    continue
+            bytes_freed += st.st_size
+            audio_deleted += 1
+
+    gc.collect()
+    return {
+        "dry_run": dry_run,
+        "shorts_deleted": shorts_deleted,
+        "audio_deleted": audio_deleted,
+        "bytes_freed": bytes_freed,
+        "mb_freed": round(bytes_freed / (1024 * 1024), 2),
+    }

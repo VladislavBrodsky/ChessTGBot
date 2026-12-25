@@ -19,6 +19,28 @@ class SmmCopywriterAgent:
     def __init__(self, primary_domain: str = "web3chess.online"):
         self.primary_domain = primary_domain
 
+    @staticmethod
+    def _format_numbered_solution(fen: str, solution: List[str]) -> str:
+        """Format SAN solution list with move numbers based on side to move in FEN."""
+        if not solution:
+            return ""
+        parts = fen.split() if fen else []
+        is_white = (parts[1] == "w") if len(parts) > 1 else True
+        move_no = int(parts[5]) if len(parts) > 5 and parts[5].isdigit() else 1
+        tokens: List[str] = []
+        for idx, san in enumerate(solution):
+            if is_white:
+                tokens.append(f"{move_no}. {san}")
+                is_white = False
+            else:
+                if idx == 0:
+                    tokens.append(f"{move_no}... {san}")
+                else:
+                    tokens.append(san)
+                move_no += 1
+                is_white = True
+        return " ".join(tokens)
+
     def draft_viral_telegram_post(
         self,
         slot_id: str,
@@ -78,9 +100,9 @@ class SmmCopywriterAgent:
                     "reveal": True,
                     "moves": solution or [],
                     "tag": "Solved",
-                    "headline": "Decisive Strike.\n*The winning line.*",
-                    "subhead": "Calculated to the end.",
-                    "fen": fen or "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+                    "headline": "Winning Line\n*Forced Finish*",
+                    "subhead": "Full calculation below",
+                    "fen": fen or "5r1k/4N1pp/8/6N1/8/1Q6/8/6K1 w - - 0 1",
                     "cta_label": "Play Next Puzzle",
                 },
             }
@@ -254,6 +276,123 @@ class SmmCopywriterAgent:
             },
         }
 
+    def draft_academy_progression_post(
+        self,
+        slot_id: str,
+        hook: str,
+        body: str,
+        tag: str = "5-Stage Academy",
+        headline: str = "100 TACTICAL LEVELS\n*START FREE TODAY*",
+        subhead: str = "Levels 1-10 free · 11-29 unlock via XP",
+        steps: Optional[List[str]] = None,
+        size: str = "square",
+    ) -> Dict[str, Any]:
+        """Drafts an Academy progression post highlighting real free-to-mastery benefits."""
+        canvas_size = size if size in ("square", "wide") else "square"
+        clean_hook = hook.rstrip(".")
+        return {
+            "id": slot_id,
+            "kind": "telegram",
+            "date": slot_id[:10],
+            "category": "Academy",
+            "format": "news",
+            "hook": clean_hook[:110],
+            "cta": "academy_app",
+            "text": f"<b>{clean_hook}</b>\n\n{body.strip()}",
+            "status": "draft",
+            "sources": [{"kind": "own", "url": f"https://{self.primary_domain}/academy"}],
+            "creative": {
+                "template": "tip",
+                "size": canvas_size,
+                "tag": tag,
+                "headline": headline,
+                "subhead": subhead,
+                "cta_label": "Start Academy Free",
+                "steps": steps or [
+                    "Levels 1-10 open free",
+                    "Earn XP to unlock 11-29",
+                    "GM theory + instant move check",
+                ],
+                "footer": "Open Web3Chess Academy inside Telegram",
+            },
+        }
+
+    def draft_free_coach_spotlight(
+        self,
+        slot_id: str,
+        hook: str,
+        body: str,
+        size: str = "square",
+    ) -> Dict[str, Any]:
+        """Drafts a Free Coach AI practice + Stockfish post-game review post."""
+        canvas_size = size if size in ("square", "wide") else "square"
+        clean_hook = hook.rstrip(".")
+        return {
+            "id": slot_id,
+            "kind": "telegram",
+            "date": slot_id[:10],
+            "category": "Academy",
+            "format": "product",
+            "hook": clean_hook[:110],
+            "cta": "practice",
+            "text": f"<b>{clean_hook}</b>\n\n{body.strip()}",
+            "status": "draft",
+            "sources": [{"kind": "own", "url": f"https://{self.primary_domain}/academy"}],
+            "creative": {
+                "template": "product",
+                "size": canvas_size,
+                "art": "academy",
+                "tag": "Free Coach + Review",
+                "headline": "UNLIMITED AI PRACTICE\n*FREE IN TELEGRAM*",
+                "subhead": "Play Free Coach · review every blunder after",
+                "cta_label": "Play Free Coach",
+                "steps": [
+                    "Pick Easy, Medium, or Hard",
+                    "Play right inside Telegram",
+                    "Review moves with Stockfish",
+                ],
+                "footer": "Unlimited free computer practice inside @chess_matbot",
+            },
+        }
+
+    def draft_weekly_tournament_post(
+        self,
+        slot_id: str,
+        hook: str,
+        body: str,
+        size: str = "square",
+    ) -> Dict[str, Any]:
+        """Drafts a factual Weekly Tournament & live speed-chess leaderboard post."""
+        canvas_size = size if size in ("square", "wide") else "square"
+        clean_hook = hook.rstrip(".")
+        return {
+            "id": slot_id,
+            "kind": "telegram",
+            "date": slot_id[:10],
+            "category": "Product",
+            "format": "product",
+            "hook": clean_hook[:110],
+            "cta": "play",
+            "text": f"<b>{clean_hook}</b>\n\n{body.strip()}",
+            "status": "draft",
+            "sources": [{"kind": "own", "url": f"https://{self.primary_domain}/play"}],
+            "creative": {
+                "template": "product",
+                "size": canvas_size,
+                "art": "clock",
+                "tag": "Weekly Tournament",
+                "headline": "CLIMB THE WEEKLY\n*CHESS LEADERBOARD*",
+                "subhead": "Fast Telegram blitz · live standings",
+                "cta_label": "Play a Match",
+                "steps": [
+                    "Open @chess_matbot",
+                    "Choose your time control",
+                    "Climb the weekly standings",
+                ],
+                "footer": "Play directly inside Telegram · no app install",
+            },
+        }
+
     def draft_match_rules_telegram_post(
         self,
         slot_id: str,
@@ -417,23 +556,27 @@ class SmmCopywriterAgent:
         tactic_name: str = "Tactical Precision",
         hook: Optional[str] = None,
         body: Optional[str] = None,
-        claim: str = "mate_in_1",
+        claim: str = "mate_in_2",
         reveal_text: Optional[str] = None,
         size: str = "square",
     ) -> Dict[str, Any]:
         """Crafts an interactive Academy drill with verified board and 6-hour delayed answer reveal."""
         canvas_size = size if size in ("square", "wide") else "square"
-        default_hook = f"Academy Drill: White to strike in {claim.replace('_', ' ')}"
+        parts = fen.split() if fen else []
+        mover = "Black" if (len(parts) > 1 and parts[1] == "b") else "White"
+        claim_label = claim.replace("_", " ").title() if claim else "Find the winning line"
+        default_hook = f"{mover} to move. Find the forced {claim_label.lower()} ({tactic_name})"
         clean_hook = (hook or default_hook).rstrip(".")
         clean_body = body or (
-            "Most club players glance at this position and play the obvious recapture. Grandmasters see the geometric flaw.\n\n"
-            "Drop your candidate move in the comments below. The master refutation line will be revealed in 6 hours.\n\n"
-            "Study full master interactive courses inside the Web3Chess Academy."
+            "Calculate the forcing sequence before committing to the obvious move.\n\n"
+            "Drop your candidate move in the replies. The solution will be posted in 6 hours."
         )
+        numbered_line = self._format_numbered_solution(fen, solution)
         default_reveal = (
-            f"<b>Academy Drill Solution: {' '.join(solution)}</b>\n\n"
-            "Calculation complete. Launch the Academy to practice 100+ interactive master patterns with instant move validation."
+            f"<b>Solution: {numbered_line}</b>\n\n"
+            "Practice forcing combinations like this in the Web3Chess Academy."
         )
+        headline_accent = claim_label if claim in ("mate_in_2", "mate_in_3") else "Find the winning line"
         return {
             "id": slot_id,
             "kind": "telegram",
@@ -454,8 +597,8 @@ class SmmCopywriterAgent:
                 "template": "puzzle",
                 "size": canvas_size,
                 "tag": f"Academy Drill: {tactic_name}",
-                "headline": "White to play\n*One decisive move*",
-                "subhead": "Spot the tactical finish",
+                "headline": f"{mover} to play\n*{headline_accent}*",
+                "subhead": "Find the forcing continuation",
                 "fen": fen,
                 "cta_label": "Solve in Academy",
                 "footer": "Answer in replies. Full analysis in Web3Chess Academy.",
@@ -469,8 +612,8 @@ class SmmCopywriterAgent:
                     "reveal": True,
                     "moves": solution,
                     "tag": "Solved",
-                    "headline": "Decisive Strike.\n*The winning line.*",
-                    "subhead": "Calculated to the end.",
+                    "headline": "Winning Line\n*Forced Mate*",
+                    "subhead": tactic_name or "Full tactical line",
                     "fen": fen,
                     "cta_label": "Solve More in Academy",
                 },
@@ -498,13 +641,13 @@ class SmmCopywriterAgent:
         disclosure = brand.WAGER_DISCLOSURE
 
         if platform == "telegram":
-            first_move = solution[0] if solution else "Nf7#"
+            first_move = (solution[0] if solution else "Nf7").rstrip("#+")
             body = (
                 f"{player_name} just cashed out ${winnings_usdt:.2f} USDT directly to their TON wallet "
                 f"after an undefeated run in today's {time_control} queue.\n\n"
                 f"Move 23 was the turning point. Can you calculate the decisive tactical strike?\n\n"
                 f"Pick the winning line and react below:\n"
-                f"❤ {first_move}   🔥 Rxh7+   👏 Ne6\n\n"
+                f"❤ {first_move}   🔥 Rxh7   👏 Ne6\n\n"
                 f"{disclosure}"
             )
             full_text = f"<b>{clean_hook}</b>\n\n{body.strip()}"

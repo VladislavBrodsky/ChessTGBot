@@ -111,12 +111,12 @@ class TestThemeWeights(unittest.TestCase):
         model = theme_weights.build_model(
             [_obs(i, 900, 26.0) for i in winners] + [_obs(i, 40, 4.0) for i in losers]
         )
-        excluded = {i["id"] for i in idea_bank.IDEAS if i["id"] not in {"ladder-mate", "elephant-trap-qgd"}}
+        excluded = {i["id"] for i in idea_bank.IDEAS if i["id"] not in {"anastasia-mate", "elephant-trap-qgd"}}
         pick = shorts_renderer.next_unposted_idea_id(exclude_ids=excluded, model=model)
         self.assertEqual(pick, "elephant-trap-qgd")
         # Excluded ids are never returned while an eligible one exists.
         pick2 = shorts_renderer.next_unposted_idea_id(exclude_ids=excluded | {"elephant-trap-qgd"}, model=model)
-        self.assertEqual(pick2, "ladder-mate")
+        self.assertEqual(pick2, "anastasia-mate")
 
 
 if __name__ == "__main__":

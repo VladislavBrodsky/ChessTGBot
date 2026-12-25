@@ -92,6 +92,28 @@ async def invitation_view(db, invitation, user, opponents=None):
         "url": app_link('fi_' + invitation.id)}
 
 
+def _marketing_destination(campaign: str) -> str:
+    """Resolve the intended in-app route for an mk_ content link without changing attribution."""
+    low = campaign.lower()
+    exact = {
+        'mk_web_play_arena': 'arena',
+        'mk_web_academy': 'academy',
+    }
+    if low in exact:
+        return exact[low]
+    tokens = [tok for tok in low.split('_') if tok]
+    # Intent token sits right after channel (mk_<channel>_<intent>_...), e.g. mk_tg_academy_2026_12_24_tg_1
+    intent = tokens[2] if len(tokens) >= 3 else ''
+    return {
+        'academy': 'academy',
+        'arena': 'arena',
+        'play': 'arena',
+        'practice': 'practice',
+        'box': 'marketplace',
+        'marketplace': 'marketplace',
+    }.get(intent, 'home')
+
+
 async def preview(db, user, parameter):
     if not START_RE.fullmatch(parameter):
         fail('invalid_invitation', 404)
@@ -106,16 +128,14 @@ async def preview(db, user, parameter):
         }
         return {"kind": "route", "destination": dest_map[parameter]}
     if parameter.startswith('mk_'):
-        # Content links label first-touch source; selected website links keep
-        # their relevant destination without becoming an invitation or reward.
+        # Content links label first-touch source; intent-carrying links keep
+        # their promised in-app destination without becoming an invitation or reward.
         from app.services.player_tracking import attribute_marketing, marketing_campaign
-        if not marketing_campaign(parameter):
+        campaign = marketing_campaign(parameter)
+        if not campaign:
             fail('invalid_invitation', 404)
         await attribute_marketing(db, user, parameter)
-        destination = {
-            'mk_web_play_arena': 'arena',
-            'mk_web_academy': 'academy',
-        }.get(parameter.lower(), 'home')
+        destination = _marketing_destination(campaign)
         return {"kind": "route", "destination": destination}
     if parameter.startswith('ref_'):
         await host_for_code(db, parameter)

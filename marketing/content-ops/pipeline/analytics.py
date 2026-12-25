@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -92,6 +93,77 @@ def fetch_meta_metrics(days: int = 28) -> Dict[str, Any]:
     return meta_analytics.get_full_meta_analytics(days=days)
 
 
+def fetch_product_kpis() -> Dict[str, Any]:
+    """Optionally fetches live North Star & Play/Academy KPIs from backend /api/v1/admin/pilot-metrics.
+
+    Gracefully returns available=False when W3_ADMIN_TOKEN is unset or the API is unreachable.
+    """
+    api_base = (os.environ.get("W3_API_BASE") or "https://api.web3chess.online").rstrip("/")
+    token = (os.environ.get("W3_ADMIN_TOKEN") or "").strip()
+    empty = {
+        "available": False,
+        "error": "not_configured",
+        "waep_7d": None,
+        "dau": None,
+        "wau": None,
+        "mau": None,
+        "d1_retention_pct": None,
+        "d7_retention_pct": None,
+        "attributed_registrations": None,
+        "attributed_play_starts": None,
+        "attributed_academy_starts": None,
+        "by_bucket": {},
+    }
+    if not token:
+        return empty
+    try:
+        res = requests.get(
+            f"{api_base}/api/v1/admin/pilot-metrics",
+            headers={"Authorization": f"Bearer {token}", "X-Admin-Token": token},
+            timeout=10,
+        )
+        if not res.ok:
+            return {**empty, "error": f"http_{res.status_code}"}
+        payload = res.json()
+        sources = payload.get("sources") or []
+        buckets: Dict[str, Dict[str, int]] = {}
+        total_reg = total_play = total_acad = 0
+        for row in sources:
+            camp = str(row.get("campaign") or "").lower()
+            reg = int(row.get("registrations") or 0)
+            play = int(row.get("players") or 0)
+            acad = int(row.get("academy_active") or 0)
+            total_reg += reg
+            total_play += play
+            total_acad += acad
+            tokens = [t for t in camp.split("_") if t]
+            bucket = f"{tokens[1]}_{tokens[2]}" if len(tokens) >= 3 and tokens[0] == "mk" else (tokens[1] if len(tokens) >= 2 else "other")
+            b = buckets.setdefault(bucket, {"registrations": 0, "players": 0, "academy_active": 0})
+            b["registrations"] += reg
+            b["players"] += play
+            b["academy_active"] += acad
+        ret = payload.get("retention") or {}
+        d1 = (ret.get("d1") or {}).get("rate")
+        d7 = (ret.get("d7") or {}).get("rate")
+        return {
+            "available": True,
+            "error": None,
+            "waep_7d": payload.get("waep_7d"),
+            "dau": payload.get("dau"),
+            "wau": payload.get("wau"),
+            "mau": payload.get("mau"),
+            "d1_retention_pct": round(float(d1) * 100, 1) if d1 is not None else None,
+            "d7_retention_pct": round(float(d7) * 100, 1) if d7 is not None else None,
+            "attributed_registrations": total_reg,
+            "attributed_play_starts": total_play,
+            "attributed_academy_starts": total_acad,
+            "by_bucket": buckets,
+        }
+    except Exception as exc:
+        logger.warning("Error fetching product KPIs: %s", type(exc).__name__)
+        return {**empty, "error": type(exc).__name__}
+
+
 def audit_performance() -> Dict[str, Any]:
     """Compiles a full lead generation and audience reach audit report."""
     now_iso = queue.iso(queue.utcnow())
@@ -99,6 +171,7 @@ def audit_performance() -> Dict[str, Any]:
     tg_data = fetch_telegram_metrics()
     yt_data = fetch_youtube_metrics()
     meta_data = fetch_meta_metrics()
+    product_kpis = fetch_product_kpis()
 
     tweets = x_data.get("recent_tweets", [])
     total_impressions = sum(t.get("public_metrics", {}).get("impression_count", 0) for t in tweets)
@@ -120,6 +193,28 @@ def audit_performance() -> Dict[str, Any]:
         if e.get("kind") in ("x_post", "x_thread") and e.get("status") == "published"
     ]
 
+    yt_views = int(((yt_data.get("period") or {}).get("views")) or 0) if yt_data.get("available") else 0
+    yt_attr = sum(
+        v.get("registrations", 0)
+        for k, v in (product_kpis.get("by_bucket") or {}).items()
+        if k.startswith("yt")
+    )
+    if yt_views >= 5000 and product_kpis.get("available") and yt_attr == 0:
+        bottleneck = (
+            f"YouTube Shorts reached {yt_views:,} views in 28d with 0 attributed Mini App registrations; "
+            "prioritize @chess_matbot end-card CTAs and pinned channel bio handoffs."
+        )
+    elif not product_kpis.get("available"):
+        bottleneck = (
+            "Product KPIs unavailable (set W3_ADMIN_TOKEN in marketing/.env to join WAEP, "
+            "attributed Play Starts, and Academy Starts with social reach)."
+        )
+    else:
+        bottleneck = (
+            f"WAEP (7d)={product_kpis.get('waep_7d')}, Attributed Play={product_kpis.get('attributed_play_starts')}, "
+            f"Attributed Academy={product_kpis.get('attributed_academy_starts')}."
+        )
+
     report = {
         "timestamp": now_iso,
         "x_reach": {
@@ -138,14 +233,15 @@ def audit_performance() -> Dict[str, Any]:
         "telegram_reach": tg_data,
         "youtube_reach": yt_data,
         "meta_reach": meta_data,
+        "product_kpis": product_kpis,
         "cmo_strategic_assessment": {
             "account_stage": "Measure from the connected account before assigning a growth stage",
-            "primary_bottleneck": "Compare complete-window reach, handoffs, authenticated arrivals, and first games before assigning a bottleneck.",
+            "primary_bottleneck": bottleneck,
             "recommended_growth_vectors": [
-                "Answer relevant chess discussions with useful analysis and measure qualified visits.",
-                "Share a reviewed puzzle across X and Telegram, then compare attributed handoffs by channel.",
-                "Optimize Profile Landing Page: use a Web3Chess banner, a clear value proposition, and a pinned product walkthrough.",
-                "Test puzzle and clock-decision formats against comparable windows before scaling them.",
+                "Route every Telegram CTA with intent-preserving mk_tg_academy_* and mk_tg_play_* deep links.",
+                "Split YouTube Shorts end-cards & voiceovers by Play (@chess_matbot) vs Academy (web3chess.online/academy).",
+                "Rotate Telegram Slot 2 across Academy Progression, Friend Duels, Free Coach, and Weekly Tournament.",
+                "Track Weekly Active Engaged Players (WAEP) alongside attributed Play and Academy starts every Monday.",
             ],
         },
     }

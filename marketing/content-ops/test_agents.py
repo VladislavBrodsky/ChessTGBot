@@ -88,13 +88,13 @@ class TestAgents(unittest.TestCase):
         post = self.orchestrator.copywriter.draft_viral_telegram_post(
             slot_id="2026-10-11-tg-1",
             category="Tactics",
-            hook="White to move. One knight move ends the game on the spot",
-            body="Black's king on h8 is boxed in by its own rook on g8 and pawns on g7 and h7.\n❤ Nf7#   🔥 Nxh7   👏 Ne6\nAnswer lands in replies.",
+            hook="White to move. Force Black's rook to build the smothered mate",
+            body="Black's king sits tucked in the corner behind a rook and two pawns.\n❤ Qg8   🔥 Nf7   👏 Qxf8\nAnswer lands in replies.",
             cta="play",
-            fen="6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1",
-            solution=["Nf7#"],
-            claim="mate_in_1",
-            reveal_text="<b>Solved: Nf7#.</b>\nThe king on h8 is trapped by its own pieces.",
+            fen="5r1k/4N1pp/8/6N1/8/1Q6/8/6K1 w - - 0 1",
+            solution=["Qg8+", "Rxg8", "Nf7#"],
+            claim="mate_in_2",
+            reveal_text="<b>Solved: 1. Qg8+ Rxg8 2. Nf7#.</b>\nThe queen sacrifice builds the smothered mate box.",
         )
         qa_res = self.orchestrator.qa.inspect_telegram_post(post)
         self.assertTrue(qa_res["passed"], qa_res["issues"])
@@ -111,12 +111,12 @@ class TestAgents(unittest.TestCase):
         post = self.orchestrator.copywriter.draft_x_single_post(
             slot_id="2026-10-11-x-1",
             category="Tactics",
-            hook="White to move. One knight move ends the game on the spot",
-            body="Black's king is boxed in on h8 by its own rook and pawns.\n\nWhat is White's only winning move? ♟️",
-            docked_reply_text="Solution: 1. Nf7# (Smothered Mate).\n\nPractise on https://web3chess.online/academy",
-            fen="6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1",
-            solution=["Nf7#"],
-            claim="smothered_mate",
+            hook="White to move. Force Black's rook to smother its own king",
+            body="Black's king is boxed into the h8 corner while both knights guard key squares.\n\nWhat is White's forcing 2-move mate? ♟️",
+            docked_reply_text="Solution: 1. Qg8+ Rxg8 2. Nf7# (Philidor's Legacy).\n\nPractise on https://web3chess.online/academy",
+            fen="5r1k/4N1pp/8/6N1/8/1Q6/8/6K1 w - - 0 1",
+            solution=["Qg8+", "Rxg8", "Nf7#"],
+            claim="mate_in_2",
         )
         qa_res = self.orchestrator.qa.inspect_x_post(post)
         self.assertTrue(qa_res["passed"], qa_res["issues"])
@@ -248,15 +248,15 @@ class TestAgents(unittest.TestCase):
         post = self.orchestrator.copywriter.draft_x_single_post(
             slot_id="2026-10-12-x-test",
             category="Tactics",
-            hook="White to move. Find the mate",
+            hook="White to move. Find the forced mate in 2",
             body="Tactical calculation challenge.",
-            fen="6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1",
-            solution=["Nf7#"],
-            claim="mate_in_1",
+            fen="5r1k/4N1pp/8/6N1/8/1Q6/8/6K1 w - - 0 1",
+            solution=["Qg8+", "Rxg8", "Nf7#"],
+            claim="mate_in_2",
             size="square",
         )
         qa_res = self.orchestrator.qa.inspect_x_post(post)
-        self.assertTrue(qa_res["passed"])
+        self.assertTrue(qa_res["passed"], qa_res["issues"])
 
         # Force a non-square canvas (e.g. wide) and assert QA rejection
         bad_post = dict(post)
@@ -347,8 +347,8 @@ class TestAgents(unittest.TestCase):
             streak_count=9,
             rating_gain=65,
             winnings_usdt=190.0,
-            fen="6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
-            solution=["Ra8#"],
+            fen="4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 16",
+            solution=["Qb8+", "Nxb8", "Rd8#"],
             time_control="3+0 Blitz",
             platform="telegram",
             verified_source_url="https://web3chess.online/leaderboard",
@@ -363,8 +363,8 @@ class TestAgents(unittest.TestCase):
             streak_count=9,
             rating_gain=65,
             winnings_usdt=190.0,
-            fen="6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
-            solution=["Ra8#"],
+            fen="4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 16",
+            solution=["Qb8+", "Nxb8", "Rd8#"],
             time_control="3+0 Blitz",
             platform="x",
             verified_source_url="https://web3chess.online/leaderboard",
@@ -402,10 +402,10 @@ class TestAgents(unittest.TestCase):
         qa = self.orchestrator.qa
         post = cw.draft_interactive_academy_drill(
             slot_id="2099-01-01-tg-drill",
-            fen="6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
-            solution=["Ra8#"],
-            tactic_name="Back Rank",
-            claim="mate_in_1"
+            fen="4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 16",
+            solution=["Qb8+", "Nxb8", "Rd8#"],
+            tactic_name="Opera Mate",
+            claim="mate_in_2"
         )
         res = qa.inspect_telegram_post(post)
         self.assertTrue(res["passed"], res["issues"])
@@ -419,7 +419,7 @@ class TestAgents(unittest.TestCase):
         self.assertTrue(all(p["qa_passed"] for p in batch["posts"]))
 
     def test_telegram_batch_builds_one_post_per_configured_slot(self):
-        plan = {"slots_utc": ["09:30", "15:30"], "formats": ["tactics", "academy_lesson"]}
+        plan = {"slots_utc": ["09:30", "15:30"], "formats": ["tactics", "academy_lesson"], "weekly_formats": {}}
         with tempfile.TemporaryDirectory() as directory, patch.object(queue, "QUEUE", Path(directory)), \
                 patch.dict(queue.CONFIG["telegram"], plan):
             batch = self.orchestrator.generate_telegram_daily_batch(target_date=date(2099, 1, 2), render_images=False)

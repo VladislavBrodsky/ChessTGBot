@@ -14,6 +14,7 @@ import base64
 import json
 import logging
 import math
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -86,12 +87,22 @@ def san_to_spoken(san: str) -> str:
     piece_ch, disamb, cap, target = m.groups()
     if piece_ch:
         p_name = _PIECE_SPOKEN[piece_ch]
+        origin = f" from {disamb}" if disamb else ""
         action = "takes" if cap else "to"
-        return f"{p_name} {action} {target}{promo}{suffix}"
+        return f"{p_name}{origin} {action} {target}{promo}{suffix}"
     if cap:
         origin = disamb or "pawn"
         return f"{origin} takes {target}{promo}{suffix}"
     return f"pawn to {target}{promo}{suffix}"
+
+
+def _truncate_words(text: str, limit: int = 68) -> str:
+    """Truncates text cleanly on a word boundary without cutting words in half."""
+    clean = re.sub(r"\s+", " ", (text or "")).strip()
+    if len(clean) <= limit:
+        return clean
+    cut = clean[:limit].rsplit(" ", 1)[0].rstrip(" ,;:-—")
+    return f"{cut}…" if cut else clean[:limit]
 
 
 def _clean_tts_prose(text: str) -> str:
@@ -99,12 +110,17 @@ def _clean_tts_prose(text: str) -> str:
     out = re.sub(r"(\d+)\.\.\.\s*", "move \\1, ", text or "")
     out = re.sub(r"\.\.\.", "", out)
     out = out.replace("!!", "").replace("?!", "").replace("!?", "")
+    out = re.sub(r"\b([a-h][1-8])-(king|queen|rook|bishop|knight|pawn)\b", r"\1 \2", out, flags=re.I)
     def _sub_san(m: re.Match) -> str:
         tok = m.group(0)
         if tok in ("In", "Be", "No", "Ng", "Na"):
             return tok
         return san_to_spoken(tok)
-    out = re.sub(r"\b(?:O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8][+#]?|[a-h]x[a-h][1-8](?:=[QRBN])?[+#]?)\b", _sub_san, out)
+    out = re.sub(
+        r"\b(?:O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?|[a-h]x[a-h][1-8](?:=[QRBN])?[+#]?|[a-h][1-8]=[QRBN][+#]?|[a-h][1-8][+#])(?=\s|$|[.,;:!?)])",
+        _sub_san,
+        out,
+    )
     return re.sub(r"\s+", " ", out).strip()
 
 
@@ -364,10 +380,10 @@ def build_morphy_opera_script() -> Dict[str, Any]:
         {
             "id": "cta",
             "kind": "cta",
-            "badge": "YOUR TURN ON THE CLOCK",
-            "headline": "SPOT TACTICS UNDER",
-            "accent": "BLITZ PRESSURE",
-            "sub": "60s bullet & 3+2 blitz · Telegram & Web",
+            "badge": "WEB3CHESS ACADEMY",
+            "headline": "TRAIN 100 LEVELS",
+            "accent": "FREE IN ACADEMY",
+            "sub": "web3chess.online/academy · @chess_matbot",
             "top_player": "Duke of Brunswick",
             "bottom_player": "Paul Morphy",
             "clock": "02:34",
@@ -377,8 +393,8 @@ def build_morphy_opera_script() -> Dict[str, Any]:
             "check_sq": "e8",
             "eval_pct": 100,
             "eval_label": "#",
-            "move_badge": "LINK IN BIO",
-            "narration": "Think you would spot it in three-minute blitz? Join our Web3Chess Telegram bot, link in the channel bio.",
+            "move_badge": "@CHESS_MATBOT",
+            "narration": "Master one hundred tactical levels, with levels one through ten completely free. Visit web3chess dot online slash academy, or search chess underscore matbot on Telegram.",
             "min_duration": 4.2,
         },
     ]
@@ -511,21 +527,25 @@ def next_unposted_idea_id(
     excluded = set(exclude_ids or set())
     priority = [
         "morphy-opera-finish",
+        "double-check-smother",
+        "history-anderssen-1851",
         "legals-mate",
         "anastasia-mate",
         "kasparov-immortal-rxd4",
-        "kramnik-blunder-mate",
-        "smothered-mate",
-        "epaulette-mate",
-        "arabian-mate",
-        "back-rank-ra8",
-        "scholars-mate",
-        "ladder-mate",
+        "smothered-queen-sac-mate2",
+        "history-capablanca-1914",
+        "back-rank-deflection",
+        "story-opening-stafford-full",
     ]
     available = {
         i["id"]: i
         for i in idea_bank.IDEAS
-        if i.get("kind") in ("puzzle", "guess_elo", "time_scramble") or i.get("solution") or i.get("setup")
+        if (
+            (i.get("kind") == "puzzle" and i.get("claim") != "line_legal" and idea_bank.is_publishable_puzzle(i))
+            or (i.get("kind") == "puzzle" and i.get("claim") == "line_legal")
+            or (i.get("kind") == "time_scramble" and i.get("claim") != "mate_in_1" and len(i.get("solution") or []) >= 3)
+            or (i.get("kind") in ("trap", "guess_elo") and (i.get("solution") or i.get("setup")))
+        )
     }
     # Curated priority order first, then the rest of the bank; this order is the tiebreak for equal scores.
     ordered = [pid for pid in priority if pid in available] + [pid for pid in available if pid not in priority]
@@ -768,6 +788,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
     steps = []
     for san in solution:
         mover_is_white = board.turn == chess.WHITE
+        only_legal = len(list(board.legal_moves)) == 1
         move = board.parse_san(san)
         from_sq = chess.square_name(move.from_square)
         to_sq = chess.square_name(move.to_square)
@@ -775,6 +796,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         steps.append({
             "san": san,
             "mover_is_white": mover_is_white,
+            "only_legal": only_legal,
             "from": from_sq,
             "to": to_sq,
             "fen": board.fen(),
@@ -801,10 +823,50 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
     is_time_scramble = idea_kind == "time_scramble"
 
     if not hook_meta:
-        idea_name = idea_id.replace("-", " ").title()
+        # Build a clean, distinct chess-literate label from the idea id (never leaking a raw slug)
+        _DROP_TOKENS = {"m1", "m2", "m3", "v2", "rich", "exact", "real", "clean", "classic", "full", "story", "history", "psych", "debate", "arena", "ugc", "2"}
+        _RENAME_TOKENS = {
+            "viennna": "Vienna",
+            "qgd": "Queen's Gambit",
+            "ruy": "Ruy Lopez",
+            "morra": "Smith-Morra",
+            "legall": "Legal's",
+            "bodens": "Boden's",
+            "backrank": "Back-Rank",
+            "hfile": "h-File",
+            "q": "Queen",
+            "sac": "Sacrifice",
+            "deflect": "Deflection",
+            "icbm": "ICBM",
+            "f2": "f2",
+            "f7": "f7",
+            "c6": "c6",
+            "c3": "c3",
+            "c8": "c8",
+            "e1": "e1",
+            "e8": "e8",
+            "g2": "g2",
+            "g7": "g7",
+            "h2": "h2",
+            "h7": "h7",
+            "d1": "d1",
+            "d8": "d8",
+            "bc4": "Bishop",
+            "bc5": "Bishop",
+            "qxf2": "f2 Queen",
+            "qxf7": "f7 Queen",
+            "qxc3": "c3 Queen",
+            "qh2": "h2 Queen",
+            "qh7": "h7 Queen",
+        }
+        raw_parts = [p for p in str(idea["id"]).lower().split("-") if p and p not in _DROP_TOKENS]
+        pretty_parts = [_RENAME_TOKENS.get(p, p.capitalize()) for p in raw_parts[:4]]
+        distinct_name = " ".join(pretty_parts).strip() or theme_title
+        side_word = "White" if turn_is_white else "Black"
+
         if is_guess_elo:
             hook_meta = {
-                "title": f"Guess the Elo: {elo_choices}? ({idea_name}) #Shorts",
+                "title": f"Guess the Elo ({distinct_name}): {elo_choices}? #Shorts",
                 "eyebrow": f"GUESS THE ELO · {elo_choices.upper()}",
                 "headline": f"{elo_choices.upper()}?",
                 "accent": "GUESS THE ELO",
@@ -812,7 +874,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             }
         elif is_time_scramble:
             hook_meta = {
-                "title": f"{start_clock} Seconds Left: Insane Bullet Scramble ({idea_name}) #Shorts",
+                "title": f"{start_clock} Seconds Left: {distinct_name} #Shorts",
                 "eyebrow": f"00:{start_clock:02d} CLOCK SCRAMBLE",
                 "headline": f"{start_clock} SECONDS LEFT",
                 "accent": "NO TIME TO THINK",
@@ -820,15 +882,15 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             }
         elif idea_kind == "trap":
             hook_meta = {
-                "title": f"Why Players Keep Falling for {idea_name} in Blitz",
+                "title": f"Why Blitz Players Fall for the {distinct_name} #Shorts",
                 "eyebrow": f"BLITZ TRAP · {idea.get('level', 'intermediate').upper()}",
                 "headline": "PUNISH THIS",
                 "accent": "BLITZ MISTAKE",
-                "narration_hook": f"{turn_label}. Watch how one greedy move walks straight into {idea_name}.",
+                "narration_hook": f"{turn_label}. Watch how one greedy move walks straight into a brutal trap.",
             }
         elif raw_claim == "mate_in_1":
             hook_meta = {
-                "title": f"90% Miss This {theme_title} Under Clock Pressure",
+                "title": f"Spot This {distinct_name} Under Clock Pressure #Shorts",
                 "eyebrow": f"SPEED DRILL · {theme_title.upper()}",
                 "headline": "3 SECONDS TO",
                 "accent": "FIND MATE IN 1",
@@ -836,15 +898,23 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             }
         elif raw_claim == "mate_in_2":
             hook_meta = {
-                "title": f"Can You Spot This Forced {theme_title} in 2 Moves?",
+                "title": f"{side_word} to Move: Forced Mate in 2 — {distinct_name} #Shorts",
                 "eyebrow": f"TACTICAL PUZZLE · {theme_title.upper()}",
                 "headline": "FORCE CHECKMATE",
                 "accent": "IN TWO MOVES",
                 "narration_hook": f"{turn_label}. Pause if you need to. Find the forced mate in two.",
             }
+        elif raw_claim == "mate_in_3":
+            hook_meta = {
+                "title": f"{side_word} to Move: Forced Mate in 3 — {distinct_name} #Shorts",
+                "eyebrow": f"TACTICAL PUZZLE · {theme_title.upper()}",
+                "headline": "FORCE CHECKMATE",
+                "accent": "IN THREE MOVES",
+                "narration_hook": f"{turn_label}. Calculate three moves deep and find the forced checkmate.",
+            }
         else:
             hook_meta = {
-                "title": f"The {theme_title} Pattern Every Blitz Player Needs",
+                "title": f"{distinct_name}: The {theme_title} Every Blitz Player Needs #Shorts",
                 "eyebrow": f"{theme_title.upper()} · {idea.get('level', 'intermediate').upper()}",
                 "headline": "CRUSH THE KING",
                 "accent": theme_title.upper(),
@@ -852,6 +922,11 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             }
 
     hook_clock = f"00:{start_clock:02d}" if is_time_scramble else ("01:42" if is_guess_elo else "02:51")
+    is_mate_claim = raw_claim.startswith("mate_") or raw_claim == "line_ends_in_mate"
+    hook_eval_pct, hook_eval_lbl = chesscheck.evaluate_position_label(
+        chess.Board(fen0),
+        remaining_plies=len(steps) if is_mate_claim else None,
+    )
     scenes: List[Dict[str, Any]] = [
         {
             "id": "hook",
@@ -867,8 +942,8 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             "fen": fen0,
             "arrow": None,
             "highlight": [],
-            "eval_pct": 50 if is_guess_elo else (65 if turn_is_white else 35),
-            "eval_label": "0.0" if is_guess_elo else ("+3.2" if turn_is_white else "-3.2"),
+            "eval_pct": 50 if is_guess_elo else hook_eval_pct,
+            "eval_label": "??" if is_guess_elo else hook_eval_lbl,
             "move_badge": f"00:{start_clock:02d} LEFT" if is_time_scramble else turn_label.upper(),
             "narration": _clean_tts_prose(
                 hook_meta.get("narration_hook", f"{turn_label}. Can you find the winning {theme_title.lower()}?")
@@ -904,21 +979,15 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
     for idx, st in enumerate(steps):
         is_last = idx == len(steps) - 1
         is_reply = (idx % 2 == 1) and not is_last
-        raw_eval = 100 if st["is_mate"] else min(96, 72 + (idx + 1) * 7)
-        eval_pct = raw_eval if turn_is_white else (100 - raw_eval)
-        if st["is_mate"]:
-            eval_lbl = "#"
-        elif turn_is_white:
-            eval_lbl = "+6.4" if st["is_check"] else "+5.4"
-        else:
-            eval_lbl = "-6.4" if st["is_check"] else "-5.4"
         after_board = chess.Board(st["fen"])
+        rem_plies = (len(steps) - (idx + 1)) if is_mate_claim else None
+        eval_pct, eval_lbl = chesscheck.evaluate_position_label(after_board, remaining_plies=rem_plies)
         check_sq = chess.square_name(after_board.king(after_board.turn)) if st["is_check"] else None
         move_num = (idx // 2) + 1
         mover_name = "White" if st["mover_is_white"] else "Black"
         spoken_move = san_to_spoken(st["san"])
-        reply_badge = "FORCED REPLY" if is_forced_puzzle else f"{mover_name.upper()} REPLIES"
-        reply_headline = "ONLY LEGAL REPLY" if is_forced_puzzle else f"{mover_name.upper()} PLAYS"
+        reply_badge = "FORCED REPLY" if (is_forced_puzzle and st.get("only_legal")) else f"{mover_name.upper()} REPLIES"
+        reply_headline = "ONLY LEGAL REPLY" if st.get("only_legal") else f"{mover_name.upper()} PLAYS"
 
         if is_time_scramble:
             step_clock = f"00:{max(1, start_clock - (idx + 1)):02d}"
@@ -947,7 +1016,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             "badge": step_badge,
             "headline": step_headline,
             "accent": st["san"],
-            "sub": lesson[:68] if is_last else (f"{mover_name} responds: {st['san']}" if is_reply else f"Move {move_num}: {st['san']}"),
+            "sub": _truncate_words(lesson, 68) if is_last else (f"{mover_name} responds: {st['san']}" if is_reply else f"Move {move_num}: {st['san']}"),
             "top_player": "Opponent" if turn_is_white else "You (Black)",
             "bottom_player": "You (White)" if turn_is_white else "Opponent",
             "clock": step_clock,
@@ -975,35 +1044,67 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
     last_st = steps[-1]
     last_after = chess.Board(last_st["fen"])
     last_check_sq = chess.square_name(last_after.king(last_after.turn)) if last_st["is_check"] else None
-    cta_headline = "FASTER UNDER" if is_time_scramble else ("TEST YOUR ELO" if is_guess_elo else "SPOT TACTICS UNDER")
-    cta_accent = "60S BULLET?" if is_time_scramble else ("IN REAL BLITZ" if is_guess_elo else "BLITZ PRESSURE")
-    cta_narration = (
-        "Think you are faster under sixty-second bullet pressure? Play real players in our Web3Chess Telegram bot, link in the channel bio."
-        if is_time_scramble
-        else (
-            "Did you guess the right rating? Prove your own Elo in sixty-second bullet and three-minute blitz inside our Web3Chess Telegram bot, link in the channel bio."
-            if is_guess_elo
-            else "Think you would spot it in three-minute blitz? Join our Web3Chess Telegram bot, link in the channel bio."
-        )
+    cta_eval_pct, cta_eval_lbl = chesscheck.evaluate_position_label(last_after, remaining_plies=0 if last_st["is_mate"] else None)
+    is_academy_intent = (
+        not is_time_scramble
+        and not is_guess_elo
+        and idea.get("category") != "Product"
+        and idea_kind in ("puzzle", "trap")
     )
+    if is_time_scramble:
+        cta_headline = "FASTER UNDER"
+        cta_accent = "60S BULLET?"
+        cta_sub = "Search @chess_matbot on Telegram · Zero install"
+        cta_pill = "@chess_matbot · Play ↗"
+        cta_narration = (
+            "Think you are faster under sixty-second bullet pressure? "
+            "Search chess underscore matbot on Telegram and play live blitz with zero install."
+        )
+    elif is_guess_elo:
+        cta_headline = "PROVE YOUR ELO"
+        cta_accent = "IN REAL BLITZ"
+        cta_sub = "Search @chess_matbot on Telegram · Free Coach & PvP"
+        cta_pill = "@chess_matbot · Play ↗"
+        cta_narration = (
+            "Did you guess the right rating? Prove your own Elo in live blitz or Free Coach practice. "
+            "Search chess underscore matbot on Telegram."
+        )
+    elif is_academy_intent:
+        cta_headline = "TRAIN 100 LEVELS"
+        cta_accent = "FREE IN ACADEMY"
+        cta_sub = "web3chess.online/academy · @chess_matbot"
+        cta_pill = "@chess_matbot · Academy ↗"
+        cta_narration = (
+            "Master one hundred tactical levels, with levels one through ten completely free. "
+            "Visit web3chess dot online slash academy, or search chess underscore matbot on Telegram."
+        )
+    else:
+        cta_headline = "PLAY 3-MIN BLITZ"
+        cta_accent = "IN TELEGRAM"
+        cta_sub = "Search @chess_matbot on Telegram · Zero install"
+        cta_pill = "@chess_matbot · Play ↗"
+        cta_narration = (
+            "Think you would spot it in three-minute blitz? "
+            "Search chess underscore matbot on Telegram to play live games or train with Free Coach."
+        )
     scenes.append({
         "id": "cta",
         "kind": "cta",
-        "badge": "YOUR TURN ON THE CLOCK",
+        "badge": "WEB3CHESS ACADEMY" if is_academy_intent else "YOUR TURN ON THE CLOCK",
         "headline": cta_headline,
         "accent": cta_accent,
-        "sub": "60s bullet & 3+2 blitz · Telegram & Web",
+        "sub": cta_sub,
         "top_player": "Opponent",
-        "bottom_player": "Web3Chess Arena",
+        "bottom_player": "Web3Chess Academy" if is_academy_intent else "Web3Chess Arena",
         "clock": "00:01" if is_time_scramble else "02:32",
         "low_time": is_time_scramble,
         "fen": last_st["fen"],
         "arrow": [last_st["from"], last_st["to"]],
         "highlight": [last_st["from"], last_st["to"]],
         "check_sq": last_check_sq,
-        "eval_pct": 100 if turn_is_white else 0,
-        "eval_label": "#" if last_st["is_mate"] else ("+9.9" if turn_is_white else "-9.9"),
-        "move_badge": "LINK IN BIO",
+        "eval_pct": cta_eval_pct,
+        "eval_label": cta_eval_lbl,
+        "move_badge": "@CHESS_MATBOT",
         "narration": cta_narration,
         "min_duration": 3.8 if is_time_scramble else (4.6 if is_story else 4.0),
     })
@@ -1018,18 +1119,19 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
     canvas_style = select_canvas_style(idea)
     out_spec: Dict[str, Any] = {
         "id": idea["id"],
+        "idea_id": idea["id"],
         "title": hook_meta.get("title") or (f"{theme_title}: {claim}" if claim else f"Can You Spot This {theme_title}?"),
         "description": desc,
         "tags": tags,
         "canvas_style": canvas_style,
+        "cta_pill_text": cta_pill,
         "scenes": scenes,
     }
     if idea_id.startswith("ugc-"):
-        stake = "$1,000 PRIZE" if "1000" in idea_id else ("$300 PRIZE" if "300" in idea_id else "$500 PRIZE")
         out_spec["cta_pill_text"] = "Web3Chess.online ↗"
         out_spec["ugc_stream"] = {
-            "stake_label": stake,
-            "viewers_label": "1.8K LIVE" if "1000" in idea_id else "1.2K LIVE",
+            "stake_label": "BLITZ ARENA",
+            "viewers_label": "LIVE MATCH",
             "white_handle": "@AlexBlitz",
             "black_handle": "@VikaChess",
         }
@@ -1037,7 +1139,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
 
 
 def build_ugc_500_match_script() -> Dict[str, Any]:
-    """Builds a ~20s live-streamed $500 match ad with UGC streamer avatars, complex mate-in-3, and Web3Chess.online CTA."""
+    """Builds a ~20s live blitz arena highlight with UGC streamer avatars, mate-in-3, and Web3Chess.online CTA."""
     fen0 = "rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9"
     solution = ["Qd8+", "Kxd8", "Bg5+", "Ke8", "Rd8#"]
     errs = chesscheck.verify_puzzle(fen0, solution, "mate_in_3")
@@ -1064,8 +1166,8 @@ def build_ugc_500_match_script() -> Dict[str, Any]:
         {
             "id": "hook",
             "kind": "hook",
-            "badge": "LIVE ARENA STREAM · $500 MATCH",
-            "headline": "$500 ON THE CLOCK",
+            "badge": "LIVE ARENA STREAM · 3+0 BLITZ",
+            "headline": "20 SECONDS LEFT",
             "accent": "SPOT THE MATE IN 3",
             "sub": "3+0 Blitz · @AlexBlitz vs @VikaChess",
             "top_player": "@VikaChess (2185)",
@@ -1074,10 +1176,10 @@ def build_ugc_500_match_script() -> Dict[str, Any]:
             "fen": fen0,
             "arrow": None,
             "highlight": [],
-            "eval_pct": 66,
+            "eval_pct": 92,
             "eval_label": "M3",
-            "move_badge": "LIVE · 1.4K WATCHING",
-            "narration": "Twenty seconds left for five hundred dollars. Watch this insane mate in three.",
+            "move_badge": "LIVE ARENA MATCH",
+            "narration": "Twenty seconds left on the clock. Watch this insane mate in three.",
             "min_duration": 2.8,
         },
         {
@@ -1165,12 +1267,12 @@ def build_ugc_500_match_script() -> Dict[str, Any]:
         {
             "id": "mate",
             "kind": "mate",
-            "badge": "@ALEXBLITZ WINS +$500 PRIZE",
+            "badge": "@ALEXBLITZ WINS THE MATCH",
             "headline": "CHECKMATE!",
-            "accent": "+$500 WON LIVE",
-            "sub": "Rd8# · @AlexBlitz claims the $500 prize",
+            "accent": "DOUBLE CHECK MATE",
+            "sub": "Rd8# · @AlexBlitz finishes with a classic Reti mate",
             "top_player": "@VikaChess (2185)",
-            "bottom_player": "@AlexBlitz (+$500)",
+            "bottom_player": "@AlexBlitz",
             "clock": "00:08",
             "fen": steps[4]["fen"],
             "arrow": [steps[4]["from"], steps[4]["to"]],
@@ -1179,8 +1281,8 @@ def build_ugc_500_match_script() -> Dict[str, Any]:
             "check_sq": "e8",
             "eval_pct": 100,
             "eval_label": "#",
-            "move_badge": "Rd8# · +$500 PRIZE",
-            "narration": "Rook d8 checkmate! Alex Blitz takes the five hundred dollar prize live!",
+            "move_badge": "Rd8# · CHECKMATE",
+            "narration": "Rook d8 checkmate! Alex Blitz seals the blitz match with a textbook finish!",
             "min_duration": 3.4,
         },
         {
@@ -1191,7 +1293,7 @@ def build_ugc_500_match_script() -> Dict[str, Any]:
             "accent": "WEB3CHESS.ONLINE",
             "sub": "Free & USDT matches · Instant blitz arena",
             "top_player": "@VikaChess (2185)",
-            "bottom_player": "@AlexBlitz (+$500)",
+            "bottom_player": "@AlexBlitz",
             "clock": "00:08",
             "fen": steps[4]["fen"],
             "arrow": [steps[4]["from"], steps[4]["to"]],
@@ -1206,22 +1308,23 @@ def build_ugc_500_match_script() -> Dict[str, Any]:
     ]
 
     desc, tags = build_seo_description_and_tags(
-        hook_summary="20-second $500 live-streamed blitz match ending in a Reti-style Qd8+!! Bg5+!! Rd8# double-check mate.",
+        hook_summary="20-second blitz arena highlight ending in a Reti-style Qd8+!! Bg5+!! Rd8# double-check mate.",
         move_line="1.Qd8+!! Kxd8 2.Bg5+!! Ke8 3.Rd8#",
         theme="Blitz Chess",
-        extra_tags=["chess stream", "500 dollar chess match", "double check mate", "queen sacrifice"],
+        extra_tags=["chess stream", "blitz arena highlight", "double check mate", "queen sacrifice"],
     )
 
     return {
         "id": "ugc-500-match-stream",
-        "title": "$500 Live Chess Match Ends in Insane Mate in 3!",
+        "idea_id": "ugc-500-match-stream",
+        "title": "20 Seconds Left: Blitz Match Ends in Insane Mate in 3!",
         "description": desc,
         "tags": tags,
         "cta_pill_text": "Web3Chess.online ↗",
         "canvas_style": select_canvas_style({"id": "ugc-500-match-stream", "category": "Product"}),
         "ugc_stream": {
-            "stake_label": "$500 PRIZE",
-            "viewers_label": "1.4K LIVE",
+            "stake_label": "BLITZ ARENA",
+            "viewers_label": "LIVE MATCH",
             "white_handle": "@AlexBlitz",
             "black_handle": "@VikaChess",
         },
@@ -2192,6 +2295,17 @@ window.__renderCover = function() {{
 </html>"""
 
 
+def _safe_screenshot(page: Any, quality: int) -> bytes:
+    """Captures a JPEG frame with disabled animations and one retry on transient Playwright timeout."""
+    for attempt in range(2):
+        try:
+            return page.screenshot(type="jpeg", quality=quality, animations="disabled", timeout=15000)
+        except Exception:
+            if attempt == 1:
+                raise
+    raise RuntimeError("unreachable")
+
+
 def render_short(
     script: Optional[Dict[str, Any]] = None,
     out_dir: Optional[Path] = None,
@@ -2223,6 +2337,7 @@ def render_short(
 
     ffmpeg = audio_studio.get_ffmpeg_bin()
     mp4_path = target_dir / "short.mp4"
+    tmp_mp4 = target_dir / "short.tmp.mp4"
     cover_path = target_dir / "cover.jpg"
 
     total_frames = int(math.ceil(total_dur * FPS))
@@ -2236,49 +2351,60 @@ def render_short(
         "-c:a", "copy",
         "-movflags", "+faststart",
         "-shortest",
-        str(mp4_path),
+        str(tmp_mp4),
     ]
 
     proc = subprocess.Popen(ffmpeg_cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     assert proc.stdin is not None
-
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page(viewport={"width": vp_w, "height": vp_h}, device_scale_factor=1)
-        page.goto(stage_html.as_uri(), wait_until="load")
-
-        # Flash the high-contrast Brand Cover Thumbnail on the opening 2 frames (~66ms) for Shorts feed pickers
-        page.evaluate("window.__renderCover()")
-        cover_jpg = page.screenshot(type="jpeg", quality=95)
-        cover_path.write_bytes(cover_jpg)
-        for _ in range(2):
+    browser = None
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
             try:
-                proc.stdin.write(cover_jpg)
-            except BrokenPipeError:
-                break
+                page = browser.new_page(viewport={"width": vp_w, "height": vp_h}, device_scale_factor=1)
+                page.goto(stage_html.as_uri(), wait_until="load")
 
-        for frame_idx in range(total_frames):
-            t = frame_idx / float(FPS)
-            page.evaluate(f"window.__setTime({t:.4f})")
-            jpg_bytes = page.screenshot(type="jpeg", quality=JPEG_QUALITY)
-            try:
-                proc.stdin.write(jpg_bytes)
-            except BrokenPipeError:
-                break
+                # Flash the high-contrast Brand Cover Thumbnail on the opening 2 frames (~66ms) for Shorts feed pickers
+                page.evaluate("window.__renderCover()")
+                cover_jpg = _safe_screenshot(page, quality=95)
+                cover_path.write_bytes(cover_jpg)
+                for _ in range(2):
+                    try:
+                        proc.stdin.write(cover_jpg)
+                    except BrokenPipeError:
+                        break
 
-        browser.close()
-
-    proc.stdin.close()
-    stderr_bytes = proc.stderr.read() if proc.stderr else b""
-    ret = proc.wait()
-    if ret != 0:
-        raise RuntimeError(f"ffmpeg failed ({ret}): {stderr_bytes.decode(errors='replace')[-500:]}")
+                for frame_idx in range(total_frames):
+                    t = frame_idx / float(FPS)
+                    page.evaluate(f"window.__setTime({t:.4f})")
+                    jpg_bytes = _safe_screenshot(page, quality=JPEG_QUALITY)
+                    try:
+                        proc.stdin.write(jpg_bytes)
+                    except BrokenPipeError:
+                        break
+            finally:
+                if browser is not None:
+                    browser.close()
+        if proc.stdin and not proc.stdin.closed:
+            proc.stdin.close()
+        stderr_bytes = proc.stderr.read() if proc.stderr else b""
+        ret = proc.wait(timeout=120)
+        if ret != 0:
+            raise RuntimeError(f"ffmpeg failed ({ret}): {stderr_bytes.decode(errors='replace')[-500:]}")
+        os.replace(tmp_mp4, mp4_path)
+    except Exception:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait(timeout=10)
+        tmp_mp4.unlink(missing_ok=True)
+        raise
 
     caption_path = target_dir / "caption.txt"
     caption_path.write_text(f"{spec['title']}\n\n{spec['description']}\n", encoding="utf-8")
 
     manifest = {
         "id": slug,
+        "idea_id": spec.get("idea_id") or slug,
         "title": spec["title"],
         "description": spec["description"],
         "tags": spec["tags"],

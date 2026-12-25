@@ -10,6 +10,7 @@ Executes the automated 6:00 AM morning protocol:
 """
 from __future__ import annotations
 
+import html
 import json
 import logging
 import os
@@ -18,7 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from pipeline import analytics, brand, cleanup, queue, renderer, shorts_renderer, telegram_publisher, x_publisher
+from pipeline import analytics, brand, cleanup, qa, queue, renderer, shorts_renderer, telegram_publisher, x_publisher
 from .audit import AuditAgent
 from .chess_editor import ChessEditorAgent
 from .cmo import CmoAgent, StrategicDirective
@@ -71,6 +72,7 @@ class CmoDailyRoutine:
         live_x = analytics.fetch_x_metrics(limit=25)
         live_tg = analytics.fetch_telegram_metrics()
         live_yt = analytics.fetch_youtube_metrics(days=7)
+        live_product = analytics.fetch_product_kpis()
 
         x_account = live_x.get("account", {})
         recent_tweets = live_x.get("recent_tweets", [])
@@ -106,7 +108,13 @@ class CmoDailyRoutine:
             "youtube_shorts_views_7d": yt_shorts.get("views") if yt_available else None,
             "youtube_shorts_avg_duration_7d": yt_shorts.get("avg_view_duration_seconds") if yt_available else None,
             "youtube_top_videos": (live_yt.get("top_videos") or [])[:3] if yt_available else [],
-            "metrics_availability": {"x": x_available, "telegram": bool(live_tg.get("available")), "youtube": yt_available},
+            "product_kpis": live_product,
+            "metrics_availability": {
+                "x": x_available,
+                "telegram": bool(live_tg.get("available")),
+                "youtube": yt_available,
+                "product": bool(live_product.get("available")),
+            },
             "kpi_benchmarks": {
                 "telegram_ctr_target": kpis.get("telegram_ctr"),
                 "x_bookmark_rate_target": kpis.get("x_bookmark_rate"),
@@ -270,7 +278,6 @@ class CmoDailyRoutine:
     def plan_five_viral_posts(self) -> List[Dict[str, Any]]:
         """Plans, drafts, QA-gates, renders, and stages 5 viral posts for today's cycle."""
         d_str = self.target_date.isoformat()
-        date_badge = self.target_date.strftime("%b %d")
         planned_results: List[Dict[str, Any]] = []
 
         # Define 5 high-converting slots
@@ -286,16 +293,21 @@ class CmoDailyRoutine:
                 "slot_id": f"{d_str}-tg-viral-1",
                 "type": "tactics",
                 "time_utc": "07:30",
-                "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
-                "solution": ["Ra8#"],
-                "claim": "mate_in_1",
-                "tactic_name": "Back Rank Corridor",
-                "hook": f"White to move. Black's king is boxed in ({date_badge})",
+                "fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 16",
+                "solution": ["Qb8+", "Nxb8", "Rd8#"],
+                "claim": "mate_in_2",
+                "tactic_name": "Morphy's Opera Mate",
+                "hook": "White to move. Morphy's Opera finish — find the forced mate in 2",
                 "body": (
-                    "Black's king on g8 has three pawns acting as walls.\n"
-                    "One rook move delivers instant checkmate.\n\n"
-                    "❤ Ra8#   🔥 Rd1   👏 f4\n"
+                    "Black's king sits stuck on e8 while White's bishop pins down the d8 escape.\n\n"
+                    "Spot the first forcing move and react below:\n"
+                    "❤ Rd8   🔥 Qb8   👏 Bxf7\n"
                     "Answer reveals in 6 hours."
+                ),
+                "reveal_text": (
+                    "<b>Solution: 16. Qb8+ Nxb8 17. Rd8# (Morphy's Opera Mate)</b>\n\n"
+                    "The queen deflection drags the d7-knight off the d8-square, allowing the rook to deliver mate guarded by the g5-bishop.\n\n"
+                    "Practice forcing combinations like this in the Web3Chess Academy."
                 ),
             },
             # 2. Opening Trap
@@ -304,7 +316,7 @@ class CmoDailyRoutine:
                 "type": "trap",
                 "time_utc": "10:30",
                 "trap_name": "Blackburne-Shilling Gambit",
-                "hook": f"White grabbed the free pawn on e5. Seven moves later, checkmate ({date_badge})",
+                "hook": "White grabbed the free pawn on e5. Seven moves later, checkmate",
                 "body": (
                     "Greedy play in the opening gets punished fast in speed chess.\n"
                     "When Black plays 3...Nd4, White thinks: 'A free pawn with an f7 attack!'\n"
@@ -319,7 +331,7 @@ class CmoDailyRoutine:
                 "slot_id": f"{d_str}-tg-viral-3",
                 "type": "scramble",
                 "time_utc": "13:30",
-                "hook": f"You premoved a recapture. Your opponent found an in-between check ({date_badge})",
+                "hook": "You premoved a recapture. Your opponent found an in-between check",
                 "body": (
                     "The German masters named it a century ago: Zwischenzug (the in-between move).\n\n"
                     "In blitz, automatic recaptures fail when a forcing check changes the move order.\n"
@@ -332,7 +344,7 @@ class CmoDailyRoutine:
                 "slot_id": f"{d_str}-tg-viral-4",
                 "type": "arena",
                 "time_utc": "17:30",
-                "hook": f"Before a USDT match, check these three numbers ({date_badge})",
+                "hook": "Before a USDT match, check these three numbers",
                 "body": (
                     "Choose the stake, confirm the displayed payout, and check the time control before matching.\n\n"
                     "USDT matches: adults (18+) only. You can lose your stake."
@@ -343,7 +355,7 @@ class CmoDailyRoutine:
                 "slot_id": f"{d_str}-tg-viral-5",
                 "type": "duel",
                 "time_utc": "20:30",
-                "hook": f"Challenge a Friend: Settle your chess debates in 3-minute blitz ({date_badge})",
+                "hook": "Challenge a Friend: Settle your chess debates in 3-minute blitz",
                 "body": (
                     "Share Web3Chess in a Telegram group or DM.\n\n"
                     "Both players can open the Mini App, choose the same time control, and decide how to play."
@@ -362,6 +374,7 @@ class CmoDailyRoutine:
                     claim=s["claim"],
                     hook=s["hook"],
                     body=s["body"],
+                    reveal_text=s.get("reveal_text"),
                 )
             elif s["type"] == "trap":
                 post = self.copywriter.draft_opening_trap_telegram_post(
@@ -438,6 +451,14 @@ class CmoDailyRoutine:
         d_str = self.target_date.isoformat()
         y_str = self.yesterday.isoformat()
 
+        prod = audit_res.get("product_kpis") or {}
+        prod_avail = bool(prod.get("available"))
+        waep_val = prod.get("waep_7d") if prod_avail else "unavailable"
+        play_starts = prod.get("attributed_play_starts") if prod_avail else "unavailable"
+        acad_starts = prod.get("attributed_academy_starts") if prod_avail else "unavailable"
+        d1_rate = prod.get("d1_retention_pct") if prod_avail else None
+        d7_rate = prod.get("d7_retention_pct") if prod_avail else None
+
         lines = [
             f"# Web3Chess CMO Daily Executive Intelligence Briefing",
             f"**Audit Timestamp:** `{d_str} 06:00 AM UTC` | **Cycle:** `{self.cmo.directive.quarter}`",
@@ -447,6 +468,10 @@ class CmoDailyRoutine:
             "",
             "| Metric | Result | Target Benchmark | Status |",
             "|---|---|---|---|",
+            f"| **North Star: Weekly Active Engaged Players (WAEP)** | `{waep_val}` | +25% WoW after baseline | {'Measured' if prod_avail else 'Configure W3_ADMIN_TOKEN'} |",
+            f"| **KPI #1: Attributed Play Starts (`mk_*`)** | `{play_starts}` | >= 35% activation | {'Measured' if prod_avail else 'Configure W3_ADMIN_TOKEN'} |",
+            f"| **KPI #2: Attributed Academy Starts (`mk_*`)** | `{acad_starts}` | >= 40% academy activation | {'Measured' if prod_avail else 'Configure W3_ADMIN_TOKEN'} |",
+            f"| **Retention (D1 / D7)** | `{f'{d1_rate}% / {d7_rate}%' if (d1_rate is not None or d7_rate is not None) else 'unavailable'}` | D1 >= 25% / D7 >= 12% | {'Measured' if prod_avail else 'Unavailable'} |",
             f"| **Telegram Broadcasts** | `{audit_res['telegram_published_count']} published` | {len(queue.CONFIG['telegram']['slots_utc'])} daily slots | {'Active' if queue.enabled('telegram') else 'Paused'} |",
             f"| **X (Twitter) Dispatches** | `{audit_res['x_published_count']} published` | {len(queue.CONFIG['x']['slots_utc'])} daily slots | {'Active' if queue.enabled('x') else 'Paused'} |",
             f"| **Telegram Channel Members** | `{audit_res['telegram_subscribers'] if audit_res['telegram_subscribers'] is not None else 'unavailable'}` | Complete-window baseline | {'Measured' if audit_res['metrics_availability']['telegram'] else 'Unavailable'} |",
@@ -567,10 +592,14 @@ class CmoDailyRoutine:
 
             video_path = str(shorts_renderer.STATE_SHORTS / script["id"] / "short.mp4")
             cover_path = str(shorts_renderer.STATE_SHORTS / script["id"] / "cover.jpg")
+            tts_provider: Optional[str] = None
+            duration_seconds: Optional[float] = None
             if render:
                 manifest = shorts_renderer.render_short(script)
                 video_path = manifest["video_path"]
                 cover_path = manifest.get("cover_path", cover_path)
+                tts_provider = manifest.get("tts_provider")
+                duration_seconds = manifest.get("duration_seconds")
 
             entry: Dict[str, Any] = {
                 "id": entry_id,
@@ -591,10 +620,16 @@ class CmoDailyRoutine:
                 "category_id": str(yt_cfg.get("default_category_id", "20")),
                 "scheduled_at": scheduled_at,
                 "status": "draft",
-                "qa": {"passed": True, "issues": [], "checked_at": queue.iso(queue.utcnow())},
             }
+            if tts_provider:
+                entry["tts_provider"] = tts_provider
+            if duration_seconds is not None:
+                entry["duration_seconds"] = duration_seconds
+            qa_res = qa.check_video(entry, require_file=render)
+            entry["qa"] = {**qa_res, "checked_at": queue.iso(queue.utcnow())}
             queue.save(entry)
-            self.cmo.release_review(entry, queue.utcnow(), dry_run=False)
+            if qa_res["passed"]:
+                self.cmo.release_review(entry, queue.utcnow(), dry_run=False)
             created_or_existing.append(queue.load(entry_id))
             newly_created += 1
 
@@ -629,18 +664,32 @@ class CmoDailyRoutine:
 
         video_path = str(shorts_renderer.STATE_SHORTS / f"{script['id']}-16x9" / "short.mp4")
         cover_path = str(shorts_renderer.STATE_SHORTS / f"{script['id']}-16x9" / "cover.jpg")
+        tts_provider: Optional[str] = None
+        duration_seconds: Optional[float] = None
         if render:
             manifest = shorts_renderer.render_short(script, aspect=aspect, cta_pill_text=cta_pill)
             video_path = manifest["video_path"]
             cover_path = manifest.get("cover_path", cover_path)
+            tts_provider = manifest.get("tts_provider")
+            duration_seconds = manifest.get("duration_seconds")
 
         idea_obj = next((i for i in idea_bank.IDEAS if i["id"] == idea_id), {})
-        category = str(idea_obj.get("category") or "History")
+        raw_category = str(idea_obj.get("category") or "Chess Culture")
+        category = raw_category if raw_category in brand.CATEGORIES else "Chess Culture"
         lesson = str(idea_obj.get("lesson") or "").strip()
+        safe_title = html.escape(str(script["title"]), quote=False)
+        safe_lesson = html.escape(lesson, quote=False)
+        is_academy_video = category in ("Tactics", "Openings", "Academy", "Endgame", "History")
+        video_cta = "academy_app" if is_academy_video else "play"
+        cta_line = (
+            "Practice 100 tactical levels (Levels 1-10 free) inside @chess_matbot"
+            if is_academy_video
+            else "Play 1, 3, or 5-minute blitz with zero install inside @chess_matbot"
+        )
         caption = (
-            f"<b>{script['title']}</b>\n\n"
-            f"{lesson}\n\n"
-            "Challenge real players in 60s bullet &amp; 3+2 blitz inside @Web3ChessBot"
+            f"<b>{safe_title}</b>\n\n"
+            f"{safe_lesson}\n\n"
+            f"{cta_line}"
         )
         slot_hhmm = str(tg_vid_cfg.get("slot_utc") or "20:00")
         entry: Dict[str, Any] = {
@@ -653,15 +702,24 @@ class CmoDailyRoutine:
             "idea_id": idea_id,
             "hook": script["title"],
             "text": caption,
-            "cta": "play",
+            "cta": video_cta,
             "video_path": video_path,
             "thumbnail_path": cover_path,
             "scheduled_at": f"{d_str}T{slot_hhmm}:00Z",
             "status": "draft",
-            "qa": {"passed": True, "issues": [], "checked_at": queue.iso(queue.utcnow())},
         }
+        if tts_provider:
+            entry["tts_provider"] = tts_provider
+        if duration_seconds is not None:
+            entry["duration_seconds"] = duration_seconds
+        vid_qa = qa.check_video(entry, require_file=render)
+        tg_qa = qa.check_telegram(entry)
+        combined_issues = list(dict.fromkeys(vid_qa["issues"] + tg_qa["issues"]))
+        qa_res = {"passed": not combined_issues, "issues": combined_issues}
+        entry["qa"] = {**qa_res, "checked_at": queue.iso(queue.utcnow())}
         queue.save(entry)
-        self.cmo.release_review(entry, queue.utcnow(), dry_run=False)
+        if qa_res["passed"]:
+            self.cmo.release_review(entry, queue.utcnow(), dry_run=False)
         return queue.load(entry_id)
 
     # =========================================================================

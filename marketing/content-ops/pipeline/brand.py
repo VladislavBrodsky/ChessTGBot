@@ -11,6 +11,7 @@ BOT = "chess_matbot"
 # startapp accepts only: omitted, "arena", "ref_<code>", or a reserved "mk_..." id. Never invent values.
 TG_APP = f"https://t.me/{BOT}/Web3Chess"
 TG_ARENA = f"{TG_APP}?startapp=arena"
+TG_PRACTICE = f"{TG_APP}?startapp=practice"
 TG_BOX = f"{TG_APP}?startapp=box"
 TG_ACADEMY = f"{TG_APP}?startapp=academy"
 TG_SHARE_DUEL = f"https://t.me/share/url?url={TG_APP}&text=I%20challenge%20you%20to%20a%20speed%20chess%20duel.%20Accept%20or%20flag%20out!"
@@ -93,6 +94,7 @@ AUDIENCE_TAG_PRESETS = {
 # CTA registry: id -> (button label, url, wager?)
 CTAS = {
     "play": ("Play a free game", TG_APP, False),
+    "practice": ("Play Free Coach", TG_PRACTICE, False),
     "arena": ("Open the Arena", TG_ARENA, True),
     "arena_vault": ("Review Match Setup", TG_ARENA, True),
     "academy": ("Open the Academy", f"{SITE}/academy", False),
@@ -140,13 +142,26 @@ def with_utm(url: str, campaign: str, content: str, medium: str = "social", sour
     return urlunsplit((p.scheme, p.netloc, p.path, urlencode(q), p.fragment))
 
 def with_startapp(url: str, source: str, content: str) -> str:
-    """Configure startapp attribution for t.me Mini App links using reserved mk_ prefix."""
+    """Attach an attributed, intent-preserving mk_ startapp code to Mini App links.
+
+    Preserves destination routing in backend/app/services/friend_invites.py:
+    - ?startapp=academy  -> mk_<source>_academy_<content>
+    - ?startapp=arena    -> mk_<source>_arena_<content>
+    - ?startapp=practice -> mk_<source>_practice_<content>
+    - ?startapp=box      -> mk_<source>_box_<content>
+    - bare Mini App URL  -> mk_<source>_play_<content>
+    Share links (/share/url) and existing mk_/ref_ codes are left untouched.
+    """
+    import re
     p = urlsplit(url)
-    if p.hostname != "t.me":
+    if p.hostname != "t.me" or p.path.startswith("/share"):
         return url
     q = dict(parse_qsl(p.query))
-    if "startapp" not in q:
-        clean_tag = f"mk_{source}_{content.replace('-', '_')}"[:64]
-        q["startapp"] = clean_tag
-        return urlunsplit((p.scheme, p.netloc, p.path, urlencode(q), p.fragment))
-    return url
+    existing = q.get("startapp", "")
+    if existing.startswith(("mk_", "ref_")):
+        return url
+    intent = existing if existing in {"academy", "arena", "practice", "box", "marketplace"} else "play"
+    clean_content = re.sub(r"[^A-Za-z0-9_-]+", "_", content.replace("-", "_")).strip("_")
+    clean_source = re.sub(r"[^A-Za-z0-9_-]+", "_", source).strip("_")
+    q["startapp"] = f"mk_{clean_source}_{intent}_{clean_content}"[:64]
+    return urlunsplit((p.scheme, p.netloc, p.path, urlencode(q), p.fragment))

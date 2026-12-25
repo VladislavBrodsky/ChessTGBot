@@ -92,9 +92,24 @@ Telegram uses the square image with native short copy and one verified destinati
 
 ## Analytics and weekly decisions
 
-Primary acquisition metric: attributable first game starts divided by attributable content visits. Track Academy starts and repeat practice separately. Supporting metrics: saves/reach, shares/reach, clicks/impressions, newsletter or community joins where actually measured, and qualified search clicks. Likes diagnose attention; they do not establish profitable growth.
+**North Star Metric (NSM):** **Weekly Active Engaged Players (WAEP)** — distinct non-admin users who played ≥1 server-accepted game move **OR** solved ≥1 Academy puzzle / unlocked ≥1 Academy lesson in the last 7 UTC days (`pilot_metrics.waep_7d`).
 
-Use `metrics.csv.example` for exports. Record content ID, URL, channel, pillar, format, variant, publication time, observation window and counts. Missing data stays empty. Campaign UTM parameters may describe visits to the website; do not invent Telegram `startapp` values. Product configuration supports specific reserved marketing identifiers; verify that integration before claiming game attribution.
+**Two Core Conversion KPIs:**
+1. **Attributed First-Game Starts (Play Games):** new `PlayerAcquisition` users from `mk_*` links who record ≥1 server-accepted move (`players / registrations`, target ≥ 35%).
+2. **Attributed Academy Starts (Join Academy):** new `PlayerAcquisition` users from `mk_*` links who solve ≥1 Academy puzzle or unlock ≥1 lesson (`academy_active / registrations`, target ≥ 40% on `mk_*_academy*` traffic).
+
+**Supporting Funnel KPIs:** D1/D7 retention (targets ≥ 25% / ≥ 12%), YouTube Shorts avg view duration (≥ 21s), Telegram `@chess_hub` member growth & reaction rate, and qualified search clicks (GSC). Likes diagnose attention; they do not establish profitable growth.
+
+**Attributed Intent-Preserving Deep Links (`mk_<channel>_<intent>_<id>`):** `pipeline/brand.py:with_startapp()` rewrites every Mini App CTA (`play`, `arena`, `academy_app`, `practice`, `mystery_box`) into an attributed code (`mk_tg_academy_*`, `mk_tg_play_*`, `mk_tg_practice_*`, `mk_tg_arena_*`, `mk_tg_box_*`) that `backend/app/services/friend_invites.py` both records in `PlayerAcquisition` and routes straight to the promised in-app destination (`/academy`, `/game`, `/practice`, `/marketplace`). Never use `@Web3ChessBot` — the canonical bot is always `@chess_matbot`.
+
+**7-Day Telegram Content Mix (2 static posts/day + 1 daily 16:9 video):**
+- Slot 1 (`09:30 UTC`): 5×/week hard multi-move Tactics Puzzle (`mate_in_2`/`mate_in_3` → `academy_app`) and 2×/week Opening Trap (`academy_app`).
+- Slot 2 (`15:30 UTC`): Mon/Sat Academy Progression (Levels 1–10 free, 11–29 via earned XP, GM Coach Theory → `academy_app`), Tue Friend Duel (`duel_friend`), Wed Match Rules 18+ (`rules`), Thu Academy Pro Tip (`academy_app`), Fri Weekly Tournament / Live Blitz (`play`), Sun Free Coach + Stockfish Review (`practice`).
+- Slot 3 (`20:00 UTC`): Daily 16:9 Telegram video using `@chess_matbot` with intent-matched CTA (`academy_app` or `play`).
+
+**YouTube Shorts Conversion Architecture:** Split Shorts end-cards and spoken outros by intent — Academy Shorts point to `web3chess.online/academy` + `@chess_matbot`; Blitz/Play/Scramble Shorts point directly to `@chess_matbot` on Telegram.
+
+Use `metrics.csv.example` for exports and set `W3_ADMIN_TOKEN` in `marketing/.env` so `pipeline/analytics.py` pulls live `pilot_metrics` into `performance_metrics.json` and the CMO Daily Executive Briefing.
 
 Every Monday, the CMO review chooses continue, revise, stop or investigate for each experiment. Record the baseline, comparison, consequence, owner and next check. Scale a series only when the improvement repeats and the downstream action remains healthy. Investigate high reach with low qualified visits; improve the lesson or destination before increasing volume. Thirty days establish a baseline, sixty days refine the recurring series, and ninety days evaluate repeat play and unit economics before any paid scaling.
 

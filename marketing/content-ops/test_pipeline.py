@@ -18,15 +18,15 @@ class IdeaBank(unittest.TestCase):
         self.assertTrue(chesscheck.verify_puzzle("6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", ["Qh5"], None))
 
 class Qa(unittest.TestCase):
-    base = {"id": "2026-10-11-tg-1", "category": "Tactics", "format": "puzzle", "cta": "puzzle", "hook": "Find the move before the clock does",
-            "text": "<b>Find the move before the clock does</b>\nWhite to move. Three pawns guard the king, and one rook decides it.",
-            "chess": {"fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", "solution": ["Ra8#"], "claim": "mate_in_1"}, "sources": []}
+    base = {"id": "2026-10-11-tg-1", "category": "Tactics", "format": "puzzle", "cta": "puzzle", "hook": "Find the forced mate in 2",
+            "text": "<b>Find the forced mate in 2</b>\nBlack's king is pinned to the back rank while White's bishop covers d8.",
+            "chess": {"fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 16", "solution": ["Qb8+", "Nxb8", "Rd8#"], "claim": "mate_in_2"}, "sources": []}
 
     def test_clean_post_passes(self):
         self.assertEqual(qa.check_telegram(self.base), {"passed": True, "issues": []})
 
     def test_copied_wording_fails(self):
-        post = {**self.base, "sources": [{"kind": "competitor", "excerpt": "Three pawns guard the king, and one rook decides it every time"}]}
+        post = {**self.base, "sources": [{"kind": "competitor", "excerpt": "Black's king is pinned to the back rank while White's bishop covers d8 every time"}]}
         self.assertFalse(qa.check_telegram(post)["passed"])
 
     def test_wager_needs_disclosure(self):

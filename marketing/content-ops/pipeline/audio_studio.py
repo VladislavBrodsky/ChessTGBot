@@ -72,16 +72,16 @@ def probe_duration(audio_path: Path) -> float:
     return 0.0
 
 
-def _synthesize_edge_tts(text: str, out_mp3: Path) -> List[Dict[str, Any]]:
+def _synthesize_edge_tts(text: str, out_mp3: Path, voice: Optional[str] = None) -> List[Dict[str, Any]]:
     """Synthesizes neural speech via Microsoft Edge TTS and captures word boundary timestamps."""
     import edge_tts
 
-    voice = os.getenv("EDGE_TTS_VOICE", "en-US-AndrewMultilingualNeural")
+    selected_voice = voice or os.getenv("EDGE_TTS_VOICE", "en-US-AndrewMultilingualNeural")
     rate = os.getenv("EDGE_TTS_RATE", "+6%")
     words: List[Dict[str, Any]] = []
 
     async def _run() -> None:
-        comm = edge_tts.Communicate(text, voice, rate=rate)
+        comm = edge_tts.Communicate(text, selected_voice, rate=rate)
         audio_chunks: List[bytes] = []
         async for chunk in comm.stream():
             ctype = chunk.get("type")
@@ -101,8 +101,15 @@ def _synthesize_edge_tts(text: str, out_mp3: Path) -> List[Dict[str, Any]]:
     return words
 
 
-def synthesize_tts(text: str, out_wav: Path, cache_dir: Optional[Path] = None) -> Tuple[Path, str, List[Dict[str, Any]]]:
+def synthesize_tts(
+    text: str,
+    out_wav: Path,
+    cache_dir: Optional[Path] = None,
+    allow_offline_fallback: Optional[bool] = None,
+) -> Tuple[Path, str, List[Dict[str, Any]]]:
     """Synthesizes studio narration to 48kHz stereo WAV. Returns (wav_path, provider_name, word_timings)."""
+    if allow_offline_fallback is None:
+        allow_offline_fallback = os.getenv("W3_ALLOW_MACOS_SAY", "0") == "1"
     clean = re.sub(r"\s+", " ", text).strip()
     if cache_dir:
         cache_dir.mkdir(parents=True, exist_ok=True)
@@ -168,10 +175,13 @@ def synthesize_tts(text: str, out_wav: Path, cache_dir: Optional[Path] = None) -
 
     # Neural Edge TTS (studio narrator + exact word boundaries, zero API key required)
     mp3_tmp = cached.with_suffix(".mp3")
+    primary_voice = os.getenv("EDGE_TTS_VOICE", "en-US-AndrewMultilingualNeural")
+    fallback_voice = os.getenv("EDGE_TTS_FALLBACK_VOICE", "en-GB-RyanNeural")
     last_edge_err: Optional[Exception] = None
-    for attempt in range(1, 4):
+    for attempt in range(1, 5):
+        chosen_voice = primary_voice if attempt <= 2 else fallback_voice
         try:
-            words = _synthesize_edge_tts(clean, mp3_tmp)
+            words = _synthesize_edge_tts(clean, mp3_tmp, voice=chosen_voice)
             if mp3_tmp.exists() and mp3_tmp.stat().st_size > 500:
                 subprocess.run(
                     [ffmpeg, "-y", "-i", str(mp3_tmp), "-ar", str(SAMPLE_RATE), "-ac", "2", str(cached)],
@@ -183,12 +193,18 @@ def synthesize_tts(text: str, out_wav: Path, cache_dir: Optional[Path] = None) -
         except Exception as exc:
             last_edge_err = exc
             mp3_tmp.unlink(missing_ok=True)
-            if attempt < 3:
+            if attempt < 4:
                 import time as _time
                 _time.sleep(0.8 * attempt)
+
+    err_name = type(last_edge_err).__name__ if last_edge_err else "EmptyAudio"
+    if not allow_offline_fallback:
+        raise RuntimeError(
+            f"Neural TTS failed after 4 Edge TTS attempts ({err_name}) and offline macOS say fallback is disabled"
+        )
     logger.warning(
-        "Edge TTS failed after 3 attempts (%s), falling back to uncached macOS say",
-        type(last_edge_err).__name__ if last_edge_err else "EmptyAudio",
+        "Edge TTS failed after 4 attempts (%s), falling back to uncached macOS say (W3_ALLOW_MACOS_SAY=1)",
+        err_name,
     )
 
     # Zero-dependency macOS `say` offline fallback — write to out_wav, NEVER poison cache_dir

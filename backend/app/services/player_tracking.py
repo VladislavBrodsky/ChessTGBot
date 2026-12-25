@@ -5,6 +5,7 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import delete, select, func
+from app.core.async_errors import LoopOutageMonitor
 from app.core.database import AsyncSessionLocal
 from app.models.player_tracking import LaunchToken, PlayerActivity, PlayerAcquisition, CampaignDelivery
 
@@ -118,6 +119,7 @@ async def flush_activity(client, *, limit=1000):
 
 async def start_player_tracking_loop():
     from app.services.session_manager import SessionManager
+    outage_monitor = LoopOutageMonitor("Player tracking worker", failures_before_alert=5, reminder_interval=15)
     last_pruned = None
     while True:
         try:
@@ -133,10 +135,11 @@ async def start_player_tracking_loop():
                         await db.execute(delete(FriendInvite).where(FriendInvite.created_at < utcnow() - timedelta(days=30)))
                         await db.commit()
                     last_pruned = today
+            outage_monitor.record_success(logger)
         except asyncio.CancelledError:
             raise
-        except Exception:
-            logger.exception("Gameplay activity persistence delayed; pending facts retained")
+        except Exception as exc:
+            outage_monitor.record_failure(logger, exc)
         await asyncio.sleep(5)
 
 
@@ -167,7 +170,10 @@ async def reserve_delivery(db, campaign, user_id):
 
 
 async def pilot_metrics(db):
-    from sqlalchemy import case, exists
+    from sqlalchemy import case, exists, union
+    from app.models.gamification import SolvedPuzzle, UnlockedLesson
+    from app.models.user import User
+
     today = utcnow().date()
     data = await gameplay_counts(db, today)
     from app.core.config import get_settings
@@ -181,6 +187,30 @@ async def pilot_metrics(db):
         result = (await db.execute(statement)).one()
         eligible, count = int(result[0] or 0), int(result[1] or 0)
         retention[f"d{days}"] = {"eligible": eligible, "returned": count, "rate": round(count / eligible, 4) if eligible else None}
+
+    # North Star Metric: Weekly Active Engaged Players (WAEP) = distinct non-admin users who
+    # played >=1 server-accepted move OR solved >=1 Academy puzzle OR unlocked >=1 Academy lesson in last 7 days.
+    seven_days_ago_date = today - timedelta(days=6)
+    seven_days_ago_dt = datetime.combine(seven_days_ago_date, datetime.min.time())
+    play_7d = select(PlayerActivity.user_id.label("uid")).where(
+        PlayerActivity.day >= seven_days_ago_date,
+        PlayerActivity.day <= today,
+        PlayerActivity.user_id > 0,
+        PlayerActivity.user_id.not_in(excluded),
+    )
+    puzzle_7d = select(User.telegram_id.label("uid")).join(SolvedPuzzle, SolvedPuzzle.user_id == User.id).where(
+        SolvedPuzzle.solved_at >= seven_days_ago_dt,
+        User.telegram_id > 0,
+        User.telegram_id.not_in(excluded),
+    )
+    lesson_7d = select(User.telegram_id.label("uid")).join(UnlockedLesson, UnlockedLesson.user_id == User.id).where(
+        UnlockedLesson.unlocked_at >= seven_days_ago_dt,
+        User.telegram_id > 0,
+        User.telegram_id.not_in(excluded),
+    )
+    engaged_union = union(play_7d, puzzle_7d, lesson_7d).subquery()
+    waep_7d = int((await db.execute(select(func.count()).select_from(engaged_union))).scalar_one())
+
     sources = []
     source_rows = (await db.execute(select(PlayerAcquisition.campaign, func.count()).where(PlayerAcquisition.user_id > 0, PlayerAcquisition.user_id.not_in(excluded)).group_by(PlayerAcquisition.campaign))).all()
     for campaign, registrations in source_rows:
@@ -188,8 +218,26 @@ async def pilot_metrics(db):
             PlayerAcquisition.campaign == campaign, PlayerAcquisition.user_id > 0, PlayerAcquisition.user_id.not_in(excluded),
             exists(select(PlayerActivity.id).where(PlayerActivity.user_id == PlayerAcquisition.user_id)),
         ))).scalar_one()
-        sources.append({"campaign": campaign, "registrations": registrations, "players": int(activated)})
-    data.update({"retention": retention, "sources": sources, "generated_at": utcnow().isoformat() + "Z",
-                 "activation_basis": "at_least_one_server_accepted_move",
-                 "unattributed_players": int((await db.execute(select(func.count()).select_from(first).where(~exists(select(PlayerAcquisition.user_id).where(PlayerAcquisition.user_id == first.c.user_id))))).scalar_one())})
+        academy_active = (await db.execute(select(func.count()).select_from(PlayerAcquisition).where(
+            PlayerAcquisition.campaign == campaign, PlayerAcquisition.user_id > 0, PlayerAcquisition.user_id.not_in(excluded),
+            (
+                exists(select(SolvedPuzzle.id).join(User, User.id == SolvedPuzzle.user_id).where(User.telegram_id == PlayerAcquisition.user_id))
+                | exists(select(UnlockedLesson.id).join(User, User.id == UnlockedLesson.user_id).where(User.telegram_id == PlayerAcquisition.user_id))
+            ),
+        ))).scalar_one()
+        sources.append({
+            "campaign": campaign,
+            "registrations": registrations,
+            "players": int(activated),
+            "academy_active": int(academy_active),
+        })
+    data.update({
+        "waep_7d": waep_7d,
+        "retention": retention,
+        "sources": sources,
+        "generated_at": utcnow().isoformat() + "Z",
+        "activation_basis": "at_least_one_server_accepted_move",
+        "academy_activation_basis": "at_least_one_solved_puzzle_or_unlocked_lesson",
+        "unattributed_players": int((await db.execute(select(func.count()).select_from(first).where(~exists(select(PlayerAcquisition.user_id).where(PlayerAcquisition.user_id == first.c.user_id))))).scalar_one()),
+    })
     return data
