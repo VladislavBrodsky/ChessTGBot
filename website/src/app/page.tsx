@@ -20,7 +20,6 @@ const AppScreens = dynamic(() => import("@/components/AppScreens").then((m) => m
 const ViralBentoShowcase = dynamic(() => import("@/components/ViralBentoShowcase").then((m) => m.ViralBentoShowcase));
 const FirstThreeChallenge = dynamic(() => import("@/components/FirstThreeChallenge").then((m) => m.FirstThreeChallenge));
 const HomeShowcaseHub = dynamic(() => import("@/components/home/HomeShowcaseHub").then((m) => m.HomeShowcaseHub));
-const ArenaMatchPreview = dynamic(() => import("@/components/home/ArenaMatchPreview").then((m) => m.ArenaMatchPreview));
 import { Icon } from "@/icons";
 import { buildHomeStructuredData } from "@/content/home-sections";
 import { getPublicPlatformStats } from "@/lib/public-stats";
@@ -123,7 +122,7 @@ export default async function HomePage() {
           <FirstThreeChallenge />
         </section>
 
-        <HomeShowcaseHub orbitVisual={<ArenaMatchPreview />} />
+        <HomeShowcaseHub />
 
         <HomeAcademySection />
         <HomeJournalSection />

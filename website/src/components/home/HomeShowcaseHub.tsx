@@ -83,8 +83,8 @@ const RAIL_STEPS: readonly RailStep[] = [
 export function HomeShowcaseHub({
   orbitVisual,
 }: {
-  orbitVisual: React.ReactNode;
-}) {
+  orbitVisual?: React.ReactNode;
+} = {}) {
   const [tab, setTab] = useState<"arena" | "rails">("arena");
   const [tempoId, setTempoId] = useState<TempoPreset["id"]>("blitz3");
   const [railId, setRailId] = useState<RailStep["id"]>("launch");
@@ -99,15 +99,111 @@ export function HomeShowcaseHub({
   const activeRail =
     RAIL_STEPS.find((item) => item.id === railId) ?? RAIL_STEPS[0];
 
+  const activePanel =
+    tab === "arena" ? (
+      <div className="showcase-tempo-card" data-interactive-workspace>
+        <div
+          ref={tempoStripRef}
+          className="showcase-tempo-strip glide-container"
+          role="group"
+          aria-label="Preview match time control"
+        >
+          <span aria-hidden="true" className="glide-pill glide-pill--strip" />
+          {TEMPO_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              aria-pressed={tempoId === preset.id}
+              onClick={() => setTempoId(preset.id)}
+              className="showcase-tempo-btn"
+            >
+              <strong>{preset.clock}</strong>
+              <span>{preset.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="showcase-tempo-readout" aria-live="polite">
+          <BlurCrossfade contentKey={activeTempo.id} className="w-full min-w-0 sm:w-auto sm:flex-1">
+            <span className="text-caption font-semibold text-fg-win">
+              {activeTempo.spec}
+            </span>
+            <p className="mt-0.5 text-caption text-fg-muted">
+              {activeTempo.note}
+            </p>
+          </BlurCrossfade>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-caption font-medium text-fg">
+            <span className="inline-flex items-center gap-1">
+              <Icon name="lock" size={13} className="text-fg-win" />
+              Equal stakes
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Icon name="shield-check" size={13} className="text-fg-win" />
+              Server validation
+            </span>
+          </div>
+        </div>
+      </div>
+    ) : (
+      <div className="showcase-tempo-card" data-interactive-workspace>
+        <div
+          ref={railStripRef}
+          className="showcase-rail-strip glide-container"
+          role="group"
+          aria-label="Inspect Telegram rails"
+        >
+          <span aria-hidden="true" className="glide-pill glide-pill--strip" />
+          {RAIL_STEPS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={railId === item.id}
+              onClick={() => setRailId(item.id)}
+              className="showcase-tempo-btn"
+            >
+              <strong>{item.step}</strong>
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="showcase-tempo-readout" aria-live="polite">
+          <BlurCrossfade contentKey={activeRail.id} className="min-w-0 flex-1">
+            <span className="text-caption font-semibold text-fg-win">
+              {activeRail.tag}
+            </span>
+            <p className="mt-0.5 text-caption leading-relaxed text-fg-muted">
+              {activeRail.detail}
+            </p>
+          </BlurCrossfade>
+        </div>
+      </div>
+    );
+
+  const factsBar = (
+    <dl className="showcase-facts showcase-facts--flat">
+      <div>
+        <dd>{MATCH_RULES.minStakeUsdt} USDT</dd>
+        <dt>min stake</dt>
+      </div>
+      <div>
+        <dd className="text-fg-win">{SETTLEMENT.winnerPercent}%</dd>
+        <dt>winner share</dt>
+      </div>
+      <div>
+        <dd>Free</dd>
+        <dt>Free Coach</dt>
+      </div>
+    </dl>
+  );
+
   return (
     <section
       id="play"
       className="shell-wide home-section showcase-section"
       aria-labelledby="play-heading"
     >
-
       <div className="showcase-section-layout items-start">
-        {/* Flat-on-canvas left column: eliminates outer box-inside-box bloat */}
         <div className="showcase-section-copy gap-5">
           <div className="grid gap-2.5">
             <SegmentedControl
@@ -122,126 +218,34 @@ export function HomeShowcaseHub({
           </div>
 
           {tab === "arena" ? (
-            <>
-              <div className="showcase-section-intro gap-2.5">
-                <h2 id="play-heading" className="editorial-title">
-                  Challenge rivals worldwide
-                </h2>
-                <p>
-                  Practise free with Free Coach, or match with another player at equal stakes. The server validates moves, with{" "}
-                  <strong className="font-semibold text-fg">{SETTLEMENT.winnerPercent}% winner balance credit</strong>{" "}
-                  and full refunds on draws.
-                </p>
-              </div>
-
-              {/* Single compact surface: Tempo selector + live match readout joined by hairline */}
-              <div className="showcase-tempo-card" data-interactive-workspace>
-                <div
-                  ref={tempoStripRef}
-                  className="showcase-tempo-strip glide-container"
-                  role="group"
-                  aria-label="Preview match time control"
-                >
-                  <span aria-hidden="true" className="glide-pill glide-pill--strip" />
-                  {TEMPO_PRESETS.map((preset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      aria-pressed={tempoId === preset.id}
-                      onClick={() => setTempoId(preset.id)}
-                      className="showcase-tempo-btn"
-                    >
-                      <strong>{preset.clock}</strong>
-                      <span>{preset.label}</span>
-                    </button>
-                  ))}
-                </div>
-
-                <div className="showcase-tempo-readout" aria-live="polite">
-                  <BlurCrossfade contentKey={activeTempo.id} className="min-w-0 flex-1">
-                    <span className="text-caption font-semibold text-fg-win">
-                      {activeTempo.spec}
-                    </span>
-                    <p className="mt-0.5 text-caption text-fg-muted">
-                      {activeTempo.note}
-                    </p>
-                  </BlurCrossfade>
-                  <div className="flex flex-wrap items-center gap-3 text-caption font-medium text-fg">
-                    <span className="inline-flex items-center gap-1">
-                      <Icon name="lock" size={13} className="text-fg-win" />
-                      Equal stakes
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Icon name="shield-check" size={13} className="text-fg-win" />
-                      Server validation
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </>
+            <div className="showcase-section-intro gap-2.5">
+              <h2 id="play-heading" className="editorial-title">
+                Challenge rivals worldwide
+              </h2>
+              <p>
+                Practise free with Free Coach, or match with another player at equal stakes. The server validates moves, with{" "}
+                <strong className="font-semibold text-fg">{SETTLEMENT.winnerPercent}% winner balance credit</strong>{" "}
+                and full refunds on draws.
+              </p>
+            </div>
           ) : (
-            <>
-              <div className="showcase-section-intro gap-2.5">
-                <h2 id="play-heading" className="editorial-title">
-                  Play in Telegram, settle in app
-                </h2>
-                <p>
-                  Launch inside Telegram without an app store install. Deposits require a personal{" "}
-                  <code className="font-mono text-fg">ref_</code> comment; standard withdrawals are confirmed separately in bot chat.
-                </p>
-              </div>
-
-              <div className="showcase-tempo-card" data-interactive-workspace>
-                <div
-                  ref={railStripRef}
-                  className="showcase-rail-strip glide-container"
-                  role="group"
-                  aria-label="Inspect Telegram rails"
-                >
-                  <span aria-hidden="true" className="glide-pill glide-pill--strip" />
-                  {RAIL_STEPS.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-pressed={railId === item.id}
-                      onClick={() => setRailId(item.id)}
-                      className="showcase-tempo-btn"
-                    >
-                      <strong>{item.step}</strong>
-                      <span>{item.label}</span>
-                    </button>
-                  ))}
-                </div>
-
-                <div className="showcase-tempo-readout" aria-live="polite">
-                  <BlurCrossfade contentKey={activeRail.id} className="min-w-0 flex-1">
-                    <span className="text-caption font-semibold text-fg-win">
-                      {activeRail.tag}
-                    </span>
-                    <p className="mt-0.5 text-caption leading-relaxed text-fg-muted">
-                      {activeRail.detail}
-                    </p>
-                  </BlurCrossfade>
-                </div>
-              </div>
-            </>
+            <div className="showcase-section-intro gap-2.5">
+              <h2 id="play-heading" className="editorial-title">
+                Play in Telegram, settle in app
+              </h2>
+              <p>
+                Launch inside Telegram without an app store install. Deposits require a personal{" "}
+                <code className="font-mono text-fg">ref_</code> comment; standard withdrawals are confirmed separately in bot chat.
+              </p>
+            </div>
           )}
 
-          {/* Clean hairline metric bar (zero nested boxes) */}
-          <dl className="showcase-facts showcase-facts--flat">
-            <div>
-              <dd>{MATCH_RULES.minStakeUsdt} USDT</dd>
-              <dt>min stake</dt>
-            </div>
-            <div>
-              <dd className="text-fg-win">{SETTLEMENT.winnerPercent}%</dd>
-              <dt>winner share</dt>
-            </div>
-            <div>
-              <dd>Free</dd>
-              <dt>Free Coach</dt>
-            </div>
-          </dl>
+          {orbitVisual && (
+            <>
+              {activePanel}
+              {factsBar}
+            </>
+          )}
 
           <p className="text-caption text-fg-muted">18+ only · You can lose your stake in player matches</p>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -260,8 +264,13 @@ export function HomeShowcaseHub({
           </div>
         </div>
 
-        <div className="showcase-section-visual">
-          {orbitVisual}
+        <div className={orbitVisual ? "showcase-section-visual" : "showcase-section-visual grid gap-4"}>
+          {orbitVisual ?? (
+            <>
+              {activePanel}
+              {factsBar}
+            </>
+          )}
         </div>
       </div>
     </section>
