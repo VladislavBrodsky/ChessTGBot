@@ -380,18 +380,20 @@ export function ArenaMatchPreview() {
               activeSquare={frame.destSquare}
             />
             <Confetti burst={frame.isCheckmate ? `${game.id}-${frameIdx}` : null} />
-            {frame.isCheckmate && (
-              <div className="arena-checkmate-pill" role="status">
-                <Icon name="trophy" size={14} className="shrink-0" />
-                <span>Checkmate · {frame.san}</span>
-              </div>
-            )}
           </div>
         </div>
 
         {/* Active Player Clock Bar */}
-        <div className="flex items-center justify-between gap-2 rounded-control border border-mint-border bg-mint-tint px-3 py-2 text-caption">
-          <span className="truncate font-semibold text-fg">{game.whiteSide}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-mint-border bg-mint-tint px-3 py-2 text-caption">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate font-semibold text-fg">{game.whiteSide}</span>
+            {frame.isCheckmate && (
+              <span className="arena-checkmate-pill" role="status">
+                <Icon name="trophy" size={13} className="shrink-0" />
+                <span>Mate · {frame.san}</span>
+              </span>
+            )}
+          </div>
           <span className="rounded-board border border-mint-border bg-surface px-2 py-0.5 font-mono font-bold tabular-nums text-fg-win">
             {frame.clockBottom}
           </span>
