@@ -82,7 +82,7 @@ class TestAutopilot(unittest.TestCase):
         from datetime import date
         old_times = ["06:30", "09:30", "12:30", "15:30", "18:30", "21:30"]
         now = datetime(2099, 2, 1, 5, 0, tzinfo=timezone.utc)
-        plan = {"slots_utc": ["09:30", "15:30"], "formats": ["tactics", "academy_lesson"]}
+        plan = {"slots_utc": ["09:30", "15:30"], "formats": ["tactics", "academy_lesson"], "weekly_formats": {}}
         with tempfile.TemporaryDirectory() as directory, patch.object(queue, "QUEUE", Path(directory)), \
                 patch.object(queue, "utcnow", return_value=now), patch.dict(queue.CONFIG["telegram"], plan):
             for slot, hhmm in enumerate(old_times, start=1):

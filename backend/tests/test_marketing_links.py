@@ -85,6 +85,18 @@ async def test_website_campaigns_preserve_play_and_academy_destinations(db_sessi
     assert (await db_session.get(PlayerAcquisition, 540013)).campaign == 'mk_web_play_arena'
 
 
+async def test_academy_share_links_route_to_academy_and_reject_malformed(db_session):
+    user = User(telegram_id=540014, first_name='Sharer', created_at=player_tracking.utcnow())
+    db_session.add(user)
+    await db_session.commit()
+
+    assert await invites.preview(db_session, user, 'academy_12') == {'kind': 'route', 'destination': 'academy'}
+    for bad in ('academy_', 'academy_abc', 'academy_1_2'):
+        with pytest.raises(HTTPException) as error:
+            await invites.preview(db_session, user, bad)
+        assert error.value.status_code == 404
+
+
 async def test_pilot_metrics_tracks_academy_activation_and_waep(db_session):
     from app.models.gamification import SolvedPuzzle
 

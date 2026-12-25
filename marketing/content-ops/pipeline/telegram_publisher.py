@@ -145,13 +145,19 @@ def publish(post: dict, dry_run: bool | None = None) -> dict:
     assert_live_offer(post)
     return {"dry_run": False, "message_id": _deliver(token, channel, post["text"], image, markup, video=video)}
 
+def daily_cap() -> int:
+    base = len(queue.CONFIG["telegram"]["slots_utc"])
+    extra = 1 if (queue.CONFIG.get("telegram_video") or {}).get("enabled") else 0
+    return base + extra
+
+
 def publish_post_by_id(post_id: str, dry_run: bool | None = None) -> dict:
     post = queue.load(post_id)
     now = queue.utcnow()
     blocked = gate.blockers(post, now)
     if blocked:
         raise ValueError("Telegram post is not cleared for dispatch (only approved posts may be): " + "; ".join(blocked))
-    if len(queue.all_entries("telegram", "published", day=post["date"])) >= len(queue.CONFIG["telegram"]["slots_utc"]):
+    if len(queue.all_entries("telegram", "published", day=post["date"])) >= daily_cap():
         raise ValueError("Telegram daily post cap reached")
     last_sent = max(((e.get("published") or {}).get("at", "") for e in queue.all_entries("telegram", "published")), default="")
     if last_sent and last_sent > queue.iso(now - timedelta(hours=3)):
@@ -222,7 +228,7 @@ def publish_due(now=None, dry_run: bool | None = None, limit: int = 1, day: str 
     now = now or queue.utcnow()
     day = day or now.date().isoformat()
     already_published = len(queue.all_entries("telegram", "published", day=day))
-    limit = min(limit, max(0, len(queue.CONFIG["telegram"]["slots_utc"]) - already_published))
+    limit = min(limit, max(0, daily_cap() - already_published))
     last_sent = max(((e.get("published") or {}).get("at", "") for e in queue.all_entries("telegram", "published")), default="")
     if last_sent and last_sent > queue.iso(now - timedelta(hours=3)):
         return []

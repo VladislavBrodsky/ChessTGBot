@@ -53,8 +53,17 @@ def review_state(entry: dict, now: datetime | None = None) -> tuple[str, list[st
         return "legacy", ["not part of the current slot plan"]
     if entry.get("scheduled_at", "") < queue.iso(now - gate.WINDOW):
         return "late", ["slot passed more than 3 hours ago"]
-    if entry.get("status") == "approved" and not gate.blockers(entry, now, due=False):
-        return "cleared", []
+    if entry.get("status") == "approved":
+        if entry.get("date") == now.date().isoformat():
+            if not gate.blockers(entry, now, due=False):
+                return "cleared", []
+        elif (
+            (entry.get("qa") or {}).get("passed")
+            and entry.get("scheduled_at")
+            and not gate.approval_blockers(entry)
+            and not gate.content_blockers(entry)
+        ):
+            return "cleared", []
     fix = gate.content_blockers(entry)
     if fix:
         return "fix", fix

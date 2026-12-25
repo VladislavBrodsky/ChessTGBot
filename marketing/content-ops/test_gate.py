@@ -197,6 +197,48 @@ class PublishersUseTheGate(unittest.TestCase):
         queue.save(reviewed(TG))
         self.assertEqual(telegram_publisher.publish_post_by_id(TG["id"], dry_run=True)["would_send"], "message")
 
+    def test_telegram_daily_cap_allows_daily_video_slot(self):
+        video_now = datetime(2099, 5, 1, 20, 5, tzinfo=timezone.utc)
+        video_path = Path(self.directory.name) / "daily-video.mp4"
+        video_path.write_bytes(b"0" * 60_000)
+        pub_1 = {**TG, "id": "2099-05-01-tg-1", "slot": 1, "scheduled_at": "2099-05-01T09:30:00Z",
+                 "status": "published", "published": {"message_id": 101, "at": "2099-05-01T09:30:00Z"}}
+        pub_2 = {**TG, "id": "2099-05-01-tg-2", "slot": 2, "scheduled_at": "2099-05-01T15:30:00Z",
+                 "status": "published", "published": {"message_id": 102, "at": "2099-05-01T15:30:00Z"}}
+        vid = {
+            "id": "2099-05-01-tg-video-1",
+            "kind": "telegram",
+            "date": "2099-05-01",
+            "scheduled_at": "2099-05-01T20:00:00Z",
+            "category": "Openings",
+            "format": "video_16x9",
+            "cta": "play",
+            "hook": "Watch the Italian trap snap shut",
+            "title": "Watch the Italian trap snap shut",
+            "text": "<b>Watch the Italian trap snap shut</b>\nA clean tactical breakdown in 30 seconds.",
+            "video_path": str(video_path),
+            "duration_seconds": 30,
+            "sources": [],
+            "qa": {"passed": True, "issues": []},
+            "status": "approved",
+        }
+        with patch.object(queue, "utcnow", return_value=video_now), \
+                patch.dict(queue.CONFIG["telegram"], {"slots_utc": ["09:30", "15:30"]}), \
+                patch.dict(queue.CONFIG, {"telegram_video": {"enabled": True, "slot_utc": "20:00"}}):
+            queue.save(pub_1)
+            queue.save(pub_2)
+            queue.save(reviewed(vid))
+            self.assertEqual(telegram_publisher.daily_cap(), 3)
+            self.assertEqual(telegram_publisher.publish_post_by_id(vid["id"], dry_run=True)["would_send"], "video")
+
+            pub_3 = {**vid, "id": "2099-05-01-tg-video-1", "status": "published",
+                     "published": {"message_id": 103, "at": "2099-05-01T16:00:00Z"}}
+            queue.save(pub_3)
+            extra = {**TG, "id": "2099-05-01-tg-3", "slot": 3, "scheduled_at": "2099-05-01T20:00:00Z"}
+            queue.save(reviewed(extra))
+            with self.assertRaisesRegex(ValueError, "Telegram daily post cap reached"):
+                telegram_publisher.publish_post_by_id(extra["id"], dry_run=True)
+
     def test_x_dispatch_follows_the_same_rule(self):
         queue.save(copy.deepcopy(X))
         self.assertEqual(PublisherAgent().dispatch_x_posts(dry_run=True)["count"], 0)
@@ -266,6 +308,20 @@ class CmoRelease(unittest.TestCase):
         out = self.cmo.release_day(NOW, days=1, dry_run=True) if self.draft() else []
         self.assertEqual([d["decision"] for d in out], ["would approve"])
         self.assertEqual(queue.load(TG["id"])["status"], "draft")
+
+    def test_future_approved_slot_is_not_reapproved_every_tick_or_demoted_by_repair(self):
+        tomorrow = self.draft(
+            id="2099-05-02-tg-4",
+            date="2099-05-02",
+            scheduled_at="2099-05-02T15:30:00Z",
+        )
+        first = self.cmo.release_day(NOW, days=2)
+        self.assertEqual([(d["id"], d["decision"]) for d in first], [(tomorrow["id"], "approved")])
+        second = self.cmo.release_day(NOW, days=2)
+        self.assertEqual(second, [])
+        repaired = hygiene.repair(NOW, render=False)
+        self.assertEqual(repaired["demoted"], [])
+        self.assertEqual(queue.load(tomorrow["id"])["status"], "approved")
 
     def test_autopilot_tick_runs_the_review_before_dispatch(self):
         self.draft(base=X, id="2099-05-01-x-4")  # slot 4 is the 15:00 X slot

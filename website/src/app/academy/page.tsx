@@ -75,7 +75,7 @@ export default function AcademyPage() {
             </ButtonLink>
           </div>
           <p className="text-caption text-fg-muted">
-            Free lessons, puzzles, and Free Coach practice. Choose Academy after opening the Mini App.
+            Free lessons, puzzles, and Free Coach practice. Opens straight into the Academy inside Telegram.
           </p>
         </PageHero>
         <AcademyPracticeTabs

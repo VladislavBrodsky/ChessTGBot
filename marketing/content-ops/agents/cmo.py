@@ -226,6 +226,14 @@ class CmoAgent:
         key = {"content": gate.content_hash(entry), "canvas": (entry.get("render") or {}).get("canvas")}
         previous = entry.get("cmo_review") or {}
         reasons = gate.content_blockers(entry)
+        if (
+            entry.get("status") == "approved"
+            and not reasons
+            and not gate.approval_blockers(entry)
+            and previous.get("approved") is True
+            and {k: previous.get(k) for k in key} == key
+        ):
+            return {"id": entry["id"], "decision": "skipped", "reasons": []}
         if previous.get("approved") is False and {k: previous.get(k) for k in key} == key:
             prev_issues = list(previous.get("issues") or [])
             qa_only_hold = bool(prev_issues) and all(

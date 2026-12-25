@@ -11,7 +11,7 @@
     "avatar": "",
     "kind": "Organization"
   },
-  "publishedAt": "2099-01-01",
+  "publishedAt": "2026-12-25",
   "readingTime": "4 min read",
   "takeaways": [
     "List every check first. Here, the knight has exactly one, and it is mate.",
@@ -146,5 +146,5 @@
     "label": "Practise tactics in the Academy",
     "href": "/academy"
   },
-  "publishAt": "2099-01-01T05:00:00Z"
+  "publishAt": "2026-12-25T05:00:00Z"
 }

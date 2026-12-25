@@ -100,7 +100,16 @@ class TestAgents(unittest.TestCase):
         self.assertTrue(qa_res["passed"], qa_res["issues"])
 
     def test_orchestrator_first_post_flow(self):
-        result = self.orchestrator.create_first_flagship_post()
+        from pipeline import site_publisher
+
+        def fake_stage(entry, reviewed_by="auto-qa:cmo-pipeline", overwrite=True):
+            return queue.ROOT / "website" / "src" / "content" / "articles" / f"{entry['article']['slug']}.json"
+
+        with tempfile.TemporaryDirectory() as tmp_dir, \
+                patch.object(queue, "QUEUE", Path(tmp_dir)), \
+                patch.object(site_publisher, "stage", side_effect=fake_stage) as stage_mock:
+            result = self.orchestrator.create_first_flagship_post()
+            stage_mock.assert_called_once()
         self.assertEqual(result["status"], "success")
         self.assertTrue(result["qa_summary"]["telegram_passed"])
         self.assertTrue(result["qa_summary"]["article_passed"])

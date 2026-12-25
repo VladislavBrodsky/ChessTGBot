@@ -4,6 +4,7 @@ from contextvars import Context
 from datetime import timedelta
 import html
 import logging
+import re
 import secrets
 import time
 import uuid
@@ -127,6 +128,8 @@ async def preview(db, user, parameter):
             "home": "home",
         }
         return {"kind": "route", "destination": dest_map[parameter]}
+    if re.fullmatch(r"academy_\d+", parameter):
+        return {"kind": "route", "destination": "academy"}
     if parameter.startswith('mk_'):
         # Content links label first-touch source; intent-carrying links keep
         # their promised in-app destination without becoming an invitation or reward.
@@ -155,7 +158,6 @@ async def preview(db, user, parameter):
             return {"kind": "route", "destination": launch.destination}
         game_id = launch.game_id
     else:
-        import re
         if not re.fullmatch(r'(?:[a-f0-9]{8}|[a-f0-9]{32}|(?:match_|arena\d+_)[A-Za-z0-9_-]+)', parameter):
             fail('invalid_invitation', 404)
         game_id = parameter

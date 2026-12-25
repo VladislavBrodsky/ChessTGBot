@@ -1130,7 +1130,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
     if idea_id.startswith("ugc-"):
         out_spec["cta_pill_text"] = "Web3Chess.online ↗"
         out_spec["ugc_stream"] = {
-            "stake_label": "BLITZ ARENA",
+            "stake_label": "BLITZ MATCH",
             "viewers_label": "LIVE MATCH",
             "white_handle": "@AlexBlitz",
             "black_handle": "@VikaChess",
@@ -1291,7 +1291,7 @@ def build_ugc_500_match_script() -> Dict[str, Any]:
             "badge": "PLAY OR STREAM ON WEB3CHESS",
             "headline": "PLAY ON",
             "accent": "WEB3CHESS.ONLINE",
-            "sub": "Free & USDT matches · Instant blitz arena",
+            "sub": "Free blitz & friend duels · Instant in Telegram",
             "top_player": "@VikaChess (2185)",
             "bottom_player": "@AlexBlitz",
             "clock": "00:08",
@@ -1308,10 +1308,10 @@ def build_ugc_500_match_script() -> Dict[str, Any]:
     ]
 
     desc, tags = build_seo_description_and_tags(
-        hook_summary="20-second blitz arena highlight ending in a Reti-style Qd8+!! Bg5+!! Rd8# double-check mate.",
+        hook_summary="20-second blitz match highlight ending in a Reti-style Qd8+!! Bg5+!! Rd8# double-check mate.",
         move_line="1.Qd8+!! Kxd8 2.Bg5+!! Ke8 3.Rd8#",
         theme="Blitz Chess",
-        extra_tags=["chess stream", "blitz arena highlight", "double check mate", "queen sacrifice"],
+        extra_tags=["chess stream", "blitz match highlight", "double check mate", "queen sacrifice"],
     )
 
     return {
@@ -1323,7 +1323,7 @@ def build_ugc_500_match_script() -> Dict[str, Any]:
         "cta_pill_text": "Web3Chess.online ↗",
         "canvas_style": select_canvas_style({"id": "ugc-500-match-stream", "category": "Product"}),
         "ugc_stream": {
-            "stake_label": "BLITZ ARENA",
+            "stake_label": "BLITZ MATCH",
             "viewers_label": "LIVE MATCH",
             "white_handle": "@AlexBlitz",
             "black_handle": "@VikaChess",

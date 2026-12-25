@@ -459,7 +459,7 @@ IDEAS = [
     {"id": "ugc-300-trap-stream", "kind": "trap", "category": "Product", "theme": "blitz speed chess", "level": "intermediate",
      "setup": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 Nxe4 O-O Nxc3 bxc3 Bxc3 Qb3",
      "claim": "line_legal",
-     "lesson": "Italian Game blitz arena highlight: Qb3 hits both f7 and the bishop on c3 to launch a dangerous attacking initiative."},
+     "lesson": "Italian Game blitz match highlight: Qb3 hits both f7 and the bishop on c3 to launch a dangerous attacking initiative."},
     {"id": "ugc-1000-endgame-clutch", "kind": "puzzle", "category": "Product", "theme": "blitz speed chess", "level": "intermediate",
      "fen": "2r3k1/5ppp/4p3/8/8/8/3Q1PPP/3R2K1 w - - 0 1",
      "solution": ["Qd8+", "Rxd8", "Rxd8#"], "claim": "mate_in_2",

@@ -432,7 +432,7 @@ def run_tick(
                 logger.error(f"Telegram queue auto-replenish error: {e}", exc_info=True)
 
         last_tg = get_last_published_tg_time()
-        tg_cap = len(queue.CONFIG["telegram"]["slots_utc"]) + (1 if (queue.CONFIG.get("telegram_video") or {}).get("enabled") else 0)
+        tg_cap = telegram_publisher.daily_cap()
         can_post_tg = _published_today("telegram", today_utc) < tg_cap
         if last_tg:
             spacing_elapsed_tg = (now - last_tg).total_seconds() / 60.0
