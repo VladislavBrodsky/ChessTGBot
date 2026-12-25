@@ -25,48 +25,46 @@ export function MoveOfTheDay({
     const node = ref.current;
     if (!node) return;
 
-    let idleTimer: ReturnType<typeof setTimeout> | null = null;
-    const activate = () => {
-      if (idleTimer !== null) {
-        clearTimeout(idleTimer);
-        idleTimer = null;
+    const activate = () => setReady(true);
+
+    // Mount immediately on any user scroll/interaction when approaching the board
+    // so initial above-the-fold load stays free of chess.js / react-chessboard TBT.
+    let observer: IntersectionObserver | null = null;
+    const startObserving = () => {
+      if (observer) return;
+      if (!("IntersectionObserver" in window)) {
+        activate();
+        return;
       }
-      setReady(true);
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            activate();
+            observer?.disconnect();
+          }
+        },
+        { rootMargin: "200px" },
+      );
+      observer.observe(node);
     };
 
-    const scheduleActivate = () => {
-      if (idleTimer !== null) return;
-      // Defer heavy chess.js + react-chessboard hydration past initial LCP/TBT window
-      // unless the user interacts first (handled by pointer/focus listeners below).
-      idleTimer = setTimeout(() => {
-        if ("requestIdleCallback" in window) {
-          window.requestIdleCallback(() => activate(), { timeout: 1500 });
-        } else {
-          activate();
-        }
-      }, 1500);
+    const onFirstIntent = () => {
+      startObserving();
     };
 
-    if (!("IntersectionObserver" in window)) {
-      scheduleActivate();
-      return () => {
-        if (idleTimer !== null) clearTimeout(idleTimer);
-      };
+    if (window.scrollY > 40) {
+      startObserving();
+    } else {
+      window.addEventListener("scroll", onFirstIntent, { passive: true, once: true });
+      window.addEventListener("pointerdown", onFirstIntent, { passive: true, once: true });
+      window.addEventListener("keydown", onFirstIntent, { passive: true, once: true });
     }
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          scheduleActivate();
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "0px" },
-    );
-    observer.observe(node);
     return () => {
-      observer.disconnect();
-      if (idleTimer !== null) clearTimeout(idleTimer);
+      observer?.disconnect();
+      window.removeEventListener("scroll", onFirstIntent);
+      window.removeEventListener("pointerdown", onFirstIntent);
+      window.removeEventListener("keydown", onFirstIntent);
     };
   }, [ready]);
   return (

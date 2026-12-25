@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import { Badge, HeroContext } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { MetaLine } from "@/components/ui/MetaLine";
@@ -10,16 +11,17 @@ import { HeroPaymentCaption } from "@/components/HeroPaymentCaption";
 import { ChessSculpture } from "@/components/ChessSculpture";
 import { Faq } from "@/components/Faq";
 import { Footer } from "@/components/Footer";
-import { ViralBentoShowcase } from "@/components/ViralBentoShowcase";
-import { FirstThreeChallenge } from "@/components/FirstThreeChallenge";
 import { MoveOfTheDay } from "@/components/MoveOfTheDay";
-import { AppScreens } from "@/components/AppScreens";
 import { PageFinalCta } from "@/components/PageFinalCta";
-import { HomeShowcaseHub } from "@/components/home/HomeShowcaseHub";
 import { HomeAcademySection } from "@/components/home/HomeAcademySection";
 import { HomeJournalSection } from "@/components/home/HomeJournalSection";
-import { ArenaMatchPreview } from "@/components/home/ArenaMatchPreview";
 import { ArenaPulseRibbon } from "@/components/home/ArenaPulseRibbon";
+
+const AppScreens = dynamic(() => import("@/components/AppScreens").then((m) => m.AppScreens));
+const ViralBentoShowcase = dynamic(() => import("@/components/ViralBentoShowcase").then((m) => m.ViralBentoShowcase));
+const FirstThreeChallenge = dynamic(() => import("@/components/FirstThreeChallenge").then((m) => m.FirstThreeChallenge));
+const HomeShowcaseHub = dynamic(() => import("@/components/home/HomeShowcaseHub").then((m) => m.HomeShowcaseHub));
+const ArenaMatchPreview = dynamic(() => import("@/components/home/ArenaMatchPreview").then((m) => m.ArenaMatchPreview));
 import { Icon } from "@/icons";
 import { buildHomeStructuredData } from "@/content/home-sections";
 import { getPublicPlatformStats } from "@/lib/public-stats";
