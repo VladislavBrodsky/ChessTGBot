@@ -563,15 +563,15 @@ textarea,
     word-break: normal;
     text-wrap: balance;
   }
-  /* Brushed liquid-graphite (light) & brushed silver-titanium (dark) metallic gradients on all H1s & section hooks */
-  :is(.hero-title, .page-title, .article-title, .editorial-title) {
+  /* Brushed liquid-graphite (light) & brushed silver-titanium (dark) metallic gradients on all H1s, hooks & hero stat numerals */
+  :is(.hero-title, .page-title, .article-title, .editorial-title, .arena-card-title-lg, .fact-figure) {
     background-image: linear-gradient(180deg, #09090b 0%, #1c1c20 56%, #4a4d55 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
-  html[data-theme='dark'] :is(.hero-title, .page-title, .article-title, .editorial-title),
-  [data-surface='ink'] :is(.hero-title, .page-title, .article-title, .editorial-title) {
+  html[data-theme='dark'] :is(.hero-title, .page-title, .article-title, .editorial-title, .arena-card-title-lg, .fact-figure),
+  [data-surface='ink'] :is(.hero-title, .page-title, .article-title, .editorial-title, .arena-card-title-lg, .fact-figure) {
     background-image: linear-gradient(180deg, #ffffff 0%, #e6e7eb 48%, #9aa0ab 100%);
     -webkit-background-clip: text;
     background-clip: text;
@@ -590,7 +590,7 @@ textarea,
     color: transparent;
   }
   @media (forced-colors: active) {
-    :is(.hero-title, .page-title, .article-title, .editorial-title, .hero-title .text-fg-win) {
+    :is(.hero-title, .page-title, .article-title, .editorial-title, .arena-card-title-lg, .fact-figure, .hero-title .text-fg-win) {
       background-image: none;
       -webkit-background-clip: border-box;
       background-clip: border-box;
