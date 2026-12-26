@@ -2945,25 +2945,6 @@ textarea,
     border-radius: 999px;
     background: var(--line-strong);
   }
-  .arena-pulse-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: var(--control-sm);
-    min-width: var(--control-sm);
-    flex-shrink: 0;
-    padding-inline: 0.75rem;
-    border-radius: var(--radius-control);
-    border: 1px solid var(--line-hairline);
-    background: var(--surface-inset);
-    color: var(--fg-muted);
-    cursor: pointer;
-    transition: border-color var(--dur-fast), color var(--dur-fast), background-color var(--dur-fast);
-  }
-  .arena-pulse-toggle:hover {
-    border-color: var(--line-strong);
-    color: var(--fg-default);
-  }
   .arena-checkmate-pill {
     display: inline-flex;
     align-items: center;
