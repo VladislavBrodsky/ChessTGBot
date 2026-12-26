@@ -150,7 +150,7 @@ export function MatchRules() {
           <Badge tone="accent" icon="shield-check">
             Match Rules Sheet
           </Badge>
-          <span className="match-sheet-sub">Tap a stake or clock to preview</span>
+          <span className="match-sheet-sub truncate">Tap to preview</span>
         </div>
         <div className="match-sim-toggle" role="group" aria-label="Preview match stake">
           {SIM_MODES.map((mode) => (

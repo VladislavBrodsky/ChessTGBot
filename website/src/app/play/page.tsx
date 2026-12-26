@@ -7,7 +7,6 @@ import { PlayCardsGrid } from "@/components/PlayCardsGrid";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
-import { MetaLine } from "@/components/ui/MetaLine";
 import { Icon } from "@/icons";
 import { qrSvg } from "@/lib/qr";
 import { telegramLink, SITE, WEBSITE_CAMPAIGNS } from "@/lib/config";
@@ -61,7 +60,20 @@ export default async function PlayPage() {
             <p className="hero-lead max-w-[54ch] text-fg-muted">
               Launch directly inside Telegram or play on a full desktop screen. Start free with Free Coach and 100 tactics puzzles, or explore optional USDT matches.
             </p>
-            <MetaLine items="No separate download · 100% free practice · 95% winner pot" />
+            <ul className="hero-proof play-hero-proof" aria-label="Key platform benefits">
+              <li className="hero-proof-chip">
+                <Icon name="telegram-logo" size={14} className="hero-proof-icon" />
+                <span>No Download</span>
+              </li>
+              <li className="hero-proof-chip">
+                <Icon name="cpu" size={14} className="hero-proof-icon" />
+                <span>Free Coach AI</span>
+              </li>
+              <li className="hero-proof-chip" data-accent="true">
+                <Icon name="trophy" size={14} className="hero-proof-icon" />
+                <span>95% Winner Pot</span>
+              </li>
+            </ul>
           </div>
 
           <PlayCardsGrid

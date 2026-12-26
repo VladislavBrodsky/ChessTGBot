@@ -880,6 +880,29 @@ textarea,
       height: 0.875rem;
     }
   }
+  .play-hero-proof { justify-content: flex-start; }
+  .legal-jump-rail {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .legal-jump-rail::-webkit-scrollbar { display: none; }
+  @media (max-width: 639px) {
+    .legal-jump-rail,
+    .match-chip-strip,
+    .roadmap-concepts {
+      padding-inline-end: 1rem;
+      mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+    }
+  }
   @media (min-width: 768px) {
     .home-landing-copy .hero-proof { justify-content: flex-start; }
   }
@@ -2059,8 +2082,9 @@ textarea,
     border-block-end: 1px solid var(--line-hairline);
     background: linear-gradient(180deg, var(--surface-card) 0%, var(--surface-inset) 100%);
   }
-  .match-sheet-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; min-width: 0; }
-  .match-sheet-sub { font-size: var(--text-caption); font-weight: 500; color: var(--fg-muted); }
+  .match-sheet-title { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; min-width: 0; width: 100%; }
+  @media (min-width: 640px) { .match-sheet-title { width: auto; justify-content: flex-start; } }
+  .match-sheet-sub { font-size: var(--text-caption); font-weight: 500; color: var(--fg-muted); white-space: nowrap; }
   .match-sheet-head, .escrow-flow-header { container: match-controls / inline-size; }
   .match-sim-toggle {
     display: inline-flex;
@@ -2140,8 +2164,10 @@ textarea,
   .match-rule[data-featured] .match-rule-value { color: var(--color-win); }
   .match-rule-note { font-size: 0.78125rem; line-height: 1.45; color: var(--fg-muted); text-wrap: pretty; }
   .match-rule-visual { margin-block-start: auto; padding-block-start: 0.5rem; }
-  .match-chip-strip { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .match-chip-strip { display: flex; flex-wrap: nowrap; gap: 0.25rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .match-chip-strip::-webkit-scrollbar { display: none; }
   .match-mini-pill {
+    flex-shrink: 0;
     min-width: var(--control-sm);
     min-height: var(--control-sm);
     padding-inline: 0.4375rem;
@@ -2231,9 +2257,9 @@ textarea,
   .arena-card-copy { display: grid; gap: 0.75rem; align-content: start; }
   .arena-vault-card.site-card { justify-content: flex-start; }
   .arena-card-copy > p { max-width: 58ch; color: var(--fg-muted); font-size: var(--text-body); line-height: 1.6; }
-  .arena-card-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-block-end: 0.25rem; }
+  .arena-card-meta { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-block-end: 0.25rem; min-width: 0; }
   .arena-card-meta > .site-badge { flex: none; }
-  .arena-card-meta .meta-line-item, .arena-card-status { font-size: var(--text-caption); color: var(--fg-muted); }
+  .arena-card-meta .meta-line-item, .arena-card-status { font-size: var(--text-caption); color: var(--fg-muted); white-space: nowrap; }
   .arena-card-title { font-size: 1.375rem; line-height: 1.25; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
   .arena-card-title-lg { font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.875rem); }
   .arena-panel { padding: 1rem; border: 1px solid var(--line-hairline); border-radius: var(--radius-media); background: var(--surface-inset); font-size: var(--text-caption); line-height: 1.45; }
@@ -2306,7 +2332,7 @@ textarea,
   /* Academy roadmap: pressed milestone buttons highlight one of four track cards. */
   .roadmap { display: grid; gap: 1rem; }
   .roadmap-stepper { display: grid; gap: 1rem; padding: 1rem; border: 1px solid var(--line-hairline); border-radius: var(--radius-card-compact); background: var(--surface-card); }
-  .roadmap-stepper-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; font-size: var(--text-caption); line-height: 1.45; }
+  .roadmap-stepper-head { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; font-size: var(--text-caption); line-height: 1.45; min-width: 0; }
   .roadmap-stepper-head strong { font-weight: 600; }
   .roadmap-stepper-head .meta-line-item { color: var(--fg-muted); }
   .roadmap-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
@@ -2334,8 +2360,9 @@ textarea,
   .roadmap-card-title h3 { font-size: 1.125rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
   .roadmap-card-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none; border-radius: var(--radius-control); background: var(--surface-inset); color: var(--fg-default); }
   .roadmap-label { display: block; margin-block-end: 0.5rem; font-size: var(--text-caption); font-weight: 600; color: var(--fg-default); }
-  .roadmap-concepts { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
-  .roadmap-concepts > li { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.625rem; border: 1px solid var(--line-hairline); border-radius: var(--radius-pill); background: var(--surface-inset); font-size: var(--text-caption); line-height: 1.4; }
+  .roadmap-concepts { display: flex; flex-wrap: nowrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .roadmap-concepts::-webkit-scrollbar { display: none; }
+  .roadmap-concepts > li { display: inline-flex; flex-shrink: 0; white-space: nowrap; align-items: center; gap: 0.375rem; padding: 0.25rem 0.625rem; border: 1px solid var(--line-hairline); border-radius: var(--radius-pill); background: var(--surface-inset); font-size: var(--text-caption); line-height: 1.4; }
   .roadmap-concepts svg { color: var(--fg-win); }
   .roadmap-card-foot { display: grid; gap: 0.625rem; margin-block-start: auto; padding-block-start: 1rem; border-block-start: 1px solid var(--line-hairline); }
   .roadmap-depth { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; font-size: var(--text-caption); color: var(--fg-muted); }
@@ -2385,8 +2412,28 @@ textarea,
 @layer components {
   .app-screens { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; border: 1px solid var(--line-hairline); min-width: 0; }
   .app-screens > * { min-width: 0; }
-  .app-screens-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-block-end: 0.875rem; border-block-end: 1px solid var(--line-hairline); font-size: var(--text-caption); line-height: 1.45; }
-  .app-screens-label { font-weight: 600; }
+  .app-screens-head { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; padding-block-end: 0.875rem; border-block-end: 1px solid var(--line-hairline); font-size: var(--text-caption); line-height: 1.45; min-width: 0; }
+  .app-screens-label { font-weight: 500; min-width: 0; }
+  .app-screens-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .app-screens-tabs::-webkit-scrollbar { display: none; }
+  .app-screens-tab {
+    flex: 1 0 auto;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+  @media (min-width: 640px) {
+    .app-screens-tabs { gap: 0.375rem; }
+    .app-screens-tab { flex: 0 0 auto; font-size: var(--text-caption); }
+  }
   .app-screens-meta .meta-line-item { color: var(--fg-muted); }
   .app-screens-list { display: grid; grid-auto-flow: column; grid-auto-columns: min(15rem, 72%); gap: 1rem; margin: -0.5rem 0 0; padding: 0.5rem 0.125rem 0.875rem; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; }
   .app-screens-list:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: var(--radius-control); }

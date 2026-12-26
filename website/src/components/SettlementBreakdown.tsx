@@ -44,7 +44,7 @@ export function SettlementBreakdown() {
             <Badge tone="neutral" icon="wallet">
               Wallet &amp; Custody Rails
             </Badge>
-            <span className="feature-card-status">Separate from personal wallet</span>
+            <span className="feature-card-status truncate">In-app balance</span>
           </div>
 
           <div>

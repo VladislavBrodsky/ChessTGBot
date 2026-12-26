@@ -7,7 +7,6 @@ import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { trackPlayClick } from "@/lib/analytics";
 import { telegramLink, WEBSITE_CAMPAIGNS } from "@/lib/config";
 import { buttonClass } from "@/components/ui/button-styles";
-import { MetaLine } from "@/components/ui/MetaLine";
 
 export interface RoadmapTrack {
   id: string;
@@ -100,8 +99,8 @@ export function AcademyRoadmap() {
       {/* ── 1. Milestone stepper: selects which track card is highlighted ── */}
       <div className="roadmap-stepper" data-interactive-workspace>
         <div className="roadmap-stepper-head">
-          <strong>100-Level Tactical Academy Pipeline</strong>
-          <MetaLine items="4 Sequential Mastery Milestones · Free Coach Practice" />
+          <strong className="shrink-0">100-Level Roadmap</strong>
+          <span className="truncate text-caption text-fg-muted">4 Milestones · Free Coach</span>
         </div>
         <div className="roadmap-steps" role="group" aria-label="Academy milestones">
           {ROADMAP_TRACKS.map((track) => (

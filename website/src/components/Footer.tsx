@@ -71,7 +71,7 @@ export async function Footer() {
 
         {/* Navigation Columns + Channel Rail + Desktop QR */}
         <div className="grid items-start gap-8 py-6 lg:grid-cols-[1fr_auto] lg:gap-12">
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
               {home.footer.columns.map((col, index) => (
                 <div
@@ -111,8 +111,8 @@ export async function Footer() {
               ))}
             </div>
 
-            {/* Clean Architectural Channel Strip (replaces macOS zooming Dock) */}
-            <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5">
+            {/* Clean Architectural Channel Strip (single-line rail on narrow mobile) */}
+            <div className="legal-jump-rail border-t border-line pt-5">
               {CHANNELS.map((ch) => (
                 <a
                   key={ch.label}
@@ -121,7 +121,7 @@ export async function Footer() {
                   rel="noopener noreferrer"
                   aria-label={ch.ariaLabel}
                   data-analytics-label={ch.analytics}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line bg-elevated px-3 text-caption font-medium text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-control border border-line bg-elevated px-3 text-caption font-medium text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
                 >
                   {ch.github ? (
                     <svg className="size-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">

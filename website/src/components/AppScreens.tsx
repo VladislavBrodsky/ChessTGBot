@@ -90,13 +90,11 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
     <>
       <Card data-interactive-workspace className={`app-screens ${className}`}>
         <div className="app-screens-head">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Badge tone="accent" icon="device-mobile">Inside the Mini App</Badge>
-            <p className="app-screens-label">Interactive product tour · Tap any screen to inspect</p>
-          </div>
+          <Badge tone="accent" icon="device-mobile">Inside the Mini App</Badge>
+          <p className="app-screens-label truncate text-fg-muted">Tap to inspect</p>
         </div>
         <div
-          className="mb-4 flex flex-wrap items-center gap-1.5"
+          className="app-screens-tabs mb-4"
           role="group"
           aria-label="Inspect a Mini App screen"
         >
@@ -114,7 +112,7 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
                   setHighlightedIndex(index);
                   setActiveIndex(index);
                 }}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-pill border px-3 text-caption font-medium transition-colors cursor-pointer ${
+                className={`app-screens-tab inline-flex min-h-11 items-center justify-center gap-1 sm:gap-1.5 rounded-pill border px-1.5 sm:px-3 font-medium transition-colors cursor-pointer ${
                   isHighlighted
                     ? "border-mint-border bg-mint-tint text-fg-win font-semibold"
                     : "border-line bg-inset text-fg-muted hover:border-mint-border hover:bg-mint-tint hover:text-fg-win"

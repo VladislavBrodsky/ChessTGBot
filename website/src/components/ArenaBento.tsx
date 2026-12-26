@@ -6,10 +6,9 @@ import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { SnapRail } from "@/components/ui/SnapRail";
 import { Icon } from "@/icons";
 import { RollingNumber } from "@/components/ui/RollingNumber";
-import { MetaLine } from "@/components/ui/MetaLine";
 import { BorderEmblem, BoostEmblem, XpEmblem } from "./RewardBadges";
 import { UsdtIcon } from "./UsdtIcon";
-import { MATCH_RULES, SETTLEMENT, winnerReceives } from "@/lib/config";
+import { SETTLEMENT, winnerReceives } from "@/lib/config";
 
 const EXAMPLE_STAKE = 25;
 const EXAMPLE_POT = EXAMPLE_STAKE * 2;
@@ -28,11 +27,11 @@ export function ArenaBento() {
       <Card variant="elevated" className="arena-card relative overflow-hidden sm:col-span-2">
         <div className="arena-card-copy relative z-10">
           <div className="arena-card-meta">
-            <div className="flex items-center gap-2.5">
+            <div className="flex shrink-0 items-center gap-2">
               <DuotoneIcon name="lightning" tone="accent" size="md" />
               <Badge tone="accent">Real-time PvP Arena</Badge>
             </div>
-            <MetaLine items={`From ${MATCH_RULES.minStakeUsdt} USDT · ${SETTLEMENT.winnerPercent}% Winner Payout`} />
+            <span className="arena-card-status truncate">{SETTLEMENT.winnerPercent}% Winner Pot</span>
           </div>
           <h3 className="arena-card-title arena-card-title-lg">
             Real crypto chess with instant Telegram matchmaking
@@ -84,11 +83,11 @@ export function ArenaBento() {
       <Card className="arena-card arena-vault-card lg:row-span-2">
         <div className="arena-card-copy">
           <div className="arena-card-meta">
-            <div className="flex items-center gap-2.5">
+            <div className="flex shrink-0 items-center gap-2">
               <DuotoneIcon name="gift" tone="accent" size="md" />
               <Badge tone="accent">Free Mystery Box</Badge>
             </div>
-            <span className="affect-status-chip">One per account</span>
+            <span className="affect-status-chip shrink-0">1 per account</span>
           </div>
           <h3 className="arena-card-title">
             Play 3 games to earn a Mystery Box

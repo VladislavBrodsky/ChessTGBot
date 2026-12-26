@@ -27,7 +27,7 @@ export default function TermsPage() {
       <Nav />
 
       <main id="main" className="shell-wide page-flow">
-        <div className="max-w-4xl space-y-8">
+        <div className="min-w-0 max-w-4xl space-y-8">
         {/* Top Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link
@@ -43,8 +43,8 @@ export default function TermsPage() {
         </div>
 
         {/* Header */}
-        <section className="legal-page-heading">
-          <div className="space-y-4">
+        <section className="legal-page-heading min-w-0">
+          <div className="min-w-0 space-y-4">
             <div className="flex items-center gap-3">
               <DuotoneIcon name="scales" tone="accent" size="md" />
               <Eyebrow>Legal Protocol</Eyebrow>
@@ -68,7 +68,7 @@ export default function TermsPage() {
                 <span className="text-fg-muted">Zero engines or outside aid</span>
               </div>
             </div>
-            <nav aria-label="Terms sections" className="flex flex-wrap gap-2 pt-1">
+            <nav aria-label="Terms sections" className="legal-jump-rail pt-1">
               {[
                 { href: "#eligibility", label: "Eligibility" },
                 { href: "#fair-play", label: "Fair Play" },
@@ -79,7 +79,7 @@ export default function TermsPage() {
                 <a
                   key={item.href}
                   href={item.href}
-                  className="inline-flex min-h-11 items-center rounded-pill border border-line bg-surface px-3.5 text-caption font-medium text-fg transition-colors hover:border-mint-border hover:text-fg-win"
+                  className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-pill border border-line bg-surface px-3.5 text-caption font-medium text-fg transition-colors hover:border-mint-border hover:text-fg-win"
                 >
                   {item.label}
                 </a>

@@ -1094,16 +1094,17 @@
 
   .wager-segmented-rail {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.25rem;
-    padding: 0.25rem;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.1875rem;
+    padding: 0.1875rem;
     border: 1px solid var(--line-hairline);
     border-radius: var(--radius-control);
     background: var(--surface-inset);
   }
   @media (min-width: 460px) {
     .wager-segmented-rail {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.25rem;
+      padding: 0.25rem;
     }
   }
   html[data-theme='dark'] .wager-segmented-rail {
@@ -1117,18 +1118,25 @@
     align-items: center;
     justify-content: center;
     min-height: 2.75rem;
-    padding: 0.25rem 0.375rem;
+    padding: 0.25rem 0.125rem;
     border: 1px solid transparent;
     border-radius: calc(var(--radius-control) - 2px);
     background: transparent;
     color: var(--fg-muted);
     font-family: var(--font-mono);
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
     cursor: pointer;
     touch-action: manipulation;
     transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+  }
+  @media (min-width: 460px) {
+    .wager-segmented-pill {
+      padding: 0.25rem 0.375rem;
+      font-size: 0.8125rem;
+    }
   }
   .wager-segmented-pill:hover {
     color: var(--fg-default);
