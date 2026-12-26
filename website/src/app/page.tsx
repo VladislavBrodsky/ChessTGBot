@@ -1,7 +1,6 @@
 import dynamic from "next/dynamic";
 import { Badge, HeroContext } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
-import { MetaLine } from "@/components/ui/MetaLine";
 import { Card } from "@/components/ui/Card";
 import { Nav } from "@/components/Nav";
 import { PlayButton } from "@/components/PlayButton";
@@ -20,9 +19,8 @@ const AppScreens = dynamic(() => import("@/components/AppScreens").then((m) => m
 const ViralBentoShowcase = dynamic(() => import("@/components/ViralBentoShowcase").then((m) => m.ViralBentoShowcase));
 const FirstThreeChallenge = dynamic(() => import("@/components/FirstThreeChallenge").then((m) => m.FirstThreeChallenge));
 const HomeShowcaseHub = dynamic(() => import("@/components/home/HomeShowcaseHub").then((m) => m.HomeShowcaseHub));
-import { Icon } from "@/icons";
+import { Icon, type IconName } from "@/icons";
 import { buildHomeStructuredData } from "@/content/home-sections";
-import { getPublicPlatformStats } from "@/lib/public-stats";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
@@ -48,18 +46,12 @@ export const metadata = pageMetadata(
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const [structuredData, liveStats] = await Promise.all([
-    Promise.resolve(buildHomeStructuredData()),
-    getPublicPlatformStats(),
-  ]);
-  const heroProofItems = liveStats
-    ? [
-        `${liveStats.completedGames.toLocaleString("en-US")}+ matches played`,
-        "Free Coach AI",
-        "100 Puzzles",
-        "95% Winner Pot",
-      ]
-    : "Free Coach AI · 100 Puzzles · 95% Winner Pot";
+  const structuredData = buildHomeStructuredData();
+  const heroBenefits: readonly { icon: IconName; label: string; accent?: boolean }[] = [
+    { icon: "cpu", label: "Free Coach AI" },
+    { icon: "target", label: "100 Puzzles" },
+    { icon: "trophy", label: "95% Winner Pot", accent: true },
+  ];
 
   return (
     <div id="top">
@@ -85,7 +77,18 @@ export default async function HomePage() {
                 See how it works <Icon name="arrow-right" size={18} />
               </ButtonLink>
             </div>
-            <MetaLine className="hero-proof" items={heroProofItems} />
+            <ul className="hero-proof" aria-label="Key platform benefits">
+              {heroBenefits.map((item) => (
+                <li
+                  key={item.label}
+                  className="hero-proof-chip"
+                  data-accent={item.accent ? "true" : undefined}
+                >
+                  <Icon name={item.icon} size={14} className="hero-proof-icon" />
+                  <span>{item.label}</span>
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="home-landing-art">
             <ChessSculpture footer={null} />
