@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0] as const;
 
@@ -44,17 +44,19 @@ function tokenizeRightAnchored(formatted: string): DigitToken[] {
 
 function RollingDigit({
   digit,
+  initialDigit,
   numericValue,
   duration,
   reduced,
 }: {
   digit: number;
+  initialDigit: number;
   numericValue: number;
   duration: number;
   reduced: boolean;
 }) {
   const stripRef = useRef<HTMLSpanElement>(null);
-  const prevDigitRef = useRef<number>(digit);
+  const prevDigitRef = useRef<number>(initialDigit);
   const prevNumericRef = useRef<number>(numericValue);
 
   useEffect(() => {
@@ -142,6 +144,16 @@ export function RollingNumber({
     getReducedMotionServerSnapshot,
   );
 
+  const [prevValue, setPrevValue] = useState(value);
+  const [fromValue, setFromValue] = useState(value);
+  const [hasChanged, setHasChanged] = useState(false);
+
+  if (value !== prevValue) {
+    setFromValue(prevValue);
+    setPrevValue(value);
+    if (!hasChanged) setHasChanged(true);
+  }
+
   const formattedNumber = useMemo(
     () =>
       value.toLocaleString("en-US", {
@@ -151,12 +163,39 @@ export function RollingNumber({
     [value, decimals],
   );
 
-  const tokens = useMemo(
-    () => tokenizeRightAnchored(formattedNumber),
-    [formattedNumber],
+  const formattedFrom = useMemo(
+    () =>
+      fromValue.toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      }),
+    [fromValue, decimals],
   );
 
   const accessibleText = `${prefix}${formattedNumber}${suffix}`;
+
+  const tokens = useMemo(
+    () => (hasChanged && !reduced ? tokenizeRightAnchored(formattedNumber) : []),
+    [formattedNumber, hasChanged, reduced],
+  );
+
+  const fromTokensByKey = useMemo(() => {
+    if (!hasChanged || reduced) return new Map<string, number>();
+    const map = new Map<string, number>();
+    for (const tok of tokenizeRightAnchored(formattedFrom)) {
+      if (tok.kind === "digit") map.set(tok.key, Number(tok.char));
+    }
+    return map;
+  }, [formattedFrom, hasChanged, reduced]);
+
+  // Render a flat single node on SSR/first paint; mount 11-slot odometer strips only on change.
+  if (!hasChanged || reduced) {
+    return (
+      <span className={`rolling-number relative tabular-nums ${className}`}>
+        {accessibleText}
+      </span>
+    );
+  }
 
   return (
     <span className={`rolling-number relative ${className}`}>
@@ -168,6 +207,7 @@ export function RollingNumber({
             <RollingDigit
               key={token.key}
               digit={Number(token.char)}
+              initialDigit={fromTokensByKey.get(token.key) ?? Number(token.char)}
               numericValue={value}
               duration={duration}
               reduced={reduced}

@@ -1,5 +1,5 @@
+import dynamic from "next/dynamic";
 import { PlayerJourneyStepper } from "@/components/PlayerJourneyStepper";
-import { MetaLine } from "@/components/ui/MetaLine";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { QrDock } from "@/components/QrDock";
@@ -16,10 +16,11 @@ import { Icon } from "@/icons";
 import { PageFinalCta } from "@/components/PageFinalCta";
 import { MATCH_RULES } from "@/lib/config";
 import { pageMetadata, jsonLd, breadcrumbData, faqData, howToData } from "@/lib/seo";
-import { ArenaBento } from "@/components/ArenaBento";
-import { AppScreens } from "@/components/AppScreens";
 import { RelatedGuides } from "@/components/RelatedGuides";
 import { HOW_IT_WORKS_FAQS } from "@/content/subpages";
+
+const AppScreens = dynamic(() => import("@/components/AppScreens").then((m) => m.AppScreens));
+const ArenaBento = dynamic(() => import("@/components/ArenaBento").then((m) => m.ArenaBento));
 
 export const metadata = pageMetadata(
   "Telegram Chess Bot: How to Play in Telegram",
@@ -82,10 +83,20 @@ export default function HowItWorksPage() {
               <Icon name="arrow-right" size={16} />
             </ButtonLink>
           </div>
-          <MetaLine
-            className="text-fg-muted"
-            items={`Free Coach practice · Human matches from ${MATCH_RULES.minStakeUsdt} USDT · 18+ wagers`}
-          />
+          <ul className="hero-proof" aria-label="Key match highlights">
+            <li className="hero-proof-chip">
+              <Icon name="cpu" size={14} className="hero-proof-icon" />
+              <span>Free Coach AI</span>
+            </li>
+            <li className="hero-proof-chip">
+              <Icon name="wallet" size={14} className="hero-proof-icon" />
+              <span>From {MATCH_RULES.minStakeUsdt} USDT Stakes</span>
+            </li>
+            <li className="hero-proof-chip" data-accent="true">
+              <Icon name="scales" size={14} className="hero-proof-icon" />
+              <span>18+ Optional Wagers</span>
+            </li>
+          </ul>
         </PageHero>
         <section id="journey" aria-labelledby="journey-heading">
           <h2 id="journey-heading" className="editorial-title mb-6">

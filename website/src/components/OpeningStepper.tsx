@@ -6,6 +6,7 @@ import { Eyebrow } from "@/components/ui/Badge";
 import { BlurCrossfade } from "@/components/ui/BlurCrossfade";
 import { Button } from "@/components/ui/Button";
 import { FogBoard } from "@/components/FogBoard";
+import { playChessAudio } from "@/lib/chess-audio";
 import { Icon } from "@/icons";
 
 const ITALIAN_STEPS = [
@@ -46,7 +47,13 @@ const ITALIAN_STEPS = [
  */
 export function OpeningStepper() {
   const [stepIndex, setStepIndex] = useState(0);
+  const [soundEnabled, setSoundEnabled] = useState(false);
   const current = ITALIAN_STEPS[stepIndex];
+
+  const selectStep = (next: number) => {
+    if (next !== stepIndex && soundEnabled) playChessAudio("move");
+    setStepIndex(next);
+  };
   const squareStyles: Record<string, CSSProperties> = {};
   if (current.origin) {
     squareStyles[current.origin] = { backgroundColor: "rgba(34, 165, 89, 0.22)" };
@@ -81,7 +88,7 @@ export function OpeningStepper() {
               <li key={item.move}>
                 <button
                   type="button"
-                  onClick={() => setStepIndex(idx)}
+                  onClick={() => selectStep(idx)}
                   aria-pressed={active}
                   className="opening-step-btn"
                 >
@@ -101,9 +108,28 @@ export function OpeningStepper() {
         <div className="relative z-10">
           <div className="mb-4 flex items-center justify-between gap-2">
             <Eyebrow>Opening principles</Eyebrow>
-            <span className="rounded-full border border-mint-border bg-mint-tint px-2.5 py-0.5 font-mono text-caption font-semibold text-fg-win">
-              {current.move}
-            </span>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="rounded-full border border-mint-border bg-mint-tint px-2.5 py-0.5 font-mono text-caption font-semibold text-fg-win">
+                {current.move}
+              </span>
+              <button
+                type="button"
+                aria-pressed={soundEnabled}
+                onClick={() => {
+                  const next = !soundEnabled;
+                  setSoundEnabled(next);
+                  if (next) playChessAudio("move");
+                }}
+                aria-label={soundEnabled ? "Mute opening board sound" : "Enable opening board sound"}
+                className={`inline-flex min-h-11 items-center justify-center rounded-control border px-2.5 font-mono text-overline uppercase transition-colors cursor-pointer ${
+                  soundEnabled
+                    ? "border-mint-border bg-mint-tint text-fg-win"
+                    : "border-line bg-inset text-fg-muted hover:text-fg"
+                }`}
+              >
+                {soundEnabled ? "SFX on" : "SFX off"}
+              </button>
+            </div>
           </div>
           <FogBoard
             key={current.move}
@@ -123,7 +149,7 @@ export function OpeningStepper() {
               variant="secondary"
               size="sm"
               disabled={stepIndex === 0}
-              onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+              onClick={() => selectStep(Math.max(0, stepIndex - 1))}
             >
               <Icon name="arrow-left" size={14} />
               Prev
@@ -136,7 +162,7 @@ export function OpeningStepper() {
               variant="secondary"
               size="sm"
               disabled={stepIndex === ITALIAN_STEPS.length - 1}
-              onClick={() => setStepIndex((i) => Math.min(ITALIAN_STEPS.length - 1, i + 1))}
+              onClick={() => selectStep(Math.min(ITALIAN_STEPS.length - 1, stepIndex + 1))}
             >
               Next
               <Icon name="arrow-right" size={14} />

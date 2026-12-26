@@ -70,6 +70,8 @@ const SCREEN_HEIGHT = 1688;
 export function AppScreens({ screens, className = "" }: { screens: readonly AppScreenKey[]; className?: string }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [highlightedIndex, setHighlightedIndex] = useState<number>(0);
+  const [railScrollable, setRailScrollable] = useState<boolean>(false);
+  const [requestedSlide, setRequestedSlide] = useState<{ index: number; nonce: number } | null>(null);
   const activeKey = activeIndex !== null ? screens[activeIndex] : null;
   const activeScreen = activeKey ? APP_SCREENS[activeKey] : null;
 
@@ -94,7 +96,7 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
           <p className="app-screens-label truncate text-fg-muted">Tap to inspect</p>
         </div>
         <div
-          className="app-screens-tabs mb-4"
+          className="app-screens-tabs"
           role="group"
           aria-label="Inspect a Mini App screen"
         >
@@ -106,9 +108,18 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
                 key={key}
                 type="button"
                 aria-pressed={isHighlighted}
-                onMouseEnter={() => setHighlightedIndex(index)}
-                onFocus={() => setHighlightedIndex(index)}
+                onMouseEnter={() => {
+                  if (!railScrollable) setHighlightedIndex(index);
+                }}
+                onFocus={() => {
+                  if (!railScrollable) setHighlightedIndex(index);
+                }}
                 onClick={() => {
+                  if (railScrollable && highlightedIndex !== index) {
+                    setHighlightedIndex(index);
+                    setRequestedSlide({ index, nonce: Date.now() });
+                    return;
+                  }
                   setHighlightedIndex(index);
                   setActiveIndex(index);
                 }}
@@ -127,7 +138,18 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
           })}
         </div>
         {/* Below 1024px the row scrolls sideways, so it is focusable for keyboard scrolling. */}
-        <SnapRail as="ol" className="app-screens-list" label="Example Mini App screens" breakpoint="lg">
+        <SnapRail
+          as="ol"
+          className="app-screens-list"
+          label="Example Mini App screens"
+          breakpoint="lg"
+          showControls={false}
+          requestedIndex={requestedSlide}
+          onActiveIndexChange={(index, isScrollable) => {
+            setRailScrollable(isScrollable);
+            if (isScrollable) setHighlightedIndex(index);
+          }}
+        >
           {screens.map((key, index) => {
             const screen = APP_SCREENS[key];
             const isHighlighted = highlightedIndex === index;

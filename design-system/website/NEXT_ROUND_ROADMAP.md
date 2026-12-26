@@ -64,3 +64,18 @@
 - [x] Added live broadcast Evaluation Bar (`+0.3 → +4.6`, `+M2 → #`), tactical arrows, checkmate confetti burst, opt-in SFX toggle, and `ArrowLeft`/`ArrowRight` keyboard scrubbing to `ArenaMatchPreview.tsx`
 - [x] Upgraded `ChessChallenge.tsx` with chess.js legal-move destination dots & capture rings, brass visual hint highlight, session-local solve stopwatch, and 3/3 Mate-in-1 Mastery banner with emerald+brass `Confetti`
 - [x] Added zero-dependency keyboard-first `⌘K` / `Ctrl+K` Quick-Jump `CommandPalette.tsx` wired into `Nav.tsx` (desktop/sticky header triggers + mobile drawer row) covering Quick Actions, all 8 public routes, and featured verified strategy guides
+
+### Wave 6 — Mobile Lighthouse CI Recovery, Subpage Parity & Light-Theme Audit (Completed 2026-12-26)
+- [x] Re-engineered `GlyphMatrix` (`website/src/components/magicui/glyph-matrix.tsx`) for post-LCP idle boot (`requestIdleCallback` + interaction fallback), `dpr=1`, `24px` mobile grid, `180ms` tick, and incremental dirty-cell painting (`~50×` fewer `fillText()` calls/frame)
+- [x] Collapsed `ChessGridPattern` (`chess-grid-pattern.tsx`) from 64 `<rect>` children → 8 SVG children using a 2×2 `<pattern>` tile + 6 pulsing overlays
+- [x] Collapsed compact `StaticChessBoard` (`BlogCard` thumbnails) into a single unified inline `<svg>` with `<pattern>` squares + `<use href>` piece symbols (`~5×` fewer DOM nodes)
+- [x] Lazy-activated `RollingNumber` 11-slot odometer strips on first value change (flat single node on SSR/first paint while still smoothly rolling from `fromValue` on the very first click)
+- [x] Dynamically imported below-the-fold `AppScreens` and `ArenaBento` on `/how-it-works` and scoped `content-visibility: auto` to collapsed `.home-extra-details:not([open]) > .viral-bento-pair`
+- [x] **Verified blocking Lighthouse CI results (all 4 routes green):**
+  - Mobile `/` Performance: **`62` → `89`** (+27 pts), TBT: **`1,290 ms` → `100 ms`** (−92%), DOM: **`1,851` → `1,359`**, Desktop: **`99`** (`0 ms` TBT)
+  - Mobile `/how-it-works`: **`77` → `100`** (+23 pts, `0 ms` TBT, `1.7 s` LCP), Desktop: **`100`**
+  - Mobile `/wagers`: **`89`** (`110 ms` TBT, `753` DOM), Desktop: **`99`**
+  - Mobile `/academy`: **`90`** (`90 ms` TBT), Desktop: **`99`**
+- [x] Re-homed `ArenaMatchPreview` (4-ply Grandmaster Tactical Replay Theater + Broadcast Eval Bar + SVG arrows) onto `/academy` as a lazy-loaded `GM Replay` tab inside `AcademyPracticeTabs.tsx`
+- [x] Unified icon-paired `.hero-proof-chip` benefit pills across `/how-it-works`, `/rules`, and `/fair-play` (matching Home & `/play`), and wired opt-in wooden piece audio (`SFX off/on`) into `OpeningStepper.tsx` and `FairPlayVerifier.tsx`
+- [x] Verified rendered screenshots across Dark and Light themes (`1440×900` & `390×844`) — kept `public/brand/chess-crown-source.png` as documented build source in `GENERATION.md` (zero runtime load)

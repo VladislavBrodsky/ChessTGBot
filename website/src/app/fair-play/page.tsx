@@ -64,6 +64,20 @@ export default function FairPlayPage() {
             <PlayButton size="lg" trackingLocation="fair_play_hero" />
             <FairPlayAuditButton />
           </div>
+          <ul className="hero-proof" aria-label="Fair play highlights">
+            <li className="hero-proof-chip">
+              <Icon name="cpu" size={14} className="hero-proof-icon" />
+              <span>Server Validation</span>
+            </li>
+            <li className="hero-proof-chip">
+              <Icon name="clock" size={14} className="hero-proof-icon" />
+              <span>Tamper-Proof Clocks</span>
+            </li>
+            <li className="hero-proof-chip" data-accent="true">
+              <Icon name="scales" size={14} className="hero-proof-icon" />
+              <span>100% Draw Refund</span>
+            </li>
+          </ul>
         </PageHero>
         <section id="fair-play-rules" aria-labelledby="rules-heading">
           <h2 id="rules-heading" className="editorial-title mb-6">

@@ -17,6 +17,12 @@ interface SnapRailProps {
   label: string;
   /** Viewport breakpoint above which the rail becomes a grid and hides slider controls. */
   breakpoint?: "sm" | "md" | "lg";
+  /** Whether to render the bottom counter/dot/arrow control bar on mobile. Defaults to true. */
+  showControls?: boolean;
+  /** Optional externally requested child index to scroll into view when scrollable. */
+  requestedIndex?: { index: number; nonce: number } | null;
+  /** Optional callback notified whenever the active slide or scrollability changes. */
+  onActiveIndexChange?: (index: number, scrollable: boolean) => void;
   trackProps?: HTMLAttributes<HTMLElement> & { "data-columns"?: 2 | 3 };
   children: ReactNode;
 }
@@ -30,6 +36,9 @@ export function SnapRail({
   className = "",
   label,
   breakpoint = "sm",
+  showControls = true,
+  requestedIndex = null,
+  onActiveIndexChange,
   children,
   trackProps,
 }: SnapRailProps) {
@@ -38,10 +47,25 @@ export function SnapRail({
   const positions = useRef<number[]>([]);
   const trackRef = useRef<HTMLDivElement & HTMLUListElement & HTMLOListElement>(null);
   const pendingIndexRef = useRef<number | null>(null);
+  const requestedChildRef = useRef<number | null>(null);
+  const onActiveChangeRef = useRef(onActiveIndexChange);
+  useEffect(() => {
+    onActiveChangeRef.current = onActiveIndexChange;
+  }, [onActiveIndexChange]);
   const settledIndexRef = useRef<number>(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [scrollable, setScrollable] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+
+  const getClampedChildOffset = useCallback((childIndex: number) => {
+    const track = trackRef.current;
+    if (!track || track.children.length === 0) return 0;
+    const child = track.children[childIndex] as HTMLElement | undefined;
+    if (!child) return 0;
+    const limit = Math.max(0, track.scrollWidth - track.clientWidth);
+    const first = (track.firstElementChild as HTMLElement | null)?.offsetLeft ?? 0;
+    return Math.min(limit, Math.max(0, child.offsetLeft - first));
+  }, []);
 
   const computeNearestIndex = useCallback(() => {
     const track = trackRef.current;
@@ -68,10 +92,24 @@ export function SnapRail({
     let settleTimer: ReturnType<typeof setTimeout> | undefined;
     const supportsScrollEnd = "onscrollend" in window;
 
+    const reportChildIndex = (snapIdx: number, canScroll: boolean) => {
+      if (!onActiveChangeRef.current) return;
+      if (canScroll && requestedChildRef.current !== null) {
+        const expected = getClampedChildOffset(requestedChildRef.current);
+        if (Math.abs(track.scrollLeft - expected) <= 2) {
+          onActiveChangeRef.current(requestedChildRef.current, canScroll);
+          return;
+        }
+        requestedChildRef.current = null;
+      }
+      onActiveChangeRef.current(snapIdx, canScroll);
+    };
+
     const onSettle = () => {
       const idx = computeNearestIndex();
       pendingIndexRef.current = null;
       setActiveIndex(idx);
+      reportChildIndex(idx, true);
       if (idx !== settledIndexRef.current) {
         settledIndexRef.current = idx;
         setAnnouncement(`View ${idx + 1} of ${count}`);
@@ -84,6 +122,7 @@ export function SnapRail({
           rafId = 0;
           const idx = computeNearestIndex();
           setActiveIndex((prev) => (prev === idx ? prev : idx));
+          reportChildIndex(idx, true);
         });
       }
       if (!supportsScrollEnd) {
@@ -110,6 +149,7 @@ export function SnapRail({
       settledIndexRef.current = canScroll ? computeNearestIndex() : 0;
       setActiveIndex(settledIndexRef.current);
       setAnnouncement("");
+      reportChildIndex(settledIndexRef.current, canScroll);
     });
     resize.observe(track);
     track.addEventListener("scroll", onScroll, { passive: true });
@@ -125,7 +165,35 @@ export function SnapRail({
         track.removeEventListener("scrollend", onSettle as EventListener);
       }
     };
-  }, [computeNearestIndex, itemCount, count]);
+  }, [computeNearestIndex, getClampedChildOffset, itemCount, count]);
+
+  useEffect(() => {
+    if (!requestedIndex) return;
+    const track = trackRef.current;
+    if (!track || track.children.length === 0) return;
+    const limit = Math.max(0, track.scrollWidth - track.clientWidth);
+    if (limit <= 1) return;
+    const targetChild = Math.max(0, Math.min(itemCount - 1, requestedIndex.index));
+    const destination = getClampedChildOffset(targetChild);
+    requestedChildRef.current = targetChild;
+    const snapIdx = positions.current.findIndex((pos) => Math.abs(pos - destination) <= 1);
+    const resolvedIdx = snapIdx >= 0 ? snapIdx : Math.min(count - 1, targetChild);
+    pendingIndexRef.current = resolvedIdx;
+    setActiveIndex(resolvedIdx);
+
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (Math.abs(track.scrollLeft - destination) < 1) {
+      pendingIndexRef.current = null;
+      return;
+    }
+    track.scrollTo({
+      left: destination,
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  }, [requestedIndex, itemCount, count, getClampedChildOffset]);
 
   const scrollToSlide = (targetIndex: number) => {
     const track = trackRef.current;
@@ -191,48 +259,50 @@ export function SnapRail({
           <p className="sr-only" role="status" aria-live="polite">
             {announcement}
           </p>
-          <div role="group" inert={!scrollable} className={`detail-slider-bar ${hideClass}`} aria-label={`${label} controls`}>
-            <div className="detail-slider-progress">
-              <div className="detail-slider-markers" role="group" aria-label="Choose a view">
-                {Array.from({ length: count }).map((_, index) => (
-                  <button
-                    key={index}
-                    type="button"
-                    className="detail-slider-dot"
-                    aria-label={`Go to view ${index + 1} of ${count}`}
-                    aria-current={activeIndex === index ? "true" : undefined}
-                    onClick={() => scrollToSlide(index)}
-                  >
-                    <span aria-hidden="true" />
-                  </button>
-                ))}
+          {showControls && (
+            <div role="group" inert={!scrollable} className={`detail-slider-bar ${hideClass}`} aria-label={`${label} controls`}>
+              <div className="detail-slider-progress">
+                <div className="detail-slider-markers" role="group" aria-label="Choose a view">
+                  {Array.from({ length: count }).map((_, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      className="detail-slider-dot"
+                      aria-label={`Go to view ${index + 1} of ${count}`}
+                      aria-current={activeIndex === index ? "true" : undefined}
+                      onClick={() => scrollToSlide(index)}
+                    >
+                      <span aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+                <span className="detail-slider-count" aria-hidden="true">
+                  {pad(activeIndex + 1)} / {pad(count)}
+                </span>
               </div>
-              <span className="detail-slider-count" aria-hidden="true">
-                {pad(activeIndex + 1)} / {pad(count)}
-              </span>
-            </div>
 
-            <div className="detail-slider-arrows">
-              <button
-                type="button"
-                className="detail-slider-arrow"
-                aria-label="Previous card"
-                disabled={count < 3 && activeIndex === 0}
-                onClick={() => scrollToSlide((pendingIndexRef.current ?? activeIndex) - 1)}
-              >
-                <Icon name="arrow-left" size={16} />
-              </button>
-              <button
-                type="button"
-                className="detail-slider-arrow"
-                aria-label="Next card"
-                disabled={count < 3 && activeIndex === count - 1}
-                onClick={() => scrollToSlide((pendingIndexRef.current ?? activeIndex) + 1)}
-              >
-                <Icon name="arrow-right" size={16} />
-              </button>
+              <div className="detail-slider-arrows">
+                <button
+                  type="button"
+                  className="detail-slider-arrow"
+                  aria-label="Previous card"
+                  disabled={count < 3 && activeIndex === 0}
+                  onClick={() => scrollToSlide((pendingIndexRef.current ?? activeIndex) - 1)}
+                >
+                  <Icon name="arrow-left" size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="detail-slider-arrow"
+                  aria-label="Next card"
+                  disabled={count < 3 && activeIndex === count - 1}
+                  onClick={() => scrollToSlide((pendingIndexRef.current ?? activeIndex) + 1)}
+                >
+                  <Icon name="arrow-right" size={16} />
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </>
       )}
     </div>

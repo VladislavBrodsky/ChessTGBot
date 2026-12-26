@@ -9,6 +9,7 @@ import { SegmentedControl } from "./ui/SegmentedControl";
 import { BlurCrossfade } from "./ui/BlurCrossfade";
 import { useGlideIndicator } from "./ui/useGlideIndicator";
 import { FogBoard } from "./FogBoard";
+import { playChessAudio } from "@/lib/chess-audio";
 import { Icon, type IconName } from "@/icons";
 import sample from "@/content/fair-play-example.json";
 
@@ -22,8 +23,12 @@ const FAIR_PLAY_LAYERS = [
 type Layer = (typeof FAIR_PLAY_LAYERS)[number]["id"];
 type Example = keyof typeof sample.moves;
 
-function MoveExample() {
+function MoveExample({ soundEnabled }: { soundEnabled: boolean }) {
   const [moveId, setMoveId] = useState<Example>("legal");
+  const handleMoveChange = (next: Example) => {
+    setMoveId(next);
+    if (soundEnabled) playChessAudio(next === "legal" ? "move" : "error");
+  };
   const move = sample.moves[moveId];
   const board = new Chess(sample.fen);
   let accepted = false;
@@ -54,7 +59,7 @@ function MoveExample() {
           columns={2}
           options={["legal", "illegal"] as const}
           value={moveId}
-          onChange={setMoveId}
+          onChange={handleMoveChange}
           renderLabel={(id) => id === "legal" ? "Nf3" : "Bd3"}
         />
         <div aria-live="polite" aria-atomic="true">
@@ -116,6 +121,7 @@ const EXAMPLE_ROWS: Record<Exclude<Layer, "validation">, readonly [string, strin
 
 export function FairPlayVerifier() {
   const [activeId, setActiveId] = useState<Layer>("validation");
+  const [soundEnabled, setSoundEnabled] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const active = FAIR_PLAY_LAYERS.find((layer) => layer.id === activeId) ?? FAIR_PLAY_LAYERS[0];
 
@@ -125,7 +131,26 @@ export function FairPlayVerifier() {
     <Card className="border border-line bg-surface" data-interactive-workspace data-fair-play-example>
       <div className="grid gap-5 lg:grid-cols-[0.72fr_1.28fr] lg:items-start">
         <div className="space-y-3 min-w-0">
-          <Badge icon="shield-check">Fair play guide</Badge>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Badge icon="shield-check">Fair play guide</Badge>
+            <button
+              type="button"
+              aria-pressed={soundEnabled}
+              onClick={() => {
+                const next = !soundEnabled;
+                setSoundEnabled(next);
+                if (next) playChessAudio("move");
+              }}
+              aria-label={soundEnabled ? "Mute fair play board sound" : "Enable fair play board sound"}
+              className={`inline-flex min-h-11 items-center justify-center rounded-control border px-2.5 font-mono text-overline uppercase transition-colors cursor-pointer ${
+                soundEnabled
+                  ? "border-mint-border bg-mint-tint text-fg-win"
+                  : "border-line bg-inset text-fg-muted hover:text-fg"
+              }`}
+            >
+              {soundEnabled ? "SFX on" : "SFX off"}
+            </button>
+          </div>
           <div
             ref={listRef}
             role="group"
@@ -167,7 +192,7 @@ export function FairPlayVerifier() {
                   <p className="text-body-sm text-fg-muted">{active.summary}</p>
                 </div>
                 {active.id === "validation" ? (
-                  <MoveExample />
+                  <MoveExample soundEnabled={soundEnabled} />
                 ) : (
                   <dl className="divide-y divide-line rounded-control border border-line bg-surface px-3.5">
                     {EXAMPLE_ROWS[active.id].map(([label, value]) => (

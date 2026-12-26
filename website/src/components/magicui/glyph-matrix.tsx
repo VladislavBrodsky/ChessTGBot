@@ -89,14 +89,14 @@ export function GlyphMatrix({
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const { clientWidth: w, clientHeight: h } = canvas;
       if (w === 0 || h === 0) return;
 
-      const responsiveCell = w < 640 ? Math.max(cellSize, 16) : cellSize;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Ambient low-alpha backdrop does not need Retina backing store (4x fewer pixels).
+      const responsiveCell = w < 768 ? Math.max(cellSize, 24) : Math.max(cellSize, 18);
+      canvas.width = Math.floor(w);
+      canvas.height = Math.floor(h);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
 
       cols = Math.ceil(w / responsiveCell);
       rows = Math.ceil(h / responsiveCell);
@@ -114,14 +114,28 @@ export function GlyphMatrix({
           ? 0.1 + Math.random() * 0.22
           : 0.035 + Math.random() * 0.15;
       }
+      ctx.font = `${responsiveCell - 4}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+      ctx.textBaseline = "top";
     };
 
-    const draw = () => {
+    const paintCell = (x: number, y: number, i: number, responsiveCell: number) => {
+      const px = x * responsiveCell;
+      const py = y * responsiveCell;
+      ctx.clearRect(px, py, responsiveCell, responsiveCell);
+      const fade = fadeBottom > 0 ? Math.max(0.12, 1 - (y / rows) * fadeBottom) : 1;
+      const c = accents[i] === 1 ? accentRgbaRef.current : baseRgbaRef.current;
+      const a = alphas[i] * fade * c.a;
+      if (a <= 0.01) return;
+      ctx.fillStyle = `rgba(${c.r}, ${c.g}, ${c.b}, ${a.toFixed(3)})`;
+      ctx.fillText(cells[i], px, py);
+    };
+
+    const drawAll = () => {
       const { clientWidth: w, clientHeight: h } = canvas;
       if (w === 0 || h === 0 || cols === 0 || rows === 0) return;
       ctx.clearRect(0, 0, w, h);
 
-      const responsiveCell = w < 640 ? Math.max(cellSize, 16) : cellSize;
+      const responsiveCell = w < 768 ? Math.max(cellSize, 24) : Math.max(cellSize, 18);
       ctx.font = `${responsiveCell - 4}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
       ctx.textBaseline = "top";
 
@@ -142,7 +156,7 @@ export function GlyphMatrix({
       }
     };
 
-    drawRef.current = draw;
+    drawRef.current = drawAll;
 
     const tick = (t: number) => {
       if (stopped || motionQuery.matches || document.hidden) {
@@ -153,18 +167,23 @@ export function GlyphMatrix({
       if (t - last >= interval) {
         last = t;
         const total = cols * rows;
-        if (total > 0) {
-          const mutations = Math.max(1, Math.floor(total * mutationRate));
+        const { clientWidth: w } = canvas;
+        if (total > 0 && w > 0) {
+          // Incremental dirty-cell paint (~50x fewer fillText calls per frame than full redraw).
+          const responsiveCell = w < 768 ? Math.max(cellSize, 24) : Math.max(cellSize, 18);
+          const mutations = Math.min(24, Math.max(4, Math.floor(total * mutationRate)));
           for (let n = 0; n < mutations; n++) {
             const i = Math.floor(Math.random() * total);
+            const x = i % cols;
+            const y = Math.floor(i / cols);
             cells[i] = glyphs[Math.floor(Math.random() * glyphs.length)];
             const isAccent = Math.random() < accentRatio * 1.25;
             accents[i] = isAccent ? 1 : 0;
             alphas[i] = isAccent
               ? 0.13 + Math.random() * 0.25
               : 0.04 + Math.random() * 0.16;
+            paintCell(x, y, i, responsiveCell);
           }
-          draw();
         }
       }
 
@@ -191,27 +210,59 @@ export function GlyphMatrix({
       }
     };
 
-    resize();
-    draw();
+    let initialized = false;
+    let idleId = 0;
+    let fallbackTimer = 0;
+    let ro: ResizeObserver | null = null;
 
-    // Defer continuous mutation loop slightly so initial page hydration stays zero-blocking.
-    const idleTimer = window.setTimeout(syncActivity, 120);
+    const cleanupTriggers = () => {
+      if (idleId && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+        idleId = 0;
+      }
+      if (fallbackTimer) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = 0;
+      }
+      window.removeEventListener("pointerdown", initNow);
+      window.removeEventListener("scroll", initNow);
+      window.removeEventListener("keydown", initNow);
+    };
 
-    const ro = new ResizeObserver(() => {
+    const initNow = () => {
+      if (stopped || initialized) return;
+      initialized = true;
+      cleanupTriggers();
       resize();
-      draw();
-    });
-    ro.observe(canvas);
+      drawAll();
+      syncActivity();
+      ro = new ResizeObserver(() => {
+        resize();
+        drawAll();
+      });
+      ro.observe(canvas);
+    };
+
+    // Defer canvas setup until post-LCP idle or first user interaction so FCP/LCP/TBT stay 0ms blocked.
+    window.addEventListener("pointerdown", initNow, { passive: true, once: true });
+    window.addEventListener("scroll", initNow, { passive: true, once: true });
+    window.addEventListener("keydown", initNow, { passive: true, once: true });
+
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(initNow, { timeout: 1600 });
+    } else {
+      fallbackTimer = window.setTimeout(initNow, 1400);
+    }
 
     document.addEventListener("visibilitychange", syncActivity);
     motionQuery.addEventListener("change", syncActivity);
 
     return () => {
       stopped = true;
-      window.clearTimeout(idleTimer);
+      cleanupTriggers();
       stopLoop();
       drawRef.current = null;
-      ro.disconnect();
+      ro?.disconnect();
       document.removeEventListener("visibilitychange", syncActivity);
       motionQuery.removeEventListener("change", syncActivity);
     };
@@ -253,9 +304,9 @@ export function GlyphMatrixBackground() {
     <div className="site-glyph-backdrop" aria-hidden="true">
       <GlyphMatrix
         glyphs="01·•+*/\<>="
-        cellSize={15}
-        mutationRate={0.032}
-        interval={95}
+        cellSize={18}
+        mutationRate={0.02}
+        interval={180}
         fadeBottom={0.45}
         color={isLight ? "#78716c" : "#78756f"}
         accentColor={isLight ? "#0b6b46" : "#10b981"}

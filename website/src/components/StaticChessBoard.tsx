@@ -1,23 +1,14 @@
+import { useId } from "react";
 import { board } from "../../../design-system/website/tokens";
 import { BoardFrame } from "./BoardFrame";
 
-function PieceGlyph({ piece }: { piece: string }) {
+function PiecePaths({ piece }: { piece: string }) {
   const kind = piece.toLowerCase();
   const white = piece === piece.toUpperCase();
-  const fill = white ? board.pieceWhite.fill : board.pieceBlack.fill;
-  const stroke = white ? board.pieceWhite.stroke : board.pieceBlack.stroke;
   const accentStroke = white ? "#000000" : "#e5e5e5";
 
   return (
-    <svg
-      viewBox="0 0 48 48"
-      fill={fill}
-      stroke={stroke}
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
+    <>
       {kind === "p" && (
         <>
           <circle cx="24" cy="14" r="6" />
@@ -61,12 +52,32 @@ function PieceGlyph({ piece }: { piece: string }) {
       )}
       {kind === "k" && (
         <>
-          <path d="M24 5.5v8M19.5 9.5h9" fill="none" stroke={stroke} strokeWidth="2.4" />
+          <path d="M24 5.5v8M19.5 9.5h9" fill="none" stroke={white ? board.pieceWhite.stroke : board.pieceBlack.stroke} strokeWidth="2.4" />
           <path d="M17.5 19c-6-4-10.5 1-8.5 7.5 1.5 4.5 5.5 7 7 10.5h16c1.5-3.5 5.5-6 7-10.5 2-6.5-2.5-11.5-8.5-7.5L24 14.5Z" />
           <path d="M17.5 28h13" stroke={accentStroke} strokeOpacity={white ? 0.45 : 0.4} strokeWidth="1.3" />
           <path d="M13 37h22l2.5 5h-27Z" />
         </>
       )}
+    </>
+  );
+}
+
+function PieceGlyph({ piece }: { piece: string }) {
+  const white = piece === piece.toUpperCase();
+  const fill = white ? board.pieceWhite.fill : board.pieceBlack.fill;
+  const stroke = white ? board.pieceWhite.stroke : board.pieceBlack.stroke;
+
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      fill={fill}
+      stroke={stroke}
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <PiecePaths piece={piece} />
     </svg>
   );
 }
@@ -157,9 +168,70 @@ export function StaticChessBoard({
   arrow?: BoardArrow;
   activeSquare?: string;
 }) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const squares = fen.split(" ")[0].split("/").flatMap((rank) =>
     Array.from(rank).flatMap((piece) => /[1-8]/.test(piece) ? Array(Number(piece)).fill("") : [piece]),
   );
+
+  // Single unified SVG for compact thumbnail previews (~5x fewer DOM nodes than 64 divs + nested SVGs).
+  if (compact) {
+    const patternId = `sb-pat-${uid}`;
+    const uniquePieces = Array.from(new Set(squares.filter(Boolean)));
+    const symbolId = (piece: string) =>
+      `sb-${uid}-${piece === piece.toUpperCase() ? "w" : "b"}${piece.toLowerCase()}`;
+
+    return (
+      <div
+        className="overflow-hidden rounded-board border border-line"
+        aria-hidden={label ? undefined : true}
+        role={label ? "img" : undefined}
+        aria-label={label}
+      >
+        <svg viewBox="0 0 80 80" className="block h-auto w-full" aria-hidden="true">
+          <defs>
+            <pattern id={patternId} width="20" height="20" patternUnits="userSpaceOnUse">
+              <rect x="0" y="0" width="10" height="10" fill={board.squareLight} />
+              <rect x="10" y="0" width="10" height="10" fill={board.squareDark} />
+              <rect x="0" y="10" width="10" height="10" fill={board.squareDark} />
+              <rect x="10" y="10" width="10" height="10" fill={board.squareLight} />
+            </pattern>
+            {uniquePieces.map((piece) => {
+              const white = piece === piece.toUpperCase();
+              return (
+                <g
+                  key={piece}
+                  id={symbolId(piece)}
+                  fill={white ? board.pieceWhite.fill : board.pieceBlack.fill}
+                  stroke={white ? board.pieceWhite.stroke : board.pieceBlack.stroke}
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  transform="scale(0.1875)"
+                >
+                  <PiecePaths piece={piece} />
+                </g>
+              );
+            })}
+          </defs>
+          <rect width="80" height="80" fill={`url(#${patternId})`} />
+          {squares.map((piece, i) => {
+            if (!piece) return null;
+            const file = i % 8;
+            const rank = Math.floor(i / 8);
+            return (
+              <use
+                key={i}
+                href={`#${symbolId(piece)}`}
+                x={file * 10 + 0.5}
+                y={rank * 10 + 0.5}
+              />
+            );
+          })}
+        </svg>
+      </div>
+    );
+  }
+
   const files = "abcdefgh";
   const grid = (
     <div className="static-board">
@@ -169,7 +241,7 @@ export function StaticChessBoard({
         const sq = `${files[file]}${8 - rank}`;
         const dark = (file + rank) % 2 === 1;
         const bg = highlights?.[sq] ?? (dark ? board.squareDark : board.squareLight);
-        const arrived = !compact && activeSquare === sq && Boolean(piece);
+        const arrived = activeSquare === sq && Boolean(piece);
         return (
           <div
             key={sq}
@@ -181,22 +253,9 @@ export function StaticChessBoard({
           </div>
         );
       })}
-      {!compact && arrow && <TacticalArrowOverlay arrow={arrow} />}
+      {arrow && <TacticalArrowOverlay arrow={arrow} />}
     </div>
   );
-
-  if (compact) {
-    return (
-      <div
-        className="overflow-hidden rounded-board border border-line"
-        aria-hidden={label ? undefined : true}
-        role={label ? "img" : undefined}
-        aria-label={label}
-      >
-        {grid}
-      </div>
-    );
-  }
 
   return (
     <div role="img" aria-label={label}>

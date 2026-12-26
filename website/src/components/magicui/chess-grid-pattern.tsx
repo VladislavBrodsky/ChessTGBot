@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 const SQUARES = 8;
 
 /** Deterministic pick so server and client render the same tiles (no hydration drift). */
@@ -6,11 +8,14 @@ const PULSING = Array.from({ length: SQUARES * SQUARES }, (_, i) => i).filter(
 );
 
 /**
- * Magic UI `AnimatedGridPattern` reshaped into a 64-square chessboard. A handful of botanical-mint
- * squares breathe on staggered delays behind a hero stage or showcase. Decorative only; the
- * pulse is CSS and stops under `prefers-reduced-motion`.
+ * Magic UI `AnimatedGridPattern` reshaped into an 8×8 chessboard using a single SVG `<pattern>`
+ * plus 6 pulsing overlays (8 SVG children total instead of 64). Decorative only; stops under
+ * `prefers-reduced-motion`.
  */
 export function ChessGridPattern({ className = "" }: { className?: string }) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const patternId = `chess-grid-pat-${uid}`;
+
   return (
     <svg
       aria-hidden="true"
@@ -18,10 +23,18 @@ export function ChessGridPattern({ className = "" }: { className?: string }) {
       preserveAspectRatio="xMidYMid slice"
       className={`chess-grid-pattern pointer-events-none absolute inset-0 h-full w-full ${className}`}
     >
-      {Array.from({ length: SQUARES * SQUARES }, (_, i) => {
+      <defs>
+        <pattern id={patternId} width="2" height="2" patternUnits="userSpaceOnUse">
+          <rect x="0" y="0" width="1" height="1" className="chess-grid-tile" />
+          <rect x="1" y="0" width="1" height="1" className="chess-grid-tile" data-dark="" />
+          <rect x="0" y="1" width="1" height="1" className="chess-grid-tile" data-dark="" />
+          <rect x="1" y="1" width="1" height="1" className="chess-grid-tile" />
+        </pattern>
+      </defs>
+      <rect width={SQUARES} height={SQUARES} fill={`url(#${patternId})`} />
+      {PULSING.map((i, pulse) => {
         const x = i % SQUARES;
         const y = Math.floor(i / SQUARES);
-        const pulse = PULSING.indexOf(i);
         return (
           <rect
             key={i}
@@ -29,9 +42,8 @@ export function ChessGridPattern({ className = "" }: { className?: string }) {
             y={y}
             width={1}
             height={1}
-            className={pulse >= 0 ? "chess-grid-tile chess-grid-tile--pulse" : "chess-grid-tile"}
-            data-dark={(x + y) % 2 === 1 ? "" : undefined}
-            style={pulse >= 0 ? { animationDelay: `${(pulse % 6) * 0.7}s` } : undefined}
+            className="chess-grid-tile chess-grid-tile--pulse"
+            style={{ animationDelay: `${(pulse % 6) * 0.7}s` }}
           />
         );
       })}

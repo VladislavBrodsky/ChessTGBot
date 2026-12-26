@@ -2,7 +2,6 @@ import { DetailCard, DetailGrid } from "@/components/ui/DetailCard";
 import { PieceMovementExplorer } from "@/components/PieceMovementExplorer";
 import { OutcomeRulesExplorer } from "@/components/OutcomeRulesExplorer";
 import { TimeControlsCard } from "@/components/TimeControlsCard";
-import { MetaLine } from "@/components/ui/MetaLine";
 import { Faq } from "@/components/Faq";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
@@ -98,10 +97,20 @@ export default function RulesPage() {
               <Icon name="arrow-right" size={16} />
             </ButtonLink>
           </div>
-          <MetaLine
-            className="text-fg-muted"
-            items="100% free rules guide · Zero paywalls · FIDE standard laws"
-          />
+          <ul className="hero-proof" aria-label="Rules guide highlights">
+            <li className="hero-proof-chip">
+              <Icon name="book-open-text" size={14} className="hero-proof-icon" />
+              <span>100% Free Guide</span>
+            </li>
+            <li className="hero-proof-chip">
+              <Icon name="check-circle" size={14} className="hero-proof-icon" />
+              <span>Zero Paywalls</span>
+            </li>
+            <li className="hero-proof-chip" data-accent="true">
+              <Icon name="shield-check" size={14} className="hero-proof-icon" />
+              <span>FIDE Standard Laws</span>
+            </li>
+          </ul>
         </PageHero>
 
         {/* ── Section 1: Piece Movements Step-by-Step ── */}
