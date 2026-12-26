@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-canvas text-fg">
+    <div className="min-h-screen text-fg">
       <Nav />
 
       <main id="main" className="shell-wide page-flow">

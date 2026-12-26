@@ -15,8 +15,25 @@ html {
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   max-width: 100%;
   min-height: 100dvh;
+}
+
+/* Magic UI Glyph Matrix ambient backdrop: fixed behind all content inside body's stacking context */
+.site-glyph-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.78;
+  mask-image: radial-gradient(ellipse 95% 80% at 50% 22%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.58) 60%, rgba(0, 0, 0, 0.24) 100%);
+  -webkit-mask-image: radial-gradient(ellipse 95% 80% at 50% 22%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.58) 60%, rgba(0, 0, 0, 0.24) 100%);
+}
+html[data-theme='light'] .site-glyph-backdrop {
+  opacity: 0.52;
 }
 
 :root {
@@ -199,7 +216,13 @@ textarea,
       background: transparent;
     }
   }
-  .site-header { border-block-end: 1px solid var(--line-hairline); padding-block-start: var(--site-safe-top); }
+  .site-header {
+    border-block-end: 1px solid var(--line-hairline);
+    padding-block-start: var(--site-safe-top);
+    background: color-mix(in srgb, var(--surface-canvas) 84%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
   .site-sticky-wrap {
     top: 0;
     z-index: 50;
