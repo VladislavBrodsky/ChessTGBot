@@ -156,15 +156,28 @@ export default function RootLayout({
               // Page views, including App Router navigations, come from GA4
               // enhanced measurement (browser history events).
               gtag('config', '${SITE.gaMeasurementId}');
+
+              // Defer downloading the 220 KB GTM bundle until first user intent or
+              // post-hydration idle so initial FCP/LCP/TBT remain unblocked;
+              // dataLayer queues all early events automatically.
+              var gtmLoaded = false;
+              function loadGtm() {
+                if (gtmLoaded) return;
+                gtmLoaded = true;
+                ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function(ev) {
+                  window.removeEventListener(ev, loadGtm);
+                });
+                var s = document.createElement('script');
+                s.async = true;
+                s.src = '${GA_GATEWAY_PATH}?id=${SITE.gaMeasurementId}';
+                document.head.appendChild(s);
+              }
+              ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function(ev) {
+                window.addEventListener(ev, loadGtm, { once: true, passive: true });
+              });
+              setTimeout(loadGtm, 6500);
             `,
           }}
-        />
-        {/* Served first-party through the Google tag gateway (src/app/a3k) so
-            tracker blockers that match Google's domains don't drop it. */}
-        <Script
-          id="gtag-base"
-          strategy="lazyOnload"
-          src={`${GA_GATEWAY_PATH}?id=${SITE.gaMeasurementId}`}
         />
         <GoogleAnalytics />
         <GlyphMatrixBackground />

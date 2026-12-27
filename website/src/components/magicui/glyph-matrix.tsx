@@ -224,7 +224,9 @@ export function GlyphMatrix({
         window.clearTimeout(fallbackTimer);
         fallbackTimer = 0;
       }
+      window.removeEventListener("pointermove", initNow);
       window.removeEventListener("pointerdown", initNow);
+      window.removeEventListener("touchstart", initNow);
       window.removeEventListener("scroll", initNow);
       window.removeEventListener("keydown", initNow);
     };
@@ -243,16 +245,20 @@ export function GlyphMatrix({
       ro.observe(canvas);
     };
 
-    // Defer canvas setup until post-LCP idle or first user interaction so FCP/LCP/TBT stay 0ms blocked.
+    // Defer canvas setup until first user interaction or post-hydration idle so FCP/LCP/TBT stay 0ms blocked.
+    window.addEventListener("pointermove", initNow, { passive: true, once: true });
     window.addEventListener("pointerdown", initNow, { passive: true, once: true });
+    window.addEventListener("touchstart", initNow, { passive: true, once: true });
     window.addEventListener("scroll", initNow, { passive: true, once: true });
     window.addEventListener("keydown", initNow, { passive: true, once: true });
 
-    if (typeof window.requestIdleCallback === "function") {
-      idleId = window.requestIdleCallback(initNow, { timeout: 1600 });
-    } else {
-      fallbackTimer = window.setTimeout(initNow, 1400);
-    }
+    fallbackTimer = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(initNow, { timeout: 2000 });
+      } else {
+        initNow();
+      }
+    }, 5500);
 
     document.addEventListener("visibilitychange", syncActivity);
     motionQuery.addEventListener("change", syncActivity);

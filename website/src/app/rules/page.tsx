@@ -100,15 +100,15 @@ export default function RulesPage() {
           <ul className="hero-proof" aria-label="Rules guide highlights">
             <li className="hero-proof-chip">
               <Icon name="book-open-text" size={14} className="hero-proof-icon" />
-              <span>100% Free Guide</span>
+              <span>Free Guide</span>
             </li>
             <li className="hero-proof-chip">
               <Icon name="check-circle" size={14} className="hero-proof-icon" />
-              <span>Zero Paywalls</span>
+              <span>No Paywalls</span>
             </li>
             <li className="hero-proof-chip" data-accent="true">
               <Icon name="shield-check" size={14} className="hero-proof-icon" />
-              <span>FIDE Standard Laws</span>
+              <span>FIDE Rules</span>
             </li>
           </ul>
         </PageHero>

@@ -67,15 +67,15 @@ export default function FairPlayPage() {
           <ul className="hero-proof" aria-label="Fair play highlights">
             <li className="hero-proof-chip">
               <Icon name="cpu" size={14} className="hero-proof-icon" />
-              <span>Server Validation</span>
+              <span>Server Rules</span>
             </li>
             <li className="hero-proof-chip">
               <Icon name="clock" size={14} className="hero-proof-icon" />
-              <span>Tamper-Proof Clocks</span>
+              <span>Server Clocks</span>
             </li>
             <li className="hero-proof-chip" data-accent="true">
               <Icon name="scales" size={14} className="hero-proof-icon" />
-              <span>100% Draw Refund</span>
+              <span>0% Draw Fee</span>
             </li>
           </ul>
         </PageHero>

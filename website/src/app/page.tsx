@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import { Badge, HeroContext } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
@@ -112,20 +113,28 @@ export default async function HomePage() {
               Pick a stake in the lobby, play on the board, and check your result. The Academy is one tab away for puzzles and lessons.
             </p>
           </div>
-          <AppScreens screens={["lobby", "game", "result", "academy"]} />
+          <Suspense fallback={null}>
+            <AppScreens screens={["lobby", "game", "result", "academy"]} />
+          </Suspense>
         </section>
 
-        <ViralBentoShowcase />
+        <Suspense fallback={null}>
+          <ViralBentoShowcase />
+        </Suspense>
 
         <section id="rewards" className="shell-wide home-section" aria-label="Free first-three Mystery Box challenge">
           <div className="sr-only">
             <span>Free Starter Challenge</span>
             <span>3 games · 0 USDT</span>
           </div>
-          <FirstThreeChallenge />
+          <Suspense fallback={null}>
+            <FirstThreeChallenge />
+          </Suspense>
         </section>
 
-        <HomeShowcaseHub />
+        <Suspense fallback={null}>
+          <HomeShowcaseHub />
+        </Suspense>
 
         <HomeAcademySection />
         <HomeJournalSection />
@@ -141,7 +150,9 @@ export default async function HomePage() {
               </p>
             </div>
             <Card className="faq-card">
-              <Faq />
+              <Suspense fallback={null}>
+                <Faq />
+              </Suspense>
             </Card>
             <div className="faq-compliance border-t border-line pt-4 space-y-2">
               <Badge tone="neutral" icon="scales">Responsible Play · 18+</Badge>

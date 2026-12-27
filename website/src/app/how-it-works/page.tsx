@@ -90,11 +90,11 @@ export default function HowItWorksPage() {
             </li>
             <li className="hero-proof-chip">
               <Icon name="wallet" size={14} className="hero-proof-icon" />
-              <span>From {MATCH_RULES.minStakeUsdt} USDT Stakes</span>
+              <span>From {MATCH_RULES.minStakeUsdt} USDT</span>
             </li>
             <li className="hero-proof-chip" data-accent="true">
               <Icon name="scales" size={14} className="hero-proof-icon" />
-              <span>18+ Optional Wagers</span>
+              <span>18+ Wagers</span>
             </li>
           </ul>
         </PageHero>

@@ -820,14 +820,18 @@ textarea,
   }
   .hero-proof {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: center;
     gap: 0.25rem;
     width: 100%;
+    min-width: 0;
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .page-hero .hero-proof {
+    justify-content: flex-start;
   }
   .hero-proof-chip {
     display: inline-flex;
