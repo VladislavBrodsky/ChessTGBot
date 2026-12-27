@@ -220,9 +220,9 @@ textarea,
     width: 100%;
     border-block-end: 1px solid var(--line-hairline);
     padding-block-start: var(--site-safe-top);
-    background: color-mix(in srgb, var(--surface-canvas) 82%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--surface-canvas) 92%, transparent);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
   .site-sticky-wrap {
     top: 0;

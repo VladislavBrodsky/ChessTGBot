@@ -1,16 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { MetaLine } from "./ui/MetaLine";
 import { PlayButton } from "./PlayButton";
 import { AnimatedThemeToggler } from "./magicui/animated-theme-toggler";
-import { CommandPalette } from "./CommandPalette";
 import { home } from "@/content/home";
 import { Icon } from "@/icons";
 import { BRAND } from "@/lib/brand";
+
+const CommandPalette = dynamic(
+  () => import("./CommandPalette").then((m) => m.CommandPalette),
+  { ssr: false },
+);
 
 interface SectionAnchor {
   id: string;
@@ -511,7 +516,9 @@ export function Nav() {
           <MetaLine className="mt-4 text-fg-muted" items="No download · Free Coach practice" />
         </div>
       </dialog>
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      {paletteOpen && (
+        <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      )}
     </>
   );
 }
