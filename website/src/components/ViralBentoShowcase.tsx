@@ -1,9 +1,14 @@
+import { Suspense } from "react";
+import dynamic from "next/dynamic";
 import { AffiliateNetworkCard } from "@/components/home/AffiliateNetworkCard";
 import { TelegramNativeConsole } from "@/components/home/TelegramNativeConsole";
 import { MatchLifecycleTrace } from "@/components/home/MatchLifecycleTrace";
 import { WagersQuickSimulator } from "@/components/home/WagersQuickSimulator";
-import { InstantDuelInvite } from "@/components/home/InstantDuelInvite";
 import { SETTLEMENT } from "@/lib/config";
+
+const InstantDuelInvite = dynamic(() =>
+  import("@/components/home/InstantDuelInvite").then((m) => m.InstantDuelInvite),
+);
 
 /**
  * Unified Arena Economics & Match Lifecycle chapter:
@@ -34,7 +39,9 @@ export function ViralBentoShowcase() {
       </div>
 
       {/* Row 2: 1-Tap Viral Telegram Duel & 6-Tier Referral Share Studio */}
-      <InstantDuelInvite />
+      <Suspense fallback={null}>
+        <InstantDuelInvite />
+      </Suspense>
 
       {/* Row 3: Interactive 3D Bento Islands */}
       <details className="home-extra-details mt-4">
