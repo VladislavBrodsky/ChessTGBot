@@ -88,9 +88,11 @@ export function RouteSkeleton({
     <main id="main" className="min-h-screen">
       <span className="sr-only" role="status">Loading page</span>
       <div className="route-placeholder" aria-busy="true">
-        <div aria-hidden="true" className="site-header shell-wide flex min-h-20 items-center justify-between">
-          <Skeleton className="h-11 w-24" />
-          <Skeleton className="h-11 w-24 lg:w-48" />
+        <div aria-hidden="true" className="site-header">
+          <div className="shell-wide flex min-h-20 items-center justify-between">
+            <Skeleton className="h-11 w-24" />
+            <Skeleton className="h-11 w-24 lg:w-48" />
+          </div>
         </div>
         <div aria-hidden="true" className={legal ? "shell-prose page-flow py-8 md:py-14" : home ? "shell-wide" : "shell-wide page-flow"}>
           {home || layout === "guide" ? (

@@ -296,51 +296,53 @@ export function Nav() {
   return (
     <>
       <div className="reading-progress" aria-hidden="true" />
-      <header className="site-header shell-wide flex min-h-20 items-center justify-between gap-3">
-        <Link
-          href="/"
-          aria-label={`${BRAND.wordmark} home`}
-          className="inline-flex min-h-11 items-center"
-        >
-          <Logo />
-        </Link>
-        <nav
-          ref={headerNavRef}
-          aria-label="Main"
-          onPointerLeave={() => handleNavHover(headerNavRef.current, null)}
-          onPointerOver={(event) => {
-            if (event.pointerType !== "mouse") return;
-            const link = (event.target as HTMLElement).closest<HTMLElement>(".site-nav-link");
-            handleNavHover(headerNavRef.current, link);
-          }}
-          className="site-nav-rail hidden items-center gap-0.5 lg:flex"
-        >
-          <span aria-hidden="true" className="site-nav-wash" />
-          {links()}
-        </nav>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <button
-            type="button"
-            onClick={() => setPaletteOpen(true)}
-            aria-label="Quick search (⌘K)"
-            title="Quick search (⌘K)"
-            className="hidden min-h-11 items-center gap-2 rounded-control border border-line bg-surface px-2.5 text-fg-muted transition-colors hover:border-line-strong hover:text-fg sm:inline-flex cursor-pointer"
+      <header className="site-header">
+        <div className="shell-wide flex min-h-20 items-center justify-between gap-3">
+          <Link
+            href="/"
+            aria-label={`${BRAND.wordmark} home`}
+            className="inline-flex min-h-11 items-center"
           >
-            <Icon name="magnifying-glass" size={18} />
-            <kbd className="command-kbd hidden xl:inline-flex">⌘K</kbd>
-          </button>
-          <AnimatedThemeToggler />
-          <PlayButton trackingLocation="nav_header" className="hidden! sm:inline-flex!" />
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            className="grid size-11 place-items-center rounded-control border border-line bg-surface text-fg transition-colors hover:bg-inset lg:hidden"
+            <Logo />
+          </Link>
+          <nav
+            ref={headerNavRef}
+            aria-label="Main"
+            onPointerLeave={() => handleNavHover(headerNavRef.current, null)}
+            onPointerOver={(event) => {
+              if (event.pointerType !== "mouse") return;
+              const link = (event.target as HTMLElement).closest<HTMLElement>(".site-nav-link");
+              handleNavHover(headerNavRef.current, link);
+            }}
+            className="site-nav-rail hidden items-center gap-0.5 lg:flex"
           >
-            <Icon name="list" size={20} />
-          </button>
+            <span aria-hidden="true" className="site-nav-wash" />
+            {links()}
+          </nav>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Quick search (⌘K)"
+              title="Quick search (⌘K)"
+              className="hidden min-h-11 items-center gap-2 rounded-control border border-line bg-surface px-2.5 text-fg-muted transition-colors hover:border-line-strong hover:text-fg sm:inline-flex cursor-pointer"
+            >
+              <Icon name="magnifying-glass" size={18} />
+              <kbd className="command-kbd hidden xl:inline-flex">⌘K</kbd>
+            </button>
+            <AnimatedThemeToggler />
+            <PlayButton trackingLocation="nav_header" className="hidden! sm:inline-flex!" />
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              className="grid size-11 place-items-center rounded-control border border-line bg-surface text-fg transition-colors hover:bg-inset lg:hidden"
+            >
+              <Icon name="list" size={20} />
+            </button>
+          </div>
         </div>
       </header>
 
