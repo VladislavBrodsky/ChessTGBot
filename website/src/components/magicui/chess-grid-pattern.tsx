@@ -43,7 +43,7 @@ export function ChessGridPattern({ className = "" }: { className?: string }) {
             width={1}
             height={1}
             className="chess-grid-tile chess-grid-tile--pulse"
-            style={{ animationDelay: `${(pulse % 6) * 0.7}s` }}
+            style={{ animationDelay: `${4 + (pulse % 6) * 0.7}s` }}
           />
         );
       })}

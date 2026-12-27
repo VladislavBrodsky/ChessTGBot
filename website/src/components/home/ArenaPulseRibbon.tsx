@@ -1,7 +1,3 @@
-"use client";
-
-import { Marquee } from "@/components/magicui/marquee";
-import { useShowcaseActivity } from "@/components/home/useShowcaseActivity";
 import { Icon, type IconName } from "@/icons";
 import { MATCH_RULES, SETTLEMENT } from "@/lib/config";
 
@@ -22,42 +18,55 @@ const PULSE_ITEMS: readonly {
 ];
 
 /**
- * Ambient broadcast-style ribbon below the Hero.
- * Streams factual chess mechanics and arena specs at a calm reading pace; pauses on hover or offscreen.
+ * Zero-JS Server Component broadcast-style spec ribbon below the Hero.
+ * Uses pure CSS `@keyframes marquee` with a 4s post-LCP start delay, `:hover` pause,
+ * and `prefers-reduced-motion` static fallback (0ms hydration / main-thread cost).
  */
 export function ArenaPulseRibbon() {
-  const { ref, active } = useShowcaseActivity();
-
   return (
     <div
-      ref={ref}
       aria-label="Web3Chess arena specifications"
       className="arena-pulse-ribbon shell-wide"
     >
       <div className="arena-pulse-bar">
         <div className="arena-pulse-tag">
-          <span className="arena-pulse-dot" data-running={active ? "true" : undefined} aria-hidden="true" />
+          <span className="arena-pulse-dot" data-running="true" aria-hidden="true" />
           <span className="sm:hidden">Spec</span>
           <span className="hidden sm:inline">Arena Spec</span>
         </div>
 
         <div className="arena-pulse-track">
-          <Marquee paused={!active} pauseOnHover duration={90} className="py-1 [mask-image:none] [--gap:0.75rem]">
-            {PULSE_ITEMS.map((item) => (
-              <span
-                key={item.code}
-                className="arena-pulse-chip"
-                data-accent={item.accent ? "true" : undefined}
+          <div
+            className="arena-pulse-marquee group flex overflow-hidden py-1 select-none motion-reduce:overflow-visible"
+            style={{ "--marquee-duration": "90s" } as React.CSSProperties}
+          >
+            {[0, 1].map((copyIdx) => (
+              <div
+                key={copyIdx}
+                aria-hidden={copyIdx > 0 || undefined}
+                className={`arena-pulse-lane flex shrink-0 items-center justify-around gap-3 pr-3 group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] ${
+                  copyIdx > 0
+                    ? "motion-reduce:hidden"
+                    : "motion-reduce:shrink motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:animate-none"
+                }`}
               >
-                <Icon name={item.icon} size={14} className="shrink-0 text-fg-win" />
-                <strong className="font-mono text-overline font-semibold uppercase tracking-wider">
-                  {item.code}
-                </strong>
-                <span className="arena-pulse-sep" aria-hidden="true" />
-                <span className="text-caption text-fg-muted">{item.label}</span>
-              </span>
+                {PULSE_ITEMS.map((item) => (
+                  <span
+                    key={item.code}
+                    className="arena-pulse-chip"
+                    data-accent={item.accent ? "true" : undefined}
+                  >
+                    <Icon name={item.icon} size={14} className="shrink-0 text-fg-win" />
+                    <strong className="font-mono text-overline font-semibold uppercase tracking-wider">
+                      {item.code}
+                    </strong>
+                    <span className="arena-pulse-sep" aria-hidden="true" />
+                    <span className="text-caption text-fg-muted">{item.label}</span>
+                  </span>
+                ))}
+              </div>
             ))}
-          </Marquee>
+          </div>
         </div>
       </div>
     </div>

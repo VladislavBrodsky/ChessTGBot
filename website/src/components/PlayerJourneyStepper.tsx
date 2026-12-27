@@ -34,7 +34,7 @@ const JOURNEY_STEPS: readonly JourneyStep[] = [
   {
     id: "pace",
     step: "02",
-    shortTitle: "Match settings",
+    shortTitle: "Settings",
     icon: "coins",
     title: "Pick free practice or a matched stake",
     body: "Warm up for free against Free Coach, our computer opponent, or select a Bullet, Blitz, or Rapid match with an equal USDT stake against another player. You can lose your stake; wager matches are 18+.",
@@ -43,7 +43,7 @@ const JOURNEY_STEPS: readonly JourneyStep[] = [
   {
     id: "pair",
     step: "03",
-    shortTitle: "Matchmaking",
+    shortTitle: "Pairing",
     icon: "users-three",
     title: "Find an opponent",
     body: "Matchmaking starts with your rating, requested clock and equal stake. Eligible ratings and clocks may widen as you wait. Telegram can notify you when an opponent is found.",
@@ -71,10 +71,10 @@ export function PlayerJourneyStepper() {
 
   return (
     <Card className="border border-line bg-surface" data-interactive-workspace>
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
         <div
           ref={stepsRef}
-          className="glide-container grid grid-cols-2 gap-2 sm:grid-cols-4"
+          className="glide-container grid grid-cols-4 gap-1.5 sm:gap-2"
           role="group"
           aria-label="Player journey steps"
         >
@@ -87,12 +87,12 @@ export function PlayerJourneyStepper() {
                 variant="soft"
                 aria-pressed={active}
                 onClick={() => setActiveId(item.id)}
-                className={`relative z-10 min-w-0 flex-col gap-1 px-2 ${
+                className={`relative z-10 min-w-0 flex-col gap-0.5 px-1.5 text-overline sm:flex-row sm:gap-1.5 sm:px-3 sm:text-caption ${
                   active ? "border-transparent bg-transparent text-fg-win" : "text-fg-muted"
                 }`}
               >
-                <span className="text-caption font-mono tabular-nums">{item.step}</span>
-                <span>{item.shortTitle}</span>
+                <span className="font-mono text-overline tabular-nums text-fg-win">{item.step}</span>
+                <span className="truncate max-w-full">{item.shortTitle}</span>
               </Button>
             );
           })}

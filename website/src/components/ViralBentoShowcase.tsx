@@ -2,6 +2,7 @@ import { AffiliateNetworkCard } from "@/components/home/AffiliateNetworkCard";
 import { TelegramNativeConsole } from "@/components/home/TelegramNativeConsole";
 import { MatchLifecycleTrace } from "@/components/home/MatchLifecycleTrace";
 import { WagersQuickSimulator } from "@/components/home/WagersQuickSimulator";
+import { InstantDuelInvite } from "@/components/home/InstantDuelInvite";
 import { SETTLEMENT } from "@/lib/config";
 
 /**
@@ -32,7 +33,10 @@ export function ViralBentoShowcase() {
         <MatchLifecycleTrace />
       </div>
 
-      {/* Row 2: Interactive 3D Bento Islands */}
+      {/* Row 2: 1-Tap Viral Telegram Duel & 6-Tier Referral Share Studio */}
+      <InstantDuelInvite />
+
+      {/* Row 3: Interactive 3D Bento Islands */}
       <details className="home-extra-details mt-4">
         <summary>Explore referrals and Telegram features</summary>
         <div className="viral-bento-pair grid gap-4 md:grid-cols-2">

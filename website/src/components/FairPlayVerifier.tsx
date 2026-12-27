@@ -1,13 +1,11 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { Chess } from "chess.js";
 import { Card } from "./ui/Card";
 import { Badge } from "./ui/Badge";
-import { DuotoneIcon } from "./ui/DuotoneIcon";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { BlurCrossfade } from "./ui/BlurCrossfade";
-import { useGlideIndicator } from "./ui/useGlideIndicator";
 import { FogBoard } from "./FogBoard";
 import { playChessAudio } from "@/lib/chess-audio";
 import { Icon, type IconName } from "@/icons";
@@ -122,10 +120,7 @@ const EXAMPLE_ROWS: Record<Exclude<Layer, "validation">, readonly [string, strin
 export function FairPlayVerifier() {
   const [activeId, setActiveId] = useState<Layer>("validation");
   const [soundEnabled, setSoundEnabled] = useState(false);
-  const listRef = useRef<HTMLDivElement>(null);
   const active = FAIR_PLAY_LAYERS.find((layer) => layer.id === activeId) ?? FAIR_PLAY_LAYERS[0];
-
-  useGlideIndicator(listRef, activeId);
 
   return (
     <Card className="border border-line bg-surface" data-interactive-workspace data-fair-play-example>
@@ -152,12 +147,10 @@ export function FairPlayVerifier() {
             </button>
           </div>
           <div
-            ref={listRef}
             role="group"
             aria-label="Choose a fair play topic"
-            className="glide-container grid gap-1 border-y border-line py-1.5"
+            className="fair-play-topic-rail border-y border-line py-1.5"
           >
-            <span aria-hidden="true" className="glide-pill" />
             {FAIR_PLAY_LAYERS.map((layer) => {
               const isSelected = layer.id === activeId;
               return (
@@ -166,16 +159,22 @@ export function FairPlayVerifier() {
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setActiveId(layer.id)}
-                  className={`relative z-10 flex min-h-11 w-full items-center gap-3 rounded-control px-2.5 py-2 text-left cursor-pointer transition-colors duration-150 ${
-                    isSelected ? "text-fg-win" : "text-fg"
+                  className={`fair-play-topic-btn cursor-pointer transition-colors duration-150 ${
+                    isSelected
+                      ? "border-mint-border bg-mint-tint text-fg-win"
+                      : "border-line bg-inset text-fg lg:border-transparent lg:bg-transparent"
                   }`}
                 >
-                  <DuotoneIcon name={layer.icon} tone={isSelected ? "accent" : "neutral"} size="sm" />
-                  <span className="min-w-0 flex-1 font-semibold text-body-sm">{layer.title}</span>
+                  <Icon name={layer.icon} size={15} className="shrink-0 text-fg-win" />
+                  <span className="whitespace-nowrap font-semibold text-caption lg:flex-1 lg:text-body-sm">
+                    {layer.title}
+                  </span>
                   <Icon
                     name="caret-right"
-                    size={16}
-                    className={`shrink-0 transition-transform duration-150 ${isSelected ? "translate-x-0.5 text-fg-win" : "text-fg-muted"}`}
+                    size={15}
+                    className={`hidden shrink-0 transition-transform duration-150 lg:inline-block ${
+                      isSelected ? "translate-x-0.5 text-fg-win" : "text-fg-muted"
+                    }`}
                   />
                 </button>
               );

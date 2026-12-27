@@ -131,13 +131,13 @@ export function PieceMovementExplorer() {
   return (
     <Card data-interactive-workspace className="bento-canopy relative mb-6 overflow-hidden border border-line">
       <div className="relative z-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0 space-y-4">
+          <div className="flex flex-nowrap items-center justify-between gap-2">
             <Badge tone="accent" icon="strategy">Interactive 8×8 Board</Badge>
-            <span className="affect-status-chip">{current.tag}</span>
+            <span className="affect-status-chip truncate">{current.tag}</span>
           </div>
 
-          <div className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap" role="group" aria-label="Select a chess piece or special rule">
+          <div className="piece-demo-rail" role="group" aria-label="Select a chess piece or special rule">
             {PIECE_DEMOS.map((piece) => {
               const active = piece.id === current.id;
               return (
@@ -146,23 +146,14 @@ export function PieceMovementExplorer() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelectedId(piece.id)}
-                  className={`inline-flex min-h-11 flex-col items-center justify-center gap-1 rounded-control border px-1.5 py-1.5 text-overline font-semibold transition-colors cursor-pointer sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-3 sm:text-caption ${
+                  className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-pill border px-3 text-caption font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     active
                       ? "border-mint-border bg-mint-tint text-fg-win"
                       : "border-line bg-inset text-fg-muted hover:text-fg"
                   }`}
                 >
                   <ChessPieceIcon piece={piece.glyph} className="size-4 shrink-0" />
-                  <span className="truncate max-w-full">
-                    {piece.id === "en-passant" ? (
-                      <>
-                        <span className="sm:hidden">Passant</span>
-                        <span className="hidden sm:inline">{piece.label}</span>
-                      </>
-                    ) : (
-                      piece.label
-                    )}
-                  </span>
+                  <span>{piece.label}</span>
                 </button>
               );
             })}

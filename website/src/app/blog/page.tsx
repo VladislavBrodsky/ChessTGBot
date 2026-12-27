@@ -92,6 +92,20 @@ export default function BlogHubPage() {
               <Icon name="arrow-right" size={16} />
             </ButtonLink>
           </div>
+          <ul className="hero-proof" aria-label="Journal highlights">
+            <li className="hero-proof-chip" data-accent="true">
+              <Icon name="book-open-text" size={14} className="hero-proof-icon" />
+              <span>39+ Guides</span>
+            </li>
+            <li className="hero-proof-chip">
+              <Icon name="strategy" size={14} className="hero-proof-icon" />
+              <span>FEN Diagrams</span>
+            </li>
+            <li className="hero-proof-chip">
+              <Icon name="target" size={14} className="hero-proof-icon" />
+              <span>Free Tactics</span>
+            </li>
+          </ul>
         </PageHero>
         <section aria-label="Featured story">
           <div className="section-index">

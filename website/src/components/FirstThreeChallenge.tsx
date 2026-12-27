@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
+import { BlurCrossfade } from "@/components/ui/BlurCrossfade";
 import { PlayButton } from "@/components/PlayButton";
 import { BorderEmblem, BoostEmblem, XpEmblem } from "./RewardBadges";
 import { Icon } from "@/icons";
@@ -15,17 +16,46 @@ const steps = [
   { number: "03", short: "Reward", title: "Open your box", body: "Claim one in-app reward. See the exact odds in the app before you play." },
 ] as const;
 
-/** Compact 3-step Mystery Box challenge with unified mobile stepper, Volt CTA, and rules modal. */
+const REWARD_DROPS = [
+  {
+    id: "xp",
+    short: "250 XP",
+    tag: "Instant Profile XP",
+    detail: "Credits 250 XP straight to your Web3Chess profile rank after completing your third qualifying Free Coach game.",
+    Emblem: XpEmblem,
+  },
+  {
+    id: "boost",
+    short: "24h Boost",
+    tag: "2× XP Multiplier",
+    detail: "Activates a 24-hour XP multiplier across qualifying games and tactical Academy levels.",
+    Emblem: BoostEmblem,
+  },
+  {
+    id: "border",
+    short: "Gold Ring",
+    tag: "Cosmetic Avatar Frame",
+    detail: "Unlocks a cosmetic gold profile border displayed on your avatar in the Mini App lobby and match headers.",
+    Emblem: BorderEmblem,
+  },
+] as const;
+
+/** Interactive 3-step Mystery Box challenge with clickable reward drop inspector, 3-game unlock track, and rules modal. */
 export function FirstThreeChallenge() {
   const [activeStep, setActiveStep] = useState(0);
+  const [selectedReward, setSelectedReward] = useState<(typeof REWARD_DROPS)[number]["id"]>("xp");
   const [rulesOpen, setRulesOpen] = useState(false);
 
+  const currentReward = REWARD_DROPS.find((r) => r.id === selectedReward) ?? REWARD_DROPS[0];
+
   return (
-    <Card className="first-three-challenge relative overflow-hidden">
-      <div className="first-three-top relative z-10">
-        <div className="flex items-center gap-2 min-w-0">
+    <Card className="first-three-challenge relative overflow-hidden" data-interactive-workspace>
+      <div className="first-three-top relative z-10 min-w-0">
+        <div className="flex min-w-0 flex-nowrap items-center gap-2">
           <Badge tone="accent" icon="gift">Free Challenge</Badge>
-          <span className="hidden font-mono text-caption text-fg-muted whitespace-nowrap sm:inline">3 Games · 0 USDT</span>
+          <span className="affect-status-chip affect-status-chip--active hidden sm:inline-flex">
+            3 Games · 0 USDT
+          </span>
         </div>
         <button
           type="button"
@@ -49,24 +79,63 @@ export function FirstThreeChallenge() {
                 sizes="80px"
               />
             </span>
-            <h2 className="text-heading-sm font-semibold tracking-tight text-fg">
-              Three games. One mystery box
-            </h2>
+            <div className="min-w-0">
+              <h2 className="text-heading-sm font-semibold tracking-tight text-fg">
+                Three games. One mystery box
+              </h2>
+              <p className="mt-1 text-caption text-fg-muted sm:hidden">
+                Zero deposit · Win, lose, or draw counts
+              </p>
+            </div>
           </div>
-          <div className="first-three-intro">
+
+          <div className="first-three-intro space-y-3">
             <p className="text-body-sm text-fg-muted">
-              Start free against Free Coach. Finish three qualifying games to unlock XP, a 24-hour XP boost, or a gold profile border—no deposit needed.
+              Start free against Free Coach. Finish three qualifying games (10+ moves each) to unlock one guaranteed in-app drop — tap any reward below to preview:
             </p>
-            <div className="first-three-rewards" aria-hidden="true">
-              <span><XpEmblem className="size-4" />250 XP</span>
-              <span><BoostEmblem className="size-4" />24h XP boost</span>
-              <span><BorderEmblem className="size-4" />Gold border</span>
+
+            {/* Interactive 1-Line Reward Drop Inspector */}
+            <div
+              className="mystery-drop-selector"
+              role="group"
+              aria-label="Inspect Mystery Box possible rewards"
+            >
+              {REWARD_DROPS.map((drop) => {
+                const DropIcon = drop.Emblem;
+                const active = drop.id === selectedReward;
+                return (
+                  <button
+                    key={drop.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedReward(drop.id)}
+                    className="mystery-drop-pill"
+                  >
+                    <DropIcon className="size-4 shrink-0" />
+                    <span>{drop.short}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mystery-drop-readout" aria-live="polite">
+              <BlurCrossfade contentKey={currentReward.id} className="space-y-0.5">
+                <div className="flex flex-nowrap items-center justify-between gap-2">
+                  <strong className="text-caption font-semibold text-fg-win">
+                    {currentReward.short} · {currentReward.tag}
+                  </strong>
+                  <span className="shrink-0 font-mono text-overline text-fg-muted">
+                    1 / account
+                  </span>
+                </div>
+                <p className="text-caption text-fg-muted">{currentReward.detail}</p>
+              </BlurCrossfade>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Unified Stepper Above Primary Dock (reading -> understanding -> CTA) */}
+      {/* Unified Stepper Above Primary Dock */}
       <div className="first-three-stepper relative z-10">
         <div className="first-three-rail" role="group" aria-label="Mystery Box steps">
           {steps.map((step, idx) => (

@@ -9,7 +9,6 @@ import {
   MAX_EXAMPLE_STAKE_USDT,
   SETTLEMENT,
 } from "@/lib/config";
-import { SegmentedControl } from "./ui/SegmentedControl";
 import { RollingNumber } from "./ui/RollingNumber";
 import { Input } from "./ui/Input";
 import { PlayButton } from "./PlayButton";
@@ -18,6 +17,7 @@ export function WagerDemo() {
   const [customInput, setCustomInput] = useState("5");
   const [shakeCount, setShakeCount] = useState(0);
   const example = calculateWagerExample(customInput);
+  const activeStake = example ? example.stakeCents / 100 : null;
 
   function handleInputChange(nextValue: string) {
     const wasValid = calculateWagerExample(customInput) !== null;
@@ -43,17 +43,29 @@ export function WagerDemo() {
       </div>
 
       <div className="affect-wager-workspace">
-        <div className="wager-example-controls grid content-start gap-4">
-          <div className="grid gap-2">
+        <div className="wager-example-controls grid min-w-0 content-start gap-4">
+          <div className="grid min-w-0 gap-2">
             <p className="text-caption font-semibold text-fg">Stake per player (USDT)</p>
-            <SegmentedControl<number>
-              label="Lobby stake preset in USDT"
-              options={LOBBY_STAKE_PRESETS}
-              value={example ? example.stakeCents / 100 : null}
-              onChange={(preset) => setCustomInput(String(preset))}
-              columns={3}
-              renderLabel={(preset) => preset.toLocaleString("en-US")}
-            />
+            <div
+              role="group"
+              aria-label="Lobby stake preset in USDT"
+              className="wager-preset-rail"
+            >
+              {LOBBY_STAKE_PRESETS.map((preset) => {
+                const selected = activeStake === preset;
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setCustomInput(String(preset))}
+                    className="wager-preset-btn"
+                  >
+                    ${preset.toLocaleString("en-US")}
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <div className="grid gap-1.5">
             <label htmlFor="custom-stake-input" className="text-body-sm font-medium">Custom stake (USDT)</label>

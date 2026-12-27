@@ -74,6 +74,20 @@ export default function WagersPage() {
               <Icon name="arrow-right" size={16} />
             </ButtonLink>
           </div>
+          <ul className="hero-proof" aria-label="Wagers and payout highlights">
+            <li className="hero-proof-chip" data-accent="true">
+              <Icon name="trophy" size={14} className="hero-proof-icon" />
+              <span>{SETTLEMENT.winnerPercent}% Winner Pot</span>
+            </li>
+            <li className="hero-proof-chip">
+              <Icon name="scales" size={14} className="hero-proof-icon" />
+              <span>0% Draw Fee</span>
+            </li>
+            <li className="hero-proof-chip">
+              <Icon name="shield-check" size={14} className="hero-proof-icon" />
+              <span>18+ Equal Stakes</span>
+            </li>
+          </ul>
           <p className="text-caption text-fg-muted">
             You can lose your stake. Check the in-app fees and local eligibility
             before playing.

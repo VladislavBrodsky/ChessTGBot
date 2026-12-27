@@ -74,6 +74,20 @@ export default function AcademyPage() {
               <Icon name="arrow-right" size={16} />
             </ButtonLink>
           </div>
+          <ul className="hero-proof" aria-label="Academy highlights">
+            <li className="hero-proof-chip" data-accent="true">
+              <Icon name="target" size={14} className="hero-proof-icon" />
+              <span>100 Free Levels</span>
+            </li>
+            <li className="hero-proof-chip">
+              <Icon name="cpu" size={14} className="hero-proof-icon" />
+              <span>Free Coach AI</span>
+            </li>
+            <li className="hero-proof-chip">
+              <Icon name="gift" size={14} className="hero-proof-icon" />
+              <span>0 USDT Risk</span>
+            </li>
+          </ul>
           <p className="text-caption text-fg-muted">
             Free lessons, puzzles, and Free Coach practice. Opens straight into the Academy inside Telegram.
           </p>
