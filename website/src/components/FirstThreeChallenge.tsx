@@ -88,59 +88,88 @@ export function FirstThreeChallenge() {
               <h2 className="text-heading-sm font-semibold tracking-tight text-fg">
                 Three games. One mystery box
               </h2>
-              <p className="mt-1 text-caption text-fg-muted sm:hidden">
+              <p className="mt-1 text-caption text-fg-muted">
                 Zero deposit · Win, lose, or draw counts
               </p>
             </div>
           </div>
 
-          <div className="first-three-intro space-y-3">
-            <p className="text-body-sm text-fg-muted">
-              Start free against Free Coach. Finish three qualifying games (10+ moves each) to unlock one guaranteed in-app drop — tap any reward below to preview:
-            </p>
+          <p className="text-body-sm text-fg-muted max-w-[46ch]">
+            Start free against Free Coach. Finish three qualifying games (10+ moves per side) to unlock one guaranteed in-app drop before you ever play a staked match.
+          </p>
 
-            {/* Interactive 1-Line Reward Drop Inspector */}
-            <div
-              className="mystery-drop-selector"
-              role="group"
-              aria-label="Inspect Mystery Box possible rewards"
-            >
-              {REWARD_DROPS.map((drop) => {
-                const DropIcon = drop.Emblem;
-                const active = drop.id === selectedReward;
-                return (
-                  <button
-                    key={drop.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setSelectedReward(drop.id)}
-                    className="mystery-drop-pill"
-                  >
-                    <DropIcon className="size-4 shrink-0" />
-                    <span>{drop.short}</span>
-                  </button>
-                );
-              })}
-            </div>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <PlayButton
+              size="md"
+              label="Start 3 free games"
+              trackingLocation="mystery_box_card"
+              className="w-full sm:w-auto whitespace-nowrap"
+            />
+            <span className="text-caption text-fg-muted">
+              1 free box / account
+            </span>
+          </div>
+        </div>
 
-            <div className="mystery-drop-readout" aria-live="polite">
-              <BlurCrossfade contentKey={currentReward.id} className="space-y-0.5">
+        {/* Right Column: Interactive Reward Drop Vault */}
+        <div className="mystery-vault-panel min-w-0">
+          <div className="flex min-w-0 flex-nowrap items-center justify-between gap-2 border-b border-line pb-2.5">
+            <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-overline font-semibold uppercase hue-ink">
+              <span className="hue-dot" aria-hidden="true" />
+              <span className="truncate">Possible drops</span>
+            </span>
+            <span className="shrink-0 font-mono text-overline text-fg-muted">
+              Guaranteed 1 of 3
+            </span>
+          </div>
+
+          <div
+            className="mystery-drop-selector"
+            role="group"
+            aria-label="Inspect Mystery Box possible rewards"
+          >
+            {REWARD_DROPS.map((drop) => {
+              const DropIcon = drop.Emblem;
+              const active = drop.id === selectedReward;
+              return (
+                <button
+                  key={drop.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedReward(drop.id)}
+                  className="mystery-drop-pill"
+                >
+                  <DropIcon className="size-4 shrink-0" />
+                  <span>{drop.short}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mystery-drop-readout" aria-live="polite">
+            <BlurCrossfade contentKey={currentReward.id} className="flex items-start gap-3">
+              <span className="hue-chip mt-0.5" aria-hidden="true">
+                <currentReward.Emblem className="size-4" />
+              </span>
+              <div className="min-w-0 flex-1 space-y-0.5">
                 <div className="flex flex-nowrap items-center justify-between gap-2">
-                  <strong className="text-caption font-semibold hue-ink">
+                  <strong className="truncate text-caption font-semibold hue-ink">
                     {currentReward.short} · {currentReward.tag}
                   </strong>
                   <span className="shrink-0 font-mono text-overline text-fg-muted">
-                    1 / account
+                    Free drop
                   </span>
                 </div>
-                <p className="text-caption text-fg-muted">{currentReward.detail}</p>
-              </BlurCrossfade>
-            </div>
+                <p className="text-caption leading-relaxed text-fg-muted">
+                  {currentReward.detail}
+                </p>
+              </div>
+            </BlurCrossfade>
           </div>
         </div>
       </div>
 
-      {/* Unified Stepper Above Primary Dock */}
+      {/* Unified Stepper */}
       <div className="first-three-stepper relative z-10">
         <div className="first-three-rail" role="group" aria-label="Mystery Box steps">
           {steps.map((step, idx) => (
@@ -174,18 +203,6 @@ export function FirstThreeChallenge() {
             </li>
           ))}
         </ol>
-      </div>
-
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-1">
-        <PlayButton
-          size="md"
-          label="Start 3 free games"
-          trackingLocation="mystery_box_card"
-          className="w-full sm:w-auto whitespace-nowrap"
-        />
-        <span className="text-caption text-fg-muted hidden sm:inline">
-          1 free Mystery Box per account · Zero deposit required
-        </span>
       </div>
 
       <Modal

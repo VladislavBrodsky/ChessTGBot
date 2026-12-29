@@ -93,6 +93,7 @@
   }
 
   /* Small label badge in a hue (category chips, status tags). Keeps 12px minimum text. */
+  html[data-theme='dark'] .site-badge[data-tone].hue-badge,
   .site-badge[data-tone].hue-badge,
   .affect-status-chip.hue-badge,
   .hue-badge {
@@ -100,6 +101,7 @@
     background: var(--hue-tint);
     color: var(--hue-ink);
   }
+  html[data-theme='dark'] .site-badge[data-tone].hue-badge .site-badge-icon,
   .site-badge[data-tone].hue-badge .site-badge-icon,
   .hue-badge .site-badge-icon {
     color: var(--hue-ink);

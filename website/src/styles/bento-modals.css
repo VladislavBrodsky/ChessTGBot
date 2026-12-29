@@ -2438,6 +2438,18 @@
     background: linear-gradient(160deg, rgba(16, 185, 129, 0.08) 0%, rgba(0, 0, 0, 0.38) 100%);
   }
 
+  .mystery-vault-panel {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.9375rem 1rem;
+    border-radius: var(--radius-media);
+    border: 1px solid var(--hue-edge, var(--line-hairline));
+    background: linear-gradient(160deg, var(--hue-tint, var(--surface-inset)) 0%, var(--surface-inset) 100%);
+  }
+  html[data-theme='dark'] .mystery-vault-panel {
+    background: linear-gradient(160deg, rgba(139, 92, 246, 0.1) 0%, rgba(0, 0, 0, 0.36) 100%);
+  }
+
   .mystery-drop-selector {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2448,7 +2460,8 @@
   .first-three-head,
   .first-three-main,
   .first-three-intro,
-  .first-three-stepper {
+  .first-three-stepper,
+  .mystery-vault-panel {
     min-width: 0;
   }
   .mystery-drop-pill {
@@ -2477,19 +2490,25 @@
     color: var(--fg-default);
   }
   .mystery-drop-pill[aria-pressed='true'] {
-    border-color: var(--color-mint-border);
-    background: var(--color-mint-tint);
-    color: var(--fg-win);
+    border-color: var(--hue-edge, var(--color-mint-border));
+    background: var(--hue-tint, var(--color-mint-tint));
+    color: var(--hue-ink, var(--fg-win));
   }
   .mystery-drop-readout {
-    padding: 0.6875rem 0.875rem;
+    padding: 0.75rem 0.875rem;
     border-radius: var(--radius-control);
     border: 1px solid var(--line-hairline);
-    background: var(--surface-inset);
+    background: var(--surface-default);
   }
   html[data-theme='dark'] .mystery-drop-readout {
     border-color: rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.025);
+    background: rgba(0, 0, 0, 0.28);
+  }
+  html[data-theme='dark'] [data-hue='violet'] .first-three-num,
+  [data-hue='violet'] .first-three-num {
+    border-color: var(--hue-edge);
+    background: var(--hue-tint);
+    color: var(--hue-ink);
   }
 
   /* 21. Single-Line Subpage Selector Rails & Zero-JS Delayed Pulse Marquee */

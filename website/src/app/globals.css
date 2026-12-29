@@ -1608,8 +1608,11 @@ textarea,
 @layer components {
   .home-hero-context, .page-hero-context { min-width: 0; }
   .first-three-challenge { display: grid; gap: 1rem; margin-block-end: 1.25rem; border: 1px solid var(--line-hairline); }
-  .first-three-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; padding-block-end: 1rem; border-block-end: 1px solid var(--line-hairline); }
-  .first-three-main { display: flex; align-items: flex-start; gap: 1rem; min-width: 0; flex: 1 1 20rem; }
+  .first-three-head { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1.125rem; padding-block-end: 1rem; border-block-end: 1px solid var(--line-hairline); }
+  .first-three-main { display: flex; flex-direction: column; align-items: flex-start; gap: 0.875rem; min-width: 0; }
+  @media (min-width: 900px) {
+    .first-three-head { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 1.5rem; align-items: center; }
+  }
   .first-three-art {
     display: grid;
     place-items: center;
