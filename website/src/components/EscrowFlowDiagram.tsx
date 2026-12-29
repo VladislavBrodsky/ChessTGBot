@@ -56,10 +56,13 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
               <div><dt>Player B</dt><dd><RollingNumber value={example.stakeCents / 100} suffix=" USDT" /></dd></div>
             </dl>
           </li>
-          <li className="settlement-example-pot">
+          <li className="settlement-example-pot" data-hue="sapphire">
             <div className="affect-trace-stage-head">
               <h4 className="text-body-sm font-semibold tabular-nums">02 · Combined pot</h4>
-              <span className="affect-status-chip affect-status-chip--active">Locked</span>
+              <span className="affect-status-chip hue-badge inline-flex items-center gap-1.5">
+                <span className="hue-dot" aria-hidden="true" />
+                <span>Locked</span>
+              </span>
             </div>
             <strong className="text-heading-sm tabular-nums">
               <RollingNumber value={example.potCents / 100} suffix=" USDT" />
@@ -85,7 +88,7 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
                   <>
                     <div className="settlement-example-credit"><dt>Winner credit ({SETTLEMENT.winnerPercent}%)</dt><dd><RollingNumber value={example.payoutCents / 100} suffix=" USDT" /></dd></div>
                     <div><dt>Platform ({SETTLEMENT.platformFeePercent}%)</dt><dd><RollingNumber value={example.platformCents / 100} suffix=" USDT" /></dd></div>
-                    <div><dt>Referral pool ({SETTLEMENT.referralFeePercent}%)</dt><dd><RollingNumber value={example.referralCents / 100} suffix=" USDT" /></dd></div>
+                    <div data-hue="sapphire"><dt className="inline-flex items-center gap-1.5"><span className="hue-dot" aria-hidden="true" /><span>Referral pool ({SETTLEMENT.referralFeePercent}%)</span></dt><dd className="hue-ink"><RollingNumber value={example.referralCents / 100} suffix=" USDT" /></dd></div>
                   </>
                 )}
               </dl>
@@ -94,7 +97,8 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
         </ol>
       </div>
       <p className="text-caption text-fg-muted">
-        Balance credit is not a wallet withdrawal. This example does not place a wager. 18+ · You can lose your stake.
+        Balance credit is not a wallet withdrawal. This example does not place a wager.{" "}
+        <span data-hue="coral" className="hue-ink font-medium">18+ · You can lose your stake.</span>
       </p>
     </Card>
   );

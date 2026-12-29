@@ -62,8 +62,11 @@ function MoveExample({ soundEnabled }: { soundEnabled: boolean }) {
         />
         <div aria-live="polite" aria-atomic="true">
           <BlurCrossfade contentKey={moveId}>
-            <div className={`rounded-media border border-line bg-surface p-4 space-y-2 ${!accepted ? "input-error-shake" : ""}`}>
-              <span className={`inline-flex items-center gap-2 text-title font-semibold ${accepted ? "text-fg-win" : "text-fg-loss"}`}>
+            <div
+              data-hue={accepted ? "emerald" : "coral"}
+              className={`hue-surface hue-surface--quiet rounded-media border border-line bg-surface p-4 space-y-2 ${!accepted ? "input-error-shake" : ""}`}
+            >
+              <span className="inline-flex items-center gap-2 text-title font-semibold hue-ink">
                 {accepted ? (
                   <svg
                     aria-hidden="true"

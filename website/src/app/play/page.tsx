@@ -6,7 +6,6 @@ import { Footer } from "@/components/Footer";
 import { PlayCardsGrid } from "@/components/PlayCardsGrid";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { Icon } from "@/icons";
 import { qrSvg } from "@/lib/qr";
 import { telegramLink, SITE, WEBSITE_CAMPAIGNS } from "@/lib/config";
@@ -14,6 +13,7 @@ import { pageMetadata, jsonLd, softwareApplicationData, breadcrumbData, faqData 
 import { RelatedGuides } from "@/components/RelatedGuides";
 import { Faq } from "@/components/Faq";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
+import { InstantDuelInvite } from "@/components/home/InstantDuelInvite";
 import { PLAY_FAQS } from "@/content/subpages";
 
 export const metadata: Metadata = pageMetadata(
@@ -78,11 +78,22 @@ export default async function PlayPage() {
 
           <PlayCardsGrid
             telegramCard={
-              <Card variant="elevated" className="relative flex flex-col justify-between overflow-hidden border-mint-border">
+              <Card
+                variant="elevated"
+                data-hue="sapphire"
+                className="hue-surface hue-surface--quiet relative flex flex-col justify-between overflow-hidden border-mint-border"
+              >
                 <div className="relative z-10 flex w-full flex-1 flex-col items-start">
                   <div className="flex w-full items-center justify-between gap-3">
-                    <DuotoneIcon name="telegram-logo" tone="accent" size="lg" />
-                    <Badge tone="accent">Recommended</Badge>
+                    <span className="hue-chip" aria-hidden="true">
+                      <Icon name="telegram-logo" size={18} />
+                    </span>
+                    <Badge tone="accent" className="hue-badge">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="hue-dot" aria-hidden="true" />
+                        <span>Recommended</span>
+                      </span>
+                    </Badge>
                   </div>
                   <h2 className="mt-5 text-heading-sm font-semibold tracking-tight text-fg">Telegram Chess Bot &amp; Mini App</h2>
                   <p className="mt-2 text-body-sm text-fg-muted">
@@ -104,11 +115,16 @@ export default async function PlayPage() {
               </Card>
             }
             browserCard={
-              <Card className="relative flex flex-col justify-between overflow-hidden">
+              <Card
+                data-hue="violet"
+                className="hue-surface hue-surface--quiet relative flex flex-col justify-between overflow-hidden"
+              >
                 <div className="relative z-10 flex w-full flex-1 flex-col items-start">
                   <div className="flex w-full items-center justify-between gap-3">
-                    <DuotoneIcon name="globe" tone="neutral" size="lg" />
-                    <Badge tone="outline">Desktop Web</Badge>
+                    <span className="hue-chip" aria-hidden="true">
+                      <Icon name="globe" size={18} />
+                    </span>
+                    <Badge tone="outline" className="hue-badge">Desktop Web</Badge>
                   </div>
                   <h2 className="mt-5 text-heading-sm font-semibold tracking-tight text-fg">In your browser</h2>
                   <p className="mt-2 text-body-sm text-fg-muted">
@@ -129,7 +145,10 @@ export default async function PlayPage() {
           />
 
           {/* Desktop Mobile Bridge / QR Dock */}
-          <Card className="hidden items-center justify-between gap-6 md:flex">
+          <Card
+            data-hue="sapphire"
+            className="hue-surface hue-surface--quiet hidden items-center justify-between gap-6 md:flex"
+          >
             <div className="flex items-center gap-5">
               <div className="shrink-0 rounded-media bg-white p-2.5 border border-line">
                 <div className="size-24 [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: svg }} role="img" aria-label="QR code that opens Web3Chess in Telegram" />
@@ -137,7 +156,7 @@ export default async function PlayPage() {
               <div>
                 <div className="mb-1 flex flex-wrap items-center gap-2">
                   <h2 className="text-title text-fg">Take the board with you</h2>
-                  <Badge tone="accent">Instant mobile handoff</Badge>
+                  <Badge tone="accent" className="hue-badge">Instant mobile handoff</Badge>
                 </div>
                 <p className="max-w-[44ch] text-body-sm text-fg-muted">
                   Scan with your phone camera to launch Web3Chess in Telegram. No login required.
@@ -153,18 +172,27 @@ export default async function PlayPage() {
             </div>
           </Card>
 
+          {/* 1-Tap Viral Telegram Duel Share Studio */}
+          <InstantDuelInvite />
+
           {/* Trust & Safe Space Guarantees */}
           <div className="grid grid-cols-1 divide-y divide-line border-y border-line text-caption sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <div className="flex items-center justify-center gap-2.5 py-4 font-medium text-fg">
-              <DuotoneIcon name="shield-check" tone="accent" size="sm" />
+            <div className="flex items-center justify-center gap-2.5 py-4 font-medium text-fg" data-hue="emerald">
+              <span className="hue-chip" aria-hidden="true">
+                <Icon name="shield-check" size={16} />
+              </span>
               <span>Stakes Locked at Match Start</span>
             </div>
-            <div className="flex items-center justify-center gap-2.5 py-4 font-medium text-fg">
-              <DuotoneIcon name="lightning" tone="accent" size="sm" />
+            <div className="flex items-center justify-center gap-2.5 py-4 font-medium text-fg" data-hue="sapphire">
+              <span className="hue-chip" aria-hidden="true">
+                <Icon name="lightning" size={16} />
+              </span>
               <span>Bot-Confirmed Withdrawals</span>
             </div>
-            <div className="flex items-center justify-center gap-2.5 py-4 font-medium text-fg">
-              <DuotoneIcon name="cpu" tone="neutral" size="sm" />
+            <div className="flex items-center justify-center gap-2.5 py-4 font-medium text-fg" data-hue="violet">
+              <span className="hue-chip" aria-hidden="true">
+                <Icon name="cpu" size={16} />
+              </span>
               <span>Server Move Validation</span>
             </div>
           </div>

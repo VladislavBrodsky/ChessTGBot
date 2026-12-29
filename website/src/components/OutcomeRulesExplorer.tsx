@@ -92,16 +92,23 @@ export function OutcomeRulesExplorer() {
     squareStyles[sq] = { backgroundColor: "rgba(34, 165, 89, 0.28)" };
   }
 
+  const hue = current.accentType === "win" ? "emerald" : "sapphire";
+
   return (
-    <MagicCard data-interactive-workspace className="relative overflow-hidden border border-line">
+    <MagicCard
+      data-hue={hue}
+      data-interactive-workspace
+      className="hue-surface hue-surface--quiet relative overflow-hidden border border-line"
+    >
       <div className="relative z-10 grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <Badge tone={current.accentType === "win" ? "accent" : "neutral"} icon="scales">
+            <Badge tone={current.accentType === "win" ? "accent" : "neutral"} icon="scales" className="hue-badge">
               {current.badge}
             </Badge>
-            <span className="affect-status-chip affect-status-chip--active">
-              {current.payoutLabel}
+            <span className="affect-status-chip hue-badge inline-flex items-center gap-1.5">
+              <span className="hue-dot" aria-hidden="true" />
+              <span>{current.payoutLabel}</span>
             </span>
           </div>
 
