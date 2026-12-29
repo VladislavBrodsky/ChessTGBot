@@ -1,0 +1,137 @@
+/*
+ * Semantic hue system for the marketing website (inspired by the Mini App Admin dashboard idea of
+ * "one tint per meaning", implemented with website tokens only; nothing is imported from frontend/).
+ *
+ * Four accents, each with ONE job:
+ *   emerald  = wins, payouts, primary action       (already the brand accent)
+ *   sapphire = network, referrals, Telegram, TON    (#0098EA)
+ *   violet   = learning, XP, rewards                (#8B5CF6)
+ *   coral    = risk and loss only                   (#E11D48; never decorative)
+ * No amber or yellow anywhere.
+ *
+ * Usage: <div class="hue-surface" data-hue="violet"> … <span class="hue-chip">icon</span> </div>
+ * Everything else (text, borders without a hue) stays warm obsidian or limestone.
+ */
+@layer components {
+  [data-hue] {
+    --hue-solid: var(--color-win-fill);
+    --hue-ink: var(--fg-win);
+    --hue-tint: rgba(16, 185, 129, 0.09);
+    --hue-edge: rgba(16, 185, 129, 0.3);
+  }
+  [data-hue='sapphire'] {
+    --hue-solid: #0098ea;
+    --hue-ink: #0369a1;
+    --hue-tint: rgba(0, 152, 234, 0.08);
+    --hue-edge: rgba(0, 152, 234, 0.3);
+  }
+  [data-hue='violet'] {
+    --hue-solid: #8b5cf6;
+    --hue-ink: #6d28d9;
+    --hue-tint: rgba(139, 92, 246, 0.08);
+    --hue-edge: rgba(139, 92, 246, 0.3);
+  }
+  [data-hue='coral'] {
+    --hue-solid: #e11d48;
+    --hue-ink: #be123c;
+    --hue-tint: rgba(225, 29, 72, 0.07);
+    --hue-edge: rgba(225, 29, 72, 0.28);
+  }
+  html[data-theme='dark'] [data-hue='emerald'],
+  html[data-theme='dark'] [data-hue]:not([data-hue='sapphire']):not([data-hue='violet']):not([data-hue='coral']) {
+    --hue-ink: #34d399;
+    --hue-tint: rgba(16, 185, 129, 0.12);
+  }
+  html[data-theme='dark'] [data-hue='sapphire'] {
+    --hue-ink: #7dd3fc;
+    --hue-tint: rgba(0, 152, 234, 0.13);
+  }
+  html[data-theme='dark'] [data-hue='violet'] {
+    --hue-ink: #c4b5fd;
+    --hue-tint: rgba(139, 92, 246, 0.14);
+  }
+  html[data-theme='dark'] [data-hue='coral'] {
+    --hue-ink: #fda4af;
+    --hue-tint: rgba(225, 29, 72, 0.12);
+  }
+
+  /* Card surface: faint tinted wash, hue-matched hairline and a small status dot (top-end corner). */
+  [data-hue].hue-surface,
+  [data-hue] .hue-surface,
+  .hue-surface {
+    position: relative;
+    border-color: var(--hue-edge);
+    background-image: linear-gradient(160deg, var(--hue-tint) 0%, transparent 62%);
+  }
+  .hue-surface::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.875rem;
+    inset-inline-end: 0.875rem;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 999px;
+    background: var(--hue-solid);
+    box-shadow: 0 0 8px var(--hue-solid);
+    pointer-events: none;
+  }
+  .hue-surface--quiet::after {
+    display: none;
+  }
+
+  /* Icon chip: tinted rounded square that carries an icon in the hue's ink colour. */
+  .hue-chip {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.625rem;
+    border: 1px solid var(--hue-edge);
+    background: var(--hue-tint);
+    color: var(--hue-ink);
+  }
+
+  /* Small label badge in a hue (category chips, status tags). Keeps 12px minimum text. */
+  .site-badge[data-tone].hue-badge,
+  .affect-status-chip.hue-badge,
+  .hue-badge {
+    border-color: var(--hue-edge);
+    background: var(--hue-tint);
+    color: var(--hue-ink);
+  }
+  .site-badge[data-tone].hue-badge .site-badge-icon,
+  .hue-badge .site-badge-icon {
+    color: var(--hue-ink);
+  }
+
+  /* Inline hue text and glowing status dot (no corner collision with top-right controls). */
+  [data-hue] .hue-ink,
+  [data-hue].hue-ink,
+  .hue-ink {
+    color: var(--hue-ink);
+  }
+  .hue-dot {
+    display: inline-block;
+    flex: none;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 999px;
+    background: var(--hue-solid);
+    box-shadow: 0 0 8px var(--hue-solid);
+  }
+
+  /* Keep reduced-transparency and forced-colors users on plain borders. */
+  @media (forced-colors: active) {
+    .hue-surface,
+    .hue-chip,
+    .hue-badge {
+      background-image: none;
+      border-color: CanvasText;
+    }
+    .hue-surface::after,
+    .hue-dot {
+      display: none;
+    }
+  }
+}

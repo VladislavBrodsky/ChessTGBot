@@ -25,20 +25,27 @@ export function HomeAcademySection() {
             </Link>
           </div>
         </div>
-        <Card className="academy-preview border border-line">
+        <Card className="academy-preview hue-surface hue-surface--quiet border border-line" data-hue="violet">
           <div className="academy-preview-head">
             <span className="inline-flex items-center gap-2 font-semibold text-fg">
-              <Icon name="graduation-cap" size={18} className="shrink-0 text-fg-win" />
+              <span className="hue-chip" aria-hidden="true">
+                <Icon name="graduation-cap" size={16} />
+              </span>
               <span>100 Tactical Levels</span>
             </span>
-            <span className="academy-free-pill">100% Free</span>
+            <span className="academy-free-pill hue-badge inline-flex items-center gap-1.5">
+              <span className="hue-dot" aria-hidden="true" />
+              <span>100% Free</span>
+            </span>
           </div>
           <ul className="academy-bento-grid">
             {ACADEMY_TRACKS.map((track) => (
               <li key={track.name} className="min-w-0">
                 <Link href="/academy#roadmap" className="academy-bento-tile h-full">
                   <div className="academy-bento-top">
-                    <DuotoneIcon name={track.icon} tone="accent" size="sm" />
+                    <span className="hue-chip" aria-hidden="true">
+                      <Icon name={track.icon} size={16} />
+                    </span>
                     <span className="academy-level-pill">{track.levels}</span>
                   </div>
                   <div className="min-w-0">

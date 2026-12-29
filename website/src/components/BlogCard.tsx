@@ -4,7 +4,6 @@ import Link from "next/link";
 import type { BlogPost } from "@/content/blog";
 import { LANGUAGE_META } from "@/content/blog-i18n";
 import { Icon, type IconName } from "@/icons";
-import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { StaticChessBoard } from "@/components/StaticChessBoard";
 import { articleArt, chessArt } from "@/lib/chess-art";
 
@@ -29,6 +28,15 @@ const categoryIcons: Record<BlogPost["category"], IconName> = {
   "Chess Culture": "chats-circle",
   "Match Rules": "scales",
 };
+const categoryHues: Record<BlogPost["category"], "violet" | "sapphire" | "emerald"> = {
+  Tactics: "violet",
+  Openings: "violet",
+  Academy: "violet",
+  Product: "sapphire",
+  "Chess News": "sapphire",
+  "Chess Culture": "sapphire",
+  "Match Rules": "emerald",
+};
 const SHORT_DATE = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
@@ -50,16 +58,20 @@ export function BlogCard({
 }) {
   // A Russian or Spanish guide in an English list says so before the reader opens it.
   const foreign = post.lang && post.lang !== "en" ? LANGUAGE_META[post.lang] : undefined;
+  const hue = categoryHues[post.category];
   return (
     <article
       lang={foreign?.tag}
-      className={`site-card journal-card group min-w-0 border border-line bg-surface relative overflow-hidden ${featured ? "journal-featured" : ""}`}
+      data-hue={hue}
+      className={`site-card journal-card hue-surface hue-surface--quiet group min-w-0 border border-line bg-surface relative overflow-hidden ${featured ? "journal-featured" : ""}`}
     >
       <div className={`flex flex-col ${featured ? "" : "h-full"}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex min-w-0 items-center gap-2">
-            <DuotoneIcon name={categoryIcons[post.category]} tone={featured ? "accent" : "neutral"} size="sm" />
-            <Badge>{post.category}</Badge>
+            <span className="hue-chip" aria-hidden="true">
+              <Icon name={categoryIcons[post.category]} size={16} />
+            </span>
+            <Badge className="hue-badge">{post.category}</Badge>
           </span>
           <span className="flex items-center gap-1 text-caption text-fg-muted">
             <Icon name="clock" size={16} />

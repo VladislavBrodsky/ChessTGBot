@@ -124,14 +124,14 @@ export function AcademyRoadmap() {
       </div>
 
       {/* ── 2. Track cards ── */}
-      <div className="roadmap-cards">
+      <div className="roadmap-cards" data-hue="violet">
         {ROADMAP_TRACKS.map((track) => {
           const isSelected = selectedTrack === track.id;
           return (
             <article
               key={track.id}
               id={`roadmap-${track.id}`}
-              className={`roadmap-card relative overflow-hidden ${isSelected ? "" : "cursor-pointer"}`}
+              className={`roadmap-card relative overflow-hidden ${isSelected ? "hue-surface hue-surface--quiet" : "cursor-pointer"}`}
               data-selected={isSelected || undefined}
               aria-labelledby={`roadmap-${track.id}-title`}
               onClick={() => setSelectedTrack(track.id)}
@@ -139,16 +139,23 @@ export function AcademyRoadmap() {
               <div className="roadmap-card-meta relative z-10">
                 <span className="roadmap-step-number">{track.step}</span>
                 <span>{track.levels}</span>
-                <span className={`affect-status-chip ms-auto ${isSelected ? "affect-status-chip--active" : ""}`}>
-                  {track.status}
+                <span className={`affect-status-chip ms-auto inline-flex items-center gap-1.5 ${isSelected ? "hue-badge" : ""}`}>
+                  {isSelected && <span className="hue-dot" aria-hidden="true" />}
+                  <span>{track.status}</span>
                 </span>
               </div>
               <div className="roadmap-card-title relative z-10">
-                <DuotoneIcon
-                  name={track.icon}
-                  tone={isSelected ? "accent" : "neutral"}
-                  size="md"
-                />
+                {isSelected ? (
+                  <span className="hue-chip" aria-hidden="true">
+                    <Icon name={track.icon} size={18} />
+                  </span>
+                ) : (
+                  <DuotoneIcon
+                    name={track.icon}
+                    tone="neutral"
+                    size="md"
+                  />
+                )}
                 <h3 id={`roadmap-${track.id}-title`}>{track.title}</h3>
               </div>
               <p className="relative z-10">{track.description}</p>

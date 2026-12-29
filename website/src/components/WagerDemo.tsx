@@ -116,9 +116,12 @@ export function WagerDemo() {
                   <dt>Platform fee ({SETTLEMENT.platformFeePercent}%)</dt>
                   <dd><RollingNumber value={example.platformCents / 100} suffix=" USDT" /></dd>
                 </div>
-                <div className="wager-ledger-row">
-                  <dt>Referral pool ({SETTLEMENT.referralFeePercent}%)</dt>
-                  <dd><RollingNumber value={example.referralCents / 100} suffix=" USDT" /></dd>
+                <div className="wager-ledger-row" data-hue="sapphire">
+                  <dt className="inline-flex items-center gap-1.5">
+                    <span className="hue-dot" aria-hidden="true" />
+                    <span>Referral pool ({SETTLEMENT.referralFeePercent}%)</span>
+                  </dt>
+                  <dd className="hue-ink"><RollingNumber value={example.referralCents / 100} suffix=" USDT" /></dd>
                 </div>
                 <div className="wager-ledger-winner">
                   <dt><strong>Winner balance credit (about {SETTLEMENT.winnerPercent}%)</strong></dt>
@@ -131,9 +134,12 @@ export function WagerDemo() {
                   <dt>Net gain on a win</dt>
                   <dd><RollingNumber value={example.netCents / 100} prefix="+" suffix=" USDT" /></dd>
                 </div>
-                <div className="wager-ledger-row">
-                  <dt>Stake lost on defeat</dt>
-                  <dd><RollingNumber value={example.stakeCents / 100} prefix="−" suffix=" USDT" /></dd>
+                <div className="wager-ledger-row" data-hue="coral">
+                  <dt className="inline-flex items-center gap-1.5">
+                    <span className="hue-dot" aria-hidden="true" />
+                    <span>Stake lost on defeat</span>
+                  </dt>
+                  <dd className="hue-ink"><RollingNumber value={example.stakeCents / 100} prefix="−" suffix=" USDT" /></dd>
                 </div>
                 <div className="wager-ledger-row">
                   <dt>Refund per player on a draw</dt>
@@ -147,7 +153,10 @@ export function WagerDemo() {
         </div>
       </div>
 
-      <p className="text-caption text-fg-muted">Fees are rounded down to whole cents. Balance credit and wallet withdrawal are separate. 18+ · You can lose your stake.</p>
+      <p className="text-caption text-fg-muted">
+        Fees are rounded down to whole cents. Balance credit and wallet withdrawal are separate.{" "}
+        <span data-hue="coral" className="hue-ink font-medium">18+ · You can lose your stake.</span>
+      </p>
       <div className="grid gap-2 border-t border-line pt-4">
         <PlayButton size="md" label="Open Web3Chess in Telegram" trackingLocation="wager_calculator_cta" className="w-full" />
         <p className="text-caption text-fg-muted">Choose an available stake in the app. This example does not place or preselect a wager.</p>

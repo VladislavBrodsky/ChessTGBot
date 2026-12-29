@@ -63,12 +63,19 @@ export function AffiliateNetworkCard() {
   const perHundredGames = perPotEarned * 100;
 
   return (
-    <MagicCard className="viral-dark-card affiliate-bento-card relative overflow-hidden" data-interactive-workspace>
+    <MagicCard
+      className="viral-dark-card affiliate-bento-card hue-surface hue-surface--quiet relative overflow-hidden"
+      data-hue="sapphire"
+      data-interactive-workspace
+    >
       <div ref={stageRef} className="relative z-10 flex h-full flex-col justify-between gap-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-caption">
-          <span className="inline-flex items-center gap-2 font-semibold text-fg-win">
-            <Badge>{SETTLEMENT.referralFeePercent}% referral pool</Badge>
-            <span>6-Tier Network</span>
+          <span className="inline-flex items-center gap-2 font-semibold hue-ink">
+            <Badge className="hue-badge">{SETTLEMENT.referralFeePercent}% referral pool</Badge>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="hue-dot" aria-hidden="true" />
+              <span>6-Tier Network</span>
+            </span>
           </span>
 
           <div
@@ -112,7 +119,7 @@ export function AffiliateNetworkCard() {
           >
             <defs>
               <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--color-volt)" />
+                <stop offset="0%" stopColor="var(--hue-solid)" />
                 <stop offset="100%" stopColor="var(--color-win-fill)" />
               </linearGradient>
             </defs>

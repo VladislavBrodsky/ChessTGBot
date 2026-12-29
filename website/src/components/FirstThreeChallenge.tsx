@@ -49,12 +49,17 @@ export function FirstThreeChallenge() {
   const currentReward = REWARD_DROPS.find((r) => r.id === selectedReward) ?? REWARD_DROPS[0];
 
   return (
-    <Card className="first-three-challenge relative overflow-hidden" data-interactive-workspace>
+    <Card
+      className="first-three-challenge hue-surface hue-surface--quiet relative overflow-hidden"
+      data-hue="violet"
+      data-interactive-workspace
+    >
       <div className="first-three-top relative z-10 min-w-0">
         <div className="flex min-w-0 flex-nowrap items-center gap-2">
-          <Badge tone="accent" icon="gift">Free Challenge</Badge>
-          <span className="affect-status-chip affect-status-chip--active hidden sm:inline-flex">
-            3 Games · 0 USDT
+          <Badge tone="accent" icon="gift" className="hue-badge">Free Challenge</Badge>
+          <span className="affect-status-chip hue-badge hidden sm:inline-flex items-center gap-1.5">
+            <span className="hue-dot" aria-hidden="true" />
+            <span>3 Games · 0 USDT</span>
           </span>
         </div>
         <button
@@ -121,7 +126,7 @@ export function FirstThreeChallenge() {
             <div className="mystery-drop-readout" aria-live="polite">
               <BlurCrossfade contentKey={currentReward.id} className="space-y-0.5">
                 <div className="flex flex-nowrap items-center justify-between gap-2">
-                  <strong className="text-caption font-semibold text-fg-win">
+                  <strong className="text-caption font-semibold hue-ink">
                     {currentReward.short} · {currentReward.tag}
                   </strong>
                   <span className="shrink-0 font-mono text-overline text-fg-muted">

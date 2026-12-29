@@ -76,13 +76,14 @@ export function InstantDuelInvite() {
 
   return (
     <MagicCard
-      className="duel-invite-shell relative mt-4 overflow-hidden border border-line bg-surface"
+      className="duel-invite-shell hue-surface hue-surface--quiet relative mt-4 overflow-hidden border border-line bg-surface"
+      data-hue="sapphire"
       data-interactive-workspace
     >
       <BorderBeam
         size={240}
         duration={16}
-        colorFrom="var(--color-mint-border)"
+        colorFrom="#0098EA"
         colorTo="var(--color-win-fill)"
         paused={!active}
       />
@@ -91,11 +92,12 @@ export function InstantDuelInvite() {
         {/* Left: Configurator + Viral Referral Hook */}
         <div className="min-w-0 space-y-4">
           <div className="flex min-w-0 flex-nowrap items-center justify-between gap-2">
-            <Badge tone="accent" icon="paper-plane-tilt">
+            <Badge tone="accent" icon="paper-plane-tilt" className="hue-badge">
               Challenge a Friend
             </Badge>
-            <span className="affect-status-chip affect-status-chip--active shrink-0">
-              {SETTLEMENT.referralFeePercent}% · 6-Tier Pool
+            <span className="affect-status-chip hue-badge shrink-0 inline-flex items-center gap-1.5">
+              <span className="hue-dot" aria-hidden="true" />
+              <span>{SETTLEMENT.referralFeePercent}% · 6-Tier Pool</span>
             </span>
           </div>
 
@@ -166,7 +168,7 @@ export function InstantDuelInvite() {
         {/* Right: Live Telegram Message Preview Bubble + Share Actions */}
         <div className="duel-preview-card min-w-0">
           <div className="flex min-w-0 flex-nowrap items-center justify-between gap-2 border-b border-line pb-2.5">
-            <span className="inline-flex min-w-0 items-center gap-1.5 truncate font-mono text-overline font-semibold uppercase text-fg-win">
+            <span className="inline-flex min-w-0 items-center gap-1.5 truncate font-mono text-overline font-semibold uppercase hue-ink">
               <Icon name="telegram-logo" size={14} className="shrink-0" />
               <span className="truncate">@{BOT_USERNAME}</span>
             </span>
