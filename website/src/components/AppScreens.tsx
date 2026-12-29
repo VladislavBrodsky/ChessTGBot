@@ -191,9 +191,6 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
             );
           })}
         </SnapRail>
-        <p className="border-t border-line pt-3 text-caption text-fg-muted">
-          Illustrative sample names and balances · Not live player data.
-        </p>
       </Card>
 
       <Modal

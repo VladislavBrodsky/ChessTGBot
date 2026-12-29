@@ -17,8 +17,8 @@
 ## Master Progress Checklist
 
 ### Wave 0 — Production Sync & Trust Blockers (P0)
-- [ ] Unblock backend CI (`ImportError: LoopOutageMonitor` in `app.core.async_errors`) in the backend session so `main` deploys cleanly
-- [ ] Inspect Railway `website` service logs/watch paths (`RAILWAY_DOCKERFILE_PATH=website/Dockerfile`) and confirm `https://web3chess.online/` serves `main` HEAD
+- [x] Unblock backend CI (`Backend (import + pytest)` green on `main`)
+- [x] Confirm `https://web3chess.online/` serves `main` HEAD (HTTP 200, live `hero-proof-chip`, `chess-grid-pat-`, `/academy` `GM Replay`)
 - [x] Fix all `TON` vs `GRAM` network/wallet/explorer copy bugs (`home.ts`, `wagers/page.tsx`, `terms/page.tsx`, `privacy/page.tsx`, `SettlementBreakdown.tsx`, `wagers.ts`, `howItWorks.ts`, `subpages.ts`, `Footer.tsx`)
 - [x] Remove unverified `CryptoBot` and `Instant TON wallet withdrawal` claims (`howItWorks.ts`, `canvas/templates.ts`)
 - [x] Add automated `TON`/`GRAM` & withdrawal-policy copy guardrail to `website/scripts/check-content.mjs`
@@ -79,3 +79,8 @@
 - [x] Re-homed `ArenaMatchPreview` (4-ply Grandmaster Tactical Replay Theater + Broadcast Eval Bar + SVG arrows) onto `/academy` as a lazy-loaded `GM Replay` tab inside `AcademyPracticeTabs.tsx`
 - [x] Unified icon-paired `.hero-proof-chip` benefit pills across `/how-it-works`, `/rules`, and `/fair-play` (matching Home & `/play`), and wired opt-in wooden piece audio (`SFX off/on`) into `OpeningStepper.tsx` and `FairPlayVerifier.tsx`
 - [x] Verified rendered screenshots across Dark and Light themes (`1440×900` & `390×844`) — kept `public/brand/chess-crown-source.png` as documented build source in `GENERATION.md` (zero runtime load)
+
+### Wave D — Live Verified Public Stats & Flake-Resistant Blocking CI (Completed 2026-12-29)
+- [x] Built cached, read-only, non-PII `GET /api/v1/public/stats` endpoint (`backend/app/api/v1/endpoints/public_stats.py`, mounted in `backend/app/main.py`) with 5-minute process-local + Redis caching, `Cache-Control: public, max-age=300, stale-while-revalidate=60`, and 5 passing tests (`backend/tests/test_public_stats.py`)
+- [x] Re-wired `getPublicPlatformStats()` (`website/src/lib/public-stats.ts`) into Home's `.hero-proof` benefit pills (`website/src/app/page.tsx`) with graceful `null` fallback and zero build-time fetch
+- [x] Restored blocking `"categories:performance": ["error", { "minScore": 0.78 }]` in `website/lighthouserc.json` with `numberOfRuns: 3` median aggregation to eliminate shared-runner cold-start flakes

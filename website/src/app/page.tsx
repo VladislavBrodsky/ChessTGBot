@@ -22,6 +22,7 @@ const FirstThreeChallenge = dynamic(() => import("@/components/FirstThreeChallen
 const HomeShowcaseHub = dynamic(() => import("@/components/home/HomeShowcaseHub").then((m) => m.HomeShowcaseHub));
 import { Icon, type IconName } from "@/icons";
 import { buildHomeStructuredData } from "@/content/home-sections";
+import { getPublicPlatformStats } from "@/lib/public-stats";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
@@ -47,8 +48,14 @@ export const metadata = pageMetadata(
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const structuredData = buildHomeStructuredData();
+  const [structuredData, liveStats] = await Promise.all([
+    Promise.resolve(buildHomeStructuredData()),
+    getPublicPlatformStats(),
+  ]);
   const heroBenefits: readonly { icon: IconName; label: string; accent?: boolean }[] = [
+    ...(liveStats
+      ? [{ icon: "users-three" as const, label: `${liveStats.completedGames.toLocaleString("en-US")}+ Matches` }]
+      : []),
     { icon: "cpu", label: "Free Coach AI" },
     { icon: "target", label: "100 Puzzles" },
     { icon: "trophy", label: "95% Winner Pot", accent: true },
