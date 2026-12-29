@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import json
 import logging
+import logging.handlers
 import os
 import signal
 import sys
@@ -42,7 +43,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
     handlers=[
-        logging.FileHandler(LOG_FILE),
+        logging.handlers.RotatingFileHandler(LOG_FILE, maxBytes=5 * 1024 * 1024, backupCount=3),
         logging.StreamHandler(sys.stdout),
     ],
 )
@@ -517,6 +518,27 @@ def run_tick(
                             yt_outcome["instagram_reel"] = ig_res
                         except Exception as ig_err:
                             logger.warning(f"IG Reel cross-post failed for {next_yt['id']}: {ig_err}")
+
+                    meta_cfg = queue.CONFIG.get("meta") or {}
+                    fb_enabled = bool(meta_cfg.get("enabled") and (meta_cfg.get("facebook") or {}).get("enabled"))
+                    already_fb = bool((next_yt.get("published") or {}).get("facebook_video_id"))
+                    if fb_enabled and results["next_up_yt"]["is_short"] and meta_auth.is_configured() and not already_fb:
+                        try:
+                            fb_res = meta_publisher.publish_facebook_video(
+                                video=next_yt["video_path"],
+                                description=next_yt.get("description") or next_yt.get("title") or "",
+                                title=next_yt.get("title"),
+                            )
+                            yt_outcome["facebook_video"] = fb_res
+                            fb_vid = fb_res.get("video_id")
+                            if fb_vid:
+                                saved_yt = queue.load(next_yt["id"])
+                                pub = dict(saved_yt.get("published") or {})
+                                pub["facebook_video_id"] = fb_vid
+                                saved_yt["published"] = pub
+                                queue.save(saved_yt)
+                        except Exception as fb_err:
+                            logger.warning(f"Facebook Page video cross-post failed for {next_yt['id']}: {fb_err}")
             except Exception as e:
                 err_s = str(e)
                 if "oauth2.googleapis.com/token" in err_s or "invalid_grant" in err_s:
@@ -595,12 +617,19 @@ def run_tick(
             logger.error(f"CMO Daily Routine error: {e}", exc_info=True)
             results["cmo_routine_error"] = str(e)
 
-    # 7. Zero-bloat cleanup: continuously purge any published media and release memory
+    # 7. Zero-bloat cleanup: continuously purge any published media and stale video artifacts
     try:
         clean_res = cleanup.purge_published_media(dry_run=dry_run)
         results["media_cleaned"] = clean_res.get("files_deleted", 0)
         if clean_res.get("files_deleted", 0) > 0 and not dry_run:
             logger.info(f"Purged {clean_res['files_deleted']} published media files ({clean_res['mb_freed']} MB freed).")
+        vid_clean = cleanup.purge_old_video_artifacts(dry_run=dry_run)
+        results["video_artifacts_cleaned"] = vid_clean
+        if (vid_clean.get("shorts_deleted", 0) + vid_clean.get("audio_deleted", 0)) > 0 and not dry_run:
+            logger.info(
+                f"Pruned {vid_clean['shorts_deleted']} old shorts dir(s) and "
+                f"{vid_clean['audio_deleted']} stale audio file(s) ({vid_clean['mb_freed']} MB freed)."
+            )
     except Exception as e:
         logger.warning(f"Media cleanup error: {e}")
 

@@ -583,5 +583,48 @@ class TestGrowthFunnelAttributionAndWeeklyMix(unittest.TestCase):
         self.assertGreaterEqual(len(buckets), 3, f"expected >=3 distinct buckets, got {buckets} for {picked}")
 
 
+class TestRound3PlaywrightAndHealthResilience(unittest.TestCase):
+    def test_find_fallback_chromium_picks_newest_revision(self):
+        with tempfile.TemporaryDirectory() as td:
+            old_bin = Path(td) / "chromium_headless_shell-1200" / "chrome-headless-shell-mac-arm64" / "chrome-headless-shell"
+            new_bin = Path(td) / "chromium_headless_shell-1248" / "chrome-headless-shell-mac-arm64" / "chrome-headless-shell"
+            for b in (old_bin, new_bin):
+                b.parent.mkdir(parents=True, exist_ok=True)
+                b.write_text("#!/bin/sh\n")
+                b.chmod(0o755)
+            with mock.patch.dict(os.environ, {"PLAYWRIGHT_BROWSERS_PATH": td}):
+                found = shorts_renderer._find_fallback_chromium()
+            self.assertEqual(found, str(new_bin))
+
+    def test_daily_health_parses_bracketed_errors_and_reports_playwright(self):
+        import io
+        from contextlib import redirect_stdout
+        import daily
+
+        with tempfile.TemporaryDirectory() as td:
+            state_dir = Path(td) / "state"
+            state_dir.mkdir(parents=True)
+            log_file = state_dir / "autopilot.log"
+            log_file.write_text(
+                "2026-12-29 12:38:35,437 [ERROR] Telegram 16:9 video auto-replenish error: BrowserType.launch: Executable doesn't exist\n"
+                "2026-12-29 12:39:00,000 [WARNING] Failed to fetch top videos analytics: ConnectionError\n",
+                encoding="utf-8",
+            )
+            buf = io.StringIO()
+            with mock.patch.object(daily, "__file__", str(Path(td) / "daily.py")):
+                with mock.patch("pipeline.idea_bank.verify_catalog", return_value=[]):
+                    with mock.patch("pipeline.queue.all_entries", return_value=[]):
+                        with redirect_stdout(buf):
+                            daily.cmd_health(None)
+            report = json.loads(buf.getvalue())
+            self.assertIn("playwright", report)
+            self.assertIn("python_ok", report["playwright"])
+            self.assertIn("node_ok", report["playwright"])
+            self.assertGreaterEqual(len(report["recent_log_errors"]), 2)
+            patterns = [e["pattern"] for e in report["recent_log_errors"]]
+            self.assertTrue(any("BrowserType.launch" in p for p in patterns))
+            self.assertTrue(any("ConnectionError" in p for p in patterns))
+
+
 if __name__ == "__main__":
     unittest.main()

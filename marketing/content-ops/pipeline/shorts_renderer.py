@@ -16,6 +16,7 @@ import logging
 import math
 import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -2539,6 +2540,69 @@ def _safe_screenshot(page: Any, quality: int) -> bytes:
     raise RuntimeError("unreachable")
 
 
+def _find_fallback_chromium() -> Optional[str]:
+    """Finds the newest installed Playwright or system Chromium/Chrome binary when the expected revision is missing."""
+    explicit = (os.getenv("W3_CHROMIUM_EXECUTABLE_PATH") or "").strip()
+    if explicit and Path(explicit).is_file() and os.access(explicit, os.X_OK):
+        return explicit
+
+    roots: List[Path] = []
+    env_dir = os.getenv("PLAYWRIGHT_BROWSERS_PATH")
+    if env_dir and env_dir != "0":
+        roots.append(Path(env_dir))
+    roots.extend([
+        Path.home() / "Library" / "Caches" / "ms-playwright",
+        Path.home() / ".cache" / "ms-playwright",
+    ])
+    candidates: List[Tuple[int, Path]] = []
+    for root in roots:
+        if not root.exists():
+            continue
+        for pat in (
+            "chromium_headless_shell-*/chrome-headless-shell*/chrome-headless-shell",
+            "chromium-*/chrome-*/chrome",
+            "chromium-*/chrome-mac*/Chromium.app/Contents/MacOS/Chromium",
+        ):
+            for match in root.glob(pat):
+                if match.is_file() and os.access(match, os.X_OK):
+                    rev_m = re.search(r"-(\d+)", match.parts[-3] if len(match.parts) >= 3 else str(match))
+                    rev = int(rev_m.group(1)) if rev_m else 0
+                    # Prefer headless shell over full Chromium at equal revision
+                    score = rev * 2 + (1 if "headless_shell" in str(match) else 0)
+                    candidates.append((score, match))
+    if candidates:
+        candidates.sort(key=lambda pair: pair[0], reverse=True)
+        return str(candidates[0][1])
+
+    system_paths = [
+        Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
+        Path("/Applications/Chromium.app/Contents/MacOS/Chromium"),
+        Path("/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"),
+    ]
+    for bin_name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
+        found = shutil.which(bin_name)
+        if found:
+            system_paths.append(Path(found))
+    for sys_bin in system_paths:
+        if sys_bin.is_file() and os.access(sys_bin, os.X_OK):
+            return str(sys_bin)
+    return None
+
+
+def _launch_chromium(p: Any) -> Any:
+    """Launches Playwright Chromium, falling back to another cached Playwright revision if missing."""
+    try:
+        return p.chromium.launch(headless=True)
+    except Exception as exc:
+        if "Executable doesn't exist" not in str(exc):
+            raise
+        fallback = _find_fallback_chromium()
+        if not fallback:
+            raise
+        logger.warning("Default Playwright Chromium missing; falling back to %s", fallback)
+        return p.chromium.launch(headless=True, executable_path=fallback)
+
+
 def render_short(
     script: Optional[Dict[str, Any]] = None,
     out_dir: Optional[Path] = None,
@@ -2592,7 +2656,7 @@ def render_short(
     browser = None
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
+            browser = _launch_chromium(p)
             try:
                 page = browser.new_page(viewport={"width": vp_w, "height": vp_h}, device_scale_factor=1)
                 page.goto(stage_html.as_uri(), wait_until="load")

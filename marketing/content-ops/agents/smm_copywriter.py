@@ -117,6 +117,8 @@ class SmmCopywriterAgent:
         minutes_remaining: int = 15,
         wager_entry: int = 5,
         size: str = "square",
+        hook: Optional[str] = None,
+        body: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Crafts an evergreen, factual match-setup explainer.
 
@@ -124,21 +126,26 @@ class SmmCopywriterAgent:
         deliberately avoids manufacturing urgency from the legacy method parameters.
         """
         canvas_size = size if size in ("square", "wide") else "square"
-        hook = "Before a USDT match, check these three numbers"
-        body = (
-            f"Choose the stake, confirm the displayed payout, and check the time control before matching. "
-            f"A {wager_entry} USDT selection is only an example; the selector shows the available options.\n\n"
-            f"{brand.WAGER_DISCLOSURE}"
-        )
+        hook_text = (hook or "Before a USDT match, check these three numbers").rstrip(".")
+        if body:
+            body_text = body.strip()
+            if brand.WAGER_DISCLOSURE not in body_text:
+                body_text = f"{body_text}\n\n{brand.WAGER_DISCLOSURE}"
+        else:
+            body_text = (
+                f"Choose the stake, confirm the displayed payout, and check the time control before matching. "
+                f"A {wager_entry} USDT selection is only an example; the selector shows the available options.\n\n"
+                f"{brand.WAGER_DISCLOSURE}"
+            )
         return {
             "id": slot_id,
             "kind": "telegram",
             "date": slot_id[:10],
             "category": "Match Rules",
             "format": "rules",
-            "hook": hook[:110],
+            "hook": hook_text[:110],
             "cta": "rules",
-            "text": f"<b>{hook}</b>\n\n{body}",
+            "text": f"<b>{hook_text}</b>\n\n{body_text}",
             "status": "draft",
             "sources": [{"kind": "own", "url": f"https://{self.primary_domain}/wagers"}],
             "creative": {
@@ -511,24 +518,26 @@ class SmmCopywriterAgent:
         slot_id: str,
         challenger_angle: str = "speed",
         size: str = "square",
+        hook: Optional[str] = None,
+        body: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Crafts a factual Telegram share prompt for inviting a friend to play."""
         canvas_size = size if size in ("square", "wide") else "square"
-        hook = "Challenge a Friend: Settle your chess debates in 3 minutes"
-        body = (
+        hook_text = (hook or "Challenge a Friend: Settle your chess debates in 3 minutes").rstrip(".")
+        body_text = (body or (
             "⚡ <b>Stop arguing about chess in group chats.</b>\n\n"
             "Share Web3Chess with a friend or group chat. Both players can open the Mini App, choose how to play, and meet on the board.\n\n"
             "Pick the same time control before you start the challenge."
-        )
+        )).strip()
         return {
             "id": slot_id,
             "kind": "telegram",
             "date": slot_id[:10],
             "category": "Chess Culture",
             "format": "product",
-            "hook": hook[:110],
+            "hook": hook_text[:110],
             "cta": "duel_friend",
-            "text": body,
+            "text": body_text,
             "status": "draft",
             "sources": [{"kind": "own", "url": f"https://{self.primary_domain}"}],
             "creative": {

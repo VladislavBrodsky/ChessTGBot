@@ -25,6 +25,11 @@ def engine_fingerprint() -> str:
     for path in sorted(p for p in files if p.exists() and not p.name.startswith("test_")):
         stat = path.stat()
         digest.update(f"{path.relative_to(queue.HERE)}:{stat.st_mtime_ns}:{stat.st_size}".encode())
+    try:
+        from importlib.metadata import version as _pkg_version
+        digest.update(f"playwright:{_pkg_version('playwright')}".encode())
+    except Exception:
+        pass
     return digest.hexdigest()[:12]
 
 

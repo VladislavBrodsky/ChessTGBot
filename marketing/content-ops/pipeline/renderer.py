@@ -290,6 +290,51 @@ def _env_modules() -> bool:
     import os
     return bool(os.environ.get("W3_FRONTEND_NODE_MODULES"))
 
+
+def _headless_shell_exists(executable_path: str) -> bool:
+    """True when the revision's headless shell (used by Playwright `headless: true`) exists on disk."""
+    if not executable_path:
+        return False
+    p = Path(executable_path)
+    if "headless_shell" in str(p):
+        return p.exists()
+    rev_m = re.search(r"chromium-(\d+)", str(p))
+    if not rev_m:
+        return p.exists()
+    rev = rev_m.group(1)
+    # Locate the ms-playwright cache root above chromium-<rev>
+    cache_root = p
+    while cache_root.parent != cache_root and cache_root.name != f"chromium-{rev}":
+        cache_root = cache_root.parent
+    shell_dir = cache_root.parent / f"chromium_headless_shell-{rev}"
+    return any(
+        cand.is_file() and os.access(cand, os.X_OK)
+        for cand in shell_dir.glob("chrome-headless-shell*/chrome-headless-shell")
+    ) if shell_dir.exists() else False
+
+
+def _playwright_env() -> dict[str, str]:
+    """Ensures Node renderers find a valid Chromium executable if the locked headless shell is absent."""
+    env = os.environ.copy()
+    if env.get("W3_CHROMIUM_EXECUTABLE_PATH"):
+        return env
+    try:
+        from . import shorts_renderer
+        node_bin = shutil.which("node") or "/usr/local/bin/node"
+        pw_mod = Path(env["W3_FRONTEND_NODE_MODULES"]) / "playwright" if env.get("W3_FRONTEND_NODE_MODULES") else (ENGINE.parents[2] / "frontend" / "node_modules" / "playwright")
+        probe = subprocess.run(
+            [node_bin, "-e", f"const {{ chromium }} = require({json.dumps(str(pw_mod))}); console.log(chromium.executablePath());"],
+            capture_output=True, text=True, timeout=5,
+        )
+        default_ep = probe.stdout.strip() if probe.returncode == 0 else ""
+        if default_ep and not _headless_shell_exists(default_ep):
+            fallback = shorts_renderer._find_fallback_chromium()
+            if fallback:
+                env["W3_CHROMIUM_EXECUTABLE_PATH"] = fallback
+    except Exception:
+        pass
+    return env
+
 def _render_spec(entry: dict, spec: dict, suffix: str, timeout: int) -> dict:
     out_dir = queue.QUEUE / entry["date"]
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -311,7 +356,7 @@ def _render_spec(entry: dict, spec: dict, suffix: str, timeout: int) -> dict:
     else:
         command = ["node", str(ENGINE / "render.mjs"), str(spec_path), str(temp_png)]
     try:
-        proc = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+        proc = subprocess.run(command, capture_output=True, text=True, timeout=timeout, env=_playwright_env())
         if proc.returncode != 0 or not temp_png.exists() or temp_png.stat().st_size == 0:
             return {"ok": False, "skipped": False, "error": (proc.stderr or proc.stdout).strip()[-600:]}
         os.replace(temp_png, png)

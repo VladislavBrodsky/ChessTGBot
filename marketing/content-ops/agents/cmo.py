@@ -223,6 +223,10 @@ class CmoAgent:
             return {"id": entry["id"], "decision": "skipped", "reasons": []}
         if gate.canvas_blockers(entry) and not dry_run:
             renderer.render(entry)  # the template moved on since this was drawn; approve the pixels that would ship
+            if (entry.get("render") or {}).get("ok") and isinstance(entry.get("qa"), dict):
+                rem = [i for i in (entry["qa"].get("issues") or []) if not str(i).startswith("creative render failed:")]
+                entry["qa"] = {**entry["qa"], "issues": rem, "passed": len(rem) == 0}
+                queue.save(entry)
         key = {"content": gate.content_hash(entry), "canvas": (entry.get("render") or {}).get("canvas")}
         previous = entry.get("cmo_review") or {}
         reasons = gate.content_blockers(entry)
@@ -237,7 +241,8 @@ class CmoAgent:
         if previous.get("approved") is False and {k: previous.get(k) for k in key} == key:
             prev_issues = list(previous.get("issues") or [])
             qa_only_hold = bool(prev_issues) and all(
-                str(i).startswith(("fails current QA:", "fails video QA:")) for i in prev_issues
+                str(i).startswith(("fails current QA:", "fails video QA:", "creative has not rendered:"))
+                for i in prev_issues
             )
             if not qa_only_hold or (reasons and reasons == prev_issues):
                 return {"id": entry["id"], "decision": "held", "reasons": prev_issues}

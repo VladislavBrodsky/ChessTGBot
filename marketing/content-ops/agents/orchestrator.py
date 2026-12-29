@@ -40,6 +40,22 @@ def _render_and_gate(post: Dict[str, Any]) -> bool:
     render_result = post.get("render") or {}
     render_ok = bool(render_result.get("ok")) or not creative_required
     if render_ok:
+        qa_prev = post.get("qa")
+        if isinstance(qa_prev, dict):
+            cleaned_issues = [
+                i for i in (qa_prev.get("issues") or [])
+                if not str(i).startswith("creative render failed:")
+            ]
+            if len(cleaned_issues) != len(qa_prev.get("issues") or []):
+                post["qa"] = {
+                    **qa_prev,
+                    "issues": cleaned_issues,
+                    "passed": len(cleaned_issues) == 0,
+                    "checked_at": queue.iso(queue.utcnow()),
+                }
+                if len(cleaned_issues) == 0 and post.get("status") == "rejected":
+                    channel = "telegram" if post.get("kind") == "telegram" else "x"
+                    post["status"] = "approved" if queue.CONFIG["mode"].get(channel) == "auto" else "draft"
         return True
 
     qa_result = dict(post.get("qa") or {})
@@ -942,14 +958,19 @@ class ContentEngineOrchestrator:
         results: List[Dict[str, Any]] = []
 
         slots_utc = queue.CONFIG["telegram"]["slots_utc"]
-        date_badge = d.strftime("%b %d")
+        from .cmo import REPEAT_DAYS
+        since_str = (d - timedelta(days=REPEAT_DAYS)).isoformat()
 
-        # Collect previously used hooks to guarantee zero Telegram duplicates across days
+        # Reserve hooks committed within REPEAT_DAYS (matching CmoAgent.recent_posts)
         used_tg_hooks = set()
         for existing in queue.all_entries():
-            if existing.get("kind") == "telegram" and existing.get("date") != d_str:
+            if (
+                existing.get("kind") == "telegram"
+                and since_str <= existing.get("date", "") < d_str
+                and existing.get("status") in {"draft", "approved", "publishing", "published"}
+            ):
                 if existing.get("hook"):
-                    used_tg_hooks.add(existing["hook"].strip().lower())
+                    used_tg_hooks.add(DATE_BADGE.sub("", existing["hook"]).strip().lower())
 
         tg_tactics_pool = [
             {
@@ -1204,9 +1225,7 @@ class ContentEngineOrchestrator:
                 candidate = dict(pool[(start_idx + i) % len(pool)])
                 if candidate["hook"].strip().lower() not in used_tg_hooks:
                     return candidate
-            fallback = dict(pool[start_idx])
-            fallback["hook"] = f"{fallback['hook']} ({date_badge})"
-            return fallback
+            return dict(pool[start_idx])
 
         def _idea_bank_puzzle_spec(seed_offset: int = 0) -> Optional[Dict[str, Any]]:
             """Pulls a verified, unused multi-move puzzle from idea_bank with spoiler-free copy and plausible choices."""
@@ -1301,8 +1320,81 @@ class ContentEngineOrchestrator:
                 reveal_text=spec.get("reveal_text"),
             )
 
+        def _idea_bank_trap_spec(seed_offset: int = 1) -> Optional[Dict[str, Any]]:
+            """Pulls a verified, unused opening trap from idea_bank.IDEAS with 3-move punishing sequence."""
+            import chess
+            from pipeline import idea_bank
+
+            traps = [i for i in idea_bank.IDEAS if i.get("kind") == "trap"]
+            if not traps:
+                return None
+            start_idx = (d.toordinal() + seed_offset) % len(traps)
+            for offset in range(len(traps)):
+                idea = traps[(start_idx + offset) % len(traps)]
+                trap_label = idea["id"].replace("-trap", "").replace("-", " ").title()
+                raw_hook = str(
+                    idea.get("hook")
+                    or f"Don't fall for the {trap_label} trap in 3-minute blitz"
+                ).strip().rstrip(".")
+                if len(raw_hook) > 105:
+                    raw_hook = raw_hook[:102].rsplit(" ", 1)[0].rstrip(" ,;:-—")
+                if raw_hook.lower() in used_tg_hooks:
+                    continue
+
+                fen = idea.get("fen")
+                sol = list(idea.get("solution") or [])
+                if not fen and idea.get("setup"):
+                    tokens = [t for t in str(idea["setup"]).split() if t]
+                    if len(tokens) < 4:
+                        continue
+                    board = chess.Board()
+                    ok = True
+                    for san in tokens[:-3]:
+                        try:
+                            board.push_san(san.rstrip("!?"))
+                        except ValueError:
+                            ok = False
+                            break
+                    if not ok:
+                        continue
+                    fen = board.fen()
+                    sol = [t.rstrip("!?") for t in tokens[-3:]]
+                if not fen or not (2 <= len(sol) <= 6):
+                    continue
+                try:
+                    verify_b = chess.Board(fen)
+                    for san in sol:
+                        verify_b.push_san(san.rstrip("!?"))
+                except ValueError:
+                    continue
+
+                lesson = str(idea.get("lesson") or "").strip()
+                body = (
+                    f"{lesson}\n\n"
+                    f"Punishing continuation: {' '.join(sol)}.\n\n"
+                    "Study tactical opening traps move by move inside the free Web3Chess Academy."
+                )
+                return {
+                    "trap_name": trap_label[:28],
+                    "hook": raw_hook,
+                    "body": body,
+                    "fen": fen,
+                    "solution": sol,
+                }
+            return None
+
         def _opening_trap(slot_id: str) -> Dict[str, Any]:
-            spec = _pick_tg_unique(tg_traps_pool, 1)
+            spec = None
+            start_idx = (d.toordinal() + 1) % len(tg_traps_pool)
+            for i in range(len(tg_traps_pool)):
+                cand = dict(tg_traps_pool[(start_idx + i) % len(tg_traps_pool)])
+                if cand["hook"].strip().lower() not in used_tg_hooks:
+                    spec = cand
+                    break
+            if spec is None:
+                spec = _idea_bank_trap_spec(1)
+            if spec is None:
+                spec = _pick_tg_unique(tg_traps_pool, 1)
             return self.copywriter.draft_opening_trap_telegram_post(
                 slot_id=slot_id, trap_name=spec["trap_name"], hook=spec["hook"], body=spec["body"],
                 fen=spec["fen"], solution=spec["solution"],
@@ -1394,13 +1486,100 @@ class ContentEngineOrchestrator:
             topic, hook, body = chosen
             return self.copywriter.draft_academy_lesson_telegram_post(slot_id=slot_id, topic=topic, hook=hook, body=body)
 
-        def _friend_duel(slot_id: str) -> Dict[str, Any]:
-            return self.copywriter.draft_viral_friend_duel(slot_id=slot_id)
+        friend_duel_pool = [
+            (
+                "Challenge a Friend: Settle your chess debates in 3 minutes",
+                "⚡ <b>Stop arguing about chess in group chats.</b>\n\n"
+                "Share Web3Chess with a friend or group chat. Both players can open the Mini App, choose how to play, and meet on the board.\n\n"
+                "Pick the same time control before you start the challenge.",
+            ),
+            (
+                "Send one Telegram link and start a live 3-minute friend duel",
+                "⚡ <b>No accounts to create and no apps to download.</b>\n\n"
+                "Tap Challenge a Friend inside @chess_matbot, drop the invite into any Telegram chat, and play an instant blitz game on your phones.",
+            ),
+            (
+                "Who is the sharpest blitz player in your Telegram group chat?",
+                "⚡ <b>Turn group-chat banter into an actual game on the board.</b>\n\n"
+                "Create a 1-tap friend invite in @chess_matbot, pick 1, 3, 5, or 10-minute clocks, and review every critical move afterward with Stockfish.",
+            ),
+            (
+                "Rematch a friend on your commute without leaving Telegram",
+                "⚡ <b>Three minutes on each clock. Zero browser logins.</b>\n\n"
+                "Open @chess_matbot, send a direct friend challenge link, and jump straight onto an authoritative server-timed board.",
+            ),
+            (
+                "One invite link, two phones, and a clean 3-minute blitz board",
+                "⚡ <b>Playing a friend should take one tap, not five sign-up screens.</b>\n\n"
+                "Launch @chess_matbot, share your match link in Telegram, and settle the score with full move history and engine analysis.",
+            ),
+            (
+                "Warm up against a friend before entering rated blitz matchmaking",
+                "⚡ <b>Test your new opening line against someone who knows your style.</b>\n\n"
+                "Send a private friend challenge from @chess_matbot, play at your chosen pace, and check the post-game Stockfish breakdown together.",
+            ),
+            (
+                "Lunch-break blitz: invite a friend inside Telegram in two taps",
+                "⚡ <b>Got six minutes free? That is enough for a complete 3+0 duel.</b>\n\n"
+                "Open @chess_matbot, tap Play with a Friend, and share the link straight in chat.",
+            ),
+        ]
 
-        def _match_setup(slot_id: str) -> Dict[str, Any]:  # evergreen, factual match setup explainer
+        def _friend_duel(slot_id: str) -> Dict[str, Any]:
+            start_idx = d.toordinal() % len(friend_duel_pool)
+            chosen = friend_duel_pool[start_idx]
+            for offset in range(len(friend_duel_pool)):
+                cand = friend_duel_pool[(start_idx + offset) % len(friend_duel_pool)]
+                if cand[0].strip().lower() not in used_tg_hooks:
+                    chosen = cand
+                    break
+            hook, body = chosen
+            return self.copywriter.draft_viral_friend_duel(slot_id=slot_id, hook=hook, body=body)
+
+        match_setup_pool = [
+            (
+                "Before a USDT match, check these three numbers",
+                "Choose the stake, confirm the displayed payout, and check the time control before matching. "
+                "A 5 USDT selection is only an example; the selector shows the available options.",
+            ),
+            (
+                "How competitive match parameters work before you press confirm",
+                "Every optional USDT match displays the exact entry stake, winner payout breakdown, and clock format upfront before pairing begins.",
+            ),
+            (
+                "Server-owned clocks and move validation on every competitive board",
+                "In optional USDT matches, the backend validates every legal move and owns both clocks so browser reloads cannot alter match state.",
+            ),
+            (
+                "Review time control, stake tier, and payout rules in one screen",
+                "Whether you play free practice or optional adult USDT matches, check the match card summary before entering the queue.",
+            ),
+            (
+                "Transparent rules for optional adult USDT matches in Telegram",
+                "No hidden multipliers: the match setup screen shows the exact stake, platform fee, and winner payout before any balance is locked.",
+            ),
+            (
+                "Why checking your clock format matters as much as checking your stake",
+                "A 1-minute bullet scramble plays completely differently from 5-minute blitz. Confirm both time control and stake on the setup card before matching.",
+            ),
+            (
+                "Read the full competitive match rules before joining a staked game",
+                "Disconnection timers, draw handling, fair-play checks, and payout settlement rules are documented openly on web3chess.online/wagers.",
+            ),
+        ]
+
+        def _match_setup(slot_id: str) -> Dict[str, Any]:
+            start_idx = d.toordinal() % len(match_setup_pool)
+            chosen = match_setup_pool[start_idx]
+            for offset in range(len(match_setup_pool)):
+                cand = match_setup_pool[(start_idx + offset) % len(match_setup_pool)]
+                if cand[0].strip().lower() not in used_tg_hooks:
+                    chosen = cand
+                    break
+            hook, body = chosen
             return self.copywriter.draft_fomo_arena_alert(
                 slot_id=slot_id, tournament_name="Competitive match setup", start_time_utc="18:00 UTC",
-                minutes_remaining=15, wager_entry=5,
+                minutes_remaining=15, wager_entry=5, hook=hook, body=body,
             )
 
         academy_progression_pool = [
@@ -1426,6 +1605,21 @@ class ContentEngineOrchestrator:
                 "Build a daily chess study streak in under three minutes",
                 "Consistency beats marathon cram sessions. One solved combination and one reviewed motif a day sharpens pattern recognition fast.\n\n"
                 "The Web3Chess Academy tracks your study streak, unlocks achievements, and runs in 10 languages right inside Telegram.",
+            ),
+            (
+                "Today's Daily Tactical Challenge awards +75 XP — free for every player",
+                "Even before unlocking higher Academy tiers, every player gets a fresh multi-move Daily Tactical Challenge inside @chess_matbot.\n\n"
+                "Solve the forcing line move by move, claim +75 XP on your first daily completion, and climb toward your next stage.",
+            ),
+            (
+                "Why solving multi-move combinations beats guessing one-move checks",
+                "Real blitz games rarely end on a single uncontested check. You have to visualize your opponent's defensive reply first.\n\n"
+                "Stages 2 through 5 of the Web3Chess Academy train verified mate-in-2 and mate-in-3 calculations step by step.",
+            ),
+            (
+                "Stuck on a tactical motif? Use the progressive Academy hint, then see why it works",
+                "Memorizing moves without understanding the geometry never sticks under clock pressure.\n\n"
+                "Every Web3Chess Academy puzzle includes pre-solve coach notes, a targeted piece hint, and a clear explanation once you finish the line.",
             ),
         ]
 
@@ -1456,6 +1650,22 @@ class ContentEngineOrchestrator:
                 "Have five minutes between meetings? Launch Free Coach directly inside Telegram.\n\n"
                 "Warm up your calculation on Easy, Medium, or Hard, earn XP toward Academy unlocks, and switch to live opponents when you feel sharp.",
             ),
+            (
+                "Practice endgame conversion against Free Coach without clock panic",
+                "Converting an extra pawn cleanly takes repetition. Start a free practice game inside @chess_matbot, play out the technique, and check accuracy afterward.",
+            ),
+            (
+                "Three difficulty tiers, zero cost: warm up your board vision with Free Coach",
+                "Cold first games cost unnecessary rating points. Play one quick round against Free Coach on Easy, Medium, or Hard before queuing into live blitz.",
+            ),
+            (
+                "Every Free Coach practice game counts toward your XP progression",
+                "Practice is never wasted inside @chess_matbot. Finish free computer games to sharpen calculation, review mistakes with Stockfish, and earn XP for Academy levels.",
+            ),
+            (
+                "Spot where your attack went wrong with instant post-game engine review",
+                "After any Free Coach or PvP match inside @chess_matbot, open game review to inspect critical swings and find the forcing move you missed.",
+            ),
         ]
 
         def _free_coach(slot_id: str) -> Dict[str, Any]:
@@ -1484,6 +1694,22 @@ class ContentEngineOrchestrator:
                 "Your weekend chess warm-up: play live PvP or invite a friend with one link",
                 "Skip clunky browser logins. Web3Chess runs natively inside Telegram with 1-tap friend invitations, live blitz matchmaking, and post-game engine review.\n\n"
                 "Tap below to step onto the board.",
+            ),
+            (
+                "Check your live rank on the Weekly Tournament leaderboard before the week closes",
+                "Open @chess_matbot to see where you stand on this week's leaderboard. Play qualifying blitz matches to move up the table before Monday's reset.",
+            ),
+            (
+                "Bullet, 3-minute blitz, or 10-minute rapid — pick your pace inside Telegram",
+                "Whether you want a 60-second tactical sprint or a calculated 10-minute game, @chess_matbot pairs you on a smooth, server-timed board right inside Telegram.",
+            ),
+            (
+                "Play live opponents, review every game with Stockfish, and track your Elo",
+                "Everything you need for daily speed chess lives inside one Telegram Mini App: live matchmaking, friend duels, 100 Academy levels, and weekly standings.",
+            ),
+            (
+                "Weekend blitz session: test what you trained in Academy against live players",
+                "Put this week's tactical patterns to work under a real clock. Launch @chess_matbot, choose your time control, and climb the weekly standings.",
             ),
         ]
 

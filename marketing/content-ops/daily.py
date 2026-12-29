@@ -10,6 +10,7 @@
   cmo-review [--date ...] [--dry-run]   run the CMO's release review now (cmo mode approves drafts automatically; the daemon does this every tick)
   review [--date ...] [--days N]        write a review sheet (state/review/<date>.html) of every unpublished draft
   doctor [--fix] [--dry-run]            daemon freshness, what blocks each draft; --fix archives legacy items and re-renders
+  health                                full content-engine health report (platforms, catalog, queue, disk, errors)
   render [--date ...]                   render creative images (marketing/templates/tg) for drafted/approved posts
   stage                                 stage approved articles into website/src/content/articles
   publish [--dry-run]                   send due approved Telegram posts
@@ -225,8 +226,176 @@ def cmd_cmo_morning_routine(args):
 
 def cmd_clean_media(args):
     from pipeline import cleanup
-    res = cleanup.purge_published_media(dry_run=args.dry_run)
+    res = {
+        "published_media": cleanup.purge_published_media(dry_run=args.dry_run),
+        "video_artifacts": cleanup.purge_old_video_artifacts(dry_run=args.dry_run),
+    }
     print(json.dumps(res, indent=2))
+
+
+def cmd_health(args):
+    import collections, re, shutil, subprocess
+    from pipeline import idea_bank
+
+    here = Path(__file__).resolve().parent
+    state_dir = here / "state"
+    now = queue.utcnow()
+
+    # 1. Daemon status
+    daemon_info: dict = {"loaded": False}
+    try:
+        lc = subprocess.run(["launchctl", "list", "com.web3chess.autopilot"], capture_output=True, text=True, timeout=5)
+        if lc.returncode == 0:
+            pid_m = re.search(r'"PID"\s*=\s*(\d+);', lc.stdout)
+            daemon_info = {"loaded": True, "pid": int(pid_m.group(1)) if pid_m else None}
+    except Exception as exc:
+        daemon_info = {"loaded": False, "error": str(exc)[:120]}
+
+    # 2. Recent autopilot.log error aggregation
+    log_file = state_dir / "autopilot.log"
+    top_errors: list[dict] = []
+    if log_file.exists():
+        try:
+            lines = log_file.read_text(encoding="utf-8", errors="replace").splitlines()[-2000:]
+            counts: collections.Counter[str] = collections.Counter()
+            for line in lines:
+                if any(tok in line for tok in (" ERROR ", " WARNING ", "[ERROR]", "[WARNING]")):
+                    msg = line.split("] ", 1)[-1] if "] " in line else line
+                    # Collapse timestamps, IDs, and numbers for grouping
+                    norm = re.sub(r"20\d{2}-\d{2}-\d{2}-[a-z0-9-]+", "<ID>", msg)
+                    norm = re.sub(r"\s+", " ", norm).strip()[:120]
+                    counts[norm] += 1
+            top_errors = [{"pattern": p, "count": c} for p, c in counts.most_common(8)]
+        except Exception:
+            pass
+
+    yt_recent_401 = any("401" in e["pattern"] and "YouTube" in e["pattern"] for e in top_errors)
+
+    # 2b. Playwright browser readiness (both Python & Node renderers)
+    py_pw_path: str | None = None
+    py_pw_ok = False
+    fallback_pw = shorts_renderer._find_fallback_chromium()
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as _p:
+            py_pw_path = _p.chromium.executable_path
+            py_pw_ok = bool(py_pw_path and renderer._headless_shell_exists(py_pw_path))
+    except Exception:
+        pass
+    node_pw_path: str | None = None
+    node_pw_ok = False
+    try:
+        node_bin = shutil.which("node") or "/usr/local/bin/node"
+        pw_mod = str(here.parent.parent / "frontend" / "node_modules" / "playwright")
+        out = subprocess.run(
+            [node_bin, "-e", f"const {{ chromium }} = require({json.dumps(pw_mod)}); console.log(chromium.executablePath());"],
+            capture_output=True, text=True, timeout=10,
+        )
+        if out.returncode == 0:
+            node_pw_path = out.stdout.strip() or None
+            node_pw_ok = bool(node_pw_path and renderer._headless_shell_exists(node_pw_path))
+    except Exception:
+        pass
+    playwright_info = {
+        "python_ok": py_pw_ok or bool(fallback_pw),
+        "python_native_ok": py_pw_ok,
+        "python_executable": py_pw_path,
+        "node_ok": node_pw_ok or bool(fallback_pw),
+        "node_native_ok": node_pw_ok,
+        "node_executable": node_pw_path,
+        "fallback_executable": fallback_pw,
+    }
+
+    # 3. Platform readiness (never prints secret values)
+    meta_cfg = queue.CONFIG.get("meta") or {}
+    meta_status = {}
+    try:
+        meta_status = meta_auth.status() if hasattr(meta_auth, "status") else {}
+    except Exception:
+        pass
+    ig_ready = bool(meta_status.get("ig_user_id") or meta_status.get("ig_configured"))
+    platforms = {
+        "telegram": {
+            "enabled": queue.enabled("telegram"),
+            "configured": bool(os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("BOT_TOKEN") or (here.parent / ".env").exists()),
+        },
+        "youtube": {
+            "enabled": queue.enabled("youtube"),
+            "configured": youtube_auth.is_configured(),
+            "has_refresh_token": bool(youtube_auth.get_refresh_token()),
+            "recent_401_warning": yt_recent_401,
+        },
+        "meta_facebook": {
+            "enabled": bool(meta_cfg.get("enabled") and (meta_cfg.get("facebook") or {}).get("enabled")),
+            "configured": meta_auth.is_configured(),
+        },
+        "meta_instagram": {
+            "enabled": bool(meta_cfg.get("enabled") and (meta_cfg.get("instagram") or {}).get("enabled")),
+            "configured": ig_ready,
+        },
+        "x": {
+            "enabled": queue.enabled("x"),
+        },
+    }
+
+    # 4. Idea catalog verification
+    catalog_issues = idea_bank.verify_catalog()
+
+    # 5. Today + tomorrow queue snapshot
+    queue_summary: dict[str, list[dict]] = {}
+    for offset in (0, 1):
+        d = (now.date() + timedelta(days=offset)).isoformat()
+        day_items = []
+        for entry in queue.all_entries(day=d):
+            b = gate.blockers(entry, now, due=False) if entry.get("status") == "approved" else gate.content_blockers(entry)
+            day_items.append({
+                "id": entry.get("id"),
+                "kind": entry.get("kind"),
+                "format": entry.get("format"),
+                "status": entry.get("status"),
+                "qa_passed": bool((entry.get("qa") or {}).get("passed")),
+                "blockers": b[:5],
+            })
+        queue_summary[d] = day_items
+
+    # 6. Disk usage (MB)
+    def _dir_mb(path: Path) -> float:
+        if not path.exists():
+            return 0.0
+        if path.is_file():
+            return round(path.stat().st_size / (1024 * 1024), 2)
+        total = 0
+        for p in path.rglob("*"):
+            try:
+                if p.is_file():
+                    total += p.stat().st_size
+            except OSError:
+                pass
+        return round(total / (1024 * 1024), 2)
+
+    disk_mb = {
+        "state_total_mb": _dir_mb(state_dir),
+        "shorts_mb": _dir_mb(state_dir / "shorts"),
+        "audio_cache_mb": _dir_mb(state_dir / "audio-cache"),
+        "autopilot_log_mb": _dir_mb(log_file),
+    }
+
+    report = {
+        "checked_at": queue.iso(now),
+        "daemon": daemon_info,
+        "playwright": playwright_info,
+        "platforms": platforms,
+        "idea_bank": {
+            "ideas_count": len(idea_bank.IDEAS),
+            "vault_count": len(idea_bank.VIRAL_YOUTUBE_VAULT),
+            "issue_count": len(catalog_issues),
+            "issues": catalog_issues[:20],
+        },
+        "queue": queue_summary,
+        "disk_mb": disk_mb,
+        "recent_log_errors": top_errors,
+    }
+    print(json.dumps(report, indent=2))
 
 def cmd_youtube_auth(args):
     if args.code:
@@ -545,6 +714,8 @@ def main():
     p_doctor.add_argument("--date"); p_doctor.add_argument("--days", type=int, default=2)
     p_doctor.add_argument("--fix", action="store_true"); p_doctor.add_argument("--dry-run", action="store_true")
     p_doctor.set_defaults(run=cmd_doctor)
+    p_health = sub.add_parser("health", help="Full content-engine health report (platforms, catalog, queue, disk, errors)")
+    p_health.set_defaults(run=cmd_health)
     p_cmo_review = sub.add_parser("cmo-review", help="Run the CMO release review (approves or refuses drafts)")
     p_cmo_review.add_argument("--date"); p_cmo_review.add_argument("--dry-run", action="store_true")
     p_cmo_review.set_defaults(run=cmd_cmo_review)

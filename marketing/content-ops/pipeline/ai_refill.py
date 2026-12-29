@@ -46,12 +46,18 @@ def needs_refill(entry: dict, now: datetime) -> str | None:
         return None
     if not hygiene.in_current_plan(entry) or entry.get("scheduled_at", "") < queue.iso(now + LEAD):
         return None
-    if (entry.get("ai_refill") or {}).get("attempts", 0) >= MAX_ATTEMPTS:
+    refill_meta = entry.get("ai_refill") or {}
+    if refill_meta.get("attempts", 0) >= MAX_ATTEMPTS:
+        return None
+    if "credit balance is too low" in str(refill_meta.get("error") or "").lower():
         return None
     status = entry.get("status")
     if status == "planned":
         return "empty slot"
     if status == "rejected":
+        qa_issues = list((entry.get("qa") or {}).get("issues") or [])
+        if qa_issues and all(str(i).startswith("creative render failed:") for i in qa_issues):
+            return None
         return "draft failed QA"
     if status == "draft" and _repeat_refusal(entry):
         return "CMO refused a recycled draft"
