@@ -1,149 +1,109 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PlayButton } from "./PlayButton";
+import { Icon, type IconName } from "@/icons";
+
+const DOCK_LINKS: readonly {
+  href: string;
+  label: string;
+  icon: IconName;
+}[] = [
+  { href: "/", label: "Home", icon: "crown-simple" },
+  { href: "/wagers", label: "Wagers", icon: "coins" },
+  { href: "/academy", label: "Academy", icon: "graduation-cap" },
+];
 
 /**
- * Sticky bottom CTA on phones, after the hero scrolls away. Respects the iOS safe area.
- * Lazily attaches DOM/Resize observers on first scroll so initial page hydration incurs 0ms layout scan.
+ * Persistent floating thumb-zone navigation dock on mobile/tablet (<1024px).
+ * Gives instant 1-tap access to Home, Wagers, Academy, More (Bottom Sheet), and Play,
+ * hiding gracefully only while an input keyboard or native <dialog> is active.
  */
 export function MobileCta() {
-  const [show, setShow] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const path = usePathname();
 
   useEffect(() => {
-    let frame = 0;
-    let observersReady = false;
-    let mutationObserver: MutationObserver | null = null;
-    let resizeObserver: ResizeObserver | null = null;
-
     const mobile = window.matchMedia("(max-width: 1023px)");
-    const main = document.querySelector("main");
-    const heroActions = main?.querySelector(".hero-actions, .page-hero-details");
-    const footer = document.querySelector("footer.shell-wide");
-    const blockers = new Set<Element>();
-
-    const observeBlockers = () => {
-      blockers.clear();
-      main
-        ?.querySelectorAll(
-          '[data-interactive-workspace], [data-track-cta="play_in_telegram"], details[open], .detail-slider-bar',
-        )
-        .forEach((element) => blockers.add(element));
-    };
-
-    const ensureObservers = () => {
-      if (observersReady || !main) return;
-      observersReady = true;
-      observeBlockers();
-      mutationObserver = new MutationObserver((records) => {
-        if (!mobile.matches) return;
-        if (
-          records.some(
-            (record) =>
-              record.type === "attributes" ||
-              [...record.addedNodes, ...record.removedNodes].some(
-                (node) => node instanceof HTMLElement,
-              ),
-          )
-        ) {
-          observeBlockers();
-          schedule();
-        }
-      });
-      mutationObserver.observe(main, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["open"],
-      });
-      resizeObserver = new ResizeObserver(() => schedule());
-      resizeObserver.observe(main);
-    };
-
-    const update = () => {
-      frame = 0;
-      if (!mobile.matches || window.scrollY < 48) {
-        setShow((prev) => (prev ? false : prev));
+    const sync = () => {
+      if (!mobile.matches) {
+        setHidden(true);
         return;
       }
-      ensureObservers();
-      const heroPassed = heroActions
-        ? heroActions.getBoundingClientRect().bottom <= 0
-        : window.scrollY > 560;
-      const nearFooter = footer
-        ? footer.getBoundingClientRect().top <= window.innerHeight + 24
-        : false;
-      const editing = document.activeElement?.matches(
-        'input, textarea, select, [contenteditable="true"]',
+      const editing = Boolean(
+        document.activeElement?.matches('input, textarea, select, [contenteditable="true"]'),
       );
-      if (!heroPassed || nearFooter || editing || document.querySelector("dialog[open]")) {
-        setShow((prev) => (prev ? false : prev));
-        return;
-      }
-      const bottom = window.innerHeight;
-      for (const element of blockers) {
-        const rect = element.getBoundingClientRect();
-        if (!rect.width || !rect.height || rect.top >= bottom + 16 || rect.bottom <= 0) continue;
-        if (element.matches("details, .detail-slider-bar") && rect.bottom <= bottom - 96) continue;
-        setShow((prev) => (prev ? false : prev));
-        return;
-      }
-      const focus = document.activeElement;
-      const obscured =
-        focus && main?.contains(focus) && focus.getBoundingClientRect().bottom > bottom - 96;
-      const next = !obscured;
-      setShow((prev) => (prev === next ? prev : next));
+      const modalOpen = Boolean(document.querySelector("dialog[open]"));
+      setHidden(editing || modalOpen);
     };
 
-    const schedule = () => {
-      if (!frame && mobile.matches) frame = requestAnimationFrame(update);
-    };
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["open"],
+    });
 
-    const refresh = () => {
-      if (mobile.matches && window.scrollY >= 48) {
-        ensureObservers();
-        observeBlockers();
-      }
-      update();
-    };
-
-    mobile.addEventListener("change", refresh);
-    if (window.scrollY >= 48) refresh();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    document.addEventListener("focusin", schedule);
-    document.addEventListener("focusout", schedule);
-
+    sync();
+    mobile.addEventListener("change", sync);
+    document.addEventListener("focusin", sync);
+    document.addEventListener("focusout", sync);
     return () => {
-      cancelAnimationFrame(frame);
-      mutationObserver?.disconnect();
-      resizeObserver?.disconnect();
-      mobile.removeEventListener("change", refresh);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      document.removeEventListener("focusin", schedule);
-      document.removeEventListener("focusout", schedule);
+      observer.disconnect();
+      mobile.removeEventListener("change", sync);
+      document.removeEventListener("focusin", sync);
+      document.removeEventListener("focusout", sync);
     };
   }, [path]);
+
+  if (path === "/canvas" || path === "/CREATIVES") return null;
 
   return (
     <div
       data-mobile-cta
-      inert={!show}
-      aria-hidden={!show}
-      className={`fixed inset-x-0 bottom-0 z-50 border-t border-line px-4 pt-2.5 transition-transform duration-200 lg:hidden ${
-        show ? "translate-y-0" : "translate-y-full pointer-events-none"
+      inert={hidden}
+      aria-hidden={hidden}
+      className={`mobile-dock-shell fixed inset-x-0 bottom-0 z-50 transition-transform duration-200 lg:hidden ${
+        hidden ? "translate-y-full pointer-events-none" : "translate-y-0"
       }`}
-      style={{
-        paddingBottom: "max(0.75rem, var(--site-safe-bottom))",
-        paddingInline: "var(--site-safe-gutter)",
-      }}
     >
-      <div className="mx-auto max-w-md">
-        <PlayButton trackingLocation="sticky_mobile_dock" size="md" className="w-full" />
-      </div>
+      <nav aria-label="Mobile quick navigation" className="mobile-dock-bar">
+        {DOCK_LINKS.map((item) => {
+          const active =
+            item.href === "/" ? path === "/" : path === item.href || path.startsWith(`${item.href}/`);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className="mobile-dock-tab"
+              data-active={active ? "true" : undefined}
+            >
+              <Icon name={item.icon} size={18} className="shrink-0" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent("w3c:open-mobile-menu"))}
+          className="mobile-dock-tab cursor-pointer"
+          aria-label="Open navigation menu"
+        >
+          <Icon name="list" size={18} className="shrink-0" />
+          <span>More</span>
+        </button>
+
+        <PlayButton
+          trackingLocation="sticky_mobile_dock"
+          size="sm"
+          label="Play"
+          className="mobile-dock-play shrink-0"
+        />
+      </nav>
     </div>
   );
 }

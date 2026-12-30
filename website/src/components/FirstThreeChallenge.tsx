@@ -98,7 +98,17 @@ export function FirstThreeChallenge() {
             Start free against Free Coach. Finish three qualifying games (10+ moves per side) to unlock one guaranteed in-app drop before you ever play a staked match.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          {/* Compact Mobile 3-Step Micro-Rail (replaces tall nested mobile tab box) */}
+          <ol className="first-three-micro-rail md:hidden" aria-label="Three steps to unlock your box">
+            {steps.map((step) => (
+              <li key={step.number}>
+                <span className="first-three-micro-num">{step.number}</span>
+                <span>{step.short}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div className="hidden flex-wrap items-center gap-3 pt-1 md:flex">
             <PlayButton
               size="md"
               label="Start 3 free games"
@@ -169,8 +179,21 @@ export function FirstThreeChallenge() {
         </div>
       </div>
 
-      {/* Unified Stepper */}
-      <div className="first-three-stepper relative z-10">
+      {/* Mobile Single Bottom Action Row (avoids CTA above vault + double vertical stack) */}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5 border-t border-line pt-3.5 md:hidden">
+        <PlayButton
+          size="md"
+          label="Start 3 free games"
+          trackingLocation="mystery_box_card"
+          className="w-full whitespace-nowrap"
+        />
+        <span className="text-caption text-fg-muted">
+          1 free box / account · 10+ moves per side
+        </span>
+      </div>
+
+      {/* Desktop 3-Column Stepper */}
+      <div className="first-three-stepper relative z-10 hidden md:grid">
         <div className="first-three-rail" role="group" aria-label="Mystery Box steps">
           {steps.map((step, idx) => (
             <button

@@ -53,7 +53,7 @@ export function Dock({
 
   useEffect(() => {
     const mq = window.matchMedia(
-      "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+      "(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
     );
     const sync = () => {
       canMagnifyRef.current = mq.matches && !disableMagnification;

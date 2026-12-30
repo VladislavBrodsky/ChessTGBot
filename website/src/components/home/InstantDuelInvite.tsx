@@ -91,13 +91,15 @@ export function InstantDuelInvite() {
       <div ref={ref} className="duel-invite-grid relative z-10">
         {/* Left: Configurator + Viral Referral Hook */}
         <div className="min-w-0 space-y-4">
-          <div className="flex min-w-0 flex-nowrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
             <Badge tone="accent" icon="paper-plane-tilt" className="hue-badge">
               Challenge a Friend
             </Badge>
             <span className="affect-status-chip hue-badge shrink-0 inline-flex items-center gap-1.5">
               <span className="hue-dot" aria-hidden="true" />
-              <span>{SETTLEMENT.referralFeePercent}% · 6-Tier Pool</span>
+              <span>
+                {SETTLEMENT.referralFeePercent}%<span className="hidden sm:inline"> · 6-Tier</span> Pool
+              </span>
             </span>
           </div>
 
@@ -122,8 +124,7 @@ export function InstantDuelInvite() {
               <Dock
                 role="group"
                 aria-label="Choose duel stake mode"
-                magnification={1.1}
-                distance={100}
+                disableMagnification
                 className="duel-dock-3"
               >
                 {DUEL_STAKES.map((item) => (
@@ -146,8 +147,7 @@ export function InstantDuelInvite() {
               <Dock
                 role="group"
                 aria-label="Choose duel time control"
-                magnification={1.1}
-                distance={100}
+                disableMagnification
                 className="duel-dock-3"
               >
                 {DUEL_PACES.map((item) => (
@@ -188,7 +188,7 @@ export function InstantDuelInvite() {
               <p className="text-caption leading-relaxed text-fg-muted">
                 {inviteText}
               </p>
-              <div className="showcase-chip-row">
+              <div className="showcase-chip-row hidden sm:flex">
                 <span className="showcase-mini-chip">
                   <Icon name="trophy" size={12} className="text-fg-win" />
                   <span>{winPayout ? `$${winPayout} pot` : "Free Coach"}</span>
@@ -205,7 +205,7 @@ export function InstantDuelInvite() {
             </BlurCrossfade>
           </div>
 
-          <div className="flex flex-col gap-2 border-t border-line pt-3 sm:flex-row">
+          <div className="flex flex-row gap-2 border-t border-line pt-3">
             <a
               href={telegramShareHref}
               target="_blank"
@@ -222,14 +222,14 @@ export function InstantDuelInvite() {
               onClick={handleCopy}
               data-analytics-category="viral_share"
               data-analytics-label="telegram_duel_copy"
-              className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-pill border px-4 text-caption font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-pill border px-3.5 sm:px-4 text-caption font-semibold transition-colors cursor-pointer ${
                 copied
                   ? "border-mint-border bg-mint-tint text-fg-win"
                   : "border-line bg-surface text-fg hover:border-mint-border hover:text-fg-win"
               }`}
             >
               <Icon name={copied ? "check" : "copy"} size={15} />
-              <span>{copied ? "Copied" : "Copy invite"}</span>
+              <span>{copied ? "Copied" : "Copy"}</span>
             </button>
           </div>
           <p className="mt-2 text-caption text-fg-muted">

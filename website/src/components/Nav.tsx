@@ -249,7 +249,7 @@ export function Nav() {
     };
   }, [open]);
 
-  // Global ⌘K / Ctrl+K shortcut for quick-jump Command Palette
+  // Global ⌘K / Ctrl+K shortcut for quick-jump Command Palette + floating bottom-dock sheet trigger
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -258,8 +258,13 @@ export function Nav() {
         setPaletteOpen((prev) => !prev);
       }
     };
+    const onOpenMobileMenu = () => setOpen(true);
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("w3c:open-mobile-menu", onOpenMobileMenu);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("w3c:open-mobile-menu", onOpenMobileMenu);
+    };
   }, []);
 
   const links = (mobile = false) =>
@@ -308,11 +313,11 @@ export function Nav() {
     <>
       <div className="reading-progress" aria-hidden="true" />
       <header className="site-header">
-        <div className="shell-wide flex min-h-20 items-center justify-between gap-3">
+        <div className="shell-wide flex min-h-14 items-center justify-between gap-2.5 lg:min-h-20 lg:gap-3">
           <Link
             href="/"
             aria-label={`${BRAND.wordmark} home`}
-            className="inline-flex min-h-11 items-center"
+            className="site-header-brand inline-flex min-h-11 items-center"
           >
             <Logo />
           </Link>
@@ -341,7 +346,10 @@ export function Nav() {
               <Icon name="magnifying-glass" size={18} />
               <kbd className="command-kbd hidden xl:inline-flex">⌘K</kbd>
             </button>
-            <AnimatedThemeToggler />
+            <div className="hidden sm:inline-flex">
+              <AnimatedThemeToggler />
+            </div>
+            <PlayButton size="sm" label="Play" trackingLocation="nav_header" className="sm:hidden!" />
             <PlayButton trackingLocation="nav_header" className="hidden! sm:inline-flex!" />
             <button
               type="button"
@@ -417,7 +425,7 @@ export function Nav() {
               <Logo compact />
             </Link>
             <div className="flex shrink-0 items-center gap-1.5">
-              <AnimatedThemeToggler size="sm" />
+              <PlayButton size="sm" label="Play" trackingLocation="nav_sticky" />
               <button
                 type="button"
                 onClick={() => setOpen(true)}
@@ -483,61 +491,106 @@ export function Nav() {
         className="site-mobile-menu fixed inset-0 z-[110] m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 text-fg backdrop:bg-black/70 backdrop:backdrop-blur-md"
       >
         <div
-          className="site-mobile-menu-panel mx-auto max-h-full overscroll-contain overflow-y-auto rounded-b-card bg-canvas text-fg border-b border-line p-6"
+          className="site-mobile-menu-panel w-full overscroll-contain overflow-y-auto bg-canvas text-fg border-t border-line"
           style={{
-            paddingTop: "max(1.5rem, env(safe-area-inset-top))",
-            paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
-            paddingInline: "max(1.5rem, var(--site-safe-gutter))",
+            paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",
+            paddingInline: "max(1rem, var(--site-safe-gutter))",
           }}
         >
-          <div className="flex items-center justify-between">
-            <Logo />
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close menu"
-              className="grid size-11 place-items-center rounded-control border border-line bg-surface text-fg transition-colors hover:bg-inset"
-            >
-              <Icon name="x" size={20} />
-            </button>
+          <div className="flex justify-center pt-2.5 pb-1" aria-hidden="true">
+            <span className="site-mobile-sheet-handle" />
           </div>
-          <nav aria-label="Mobile" className="my-4 grid divide-y divide-line border-y border-line">
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                setPaletteOpen(true);
-              }}
-              className="flex min-h-12 w-full items-center justify-between rounded-control px-3 text-title font-medium text-fg hover:bg-surface cursor-pointer"
-            >
-              <span className="inline-flex items-center gap-2.5">
-                <Icon name="magnifying-glass" size={18} className="text-fg-win" />
-                Quick search
-              </span>
-              <Icon name="arrow-right" size={18} />
-            </button>
-            {links(true)}
+          <div className="flex items-center justify-between gap-2 pb-3">
+            <Logo compact />
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  setPaletteOpen(true);
+                }}
+                aria-label="Quick search"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-line bg-surface px-3 text-caption font-medium text-fg transition-colors hover:bg-inset cursor-pointer"
+              >
+                <Icon name="magnifying-glass" size={16} className="text-fg-win" />
+                <span>Search</span>
+              </button>
+              <AnimatedThemeToggler size="sm" />
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close menu"
+                className="grid size-11 place-items-center rounded-control border border-line bg-surface text-fg transition-colors hover:bg-inset"
+              >
+                <Icon name="x" size={18} />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 pb-3">
+            {[
+              { href: "/", label: "Home", sub: "Overview", icon: "crown-simple" as const },
+              { href: "/wagers", label: "Wagers", sub: "95% pot math", icon: "coins" as const },
+              { href: "/academy", label: "Academy", sub: "100 free levels", icon: "graduation-cap" as const },
+              { href: "/play", label: "Play options", sub: "Telegram & Web", icon: "globe" as const },
+            ].map((card) => {
+              const isCurrent =
+                card.href === "/" ? path === "/" : path === card.href || path.startsWith(`${card.href}/`);
+              return (
+                <Link
+                  key={card.href}
+                  href={card.href}
+                  aria-current={isCurrent ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                  className={`flex min-h-14 items-center gap-2.5 rounded-media border px-3 py-2.5 transition-colors ${
+                    isCurrent
+                      ? "border-mint-border bg-mint-tint text-fg-win"
+                      : "border-line bg-surface text-fg hover:border-line-strong"
+                  }`}
+                >
+                  <Icon name={card.icon} size={18} className="shrink-0 text-fg-win" />
+                  <span className="min-w-0">
+                    <strong className="block truncate text-body-sm font-semibold leading-tight">{card.label}</strong>
+                    <span className="block truncate text-caption text-fg-muted">{card.sub}</span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+
+          <nav aria-label="Mobile" className="divide-y divide-line border-y border-line">
+            {[
+              { href: "/how-it-works", label: "How it works", icon: "lightning" as const },
+              { href: "/rules", label: "FIDE Chess Rules", icon: "book-open-text" as const },
+              { href: "/fair-play", label: "Fair Play & Anti-Cheat", icon: "shield-check" as const },
+              { href: "/referrals", label: "Referral Program (2%)", icon: "share-network" as const },
+              { href: "/blog", label: "Journal", icon: "strategy" as const },
+            ].map((item) => {
+              const isCurrent = path === item.href || path.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isCurrent ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                  className={`flex min-h-11 items-center justify-between gap-2 px-1 py-2 text-body-sm font-medium transition-colors ${
+                    isCurrent ? "text-fg-win font-semibold" : "text-fg hover:text-fg-win"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <Icon name={item.icon} size={16} className="shrink-0 text-fg-muted" />
+                    <span>{item.label}</span>
+                  </span>
+                  <Icon name="arrow-right" size={15} className="shrink-0 text-fg-muted" />
+                </Link>
+              );
+            })}
           </nav>
-          <div className="mb-4 grid grid-cols-2 gap-2">
-            <Link
-              href="/play"
-              onClick={() => setOpen(false)}
-              className="flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-line bg-surface px-3 text-caption font-medium text-fg transition-colors hover:border-line-strong"
-            >
-              <Icon name="telegram-logo" size={14} className="shrink-0 text-fg-win" />
-              <span>Play options</span>
-            </Link>
-            <Link
-              href="/referrals"
-              onClick={() => setOpen(false)}
-              className="flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-line bg-surface px-3 text-caption font-medium text-fg transition-colors hover:border-line-strong"
-            >
-              <Icon name="share-network" size={14} className="shrink-0 text-fg-win" />
-              <span>Referrals</span>
-            </Link>
+
+          <div className="pt-3">
+            <PlayButton trackingLocation="nav_mobile_drawer" size="md" className="w-full" />
+            <MetaLine className="mt-2.5 justify-center text-fg-muted" items="No download · Free Coach practice" />
           </div>
-          <PlayButton trackingLocation="nav_mobile_drawer" size="lg" className="w-full" />
-          <MetaLine className="mt-4 text-fg-muted" items="No download · Free Coach practice" />
         </div>
       </dialog>
       {paletteOpen && (

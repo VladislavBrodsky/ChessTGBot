@@ -92,3 +92,10 @@
 - [x] Rebuilt `/wagers` `#flow` with always-visible 4-step `WalletRailsWalkthrough`, tucked secondary `EscrowFlowDiagram` into a clean `<details>` disclosure, and added a `/referrals` cross-link
 - [x] Launched dedicated `/referrals` page (6-tier `2%` pool, `AffiliateNetworkCard`, `InstantDuelInvite`, anti-collusion safeguards, FAQs, JSON-LD) wired into `sitemap.ts`, `Footer`, `CommandPalette`, `Nav`, `ViralBentoShowcase`, and `check-seo.mjs`
 - [x] Surfaced `Rules` (`/rules`) in top navigation (`home.nav`), added unified cross-platform account strip on `/play`, wired 4-card `FairPlaySafeguards` onto `/fair-play`, clarified `BlogFeed` EN vs total language counts (`View all`), added Support & Contact sections to `/terms` & `/privacy`, and wired first-party social bio short-links in `next.config.ts`
+
+### Wave 8 — Mobile Architecture, Thumb-Zone Navigation & Flat-Surface Overhaul (Completed 2026-12-30)
+- [x] Rebuilt mobile navigation: compact `56px` mobile top header with visible `Play` CTA, persistent floating thumb-zone bottom dock (`Home`, `Wagers`, `Academy`, `More`, `Play`), and native Bottom Sheet `<dialog>` (2×2 primary grid, grouped Learn/Integrity links, Search, Theme toggle)
+- [x] Fixed `Dock` pointer magnification vertical-jump bug (`dock.tsx` gated to `>= 768px`, `disableMagnification` on grid docks)
+- [x] Flattened triple-nested mobile cards in both Dark and Light modes across `InstantDuelInvite` (split `Send` + `Copy` row, wrapped badge), `FirstThreeChallenge` (inline 3-step micro-rail + single bottom CTA), and `HomeShowcaseHub` (hairline-divided 3-col KPI strip, flat Clock examples, removed duplicate mobile green CTA)
+- [x] Unified mobile `.editorial-title` to flush-left sentence-case `Onest 600` (`24–30px`) with calibrated `15px` mobile leads and `22px` section padding
+- [x] Unblocked `Frontend browser E2E` CI (`frontend/e2e/lobby.spec.ts` `22/22` passed) alongside Desktop `100/100/100/100` & Mobile `87–90 / 100 / 100 / 100` Lighthouse CI

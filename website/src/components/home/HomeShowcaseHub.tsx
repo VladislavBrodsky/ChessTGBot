@@ -146,8 +146,7 @@ export function HomeShowcaseHub({
         <Dock
           role="group"
           aria-label="Preview match time control"
-          magnification={1.12}
-          distance={120}
+          disableMagnification
           className="showcase-dock"
         >
           {TEMPO_PRESETS.map((preset) => (
@@ -167,8 +166,7 @@ export function HomeShowcaseHub({
         <Dock
           role="group"
           aria-label="Inspect Telegram rails"
-          magnification={1.12}
-          distance={130}
+          disableMagnification
           className="showcase-dock showcase-dock--rails"
         >
           {RAIL_STEPS.map((item) => (
@@ -204,7 +202,7 @@ export function HomeShowcaseHub({
             <p className="text-caption leading-relaxed text-fg-muted">
               {activeTempo.note}
             </p>
-            <div className="showcase-chip-row">
+            <div className="showcase-chip-row hidden sm:flex">
               <span className="showcase-mini-chip">
                 <Icon name="lock" size={12} className="text-fg-win" />
                 <span>Equal stakes</span>
@@ -313,12 +311,12 @@ export function HomeShowcaseHub({
 
             {factsBar}
 
-            <div className="space-y-2.5 border-t border-line pt-4">
+            <div className="space-y-2 border-t border-line pt-3.5 sm:space-y-2.5 sm:pt-4">
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                 <PlayButton
                   size="md"
                   trackingLocation={tab === "arena" ? "facts_banner" : "infrastructure"}
-                  className="w-full sm:w-auto"
+                  className="hidden! sm:inline-flex! sm:w-auto"
                 />
                 <Link
                   href={tab === "arena" ? "/how-it-works" : "/wagers"}
@@ -330,7 +328,7 @@ export function HomeShowcaseHub({
                   <Icon name="arrow-right" size={14} />
                 </Link>
               </div>
-              <p className="text-center text-caption text-fg-muted sm:text-start">
+              <p className="text-caption text-fg-muted">
                 18+ only · You can lose your stake in player matches
               </p>
             </div>
