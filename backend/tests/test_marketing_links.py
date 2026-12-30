@@ -116,6 +116,8 @@ async def test_pilot_metrics_tracks_academy_activation_and_waep(db_session):
 
     metrics = await player_tracking.pilot_metrics(db_session)
     assert metrics['waep_7d'] >= 1
+    assert 'direct_organic' in metrics
+    assert metrics['direct_organic']['registrations_total'] >= 0
     src = next(s for s in metrics['sources'] if s['campaign'] == 'mk_tg_academy_2026_12_24_tg_1')
     assert src['registrations'] == 1
     assert src['academy_active'] == 1

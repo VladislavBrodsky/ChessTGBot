@@ -115,6 +115,7 @@ def fetch_product_kpis() -> Dict[str, Any]:
         "attributed_registrations": None,
         "attributed_play_starts": None,
         "attributed_academy_starts": None,
+        "direct_organic": None,
         "by_bucket": {},
     }
     if not token:
@@ -160,6 +161,7 @@ def fetch_product_kpis() -> Dict[str, Any]:
             "attributed_registrations": total_reg,
             "attributed_play_starts": total_play,
             "attributed_academy_starts": total_acad,
+            "direct_organic": payload.get("direct_organic"),
             "by_bucket": buckets,
         }
     except Exception as exc:
@@ -286,6 +288,7 @@ def _write_daily_kpi_markdown(report: Dict[str, Any]) -> None:
         f"| **Attributed Registrations** | `{kpis.get('attributed_registrations')}` |",
         f"| **Attributed Play Starts** | `{kpis.get('attributed_play_starts')}` |",
         f"| **Attributed Academy Active** | `{kpis.get('attributed_academy_starts')}` |",
+        f"| **Direct / Organic `@chess_matbot` Search (7d / Total)** | `{(kpis.get('direct_organic') or {}).get('registrations_7d')}` / `{(kpis.get('direct_organic') or {}).get('registrations_total')}` reg · `{(kpis.get('direct_organic') or {}).get('players_7d')}` / `{(kpis.get('direct_organic') or {}).get('players_total')}` play · `{(kpis.get('direct_organic') or {}).get('academy_active_7d')}` / `{(kpis.get('direct_organic') or {}).get('academy_active_total')}` academy |",
         "",
         "## 2. Top-of-Funnel Channel Reach",
         "| Channel | Reach / Subscribers | 28d Views / Engagement |",

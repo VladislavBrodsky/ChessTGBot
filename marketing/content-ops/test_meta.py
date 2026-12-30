@@ -593,6 +593,27 @@ class TestMetaCommunity(unittest.TestCase):
         self.assertFalse(res["available"])
         self.assertEqual(res["error"], "missing_messaging_permission")
 
+    def test_build_meta_reel_caption_injects_clickable_facebook_links(self):
+        acad_entry = {
+            "title": "Morphy's Opera Mate in 2 #Shorts",
+            "category": "Academy",
+            "description": "Sacrifice the queen on b8!\n\nPractice 100 levels inside @chess_matbot — link in the channel bio\n\n#Shorts",
+        }
+        fb_acad = meta_publisher.build_meta_reel_caption(acad_entry, platform="facebook")
+        self.assertIn("https://web3chess.online/academy?utm_source=facebook", fb_acad)
+        self.assertNotIn("#Shorts", fb_acad)
+        self.assertIn("#Reels", fb_acad)
+
+        play_entry = {
+            "title": "Guess the Elo: 1200 or 2300? #Shorts",
+            "category": "Psychology",
+            "description": "Drop your Elo guess!\n\nChallenge real players inside @chess_matbot — link in the channel bio\n\n#Shorts",
+        }
+        fb_play = meta_publisher.build_meta_reel_caption(play_entry, platform="facebook")
+        self.assertIn("https://web3chess.online/fb", fb_play)
+        ig_play = meta_publisher.build_meta_reel_caption(play_entry, platform="instagram")
+        self.assertIn("web3chess.online/ig", ig_play)
+
 
 if __name__ == "__main__":
     unittest.main()

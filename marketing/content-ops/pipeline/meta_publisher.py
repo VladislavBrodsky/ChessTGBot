@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import logging
 import mimetypes
+import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -351,6 +352,79 @@ def publish_facebook_video(
         "video_id": vid_id,
         "url": f"https://www.facebook.com/{vid_id}" if vid_id else None,
         "status": "scheduled" if publish_at else "published",
+    }
+
+
+def build_meta_reel_caption(entry: Dict[str, Any], platform: str = "facebook") -> str:
+    """Adapts a YouTube Short description into a high-converting Facebook Reel (clickable URL) or IG Reel caption."""
+    raw = (entry.get("description") or entry.get("title") or entry.get("hook") or "").strip()
+    cat = str(entry.get("category") or "").lower()
+    title_low = f"{entry.get('title') or ''} {entry.get('hook') or ''} {entry.get('idea_id') or ''}".lower()
+    is_academy = (
+        cat in {"academy", "tactics", "openings", "endgame", "history"}
+        and not ("guess" in title_low and "elo" in title_low)
+        and "scramble" not in title_low
+    )
+
+    adapted = re.sub(r"#Shorts\b", "#Reels", raw, flags=re.IGNORECASE)
+    if platform == "facebook":
+        cta_url = (
+            "https://web3chess.online/academy?utm_source=facebook"
+            if is_academy
+            else "https://web3chess.online/fb"
+        )
+        cta_line = (
+            f"🎓 Train 100 tactical levels & today's free +75 XP puzzle: {cta_url}"
+            if is_academy
+            else f"▶ Play instant 3-min blitz & Free Coach on Telegram: {cta_url}"
+        )
+        if re.search(r"—?\s*link in (?:the )?channel bio", adapted, flags=re.IGNORECASE):
+            adapted = re.sub(
+                r"—?\s*link in (?:the )?channel bio",
+                f"\n{cta_line}",
+                adapted,
+                flags=re.IGNORECASE,
+            )
+        elif "https://" not in adapted:
+            adapted = f"{adapted}\n\n{cta_line}"
+    else:
+        ig_slug = "web3chess.online/ig-academy" if is_academy else "web3chess.online/ig"
+        adapted = re.sub(
+            r"—?\s*link in (?:the )?channel bio",
+            f"— link in bio ({ig_slug})",
+            adapted,
+            flags=re.IGNORECASE,
+        )
+    return _truncate_caption(
+        adapted,
+        FB_CAPTION_LIMIT if platform == "facebook" else IG_CAPTION_LIMIT,
+    )
+
+
+def update_facebook_page_profile(
+    about: str,
+    website: str = "https://web3chess.online/fb",
+) -> Dict[str, Any]:
+    """Updates the Facebook Page's About blurb and Website link via Meta Graph API."""
+    page_id, token = _require_fb_credentials()
+    endpoint = meta_auth.graph_url(page_id)
+    auth = meta_auth.auth_params(token)
+    updated_fields: List[str] = []
+    errors: Dict[str, str] = {}
+
+    for field_name, value in (("about", about.strip()[:255]), ("website", website.strip())):
+        if not value:
+            continue
+        resp = requests.post(endpoint, data={**auth, field_name: value}, timeout=20)
+        if resp.ok:
+            updated_fields.append(field_name)
+        else:
+            errors[field_name] = f"http_{resp.status_code}"
+    return {
+        "ok": len(updated_fields) > 0,
+        "page_id": page_id,
+        "updated_fields": updated_fields,
+        "errors": errors,
     }
 
 

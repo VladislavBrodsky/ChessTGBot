@@ -10,8 +10,13 @@ export const MAX_TITLE_LENGTH = 60;
  * already names the brand (otherwise it would say Web3Chess twice).
  */
 export function fitTitle(title: string): Metadata["title"] {
-  if (title.includes(SITE.name)) return { absolute: title };
-  return `${title} · ${SITE.name}`.length > MAX_TITLE_LENGTH ? { absolute: title } : title;
+  const clamp = (raw: string) => {
+    if (raw.length <= 66) return raw;
+    const cut = raw.slice(0, 65).replace(/\s+\S*$/, "").replace(/[,:;—–\-&\s]+$/, "");
+    return cut || raw.slice(0, 66);
+  };
+  if (title.includes(SITE.name)) return { absolute: clamp(title) };
+  return `${title} · ${SITE.name}`.length > MAX_TITLE_LENGTH ? { absolute: clamp(title) } : title;
 }
 
 export function pageMetadata(

@@ -126,6 +126,10 @@ export default async function BlogPostPage({ params }: PageProps) {
   const articleUrl = `${SITE.url}/blog/${post.slug}`;
   const lang = articleLanguage(post);
   const labels = ARTICLE_LABELS[lang];
+  const isAcademyArticle =
+    post.category === "Tactics" ||
+    post.category === "Openings" ||
+    post.category === "Academy";
 
   // Stable, unique ids for every section heading: deep links, "On this page" rail, scroll-spy.
   const takenIds = new Set<string>();
@@ -374,14 +378,27 @@ export default async function BlogPostPage({ params }: PageProps) {
         <Card variant="elevated" className="relative max-w-3xl overflow-hidden border-mint-border">
           <div className="relative z-10">
             <div className="mb-3 flex items-center gap-3">
-              <DuotoneIcon name="graduation-cap" tone="accent" size="md" />
-              <h2 className="text-heading-sm font-semibold">{labels.practiceTitle}</h2>
+              <DuotoneIcon name={isAcademyArticle ? "graduation-cap" : "lightning"} tone="accent" size="md" />
+              <h2 className="text-heading-sm font-semibold">
+                {isAcademyArticle ? labels.academyPracticeTitle : labels.practiceTitle}
+              </h2>
             </div>
-            <p className="text-body text-fg-muted">{labels.practiceBody}</p>
+            <p className="text-body text-fg-muted">
+              {isAcademyArticle ? labels.academyPracticeBody : labels.practiceBody}
+            </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <PlayButton size="md" trackingLocation="article_bottom_cta" className="w-full sm:w-auto" />
-              <ButtonLink href={post.cta?.href ?? "/play"} variant="secondary" className="w-full sm:w-auto">
-                {post.cta?.label ?? "Practise free with Free Coach"}
+              <PlayButton
+                size="md"
+                label={isAcademyArticle ? labels.academyPrimaryCta : labels.playPrimaryCta}
+                trackingLocation={isAcademyArticle ? "academy_article_bottom_cta" : "play_article_bottom_cta"}
+                className="w-full sm:w-auto"
+              />
+              <ButtonLink
+                href={post.cta?.href ?? (isAcademyArticle ? "/academy#challenge" : "/play")}
+                variant="secondary"
+                className="w-full sm:w-auto"
+              >
+                {post.cta?.label ?? (isAcademyArticle ? labels.academySecondaryCta : labels.playSecondaryCta)}
                 <Icon name="arrow-up-right" size={18} />
               </ButtonLink>
             </div>
@@ -392,12 +409,12 @@ export default async function BlogPostPage({ params }: PageProps) {
           <aside className="article-rail space-y-5" aria-label="Article navigation">
             <ArticleToc items={toc} label={labels.onThisPage} />
             <div className="border-t border-line pt-4">
-              <CopyLinkButton href={articleUrl} label="Copy guide link" />
+              <CopyLinkButton href={articleUrl} label={labels.share.copy} />
             </div>
             <div className="space-y-3 rounded-media border border-line bg-surface p-4">
               <div className="flex items-center gap-3">
                 <Image
-                  src="/illustrations/mystery-box-3d.webp"
+                  src={isAcademyArticle ? "/illustrations/arena-hub-3d.webp" : "/illustrations/mystery-box-3d.webp"}
                   alt=""
                   width={36}
                   height={36}
@@ -406,17 +423,23 @@ export default async function BlogPostPage({ params }: PageProps) {
                 />
                 <div className="min-w-0">
                   <span className="block font-mono text-overline font-semibold uppercase text-fg-win">
-                    Free Coach · 95% Pot
+                    {isAcademyArticle ? labels.railAcademyOverline : labels.railPlayOverline}
                   </span>
                   <p className="text-body-sm font-semibold text-fg leading-snug">
-                    Play inside Telegram
+                    {isAcademyArticle ? labels.railAcademyTitle : labels.railPlayTitle}
                   </p>
                 </div>
               </div>
               <p className="text-caption text-fg-muted">
-                Practice free or enter optional USDT matches with zero downloads.
+                {isAcademyArticle ? labels.railAcademyBody : labels.railPlayBody}
               </p>
-              <PlayButton size="sm" variant="ghost" trackingLocation="article_sticky_rail" className="w-full" />
+              <PlayButton
+                size="sm"
+                variant="ghost"
+                label={isAcademyArticle ? labels.academyPrimaryCta : labels.playPrimaryCta}
+                trackingLocation={isAcademyArticle ? "academy_article_sticky_rail" : "play_article_sticky_rail"}
+                className="w-full"
+              />
             </div>
           </aside>
         )}

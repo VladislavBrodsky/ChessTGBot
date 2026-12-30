@@ -240,6 +240,67 @@ async def pilot_metrics(db):
             "players": int(activated),
             "academy_active": int(academy_active),
         })
+    unattributed_filter = ~exists(
+        select(PlayerAcquisition.user_id).where(PlayerAcquisition.user_id == User.telegram_id)
+    )
+    organic_reg_total = int((await db.execute(
+        select(func.count()).select_from(User).where(
+            User.telegram_id.isnot(None),
+            User.telegram_id > 0,
+            User.telegram_id.not_in(excluded),
+            unattributed_filter,
+        )
+    )).scalar_one())
+    organic_reg_7d = int((await db.execute(
+        select(func.count()).select_from(User).where(
+            User.telegram_id.isnot(None),
+            User.telegram_id > 0,
+            User.telegram_id.not_in(excluded),
+            User.created_at >= seven_days_ago_dt,
+            unattributed_filter,
+        )
+    )).scalar_one())
+    unattributed_players = int((await db.execute(
+        select(func.count()).select_from(first).where(
+            ~exists(select(PlayerAcquisition.user_id).where(PlayerAcquisition.user_id == first.c.user_id))
+        )
+    )).scalar_one())
+    organic_players_7d = int((await db.execute(
+        select(func.count(func.distinct(PlayerActivity.user_id))).where(
+            PlayerActivity.day >= seven_days_ago_date,
+            PlayerActivity.day <= today,
+            PlayerActivity.user_id > 0,
+            PlayerActivity.user_id.not_in(excluded),
+            ~exists(select(PlayerAcquisition.user_id).where(PlayerAcquisition.user_id == PlayerActivity.user_id)),
+        )
+    )).scalar_one())
+    organic_acad_total = int((await db.execute(
+        select(func.count()).select_from(User).where(
+            User.telegram_id.isnot(None),
+            User.telegram_id > 0,
+            User.telegram_id.not_in(excluded),
+            unattributed_filter,
+            (
+                exists(select(SolvedPuzzle.id).where(SolvedPuzzle.user_id == User.id))
+                | exists(select(UnlockedLesson.id).where(UnlockedLesson.user_id == User.id))
+                | exists(select(XpTransaction.id).where(XpTransaction.user_id == User.telegram_id, XpTransaction.reason == "academy_daily"))
+            ),
+        )
+    )).scalar_one())
+    organic_acad_7d = int((await db.execute(
+        select(func.count()).select_from(User).where(
+            User.telegram_id.isnot(None),
+            User.telegram_id > 0,
+            User.telegram_id.not_in(excluded),
+            unattributed_filter,
+            (
+                exists(select(SolvedPuzzle.id).where(SolvedPuzzle.user_id == User.id, SolvedPuzzle.solved_at >= seven_days_ago_dt))
+                | exists(select(UnlockedLesson.id).where(UnlockedLesson.user_id == User.id, UnlockedLesson.unlocked_at >= seven_days_ago_dt))
+                | exists(select(XpTransaction.id).where(XpTransaction.user_id == User.telegram_id, XpTransaction.reason == "academy_daily", XpTransaction.created_at >= seven_days_ago_dt))
+            ),
+        )
+    )).scalar_one())
+
     data.update({
         "waep_7d": waep_7d,
         "retention": retention,
@@ -247,6 +308,14 @@ async def pilot_metrics(db):
         "generated_at": utcnow().isoformat() + "Z",
         "activation_basis": "at_least_one_server_accepted_move",
         "academy_activation_basis": "at_least_one_solved_puzzle_or_unlocked_lesson",
-        "unattributed_players": int((await db.execute(select(func.count()).select_from(first).where(~exists(select(PlayerAcquisition.user_id).where(PlayerAcquisition.user_id == first.c.user_id))))).scalar_one()),
+        "unattributed_players": unattributed_players,
+        "direct_organic": {
+            "registrations_total": organic_reg_total,
+            "registrations_7d": organic_reg_7d,
+            "players_total": unattributed_players,
+            "players_7d": organic_players_7d,
+            "academy_active_total": organic_acad_total,
+            "academy_active_7d": organic_acad_7d,
+        },
     })
     return data

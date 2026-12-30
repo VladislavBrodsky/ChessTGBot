@@ -19,6 +19,7 @@ import json
 import logging
 import logging.handlers
 import os
+import re
 import signal
 import sys
 import time
@@ -512,7 +513,7 @@ def run_tick(
                         try:
                             ig_res = meta_publisher.publish_instagram_reel(
                                 video=next_yt["video_path"],
-                                caption=next_yt.get("description") or next_yt.get("title") or "",
+                                caption=meta_publisher.build_meta_reel_caption(next_yt, platform="instagram"),
                                 share_to_feed=True,
                             )
                             yt_outcome["instagram_reel"] = ig_res
@@ -526,8 +527,8 @@ def run_tick(
                         try:
                             fb_res = meta_publisher.publish_facebook_video(
                                 video=next_yt["video_path"],
-                                description=next_yt.get("description") or next_yt.get("title") or "",
-                                title=next_yt.get("title"),
+                                description=meta_publisher.build_meta_reel_caption(next_yt, platform="facebook"),
+                                title=re.sub(r"\s*#Shorts\b", "", str(next_yt.get("title") or ""), flags=re.I).strip() or next_yt.get("title"),
                             )
                             yt_outcome["facebook_video"] = fb_res
                             fb_vid = fb_res.get("video_id")
