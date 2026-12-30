@@ -21,20 +21,26 @@ _last_sent_date = None
 
 VIRAL_MESSAGES = {
     "en": [
-        "♟️ <b>The clock is part of the challenge.</b>\n\nChoose an available time control in the Arena and look for an opponent. Before your first move, check the match rules and stake.\n\nUSDT matches are 18+ where permitted. You can lose your stake.\n\nOpen the Arena to see the current options.",
-        "♟️ <b>One game. One decision to improve.</b>\n\nAfter your next match, find the move that changed the position. What did your opponent threaten? Take that question into your next game.\n\nArena USDT matches are 18+ where permitted. You can lose your stake.\n\nChoose a match only after reading its rules.",
-        "♟️ <b>Your next opponent has a plan.</b>\n\nCheck their threats before choosing yours. Explore the Arena's current time controls and matchmaking options; finding a match depends on available opponents.\n\nUSDT matches are 18+ where permitted. You can lose your stake.\n\nSee the current match options."
+        "♟️ <b>The clock is part of the challenge.</b>\n\nChoose a 1, 3, 5, or 10-minute clock in the lobby or jump into today's free +75 XP Daily Tactical Challenge.\n\nOptional USDT matches are 18+ where permitted. You can lose your stake.",
+        "🎓 <b>Today's Daily Tactical Challenge is live (+75 XP).</b>\n\nCalculate the forcing multi-move continuation in the free Web3Chess Academy. Levels 1–10 are open free, and earned XP unlocks higher stages.",
+        "🤖 <b>Warm up against Free Coach, then inspect your moves.</b>\n\nPlay unlimited free practice games on Easy, Medium, or Hard and step through Stockfish post-game review before entering live blitz."
     ],
     "ru": [
-        "♟️ <b>Часы — часть игры.</b>\n\nВыбери доступный контроль времени на Арене и начни поиск соперника. Перед первым ходом проверь правила матча и размер ставки.\n\nМатчи в USDT доступны с 18 лет там, где это разрешено. Ставку можно потерять.\n\nОткрой Арену и посмотри текущие варианты.",
-        "♟️ <b>Одна партия. Одно решение для разбора.</b>\n\nПосле следующего матча найди ход, который изменил позицию. Чем угрожал соперник? Возьми этот вопрос в следующую партию.\n\nМатчи Арены в USDT доступны с 18 лет там, где это разрешено. Ставку можно потерять.\n\nПеред выбором матча прочитай его правила.",
-        "♟️ <b>У следующего соперника есть план.</b>\n\nПроверь его угрозы, прежде чем выбирать свой ход. Посмотри доступные контроли времени и варианты поиска на Арене; время ожидания зависит от наличия соперников.\n\nМатчи в USDT доступны с 18 лет там, где это разрешено. Ставку можно потерять.\n\nПосмотри текущие варианты матчей."
+        "♟️ <b>Часы — часть игры.</b>\n\nВыбери контроль 1, 3, 5 или 10 минут в лобби или реши бесплатную тактическую задачу дня (+75 XP).\n\nМатчи в USDT доступны с 18 лет там, где это разрешено. Ставку можно потерять.",
+        "🎓 <b>Тактическая задача дня уже открыта (+75 XP).</b>\n\nНайди форсированную комбинацию в несколько ходов в бесплатной Академии Web3Chess. Уровни 1–10 бесплатны, а XP открывает следующие этапы.",
+        "🤖 <b>Разомнись с Бесплатным тренером и разбери партию.</b>\n\nИграй без ограничений на уровнях Лёгкий, Средний или Сложный и проверяй ключевые ходы через послематчевый разбор Stockfish."
     ],
     "es": [
-        "♟️ <b>El reloj también forma parte del reto.</b>\n\nElige un control de tiempo disponible en la Arena y busca un rival. Antes de mover, revisa las reglas y la apuesta del encuentro.\n\nLos encuentros con USDT son para mayores de 18 años donde estén permitidos. Puedes perder tu apuesta.\n\nAbre la Arena para ver las opciones actuales.",
-        "♟️ <b>Una partida. Una decisión para mejorar.</b>\n\nDespués de tu próximo encuentro, encuentra la jugada que cambió la posición. ¿Qué amenazaba tu rival? Lleva esa pregunta a la siguiente partida.\n\nLos encuentros de la Arena con USDT son para mayores de 18 años donde estén permitidos. Puedes perder tu apuesta.\n\nLee las reglas antes de elegir un encuentro.",
-        "♟️ <b>Tu próximo rival tiene un plan.</b>\n\nRevisa sus amenazas antes de elegir tu jugada. Explora los controles de tiempo y las opciones de búsqueda actuales de la Arena; encontrar un encuentro depende de los rivales disponibles.\n\nLos encuentros con USDT son para mayores de 18 años donde estén permitidos. Puedes perder tu apuesta.\n\nConsulta las opciones actuales."
+        "♟️ <b>El reloj también forma parte del reto.</b>\n\nElige un ritmo de 1, 3, 5 o 10 minutos en el lobby o resuelve el reto táctico diario gratuito (+75 XP).\n\nLos encuentros opcionales con USDT son para mayores de 18 años donde estén permitidos. Puedes perder tu apuesta.",
+        "🎓 <b>El reto táctico diario ya está disponible (+75 XP).</b>\n\nCalcula la combinación forzada de varias jugadas en la Academia gratuita de Web3Chess. Los niveles 1–10 son gratis y el XP desbloquea nuevas etapas.",
+        "🤖 <b>Calienta contra el Entrenador gratuito y revisa tus jugadas.</b>\n\nJuega partidas de práctica ilimitadas en Fácil, Medio o Difícil y analiza los momentos clave con Stockfish antes de entrar al blitz en vivo."
     ]
+}
+
+BUTTON_LABELS = {
+    "en": ("♟️ Play a Match", "🎓 Daily Puzzle (+75 XP)"),
+    "ru": ("♟️ Играть матч", "🎓 Задача дня (+75 XP)"),
+    "es": ("♟️ Jugar partida", "🎓 Reto diario (+75 XP)"),
 }
 
 def _get_lang_messages(lang: str) -> list[str]:
@@ -73,11 +79,13 @@ async def broadcast_marketing_messages():
             lang = lang or "en"
             msgs = _get_lang_messages(lang)
             msg_text = msgs[variation_index]
+            play_label, acad_label = BUTTON_LABELS.get(lang, BUTTON_LABELS["en"])
             
-            # Build the WebApp URL with deep link to arena
-            web_app_url = f"{settings.WEBAPP_URL}/{lang}/home?startapp=arena"
+            play_url = f"{settings.WEBAPP_URL}/{lang}/home?startapp=mk_bot_play_sched"
+            acad_url = f"{settings.WEBAPP_URL}/{lang}/academy/puzzle?mode=daily"
             keyboard = [
-                [InlineKeyboardButton("♟️ Join Battle Arena", web_app=WebAppInfo(url=web_app_url))]
+                [InlineKeyboardButton(play_label, web_app=WebAppInfo(url=play_url))],
+                [InlineKeyboardButton(acad_label, web_app=WebAppInfo(url=acad_url))],
             ]
             reply_markup = InlineKeyboardMarkup(keyboard)
             

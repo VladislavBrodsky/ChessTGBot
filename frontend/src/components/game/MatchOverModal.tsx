@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { FaRedo, FaShareAlt } from 'react-icons/fa';
+import { FaGraduationCap, FaRedo, FaShareAlt } from 'react-icons/fa';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -21,9 +21,13 @@ interface MatchOverModalProps {
 }
 /** One accessible result surface; all readouts start at their confirmed value. */
 export default function MatchOverModal({ matchResultLabel, eloChange, netPayout, wagerAmount, outcome = 'draw', rematchStatus, onShowRematchChoice, onShareGame, newElo, copied = false, xpGained, questClaimable, isBotGame = false }: MatchOverModalProps) {
-  const locale = useLocale(), t = useTranslations('Game');
+  const locale = useLocale(), t = useTranslations('Game'), ta = useTranslations('Academy');
   const router = useRouter();
   const leave = () => router.push(`/${locale}/game`);
+  const openDailyChallenge = () => {
+    telegramHaptic('selection');
+    router.push(`/${locale}/academy/puzzle?mode=daily`);
+  };
   const returned = outcome === 'draw' || outcome === 'aborted';
   // Free practice never reaches a stake on its own. After a finished bot game,
   // offer the one paid route that needs no matchmaking liquidity: a staked
@@ -41,9 +45,14 @@ export default function MatchOverModal({ matchResultLabel, eloChange, netPayout,
     router.push(`/${locale}/game?friend=stake`);
   };
   return <Modal isOpen onClose={leave} title={matchResultLabel} description={t('verification_complete')} maxWidth="sm"
-    footer={<div className="space-y-3">
+    footer={<div className="space-y-2.5">
       <Button variant="primary" className="w-full" disabled={rematchStatus === 'waiting'} onClick={onShowRematchChoice}>{rematchStatus === 'waiting' ? t('pending_opponent') : t('revenge_match')}</Button>
       <div className={`grid gap-2 ${onShareGame ? 'grid-cols-2' : ''}`}><Button variant="secondary" leftIcon={<FaRedo />} onClick={leave}>{t('to_lobby')}</Button>{onShareGame && <Button variant="secondary" leftIcon={<FaShareAlt />} onClick={onShareGame}>{copied ? t('copied_success') : t('share_ledger')}</Button>}</div>
+      {outcome !== 'aborted' && (
+        <Button variant="ghost" size="sm" className="w-full" leftIcon={<FaGraduationCap aria-hidden="true" />} onClick={openDailyChallenge}>
+          {ta('daily_challenge')} · +75 XP
+        </Button>
+      )}
     </div>}>
     {questClaimable && (
       <div

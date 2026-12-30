@@ -25,6 +25,8 @@ ROOT = Path(__file__).resolve().parents[3]
 UPLOAD_INIT_ENDPOINT = "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status"
 THUMBNAIL_ENDPOINT = "https://www.googleapis.com/upload/youtube/v3/thumbnails/set"
 CHANNELS_ENDPOINT = "https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true"
+CHANNELS_BRANDING_ENDPOINT = "https://www.googleapis.com/youtube/v3/channels?part=brandingSettings"
+COMMENT_THREADS_ENDPOINT = "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet"
 
 # Standard chunk size must be a multiple of 256KB (262,144 bytes).
 DEFAULT_CHUNK_SIZE = 5 * 1024 * 1024  # 5 MB
@@ -433,6 +435,85 @@ def update_video_metadata(
     }
 
 
+def build_creator_comment(entry: Dict[str, Any]) -> str:
+    """Builds an intent-matched top creator comment to seed Shorts comment velocity and @chess_matbot conversion."""
+    title_low = f"{entry.get('title') or ''} {entry.get('hook') or ''} {entry.get('idea_id') or ''}".lower()
+    cat_low = str(entry.get("category") or "").lower()
+
+    if "guess" in title_low and "elo" in title_low:
+        return (
+            "What Elo did you guess before the reveal — 1200 or 2300? Drop your rating call below 👇\n"
+            "Play fast 3-min blitz & Free Coach inside @chess_matbot on Telegram (link in channel bio)."
+        )
+    if "scramble" in title_low or cat_low in {"product", "chess culture"}:
+        return (
+            "Could you spot the winning continuation with seconds left on the clock? Drop your move below 👇\n"
+            "Play instant 3-min blitz & review every game with Stockfish inside @chess_matbot on Telegram."
+        )
+    return (
+        "Did you find the winning move before the timer ran out, or which candidate did you check first? 👇\n"
+        "Train 100 tactical levels & today's free +75 XP Daily Challenge inside @chess_matbot on Telegram."
+    )
+
+
+def post_video_comment(video_id: str, text: str) -> Dict[str, Any]:
+    """Posts a top-level creator comment on a published YouTube video/Short."""
+    clean_text = (text or "").strip()
+    if not video_id or not clean_text:
+        raise ValueError("video_id and non-empty comment text are required")
+    headers = youtube_auth.get_auth_headers()
+    headers["Content-Type"] = "application/json; charset=UTF-8"
+    payload = {
+        "snippet": {
+            "videoId": video_id,
+            "topLevelComment": {
+                "snippet": {
+                    "textOriginal": clean_text[:2000],
+                }
+            },
+        }
+    }
+    resp = _request_with_retry(
+        "POST",
+        COMMENT_THREADS_ENDPOINT,
+        headers=headers,
+        json=payload,
+        timeout=15,
+    )
+    if not resp.ok:
+        logger.warning("Could not post creator comment on %s: status=%s body=%s", video_id, resp.status_code, resp.text[:240])
+        return {"ok": False, "video_id": video_id, "status_code": resp.status_code}
+    data = resp.json()
+    return {"ok": True, "video_id": video_id, "comment_id": data.get("id")}
+
+
+def update_channel_description(description: str) -> Dict[str, Any]:
+    """Updates the authenticated YouTube channel's public About/Bio description."""
+    headers = youtube_auth.get_auth_headers()
+    get_resp = requests.get(f"{CHANNELS_BRANDING_ENDPOINT}&mine=true", headers=headers, timeout=15)
+    get_resp.raise_for_status()
+    items = get_resp.json().get("items") or []
+    if not items:
+        raise RuntimeError("No authenticated YouTube channel found")
+    ch = items[0]
+    ch_id = ch["id"]
+    branding = dict(ch.get("brandingSettings") or {})
+    channel_cfg = dict(branding.get("channel") or {})
+    channel_cfg["description"] = description.strip()[:1000]
+    branding["channel"] = channel_cfg
+
+    put_headers = {**headers, "Content-Type": "application/json; charset=UTF-8"}
+    put_resp = _request_with_retry(
+        "PUT",
+        CHANNELS_BRANDING_ENDPOINT,
+        headers=put_headers,
+        json={"id": ch_id, "brandingSettings": branding},
+        timeout=15,
+    )
+    put_resp.raise_for_status()
+    return {"ok": True, "channel_id": ch_id}
+
+
 def publish_entry_by_id(entry_id: str, dry_run: bool = False, due: bool = True) -> Dict[str, Any]:
     """Dispatches a queued YouTube entry through the dispatch gate with a publishing claim lock."""
     entry = queue.load(entry_id)
@@ -484,16 +565,24 @@ def publish_entry_by_id(entry_id: str, dry_run: bool = False, due: bool = True) 
             thumbnail_path=thumbnail_path,
             dry_run=False,
         )
-        queue.set_status(
-            entry,
-            "published",
-            published={
-                "at": queue.iso(queue.utcnow()),
-                "video_id": res["video_id"],
-                "url": res["shorts_url"] if is_short else res["url"],
-                "kind": res["kind"],
-            },
-        )
+        published_meta: Dict[str, Any] = {
+            "at": queue.iso(queue.utcnow()),
+            "video_id": res["video_id"],
+            "url": res["shorts_url"] if is_short else res["url"],
+            "kind": res["kind"],
+        }
+        if (
+            yt_cfg.get("auto_comment", True)
+            and privacy == "public"
+            and youtube_auth.has_scope("https://www.googleapis.com/auth/youtube.force-ssl")
+        ):
+            try:
+                c_res = post_video_comment(res["video_id"], build_creator_comment(entry))
+                if c_res.get("comment_id"):
+                    published_meta["comment_id"] = c_res["comment_id"]
+            except Exception as c_exc:
+                logger.warning("Auto-comment skipped for %s: %s", entry_id, type(c_exc).__name__)
+        queue.set_status(entry, "published", published=published_meta)
         return {"id": entry_id, "ok": True, **res}
     except Exception as exc:
         queue.set_status(entry, "failed", error=f"{type(exc).__name__}: {exc}")

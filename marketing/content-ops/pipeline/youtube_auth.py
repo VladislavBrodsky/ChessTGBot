@@ -34,9 +34,24 @@ TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token"
 DEFAULT_SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube",
+    "https://www.googleapis.com/auth/youtube.force-ssl",
     "https://www.googleapis.com/auth/youtube.readonly",
     "https://www.googleapis.com/auth/yt-analytics.readonly",
 ]
+
+
+def has_scope(required_scope: str) -> bool:
+    """Returns True when the cached token metadata explicitly lists required_scope (or no scope metadata is recorded)."""
+    if not TOKEN_CACHE_FILE.exists():
+        return True
+    try:
+        data = json.loads(TOKEN_CACHE_FILE.read_text())
+        scope_str = str(data.get("scope") or "").strip()
+        if not scope_str:
+            return True
+        return required_scope in scope_str.split()
+    except Exception:
+        return True
 
 
 def get_client_credentials() -> tuple[Optional[str], Optional[str]]:

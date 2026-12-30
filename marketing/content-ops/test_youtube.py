@@ -219,6 +219,30 @@ class TestYouTubeAnalytics(unittest.TestCase):
         self.assertEqual(tags[1], "blitz")
         self.assertNotIn("overflow", tags)
 
+    def test_build_and_post_creator_comment_matches_short_intent(self):
+        elo_comment = youtube_publisher.build_creator_comment({
+            "title": "Guess the Elo: 1200 or 2300? #Shorts",
+            "category": "Psychology",
+        })
+        self.assertIn("What Elo did you guess", elo_comment)
+        self.assertIn("@chess_matbot", elo_comment)
+
+        acad_comment = youtube_publisher.build_creator_comment({
+            "title": "Morphy's Opera Mate in 2 #Shorts",
+            "category": "Academy",
+        })
+        self.assertIn("100 tactical levels", acad_comment)
+        self.assertIn("@chess_matbot", acad_comment)
+
+        mock_resp = Mock(ok=True, status_code=200)
+        mock_resp.json.return_value = {"id": "UgxTestComment123"}
+        with patch.object(youtube_publisher.youtube_auth, "get_auth_headers", return_value={"Authorization": "Bearer tok"}), \
+             patch.object(youtube_publisher.requests, "request", return_value=mock_resp) as mocked_req:
+            out = youtube_publisher.post_video_comment("vid123", acad_comment)
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["comment_id"], "UgxTestComment123")
+        self.assertEqual(mocked_req.call_args.args[0], "POST")
+
     def test_request_with_retry_retries_transient_503(self):
         err_resp = Mock(ok=False, status_code=503)
         ok_resp = Mock(ok=True, status_code=200)

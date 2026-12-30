@@ -1,6 +1,21 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { GEO_COOKIE } from "@/lib/config";
+import { BOT_USERNAME, GEO_COOKIE } from "@/lib/config";
 import { visitorCountry } from "@/lib/geoip";
+
+const SOCIAL_BIO_SHORTLINKS: Record<string, string> = {
+  "/yt": "mk_yt_play_bio",
+  "/go/yt": "mk_yt_play_bio",
+  "/yt-academy": "mk_yt_academy_bio",
+  "/go/yt-academy": "mk_yt_academy_bio",
+  "/ig": "mk_ig_play_bio",
+  "/go/ig": "mk_ig_play_bio",
+  "/ig-academy": "mk_ig_academy_bio",
+  "/go/ig-academy": "mk_ig_academy_bio",
+  "/fb": "mk_fb_play_bio",
+  "/go/fb": "mk_fb_play_bio",
+  "/x": "mk_x_play_bio",
+  "/go/x": "mk_x_play_bio",
+};
 
 export function proxy(request: NextRequest) {
   // This public site only serves documents and a GET feed. It has no Server
@@ -10,6 +25,15 @@ export function proxy(request: NextRequest) {
       status: 405,
       headers: { Allow: "GET, HEAD", "Cache-Control": "no-store" },
     });
+  }
+
+  const normalizedPath = request.nextUrl.pathname.replace(/\/+$/, "") || "/";
+  const bioCode = SOCIAL_BIO_SHORTLINKS[normalizedPath];
+  if (bioCode) {
+    return NextResponse.redirect(
+      `https://t.me/${BOT_USERNAME}/Web3Chess?startapp=${bioCode}`,
+      307,
+    );
   }
 
   const response = NextResponse.next();

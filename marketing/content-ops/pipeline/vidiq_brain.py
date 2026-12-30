@@ -148,6 +148,7 @@ OFF_TOPIC_KEYWORDS = {
     "edit chess",
     "every chess",
     "every chess explained",
+    "gothamchess",
 }
 
 
