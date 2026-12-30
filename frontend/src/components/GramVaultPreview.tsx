@@ -147,10 +147,10 @@ export function GramVaultPreview() {
           <div className="flex items-center gap-3 min-w-0">
             <VibingGramIcon size={36} />
             <div className="min-w-0">
-              <h2 id="gram-vault-preview-title" className="t-title-3 truncate">
+              <h2 id="gram-vault-preview-title" className="t-title-3 leading-snug break-words">
                 {t('title')}
               </h2>
-              <p className="t-caption text-brand-muted truncate">{t('status')}</p>
+              <p className="t-caption text-brand-muted leading-snug break-words">{t('status')}</p>
             </div>
           </div>
 

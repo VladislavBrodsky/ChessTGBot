@@ -54,21 +54,21 @@ export default function DailyChallengeHomeCard() {
   if (!stats || !data) {
     return (
       <Card variant="solid" className="p-4 space-y-3" aria-busy="true" aria-label={t('daily_challenge')}>
-        <div className="flex items-start justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="ui-icon-tile ui-icon-tile--info shrink-0">
-              <FaGraduationCap size={18} aria-hidden="true" />
-            </span>
-            <div className="min-w-0 space-y-1">
-              <Skeleton textRole="caption" width="12ch" />
-              <Skeleton textRole="title-3" width="18ch" />
+        <div className="flex items-start gap-3">
+          <span className="ui-icon-tile ui-icon-tile--info shrink-0">
+            <FaGraduationCap size={18} aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Skeleton textRole="eyebrow" width="12ch" />
+              <Skeleton variant="rectangular" width={72} height={26} className="rounded-chip" />
             </div>
+            <Skeleton textRole="title-3" width="80%" />
           </div>
-          <Skeleton textRole="caption" width="7ch" />
         </div>
-        <div className="min-h-[2.75rem] space-y-1.5">
+        <div className="space-y-1.5">
           <Skeleton textRole="body" width="90%" />
-          <Skeleton textRole="body" width="60%" />
+          <Skeleton textRole="caption" width="52%" />
         </div>
         <Button variant="secondary" size="md" className="w-full" disabled>
           {t('start_puzzle')}
@@ -79,32 +79,33 @@ export default function DailyChallengeHomeCard() {
 
   return (
     <Card variant="solid" className="p-4 space-y-3" aria-labelledby="home-daily-challenge-title">
-      <div className="flex items-start justify-between gap-2.5">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="ui-icon-tile ui-icon-tile--info shrink-0">
-            <FaGraduationCap size={18} aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <p className="t-eyebrow text-brand-muted">{t('daily_challenge')}</p>
-            <h2 id="home-daily-challenge-title" className="t-title-3 text-brand-primary truncate">
-              {data.title}
-            </h2>
+      <div className="flex items-start gap-3">
+        <span className="ui-icon-tile ui-icon-tile--info shrink-0">
+          <FaGraduationCap size={18} aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="ui-eyebrow">{t('daily_challenge')}</p>
+            {data.already_solved ? (
+              <Badge variant="emerald" icon={<FaCheckCircle aria-hidden="true" />}>
+                {t('completed')}
+              </Badge>
+            ) : (
+              <Badge variant="emerald" icon={<FaTrophy aria-hidden="true" />}>
+                <bdi dir="ltr">+{data.xp_reward} XP</bdi>
+              </Badge>
+            )}
           </div>
+          <h2 id="home-daily-challenge-title" className="t-title-3 text-brand-primary leading-snug break-words">
+            {data.title}
+          </h2>
         </div>
-        {data.already_solved ? (
-          <Badge variant="emerald" icon={<FaCheckCircle aria-hidden="true" />}>
-            {t('completed')}
-          </Badge>
-        ) : (
-          <Badge variant="emerald" icon={<FaTrophy aria-hidden="true" />}>
-            +{data.xp_reward} XP
-          </Badge>
-        )}
       </div>
 
-      <p className="t-body text-brand-muted line-clamp-2 min-h-[2.75rem]">
-        {data.description} · {t('daily_challenge_free')}
-      </p>
+      <div className="space-y-1">
+        <p className="t-body text-brand-muted leading-snug">{data.description}</p>
+        <p className="t-caption text-brand-muted">{t('daily_challenge_free')}</p>
+      </div>
 
       <Button
         variant="secondary"

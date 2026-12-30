@@ -401,16 +401,21 @@ export default function AcademyPage() {
                     : t('all_levels_solved')
               }
             </h2>
-            <p className="text-sm text-brand-muted font-medium mb-4 leading-snug">
-              {dailyChallenge
-                ? `${dailyChallenge.description} · ${t('daily_challenge_free')}`
-                : allSolved
-                  ? t('all_levels_congrats')
-                  : nextPuzzle
-                    ? nextPuzzle.description
-                    : t('all_levels_congrats')
-              }
-            </p>
+            <div className="mb-4 space-y-1">
+              <p className="text-sm text-brand-muted font-medium leading-snug">
+                {dailyChallenge
+                  ? dailyChallenge.description
+                  : allSolved
+                    ? t('all_levels_congrats')
+                    : nextPuzzle
+                      ? nextPuzzle.description
+                      : t('all_levels_congrats')
+                }
+              </p>
+              {dailyChallenge && (
+                <p className="t-caption text-brand-muted">{t('daily_challenge_free')}</p>
+              )}
+            </div>
 
             <div className="space-y-2.5">
               <Button
