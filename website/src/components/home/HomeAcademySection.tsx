@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
+import { Eyebrow } from "@/components/ui/Badge";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { Icon } from "@/icons";
 import { ACADEMY_TRACKS } from "@/content/home-sections";
@@ -9,11 +10,12 @@ export function HomeAcademySection() {
     <section id="academy" className="shell-wide home-section" aria-labelledby="academy-heading">
       <div className="section-split">
         <div className="space-y-4">
+          <Eyebrow icon="graduation-cap">Free tactics academy</Eyebrow>
           <h2 id="academy-heading" className="editorial-title">
             Free chess puzzles online &amp; Free Coach practice
           </h2>
           <p className="max-w-[42ch] section-lead text-fg-muted">
-            Master opening principles. Spot game-ending forks and pins. Calculate endgame conversions. Train against Free Coach, our computer opponent, anytime without risking crypto.
+            Master opening principles, spot winning forks and pins, and train against Free Coach anytime without risking crypto
           </p>
           <div className="pt-1">
             <Link

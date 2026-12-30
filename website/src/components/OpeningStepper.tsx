@@ -77,8 +77,7 @@ export function OpeningStepper() {
           Make the first moves make sense
         </h2>
         <p className="mt-5 max-w-[42ch] section-lead text-fg-muted">
-          Start with the Italian Game: control the center, develop your pieces,
-          and prepare to castle. Tap any move below to step through the board.
+          Start with the Italian Game: control the center, develop your pieces, and tap any move below to step through the board
         </p>
 
         <ol className="opening-steps mt-6" aria-label="The ideas behind the Italian Game">

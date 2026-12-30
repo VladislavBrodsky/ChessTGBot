@@ -132,6 +132,15 @@ const COMMAND_ITEMS: readonly CommandItem[] = [
     keywords: "play launch browser web qr code telegram",
     href: "/play",
   },
+  {
+    id: "page-referrals",
+    group: "Pages",
+    label: "Referral Program — 6-Tier 2% Match Pool",
+    hint: "/referrals",
+    icon: "share-network",
+    keywords: "referral affiliate invite friends rake 2% tiers earn network",
+    href: "/referrals",
+  },
 
   // Featured Strategy Guides
   {

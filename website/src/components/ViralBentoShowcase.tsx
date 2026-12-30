@@ -1,8 +1,11 @@
+import Link from "next/link";
 import { AffiliateNetworkCard } from "@/components/home/AffiliateNetworkCard";
 import { TelegramNativeConsole } from "@/components/home/TelegramNativeConsole";
 import { MatchLifecycleTrace } from "@/components/home/MatchLifecycleTrace";
 import { WagersQuickSimulator } from "@/components/home/WagersQuickSimulator";
 import { InstantDuelInvite } from "@/components/home/InstantDuelInvite";
+import { Eyebrow } from "@/components/ui/Badge";
+import { Icon } from "@/icons";
 import { SETTLEMENT } from "@/lib/config";
 
 /**
@@ -18,12 +21,15 @@ export function ViralBentoShowcase() {
       className="shell-wide home-section"
       aria-labelledby="viral-bento-heading"
     >
-      <div className="mb-7 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <h2 id="viral-bento-heading" className="editorial-title max-w-[24ch] text-fg">
-          Equal stakes, {SETTLEMENT.winnerPercent}% winner pot, and transparent rules
-        </h2>
-        <p className="max-w-[46ch] text-body-sm text-fg-muted">
-          Practise free anytime, or model an optional equal-stake USDT match on TON before you play. Draws refund 100% with zero fee.
+      <div className="section-head mb-7 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-2">
+          <Eyebrow icon="coins">Arena economics</Eyebrow>
+          <h2 id="viral-bento-heading" className="editorial-title max-w-[24ch] text-fg">
+            Equal stakes, {SETTLEMENT.winnerPercent}% winner pot, and transparent rules
+          </h2>
+        </div>
+        <p className="max-w-[46ch] section-lead text-body-sm text-fg-muted">
+          Practise free anytime, or model an optional equal-stake USDT match on TON — draws refund 100% with zero fee
         </p>
       </div>
 
@@ -35,6 +41,29 @@ export function ViralBentoShowcase() {
 
       {/* Row 2: 1-Tap Viral Telegram Duel & 6-Tier Referral Share Studio */}
       <InstantDuelInvite />
+
+      {/* High-visibility referral program strip linking to dedicated /referrals page */}
+      <div
+        data-hue="sapphire"
+        className="hue-surface hue-surface--quiet mt-4 flex flex-wrap items-center justify-between gap-3 rounded-media border border-line px-4 py-3.5"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="hue-chip shrink-0" aria-hidden="true">
+            <Icon name="share-network" size={16} />
+          </span>
+          <p className="text-body-sm text-fg">
+            <strong className="font-semibold">6-tier {SETTLEMENT.referralFeePercent}% referral pool</strong>
+            <span className="text-fg-muted"> · Invite friends to Telegram and share in decided match pots</span>
+          </p>
+        </div>
+        <Link
+          href="/referrals"
+          className="link-inline inline-flex min-h-11 shrink-0 items-center gap-1.5 text-caption font-semibold hue-ink"
+        >
+          <span>Explore referral program</span>
+          <Icon name="arrow-right" size={14} />
+        </Link>
+      </div>
 
       {/* Row 3: Interactive 3D Bento Islands */}
       <details className="home-extra-details mt-4">

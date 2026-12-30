@@ -1,4 +1,5 @@
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
+import { Eyebrow } from "@/components/ui/Badge";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { PlayButton } from "@/components/PlayButton";
@@ -13,6 +14,7 @@ import { PageFinalCta } from "@/components/PageFinalCta";
 import { Icon } from "@/icons";
 import { SettlementBreakdown } from "@/components/SettlementBreakdown";
 import { EscrowFlowDiagram } from "@/components/EscrowFlowDiagram";
+import { WalletRailsWalkthrough } from "@/components/WalletRailsWalkthrough";
 import { Faq } from "@/components/Faq";
 import { pageMetadata, jsonLd, breadcrumbData, faqData } from "@/lib/seo";
 import { LARGEST_LOBBY_PRESET, MATCH_RULES, SETTLEMENT } from "@/lib/config";
@@ -64,7 +66,7 @@ export default function WagersPage() {
           eyebrow="Real-Money Chess · 18+"
           icon="coins"
           title="Play chess for money with USDT stakes"
-          lead="Equal stakes and clear fees. In a decided match, the winner receives 95% of the combined pot in their app balance. Review the rules and eligibility before wagering."
+          lead={`Equal stakes and clear fees — in a decided match, the winner receives ${SETTLEMENT.winnerPercent}% of the combined pot in their app balance`}
           visual={<ChessSculpture variant="wagers" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
@@ -94,13 +96,14 @@ export default function WagersPage() {
           </p>
         </PageHero>
         <section id="calculator" aria-labelledby="example-heading">
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8">
-            <div>
+          <div className="section-head flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8">
+            <div className="space-y-2">
+              <Eyebrow icon="coins">Interactive estimator</Eyebrow>
               <h2 id="example-heading" className="editorial-title">
                 Calculate a match payout
               </h2>
-              <p className="mt-3 max-w-[56ch] section-lead text-fg-muted">
-                Model two equal stakes using lobby presets from {STAKE_RANGE} or a custom example. In a decided match, about {SETTLEMENT.winnerPercent}% of the pot is credited to the winner’s app balance; the fees are rounded down to whole cents.
+              <p className="max-w-[56ch] section-lead text-fg-muted">
+                Model equal stakes from {STAKE_RANGE} or a custom amount — fees round down to whole cents with about {SETTLEMENT.winnerPercent}% credited to the winner
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2 text-caption text-fg-muted">
@@ -112,12 +115,28 @@ export default function WagersPage() {
           <WagerDemo />
         </section>
         <section id="flow" aria-labelledby="balance-heading" className="space-y-6">
-          <h2 id="balance-heading" className="editorial-title">
-            From deposit to your own wallet
-          </h2>
+          <div className="section-head flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="space-y-2">
+              <Eyebrow icon="wallet">TON deposit &amp; withdrawal rails</Eyebrow>
+              <h2 id="balance-heading" className="editorial-title">
+                From deposit to your own wallet
+              </h2>
+            </div>
+            <ButtonLink href="/referrals" variant="secondary" size="sm" className="shrink-0">
+              <Icon name="share-network" size={14} />
+              <span>2% referral pool</span>
+            </ButtonLink>
+          </div>
 
-          <EscrowFlowDiagram />
+          <WalletRailsWalkthrough />
           <SettlementBreakdown />
+
+          <details className="home-extra-details">
+            <summary>Compare 5, 25, and 100 USDT win vs draw examples</summary>
+            <div className="mt-4">
+              <EscrowFlowDiagram className="mb-0" />
+            </div>
+          </details>
 
           <details className="home-extra-details">
             <summary>Read the detailed wallet safeguards</summary>
@@ -173,13 +192,13 @@ export default function WagersPage() {
         </section>
         <section id="faq" aria-labelledby="wagers-faq-heading" className="space-y-6">
           <div className="grid gap-8 lg:grid-cols-[.65fr_1fr]">
-            <div className="space-y-4">
-              <span className="eyebrow">Everything you need to know</span>
+            <div className="faq-intro space-y-4">
+              <Eyebrow icon="chats-circle">Everything you need to know</Eyebrow>
               <h2 id="wagers-faq-heading" className="editorial-title">
                 Common questions on real-stakes chess
               </h2>
               <p className="text-body text-fg-muted">
-                How pot settlements, local eligibility rules, and Telegram-confirmed crypto withdrawals work.
+                How pot settlements, local eligibility rules, and Telegram-confirmed crypto withdrawals work
               </p>
             </div>
             <Card className="bento-canopy">
@@ -191,7 +210,7 @@ export default function WagersPage() {
           heading="Read before you stake"
           slugs={["bankroll-management-for-competitive-chess-wagers", "can-you-make-money-on-chess-com", "how-to-monetize-your-chess-rating-legally"]}
         />
-        <PageFinalCta location="wagers_final" title="Do the math. Then take your seat" body="Set your limits, start free with Free Coach if you want warm-ups, and only enter USDT matches with stakes you control. 18+." secondaryHref="/academy" secondaryLabel="Practise free first" />
+        <PageFinalCta location="wagers_final" title="Do the math. Then take your seat" body="Set your limits, start free with Free Coach for warm-ups, and only enter USDT matches with stakes you control (18+)" secondaryHref="/academy" secondaryLabel="Practise free first" />
       </main>
       <Footer />
       <QrDock />

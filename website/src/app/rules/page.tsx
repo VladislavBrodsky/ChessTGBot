@@ -11,6 +11,7 @@ import { MobileCta } from "@/components/MobileCta";
 import { PageHero } from "@/components/PageHero";
 import { HeroBoardArt } from "@/components/HeroBoardArt";
 import { Card } from "@/components/ui/Card";
+import { Eyebrow } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { PageFinalCta } from "@/components/PageFinalCta";
 import { Icon } from "@/icons";
@@ -87,7 +88,7 @@ export default function RulesPage() {
           eyebrow="Official FIDE Rules"
           icon="book-open-text"
           title="Chess rules for beginners"
-          lead="Learn how to play chess step by step. Master piece movements, castling, en passant, checkmate, stalemate, and how chess clocks work."
+          lead="Learn chess step by step: piece movements, castling, en passant, checkmate, stalemate, and how clocks work"
           visual={<HeroBoardArt variant="rules" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
@@ -115,18 +116,24 @@ export default function RulesPage() {
 
         {/* ── Section 1: Piece Movements Step-by-Step ── */}
         <section id="step-by-step" aria-labelledby="movement-heading">
-          <h2 id="movement-heading" className="editorial-title mb-6">
-            How each chess piece moves
-          </h2>
+          <div className="section-head mb-6 space-y-2">
+            <Eyebrow icon="strategy">Piece movement</Eyebrow>
+            <h2 id="movement-heading" className="editorial-title">
+              How each chess piece moves
+            </h2>
+          </div>
 
           <PieceMovementExplorer />
         </section>
 
         {/* ── Section 2: Special Moves (Castling & En Passant) ── */}
         <section id="special-moves" aria-labelledby="special-heading">
-          <h2 id="special-heading" className="editorial-title mb-6">
-            How to castle in chess &amp; en passant explained simply
-          </h2>
+          <div className="section-head mb-6 space-y-2">
+            <Eyebrow icon="lightning">Special moves</Eyebrow>
+            <h2 id="special-heading" className="editorial-title">
+              How to castle in chess &amp; en passant explained simply
+            </h2>
+          </div>
 
           <DetailGrid columns={2} sliderLabel="Special chess rules">
             <DetailCard tone="accent" icon="shield-check" badge="King Safety Move" status="Kingside & Queenside" title="How to Castle in Chess">
@@ -168,18 +175,24 @@ export default function RulesPage() {
 
         {/* ── Section 3: Checkmate, Stalemate & Draws ── */}
         <section id="checkmate-stalemate" aria-labelledby="endgame-heading">
-          <h2 id="endgame-heading" className="editorial-title mb-6">
-            How checkmate, stalemate &amp; draws work in chess
-          </h2>
+          <div className="section-head mb-6 space-y-2">
+            <Eyebrow icon="trophy">Match outcomes</Eyebrow>
+            <h2 id="endgame-heading" className="editorial-title">
+              How checkmate, stalemate &amp; draws work in chess
+            </h2>
+          </div>
 
           <OutcomeRulesExplorer />
         </section>
 
         {/* ── Section 4: Chess Clocks & Time Controls ── */}
         <section id="clocks-time" aria-labelledby="clocks-heading">
-          <h2 id="clocks-heading" className="editorial-title mb-6">
-            How chess clocks &amp; time controls work
-          </h2>
+          <div className="section-head mb-6 space-y-2">
+            <Eyebrow icon="clock">Time controls</Eyebrow>
+            <h2 id="clocks-heading" className="editorial-title">
+              How chess clocks &amp; time controls work
+            </h2>
+          </div>
 
           <TimeControlsCard />
         </section>
@@ -187,13 +200,13 @@ export default function RulesPage() {
         {/* ── Section 5: Frequently Asked Questions ── */}
         <section id="faq" aria-labelledby="rules-faq-heading" className="space-y-6">
           <div className="grid gap-8 lg:grid-cols-[.65fr_1fr]">
-            <div className="space-y-4">
-              <span className="eyebrow">Core chess laws</span>
+            <div className="faq-intro space-y-4">
+              <Eyebrow icon="book-open-text">Core chess laws</Eyebrow>
               <h2 id="rules-faq-heading" className="editorial-title">
                 Frequently asked chess rules questions
               </h2>
               <p className="text-body text-fg-muted">
-                Checkmate, stalemate, castling, en passant, and FIDE clock-flagging rules explained cleanly.
+                Checkmate, stalemate, castling, en passant, and FIDE clock-flagging rules explained cleanly
               </p>
             </div>
             <Card>
@@ -206,7 +219,7 @@ export default function RulesPage() {
           heading="Rules in practice"
           slugs={["what-is-blitz-chess-time-controls-and-rules", "the-5-second-pawn-endgame-rules-every-player-needs", "digital-clock-psychology-flagging-vs-increment-in-online-blitz"]}
         />
-        <PageFinalCta location="rules_final" title="Know the rules? Play your first game" body="Practise free against Free Coach and earn a Mystery Box after three qualifying games." secondaryHref="/academy" secondaryLabel="Solve beginner puzzles" />
+        <PageFinalCta location="rules_final" title="Know the rules? Play your first game" body="Practise free against Free Coach and unlock a Mystery Box after three qualifying games" secondaryHref="/academy" secondaryLabel="Solve beginner puzzles" />
       </main>
       <Footer />
       <QrDock />

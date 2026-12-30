@@ -7,9 +7,10 @@ import { MobileCta } from "@/components/MobileCta";
 import { PlayButton } from "@/components/PlayButton";
 import { PageHero } from "@/components/PageHero";
 import { Card } from "@/components/ui/Card";
+import { Eyebrow } from "@/components/ui/Badge";
 import { Faq } from "@/components/Faq";
 import { MatchRules } from "@/components/MatchRules";
-import { EscrowFlowDiagram } from "@/components/EscrowFlowDiagram";
+import { ComparisonMatrix } from "@/components/ComparisonMatrix";
 import { ChessSculpture } from "@/components/ChessSculpture";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/icons";
@@ -20,7 +21,6 @@ import { RelatedGuides } from "@/components/RelatedGuides";
 import { HOW_IT_WORKS_FAQS } from "@/content/subpages";
 
 const AppScreens = dynamic(() => import("@/components/AppScreens").then((m) => m.AppScreens));
-const ArenaBento = dynamic(() => import("@/components/ArenaBento").then((m) => m.ArenaBento));
 
 export const metadata = pageMetadata(
   "Telegram Chess Bot: How to Play in Telegram",
@@ -73,7 +73,7 @@ export default function HowItWorksPage() {
           eyebrow="From chat to checkmate"
           icon="telegram-logo"
           title="How to play chess in Telegram"
-          lead="Launch Web3Chess in Telegram, invite friends, and choose your pace. Enjoy Free Coach practice or explore optional USDT matches."
+          lead="Launch Web3Chess in Telegram, invite friends, and choose Free Coach practice or optional USDT matches"
           visual={<ChessSculpture variant="howItWorks" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
@@ -99,33 +99,55 @@ export default function HowItWorksPage() {
           </ul>
         </PageHero>
         <section id="journey" aria-labelledby="journey-heading">
-          <h2 id="journey-heading" className="editorial-title mb-6">
-            How to start a match
-          </h2>
+          <div className="section-head mb-6 space-y-2">
+            <Eyebrow icon="telegram-logo">Step-by-step onboarding</Eyebrow>
+            <h2 id="journey-heading" className="editorial-title">
+              How to start a match
+            </h2>
+          </div>
           <PlayerJourneyStepper />
           {/* The same steps as real Mini App screens with sample data. */}
           <AppScreens className="mt-6" screens={["lobby", "matchmaking", "game", "result"]} />
         </section>
         <section id="rules-overview" aria-labelledby="match-rules-heading">
-          <div className="mb-8">
+          <div className="section-head mb-8 space-y-2">
+            <Eyebrow icon="scales">Match formats &amp; clocks</Eyebrow>
             <h2 id="match-rules-heading" className="editorial-title">
               Match rules at a glance
             </h2>
-            <p className="mt-3 max-w-[52ch] section-lead text-fg-muted">
-              Free Coach is practice without a stake. Player wager matches use server-managed clocks and settle to your app balance. Here is how the match rules work.
+            <p className="max-w-[52ch] section-lead text-fg-muted">
+              Free Coach needs zero stake, while player wager matches run on authoritative server clocks and settle to your app balance
             </p>
           </div>
           <MatchRules />
-          <EscrowFlowDiagram className="mt-4 mb-0" />
+          <div
+            data-hue="emerald"
+            className="hue-surface hue-surface--quiet mt-4 flex flex-wrap items-center justify-between gap-3 rounded-media border border-line px-4 py-3.5"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="hue-chip shrink-0" aria-hidden="true">
+                <Icon name="wallet" size={16} />
+              </span>
+              <p className="text-body-sm text-fg">
+                <strong className="font-semibold">Want to model exact payouts?</strong>
+                <span className="text-fg-muted"> · Inspect the 95/3/2 calculator and TON deposit rails</span>
+              </p>
+            </div>
+            <ButtonLink href="/wagers#flow" variant="secondary" size="sm" className="shrink-0">
+              Deposit &amp; settlement flow
+              <Icon name="arrow-right" size={14} />
+            </ButtonLink>
+          </div>
         </section>
         <section id="ecosystem" aria-labelledby="ecosystem-heading">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
-            <div>
+          <div className="section-head mb-8 flex flex-wrap items-end justify-between gap-5">
+            <div className="space-y-2">
+              <Eyebrow icon="sword">Platform comparison</Eyebrow>
               <h2 id="ecosystem-heading" className="editorial-title">
-                Built for competitive chess and real crypto rewards
+                Why play chess in Telegram
               </h2>
-              <p className="max-w-[48ch] section-lead text-fg-muted mt-2">
-                Start with Free Coach practice and a first-three-games mystery box. USDT-staked player matches remain optional, with the pot and fees shown before you join.
+              <p className="max-w-[48ch] section-lead text-fg-muted">
+                Zero app store downloads, free 100-level tactics, and optional matched USDT stakes with a 0% draw fee
               </p>
             </div>
             <ButtonLink href="/wagers" variant="secondary">
@@ -133,17 +155,17 @@ export default function HowItWorksPage() {
               <Icon name="arrow-right" size={18} />
             </ButtonLink>
           </div>
-          <ArenaBento />
+          <ComparisonMatrix />
         </section>
         <section id="faq" aria-labelledby="questions-heading" className="space-y-6">
           <div className="grid gap-8 lg:grid-cols-[.65fr_1fr]">
-            <div className="space-y-4">
-              <span className="eyebrow">Quick answers</span>
+            <div className="faq-intro space-y-4">
+              <Eyebrow icon="chats-circle">Quick answers</Eyebrow>
               <h2 id="questions-heading" className="editorial-title">
                 Play your way
               </h2>
               <p className="text-body text-fg-muted">
-                How Telegram launch, Free Coach practice, friend invite links, and desktop browser play work.
+                How Telegram launch, Free Coach practice, friend invite links, and desktop browser play work
               </p>
               <ButtonLink href="/play" variant="secondary">
                 Choose Telegram or browser
@@ -162,7 +184,7 @@ export default function HowItWorksPage() {
         <PageFinalCta
           location="how_it_works_final"
           title="Know the rules. Enjoy the game"
-          body="Matches run on authoritative server clocks. Reconnect promptly if a connection drops — support is available 24/7 in Telegram."
+          body="Matches run on authoritative server clocks — reconnect promptly if a connection drops, with 24/7 support in Telegram"
           secondaryHref="/fair-play"
           secondaryLabel="Read fair play & match rules"
         />

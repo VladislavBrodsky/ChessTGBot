@@ -1,5 +1,6 @@
 import { Eyebrow } from "@/components/ui/Badge";
 import { FairPlayVerifier } from "@/components/FairPlayVerifier";
+import { FairPlaySafeguards } from "@/components/FairPlaySafeguards";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { PlayButton } from "@/components/PlayButton";
@@ -57,7 +58,7 @@ export default function FairPlayPage() {
           eyebrow="Integrity &amp; Anti-Cheat"
           icon="shield-check"
           title="Fair play & anti-cheat rules"
-          lead="Great chess needs clear rules, tamper-proof clocks, and honest opponents. The server validates every move and keeps both clocks, so no client can force an illegal position."
+          lead="The server validates every move and keeps both clocks centrally, so no client can force an illegal position"
           visual={<ChessSculpture variant="fairPlay" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
@@ -79,16 +80,20 @@ export default function FairPlayPage() {
             </li>
           </ul>
         </PageHero>
-        <section id="fair-play-rules" aria-labelledby="rules-heading">
-          <h2 id="rules-heading" className="editorial-title mb-6">
-            Same board. Same rules
-          </h2>
+        <section id="fair-play-rules" aria-labelledby="rules-heading" className="space-y-6">
+          <div className="section-head space-y-2">
+            <Eyebrow icon="shield-check">Interactive rules check</Eyebrow>
+            <h2 id="rules-heading" className="editorial-title">
+              Same board. Same rules
+            </h2>
+          </div>
 
           <FairPlayVerifier />
+          <FairPlaySafeguards />
         </section>
         <section data-surface="ink" className="statement-panel relative overflow-hidden border border-line">
           <div className="relative z-10">
-            <Eyebrow>A clear distinction</Eyebrow>
+            <Eyebrow icon="scales">A clear distinction</Eyebrow>
             <div className="statement-cta">
               <h2 className="poster text-heading-xl">
                 Legal moves
@@ -97,7 +102,7 @@ export default function FairPlayPage() {
               </h2>
               <div className="statement-cta-copy">
                 <p className="section-lead">
-                  Deterministic server validation prevents illegal moves, while the automatic wager queue excludes same-account, same-IP, direct-referral and recent-opponent pairings. Friend invitations are a separate chosen-opponent flow. Engine assistance is banned in every real match, with or without a stake.
+                  Server validation prevents illegal moves while the wager queue excludes same-account, same-IP, direct-referral, and recent-opponent pairings
                 </p>
                 <p className="text-body">
                   If you ever notice suspicious play or wish to request an in-depth review, note
@@ -110,13 +115,13 @@ export default function FairPlayPage() {
         </section>
         <section id="faq" aria-labelledby="fair-play-faq-heading" className="space-y-6">
           <div className="grid gap-8 lg:grid-cols-[.65fr_1fr]">
-            <div className="space-y-4">
-              <span className="eyebrow">Clear integrity answers</span>
+            <div className="faq-intro space-y-4">
+              <Eyebrow icon="chats-circle">Clear integrity answers</Eyebrow>
               <h2 id="fair-play-faq-heading" className="editorial-title">
                 Frequently asked questions on fair play
               </h2>
               <p className="text-body text-fg-muted">
-                How server-side move validation, anti-collusion pairing, and tamper-proof clocks protect players.
+                How server-side move validation, anti-collusion pairing, and tamper-proof clocks protect players
               </p>
             </div>
             <Card>
@@ -178,7 +183,7 @@ export default function FairPlayPage() {
           heading="More on fair play"
           slugs={["fair-play-in-web3-chess", "chess-cheating-scandals-and-stockfish-telemetry", "elo-xp-progression-guide"]}
         />
-        <PageFinalCta location="fair_play_final" title="Same board. Same rules. Your move" body="The server validates every move and keeps both clocks. Try a free game and see it for yourself." secondaryHref="/wagers" secondaryLabel="Read settlement rules" />
+        <PageFinalCta location="fair_play_final" title="Same board. Same rules. Your move" body="The server validates every move and keeps both clocks — try a free game and see it for yourself" secondaryHref="/wagers" secondaryLabel="Read settlement rules" />
       </main>
       <Footer />
       <QrDock />

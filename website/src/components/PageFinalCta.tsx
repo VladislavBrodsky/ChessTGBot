@@ -8,7 +8,7 @@ export function PageFinalCta({
   location,
   badgeText = "Free to start · Telegram",
   title = "Your next rival is waiting in Telegram",
-  body = "Start with a free practice game. When you are ready, review the rules and choose whether to enter an eligible USDT match.",
+  body = "Start with a free practice game, then review the rules before entering an eligible USDT match",
   secondaryHref = "/how-it-works",
   secondaryLabel = "See how it works",
   className = "",

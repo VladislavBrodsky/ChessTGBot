@@ -11,6 +11,7 @@ import { PageHero } from "@/components/PageHero";
 import { PlayButton } from "@/components/PlayButton";
 import { HeroBoardArt } from "@/components/HeroBoardArt";
 import { ButtonLink } from "@/components/ui/Button";
+import { Eyebrow } from "@/components/ui/Badge";
 import { PageFinalCta } from "@/components/PageFinalCta";
 
 export const metadata = pageMetadata(
@@ -82,7 +83,7 @@ export default function BlogHubPage() {
           eyebrow="The Web3Chess journal"
           icon="book-open-text"
           title="Moves worth reading"
-          lead="Opening ideas, tactical patterns, and a closer look at the game we’re building. Take something useful into your next match."
+          lead="Opening ideas, tactical patterns, and a closer look at the game we’re building"
           visual={<HeroBoardArt variant="journal" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
@@ -115,12 +116,15 @@ export default function BlogHubPage() {
           <BlogCard post={featured} featured />
         </section>
         <section id="stories" aria-labelledby="stories-heading">
-          <h2 id="stories-heading" className="editorial-title mb-6">
-            Find your next idea
-          </h2>
+          <div className="section-head mb-6 space-y-2">
+            <Eyebrow icon="book-open-text">Browse library</Eyebrow>
+            <h2 id="stories-heading" className="editorial-title">
+              Find your next idea
+            </h2>
+          </div>
           <BlogFeed posts={summaries} featuredSlug={featured.slug} />
         </section>
-        <PageFinalCta location="blog_final" title="Turn the theory into a win" body="Practise what you just read against Free Coach, then take it into a match when you are ready." secondaryHref="/academy" secondaryLabel="Open the Academy" />
+        <PageFinalCta location="blog_final" title="Turn the theory into a win" body="Practise what you just read against Free Coach, then take it into a match when you are ready" secondaryHref="/academy" secondaryLabel="Open the Academy" />
       </main>
       <Footer />
       <QrDock />

@@ -28,11 +28,13 @@ export function RelatedGuides({
 
   return (
     <section aria-labelledby={`${id}-heading`} className={className}>
-      <Eyebrow>From the blog</Eyebrow>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <h2 id={`${id}-heading`} className="editorial-title">
-          {heading}
-        </h2>
+      <div className="related-guides-head mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <Eyebrow icon="book-open-text">From the blog</Eyebrow>
+          <h2 id={`${id}-heading`} className="editorial-title">
+            {heading}
+          </h2>
+        </div>
         <ButtonLink href="/blog" variant="secondary" size="sm">
           All guides
           <Icon name="arrow-right" size={14} />

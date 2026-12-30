@@ -55,6 +55,10 @@ for (const file of pages) {
     const text = heading[2].replace(/<[^>]*>/g, "").trim();
     assert(!text.endsWith("."), `${route || "/"}: titles must not end with a full stop: ${text}`);
   }
+  for (const lead of html.matchAll(/<p\b[^>]*class="[^"]*\b(?:hero-lead|section-lead)\b[^"]*"[^>]*>([\s\S]*?)<\/p>/gi)) {
+    const text = lead[1].replace(/<[^>]*>/g, "").trim();
+    assert(!text.endsWith("."), `${route || "/"}: hero/section subtitles must not end with a full stop: ${text}`);
+  }
   // A deliberately noindex page (e.g. the internal /CREATIVES tool) must stay OUT of the sitemap;
   // every indexable page must be in it.
   const robotsTag = html.match(/<meta\b[^>]*\bname="robots"[^>]*>/i)?.[0];
@@ -90,7 +94,7 @@ assert.match(playMarkup, /data-platform-options/);
 assert.match(playMarkup, /Open in Telegram/);
 assert.match(playMarkup, /Play in browser/);
 assert.doesNotMatch(playMarkup, /Choose launch platform|class="[^"]*chess-stage/);
-for (const route of ["academy", "rules", "wagers", "fair-play", "how-it-works", "blog", "canvas"]) {
+for (const route of ["academy", "rules", "wagers", "fair-play", "how-it-works", "blog", "referrals", "canvas"]) {
   const markup = readFileSync(path.join(appRoot, `${route}.html`), "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   const hero = markup.match(/<section\b[^>]*class="page-hero content-first-hero"[^>]*>[\s\S]*?<\/section>/)?.[0];
   assert(hero && hero.indexOf('id="page-title"') < hero.indexOf('data-art='), `${route}: title precedes decorative artwork`);

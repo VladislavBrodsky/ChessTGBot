@@ -95,6 +95,9 @@ export function BlogFeed({
   );
   const shown = filtered.slice(0, visibleLimit);
   const remaining = Math.max(0, filtered.length - shown.length);
+  const totalAll = posts.length;
+  const activeLangMeta = LANG_OPTIONS.find((opt) => opt.id === lang);
+  const showLangContext = lang !== "all" && category === ALL && needle === "" && totalAll > filtered.length;
 
   const reset = () => {
     search.current?.focus();
@@ -115,6 +118,7 @@ export function BlogFeed({
               update({ lang: opt.id, category: ALL });
             }}
           >
+            {opt.id === "all" && <Icon name="globe" size={14} className="shrink-0" />}
             {opt.label}
           </Button>
         ))}
@@ -183,16 +187,30 @@ export function BlogFeed({
           </span>
         </label>
       </div>
-      <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-x-4">
+      <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p className="text-caption text-fg-muted" role="status">
-          {remaining ? `Showing ${shown.length} of ${filtered.length} stories` :
-            `${filtered.length} ${filtered.length === 1 ? "story" : "stories"}${filtering ? " found" : ""}`}
+          {remaining
+            ? `Showing ${shown.length} of ${filtered.length}${showLangContext && activeLangMeta ? ` ${activeLangMeta.label}` : ""} stories`
+            : `${filtered.length} ${filtered.length === 1 ? "story" : "stories"}${filtering ? " found" : ""}`}
+          {showLangContext ? ` · ${totalAll} total across EN, ES, RU` : ""}
         </p>
-        {filtering && shown.length > 0 && (
-          <Button variant="ghost" size="sm" className="-me-3.5 min-h-11" onClick={reset}>
-            Clear filters
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {showLangContext && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="min-h-11"
+              onClick={() => update({ lang: "all", category: ALL })}
+            >
+              View all {totalAll}
+            </Button>
+          )}
+          {filtering && shown.length > 0 && (
+            <Button variant="ghost" size="sm" className="-me-3.5 min-h-11" onClick={reset}>
+              Clear filters
+            </Button>
+          )}
+        </div>
       </div>
       {shown.length ? (
         <>

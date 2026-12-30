@@ -10,12 +10,14 @@ import { MoveOfTheDay } from "@/components/MoveOfTheDay";
 import { OpeningStepper } from "@/components/OpeningStepper";
 import { AcademyPracticeTabs } from "@/components/AcademyPracticeTabs";
 import { Card } from "@/components/ui/Card";
+import { Eyebrow } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { PageFinalCta } from "@/components/PageFinalCta";
 import { Icon } from "@/icons";
 import { AcademyRoadmap } from "@/components/AcademyRoadmap";
 import { Faq } from "@/components/Faq";
+import { getPublicPlatformStats } from "@/lib/public-stats";
 import { pageMetadata, jsonLd, breadcrumbData, faqData } from "@/lib/seo";
 import { RelatedGuides } from "@/components/RelatedGuides";
 import { ACADEMY_FAQS } from "@/content/subpages";
@@ -36,7 +38,12 @@ export const metadata = pageMetadata(
   ],
 );
 
-export default function AcademyPage() {
+export const revalidate = 60;
+
+export default async function AcademyPage() {
+  const liveStats = await getPublicPlatformStats();
+  const puzzlesSolved = liveStats?.puzzlesSolved;
+  const showSolvedStat = typeof puzzlesSolved === "number" && puzzlesSolved >= 100;
   return (
     <div>
       <Nav />
@@ -64,7 +71,7 @@ export default function AcademyPage() {
           eyebrow="Free Chess Tactics Academy"
           icon="graduation-cap"
           title="Free chess puzzles & computer practice"
-          lead="Sharpen your tactical vision. Solve 100 interactive puzzle levels, master opening traps, and play unlimited practice games vs Free Coach for free."
+          lead="Sharpen your tactical vision with 100 interactive puzzle levels, opening traps, and unlimited games against Free Coach"
           visual={<ChessSculpture variant="academy" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
@@ -75,6 +82,12 @@ export default function AcademyPage() {
             </ButtonLink>
           </div>
           <ul className="hero-proof" aria-label="Academy highlights">
+            {showSolvedStat && (
+              <li className="hero-proof-chip">
+                <Icon name="check-circle" size={14} className="hero-proof-icon" />
+                <span>{puzzlesSolved.toLocaleString("en-US")}+ Puzzles Solved</span>
+              </li>
+            )}
             <li className="hero-proof-chip" data-accent="true">
               <Icon name="target" size={14} className="hero-proof-icon" />
               <span>100 Free Levels</span>
@@ -105,15 +118,21 @@ export default function AcademyPage() {
           openingSection={<OpeningStepper />}
         />
         <section id="roadmap" aria-labelledby="tracks-heading">
-          <h2 id="tracks-heading" className="editorial-title mb-6">
-            From the first move to the final square
-          </h2>
+          <div className="section-head mb-6 space-y-2">
+            <Eyebrow icon="graduation-cap">Structured progression</Eyebrow>
+            <h2 id="tracks-heading" className="editorial-title">
+              From the first move to the final square
+            </h2>
+          </div>
           <AcademyRoadmap />
         </section>
         <section aria-labelledby="guides-heading">
-          <h2 id="guides-heading" className="editorial-title mb-6">
-            Learn it. Then try it
-          </h2>
+          <div className="section-head mb-6 space-y-2">
+            <Eyebrow icon="book-open-text">Featured study paths</Eyebrow>
+            <h2 id="guides-heading" className="editorial-title">
+              Learn it. Then try it
+            </h2>
+          </div>
           <ul className="divide-y divide-line border-y border-line">
             <li>
               <Link
@@ -171,13 +190,13 @@ export default function AcademyPage() {
         </section>
         <section id="faq" aria-labelledby="academy-faq-heading" className="space-y-6">
           <div className="grid gap-8 lg:grid-cols-[.65fr_1fr]">
-            <div className="space-y-4">
-              <span className="eyebrow">Clear training answers</span>
+            <div className="faq-intro space-y-4">
+              <Eyebrow icon="chats-circle">Clear training answers</Eyebrow>
               <h2 id="academy-faq-heading" className="editorial-title">
                 Frequently asked questions on chess practice
               </h2>
               <p className="text-body text-fg-muted">
-                How our 100 tactical levels, Free Coach practice games, Stockfish post-game review, and mobile puzzle modes operate.
+                How our 100 tactical levels, Free Coach practice games, Stockfish post-game review, and mobile puzzle modes operate
               </p>
             </div>
             <Card>
@@ -189,7 +208,7 @@ export default function AcademyPage() {
           heading="Tactics to study next"
           slugs={["top-5-opening-traps-every-beginner-falls-into", "how-to-calculate-candidate-moves-in-30-seconds", "the-art-of-the-in-between-move-zwischenzug"]}
         />
-        <PageFinalCta location="academy_ai_practice" title="Try the idea. Learn from the game" body="Test a new opening or tactical pattern with Free Coach. Pick Easy, Medium, or Hard in Telegram and review every move." secondaryHref="/how-it-works" secondaryLabel="See how matches work" />
+        <PageFinalCta location="academy_ai_practice" title="Try the idea. Learn from the game" body="Test a new opening or tactical pattern with Free Coach on Easy, Medium, or Hard in Telegram" secondaryHref="/how-it-works" secondaryLabel="See how matches work" />
       </main>
       <Footer />
       <QrDock />

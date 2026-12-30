@@ -118,7 +118,7 @@ export function AcademyPracticeTabs({
               Grandmaster tactical replays
             </h2>
             <p className="mt-5 max-w-[44ch] section-lead text-fg-muted">
-              Step through three classic four-ply finishes — Fried Liver Attack, Morphy&apos;s Opera House Mate, and Philidor&apos;s Smothered Mate — with a live evaluation bar, tactical arrows, and optional wooden piece audio.
+              Step through three classic four-ply finishes — Fried Liver Attack, Morphy&apos;s Opera House Mate, and Philidor&apos;s Smothered Mate — with a live evaluation bar, tactical arrows, and optional wooden piece audio
             </p>
             <p className="mt-3 text-caption text-fg-muted">
               Use the move buttons or your Left and Right arrow keys to scrub each position.

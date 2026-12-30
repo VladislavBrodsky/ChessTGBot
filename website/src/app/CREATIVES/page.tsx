@@ -24,8 +24,7 @@ export default function CreativesPage() {
           <span className="eyebrow">Web3Chess / Creative tools</span>
           <h1 className="poster page-title mt-5">Build the next move</h1>
           <p className="hero-lead mt-5 text-fg-muted">
-            A canvas studio for Web3Chess. Pick a format, write your message, arrange
-            branded 3D artwork, and download a ready-to-share graphic.
+            Pick a format, write your message, arrange branded 3D artwork, and download a ready-to-share Web3Chess graphic
           </p>
         </header>
         <CreativeStudio />

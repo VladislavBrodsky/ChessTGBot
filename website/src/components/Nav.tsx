@@ -62,6 +62,12 @@ const SECTION_LABELS: Record<string, string> = {
   "checkmate-stalemate": "Checkmate",
   "clocks-time": "Clocks",
   stories: "Stories",
+  "network-estimator": "Estimator",
+  "duel-share": "Duel",
+  safeguards: "Safeguards",
+  "wallet-rails": "Wallet",
+  comparison: "Compare",
+  support: "Support",
 };
 
 function labelForSection(el: HTMLElement): string {
@@ -512,6 +518,24 @@ export function Nav() {
             </button>
             {links(true)}
           </nav>
+          <div className="mb-4 grid grid-cols-2 gap-2">
+            <Link
+              href="/play"
+              onClick={() => setOpen(false)}
+              className="flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-line bg-surface px-3 text-caption font-medium text-fg transition-colors hover:border-line-strong"
+            >
+              <Icon name="telegram-logo" size={14} className="shrink-0 text-fg-win" />
+              <span>Play options</span>
+            </Link>
+            <Link
+              href="/referrals"
+              onClick={() => setOpen(false)}
+              className="flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-line bg-surface px-3 text-caption font-medium text-fg transition-colors hover:border-line-strong"
+            >
+              <Icon name="share-network" size={14} className="shrink-0 text-fg-win" />
+              <span>Referrals</span>
+            </Link>
+          </div>
           <PlayButton trackingLocation="nav_mobile_drawer" size="lg" className="w-full" />
           <MetaLine className="mt-4 text-fg-muted" items="No download · Free Coach practice" />
         </div>

@@ -5,7 +5,7 @@ import { BrowserPlayLink } from "@/components/BrowserPlayLink";
 import { Footer } from "@/components/Footer";
 import { PlayCardsGrid } from "@/components/PlayCardsGrid";
 import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
+import { Badge, Eyebrow } from "@/components/ui/Badge";
 import { Icon } from "@/icons";
 import { qrSvg } from "@/lib/qr";
 import { telegramLink, SITE, WEBSITE_CAMPAIGNS } from "@/lib/config";
@@ -58,7 +58,7 @@ export default async function PlayPage() {
             <Badge tone="accent" icon="telegram-logo">Instant Launch · Zero Downloads</Badge>
             <h1 className="poster page-title text-fg">Play chess online</h1>
             <p className="hero-lead max-w-[54ch] text-fg-muted">
-              Launch directly inside Telegram or play on a full desktop screen. Start free with Free Coach and 100 tactics puzzles, or explore optional USDT matches.
+              Launch inside Telegram or on desktop with Free Coach, 100 tactics puzzles, and optional USDT matches
             </p>
             <ul className="hero-proof play-hero-proof" aria-label="Key platform benefits">
               <li className="hero-proof-chip">
@@ -144,6 +144,32 @@ export default async function PlayPage() {
             }
           />
 
+          {/* Unified Cross-Platform Account Strip */}
+          <Card className="border border-line">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+              <Eyebrow icon="globe">One account everywhere</Eyebrow>
+              <span className="font-mono text-overline font-semibold text-fg-muted">Telegram · Desktop Web</span>
+            </div>
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { hue: "sapphire" as const, icon: "users-three" as const, title: "Shared ELO & Profile", note: "One Telegram identity across mobile and desktop" },
+                { hue: "violet" as const, icon: "graduation-cap" as const, title: "100 Free Levels & Coach", note: "Unlimited puzzles and AI practice with zero risk" },
+                { hue: "emerald" as const, icon: "wallet" as const, title: "Unified TON Balance", note: "Single in-app USDT balance and match history" },
+                { hue: "emerald" as const, icon: "shield-check" as const, title: "Server-Validated Clocks", note: "Same FIDE rules engine on every screen" },
+              ].map((item) => (
+                <li key={item.title} className="flex items-start gap-3" data-hue={item.hue}>
+                  <span className="hue-chip shrink-0" aria-hidden="true">
+                    <Icon name={item.icon} size={16} />
+                  </span>
+                  <div className="min-w-0">
+                    <strong className="block text-body-sm font-semibold text-fg">{item.title}</strong>
+                    <span className="text-caption text-fg-muted">{item.note}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Card>
+
           {/* Desktop Mobile Bridge / QR Dock */}
           <Card
             data-hue="sapphire"
@@ -199,7 +225,10 @@ export default async function PlayPage() {
 
           {/* Frequently Asked Questions */}
           <section id="faq" aria-labelledby="play-faq-heading" className="pt-4">
-            <h2 id="play-faq-heading" className="editorial-title mb-6">Play &amp; matchmaking FAQs</h2>
+            <div className="section-head mb-6 space-y-2">
+              <Eyebrow icon="chats-circle">Launch &amp; setup</Eyebrow>
+              <h2 id="play-faq-heading" className="editorial-title">Play &amp; matchmaking FAQs</h2>
+            </div>
             <Card>
               <Faq items={PLAY_FAQS} groupName="play-faq" compact />
             </Card>

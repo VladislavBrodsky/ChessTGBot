@@ -18,6 +18,10 @@ export const home = {
       label: "Fair Play",
     },
     {
+      href: "/rules",
+      label: "Rules",
+    },
+    {
       href: "/blog",
       label: "Journal",
     },
@@ -97,6 +101,10 @@ export const home = {
           {
             label: "Chess Rules Guide",
             href: "/rules",
+          },
+          {
+            label: "Referral Program",
+            href: "/referrals",
           },
         ],
       },

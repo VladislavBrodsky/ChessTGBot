@@ -31,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE.url}/blog`, priority: 0.9 },
     { url: `${SITE.url}/fair-play`, priority: 0.85 },
     { url: `${SITE.url}/rules`, priority: 0.85 },
+    { url: `${SITE.url}/referrals`, priority: 0.85 },
     { url: `${SITE.url}/terms`, priority: 0.5 },
     { url: `${SITE.url}/privacy`, priority: 0.5 },
     ...posts,

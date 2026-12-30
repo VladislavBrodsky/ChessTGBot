@@ -34,6 +34,19 @@ export function BadgeRow({ className = "", ...props }: ComponentProps<"div">) {
   return <div className={`badge-row ${className}`} {...props} />;
 }
 
-export function Eyebrow({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <span className={`eyebrow ${className}`}>{children}</span>;
+export function Eyebrow({
+  children,
+  icon,
+  className = "",
+}: {
+  children: ReactNode;
+  icon?: IconName;
+  className?: string;
+}) {
+  return (
+    <span className={`eyebrow ${icon ? "inline-flex items-center gap-1.5" : ""} ${className}`}>
+      {icon && <Icon name={icon} size={14} className="shrink-0 text-fg-win" />}
+      <span>{children}</span>
+    </span>
+  );
 }

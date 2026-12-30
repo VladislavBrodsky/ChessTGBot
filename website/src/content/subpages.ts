@@ -147,3 +147,26 @@ export const FAIR_PLAY_FAQS = [
       "Note the match ID and contact platform support directly via the Telegram bot. The server stores the full move list and result of every finished game, so a reported game can be reviewed move by move.",
   },
 ] as const;
+
+export const REFERRALS_FAQS = [
+  {
+    question: "How does the 6-tier 2% referral pool work?",
+    answer:
+      "In every decided USDT wager match, 2% of the combined pot goes to the referral pool (0.80% Tier 1 direct invites, 0.45% Tier 2 circle rivals, and 0.75% across Tiers 3–6). Drawn matches have a 0% house fee and generate no referral allocation.",
+  },
+  {
+    question: "When are referral rewards credited?",
+    answer:
+      "Referral shares credit to your in-app platform balance after a qualifying decided match finishes. Platform balances are separate from your personal wallet; withdrawals require a bot-chat confirmation step.",
+  },
+  {
+    question: "Can I play wager matches against friends I invited?",
+    answer:
+      "The automatic wager matchmaking queue excludes direct referrals, same-account, same-IP, and recent-opponent pairings to discourage collusion. You can always send a separate chosen-opponent friend invite or practise free together.",
+  },
+  {
+    question: "How do I share my personal referral link?",
+    answer:
+      "Open Web3Chess in Telegram, tap Invite / Referrals, and copy your unique link. Any new player who launches the bot from your link is attached to your network automatically without passwords or forms.",
+  },
+] as const;

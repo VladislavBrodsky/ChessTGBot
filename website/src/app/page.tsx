@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import dynamic from "next/dynamic";
-import { Badge, HeroContext } from "@/components/ui/Badge";
+import { Badge, Eyebrow, HeroContext } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Nav } from "@/components/Nav";
@@ -77,7 +77,7 @@ export default async function HomePage() {
               <span className="block text-fg-win">Win real crypto</span>
             </h1>
             <p className="hero-lead text-fg-muted">
-              Play free against Free Coach and 100 tactics levels, or enter optional equal-stake USDT matches in Telegram.
+              Play free against Free Coach and 100 tactics levels, or enter optional equal-stake USDT matches in Telegram
             </p>
             <div className="hero-actions flex flex-wrap gap-2.5">
               <PlayButton size="lg" trackingLocation="hero" />
@@ -112,12 +112,13 @@ export default async function HomePage() {
             <span>Inside the Mini App</span>
             <span>4 interactive views</span>
           </div>
-          <div className="mb-8">
+          <div className="section-head mb-8 space-y-2">
+            <Eyebrow icon="device-mobile">Inside the Mini App</Eyebrow>
             <h2 id="app-screens-heading" className="editorial-title">
               What you see when you tap Play
             </h2>
-            <p className="max-w-[48ch] section-lead text-fg-muted mt-2">
-              Pick a stake in the lobby, play on the board, and check your result. The Academy is one tab away for puzzles and lessons.
+            <p className="max-w-[48ch] section-lead text-fg-muted">
+              Pick a stake in the lobby, play on the board, and jump to the Academy for free puzzles and lessons
             </p>
           </div>
           <Suspense fallback={null}>
@@ -149,11 +150,12 @@ export default async function HomePage() {
         <section id="faq" className="shell-wide home-section" aria-labelledby="faq-heading">
           <div className="faq-layout">
             <div className="faq-intro space-y-3">
+              <Eyebrow icon="chats-circle">Quick answers</Eyebrow>
               <h2 id="faq-heading" className="editorial-title">
                 Good questions. Clear answers
               </h2>
               <p className="text-body text-fg-muted">
-                The essentials on practice, stakes, deposits, and fair play.
+                The essentials on practice, stakes, deposits, and fair play
               </p>
             </div>
             <Card className="faq-card">

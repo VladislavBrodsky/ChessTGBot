@@ -84,3 +84,11 @@
 - [x] Built cached, read-only, non-PII `GET /api/v1/public/stats` endpoint (`backend/app/api/v1/endpoints/public_stats.py`, mounted in `backend/app/main.py`) with 5-minute process-local + Redis caching, `Cache-Control: public, max-age=300, stale-while-revalidate=60`, and 5 passing tests (`backend/tests/test_public_stats.py`)
 - [x] Re-wired `getPublicPlatformStats()` (`website/src/lib/public-stats.ts`) into Home's `.hero-proof` benefit pills (`website/src/app/page.tsx`) with graceful `null` fallback and zero build-time fetch
 - [x] Restored blocking `"categories:performance": ["error", { "minScore": 0.78 }]` in `website/lighthouserc.json` with `numberOfRuns: 3` median aggregation to eliminate shared-runner cold-start flakes
+
+### Wave 7 — Production Audit Rebuild, IA & Deduplication (Completed 2026-12-29)
+- [x] Fixed mobile pill clipping (`.legal-jump-rail` wrapped on Footer, `/terms`, `/privacy`) and desktop `/academy` `Core Repertoire` chip truncation (`.roadmap-concepts` wrapped)
+- [x] Unmounted closed `<Modal>` dialogs (`if (!open) return null`) removing hidden zero-size images on `/`, and widened `.arena-pulse-track` desktop edge fade (`48px`)
+- [x] Deduplicated `/how-it-works` (replaced `ArenaBento` with `ComparisonMatrix` and removed redundant `EscrowFlowDiagram` in favor of a `/wagers#flow` cross-link)
+- [x] Rebuilt `/wagers` `#flow` with always-visible 4-step `WalletRailsWalkthrough`, tucked secondary `EscrowFlowDiagram` into a clean `<details>` disclosure, and added a `/referrals` cross-link
+- [x] Launched dedicated `/referrals` page (6-tier `2%` pool, `AffiliateNetworkCard`, `InstantDuelInvite`, anti-collusion safeguards, FAQs, JSON-LD) wired into `sitemap.ts`, `Footer`, `CommandPalette`, `Nav`, `ViralBentoShowcase`, and `check-seo.mjs`
+- [x] Surfaced `Rules` (`/rules`) in top navigation (`home.nav`), added unified cross-platform account strip on `/play`, wired 4-card `FairPlaySafeguards` onto `/fair-play`, clarified `BlogFeed` EN vs total language counts (`View all`), added Support & Contact sections to `/terms` & `/privacy`, and wired first-party social bio short-links in `next.config.ts`

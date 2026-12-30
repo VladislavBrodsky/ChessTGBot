@@ -75,7 +75,7 @@ export default function CanvasPage() {
           variant="editorial"
           eyebrow="Brand Canvas Studio"
           title="Canvas & templates library"
-          lead="Customise, preview, and export branded Web3Chess graphics for Telegram, X, and Instagram across square, portrait, wide, and story formats."
+          lead="Customise, preview, and export branded Web3Chess graphics for Telegram, X, and Instagram across square, portrait, wide, and story formats"
           visual={<ChessSculpture variant="home" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
