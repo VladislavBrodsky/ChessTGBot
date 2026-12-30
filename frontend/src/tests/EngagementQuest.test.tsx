@@ -60,17 +60,29 @@ test('active quest opens the match lobby without an invented cash prize or activ
   expect(screen.queryByText(/TON|mystery boxes unlocked today/i)).not.toBeInTheDocument();
 });
 
-test('claimed reward offers an optional tracked Telegram invite using the real referral code', async () => {
-  mockFetch.mockResolvedValue(response({ ...quest, state: 'claimed', reward_key: 'xp_250' }));
+test('already-claimed quest stays hidden and post-claim reveal offers tracked invite before hiding', async () => {
+  mockFetch.mockResolvedValueOnce(response({ ...quest, state: 'claimed', reward_key: 'xp_250' }));
+  const first = mount();
+  await waitFor(() => expect(first.container).toBeEmptyDOMElement());
+  first.unmount();
+
+  mockFetch
+    .mockResolvedValueOnce(response(quest))
+    .mockResolvedValueOnce(response({ ...quest, state: 'claimed', reward_key: 'xp_250' }));
   const open = jest.spyOn(window, 'open').mockImplementation(() => null);
   try {
-    mount();
-    fireEvent.click(await screen.findByRole('button', { name: 'share_invite' }));
+    const second = mount();
+    fireEvent.click(await screen.findByRole('button', { name: 'claim' }));
+    const dialog = await screen.findByRole('dialog', { name: 'revealed' });
+    expect(dialog).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'share_invite' }));
     expect(open).toHaveBeenCalledWith(
       `https://t.me/share/url?url=${encodeURIComponent('https://t.me/chess_matbot?startapp=ref_invite7')}`,
       '_blank',
       'noopener,noreferrer',
     );
+    fireEvent.click(screen.getByRole('button', { name: 'close' }));
+    await waitFor(() => expect(second.container).toBeEmptyDOMElement());
   } finally {
     open.mockRestore();
   }

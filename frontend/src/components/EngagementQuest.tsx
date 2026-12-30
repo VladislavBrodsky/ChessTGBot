@@ -137,6 +137,7 @@ export default function EngagementQuest({ onPlayMatch }: EngagementQuestProps = 
   }
 
   if ((!stats && !loadingStats) || data?.enabled === false) return null;
+  if (data?.state === 'claimed' && !busy && !revealed) return null;
   if (!data && error) return <ErrorState title={t('load_error')} message={t('retry_message')} onRetry={() => void mutate()} retryLabel={t('retry')} />;
   if (!stats || !data) return <Card variant="solid" className="p-4 space-y-3" aria-busy="true" aria-label={t('loading')}>
     <div className="flex items-center justify-between gap-3">
@@ -168,8 +169,10 @@ export default function EngagementQuest({ onPlayMatch }: EngagementQuestProps = 
       ? t('claimed')
       : t('play');
 
+  const hideClaimedCard = data.state === 'claimed' && !busy && revealed;
   const rewardLabel = (key: string) => t(`rewards.${key}`);
   return <>
+    {!hideClaimedCard && (
     <Card
       variant="solid"
       className={`p-4 space-y-3 relative overflow-hidden transition-all duration-300 ${
@@ -294,31 +297,10 @@ export default function EngagementQuest({ onPlayMatch }: EngagementQuestProps = 
         {label}
       </Button>
 
-      {data.state === 'claimed' && (
-        <div className="flex flex-col sm:flex-row gap-2">
-          {canShare && (
-            <Button variant="secondary" className="w-full" onClick={shareInvite}>
-              {tReferral('share_invite')}
-            </Button>
-          )}
-          {isPlatinum && (
-            <Button
-              variant="secondary"
-              className="w-full font-semibold"
-              onClick={() => {
-                telegramHaptic('selection');
-                setRevealed(true);
-              }}
-            >
-              {t('unboxed_title')}
-            </Button>
-          )}
-        </div>
-      )}
-
       {isValidating && !busy && <p className="t-caption text-brand-muted" role="status">{t('refreshing')}</p>}
       {failed && <ErrorState title={t('action_error')} message={t('retry_message')} onRetry={() => void mutate()} retryLabel={t('retry')} />}
     </Card>
+    )}
 
     {/* Platinum Unboxing Modal */}
     {isPlatinum && (
@@ -372,7 +354,14 @@ export default function EngagementQuest({ onPlayMatch }: EngagementQuestProps = 
           ))}
         </ul>
         <p className="t-caption text-brand-muted">{t('duplicate')}</p>
-        <Button variant="secondary" className="w-full" onClick={() => { setDetails(false); setRevealed(false); }}>{t('close')}</Button>
+        <div className="flex flex-col sm:flex-row gap-2">
+          {revealed && canShare && (
+            <Button variant="secondary" className="w-full" onClick={shareInvite}>
+              {tReferral('share_invite')}
+            </Button>
+          )}
+          <Button variant="secondary" className="w-full" onClick={() => { setDetails(false); setRevealed(false); }}>{t('close')}</Button>
+        </div>
       </div>
     </Modal>
 
