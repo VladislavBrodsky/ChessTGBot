@@ -63,6 +63,25 @@ const nextConfig: NextConfig = {
         destination: "/academy#challenge",
         permanent: false,
       },
+      // First-party social bio short-links -> attributed intent-preserving Mini App launches
+      ...[
+        ["/yt", "mk_yt_play_bio"],
+        ["/go/yt", "mk_yt_play_bio"],
+        ["/yt-academy", "mk_yt_academy_bio"],
+        ["/go/yt-academy", "mk_yt_academy_bio"],
+        ["/ig", "mk_ig_play_bio"],
+        ["/go/ig", "mk_ig_play_bio"],
+        ["/ig-academy", "mk_ig_academy_bio"],
+        ["/go/ig-academy", "mk_ig_academy_bio"],
+        ["/fb", "mk_fb_play_bio"],
+        ["/go/fb", "mk_fb_play_bio"],
+        ["/x", "mk_x_play_bio"],
+        ["/go/x", "mk_x_play_bio"],
+      ].map(([source, code]) => ({
+        source,
+        destination: `https://t.me/${(process.env.NEXT_PUBLIC_BOT_USERNAME || "chess_matbot").trim().replace(/^@+/, "")}/Web3Chess?startapp=${code}`,
+        permanent: false,
+      })),
     ];
   },
   async headers() {

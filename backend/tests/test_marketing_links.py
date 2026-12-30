@@ -78,6 +78,12 @@ async def test_website_campaigns_preserve_play_and_academy_destinations(db_sessi
     assert await invites.preview(db_session, new, 'mk_tg_academy_2026_12_24_tg_1') == {'kind': 'route', 'destination': 'academy'}
     assert await invites.preview(db_session, new, 'mk_tg_play_2026_12_24_tg_2') == {'kind': 'route', 'destination': 'arena'}
     assert await invites.preview(db_session, new, 'mk_tg_practice_2026_12_24_tg_2') == {'kind': 'route', 'destination': 'practice'}
+    assert await invites.preview(db_session, new, 'mk_yt_play_bio') == {'kind': 'route', 'destination': 'arena'}
+    assert await invites.preview(db_session, new, 'mk_yt_academy_bio') == {'kind': 'route', 'destination': 'academy'}
+    assert await invites.preview(db_session, new, 'mk_yt_play_web') == {'kind': 'route', 'destination': 'arena'}
+    assert await invites.preview(db_session, new, 'mk_yt_academy_web') == {'kind': 'route', 'destination': 'academy'}
+    assert await invites.preview(db_session, new, 'mk_yt_home_web') == {'kind': 'route', 'destination': 'home'}
+    assert await invites.preview(db_session, new, 'mk_ig_play_bio') == {'kind': 'route', 'destination': 'arena'}
     assert await invites.preview(db_session, new, 'mk_web_rules') == {'kind': 'route', 'destination': 'home'}
     await db_session.commit()
 

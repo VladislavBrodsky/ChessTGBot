@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useSyncExternalStore } from "react";
 import { campaignForCta, telegramLink, WEBSITE_CAMPAIGNS } from "@/lib/config";
-import { trackPlayClick } from "@/lib/analytics";
+import { resolveAttributedLaunchParam, trackPlayClick } from "@/lib/analytics";
 import { TelegramIcon } from "./icons";
 import { buttonClass } from "./ui/button-styles";
+
+const noopSubscribe = () => () => {};
 
 type Props = {
   size?: "sm" | "md" | "lg";
@@ -32,7 +34,12 @@ export function PlayButton({
 }: Props) {
   const [ripples, setRipples] = useState<Ripple[]>([]);
   const rippleSequence = useRef(0);
-  const launchParameter = startapp === "arena" ? WEBSITE_CAMPAIGNS.play : campaignForCta(trackingLocation);
+  const baseParameter = startapp === "arena" ? WEBSITE_CAMPAIGNS.play : campaignForCta(trackingLocation);
+  const launchParameter = useSyncExternalStore(
+    noopSubscribe,
+    () => resolveAttributedLaunchParam(baseParameter),
+    () => baseParameter,
+  );
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     trackPlayClick(trackingLocation, launchParameter);

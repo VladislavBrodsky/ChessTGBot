@@ -22,6 +22,7 @@ import FirstRunCoordinator from '@/components/FirstRunCoordinator';
 import { InvitationInboxCard } from '@/components/FriendInvitations';
 import NotificationModal from '@/components/NotificationModal';
 import DailyGoalsBento from '@/components/DailyGoalsBento';
+import DailyChallengeHomeCard from '@/components/DailyChallengeHomeCard';
 import EngagementQuest from '@/components/EngagementQuest';
 import WeeklyTournamentCard from '@/components/WeeklyTournamentCard';
 import { GramVaultPreview } from '@/components/GramVaultPreview';
@@ -107,6 +108,7 @@ export default function Home() {
             </ActionLink>
           </div>
           <InvitationInboxCard />
+          <DailyChallengeHomeCard />
           <WeeklyTournamentCard />
           <EngagementQuest />
           <GramVaultPreview />

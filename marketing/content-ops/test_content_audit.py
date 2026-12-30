@@ -506,6 +506,18 @@ class TestGrowthFunnelAttributionAndWeeklyMix(unittest.TestCase):
         self.assertEqual(live["by_bucket"]["tg_academy"]["academy_active"], 6)
         self.assertEqual(live["by_bucket"]["tg_play"]["players"], 5)
 
+    def test_vidiq_keyword_filter_rejects_off_topic_youtube_tags(self):
+        from pipeline import vidiq_brain
+
+        self.assertFalse(vidiq_brain.is_chess_keyword("death metal"))
+        self.assertFalse(vidiq_brain.is_chess_keyword("melodic death metal"))
+        self.assertFalse(vidiq_brain.is_chess_keyword("vibe music"))
+        self.assertFalse(vidiq_brain.is_chess_keyword("how chess"))
+        self.assertFalse(vidiq_brain.is_chess_keyword("pin"))
+        self.assertTrue(vidiq_brain.is_chess_keyword("chess pin tactics"))
+        self.assertTrue(vidiq_brain.is_chess_keyword("guess the elo"))
+        self.assertTrue(vidiq_brain.is_chess_keyword("blitz chess tips for beginners"))
+
     def test_wave2a_shorts_product_benefits_traps_guess_elo_and_comment_loop(self):
         from pipeline import idea_bank, qa, shorts_renderer
 

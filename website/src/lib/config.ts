@@ -38,9 +38,23 @@ export const WEBSITE_CAMPAIGNS = {
   other: "mk_web_other",
 } as const;
 
+export const SOCIAL_WEB_CAMPAIGNS = {
+  yt: { home: "mk_yt_home_web", play: "mk_yt_play_web", academy: "mk_yt_academy_web" },
+  ig: { home: "mk_ig_home_web", play: "mk_ig_play_web", academy: "mk_ig_academy_web" },
+  fb: { home: "mk_fb_home_web", play: "mk_fb_play_web", academy: "mk_fb_academy_web" },
+  x: { home: "mk_x_home_web", play: "mk_x_play_web", academy: "mk_x_academy_web" },
+  tg: { home: "mk_tg_home_web", play: "mk_tg_play_web", academy: "mk_tg_academy_web" },
+} as const;
+
+export type SocialChannel = keyof typeof SOCIAL_WEB_CAMPAIGNS;
+type SocialWebCampaignValue = {
+  [K in SocialChannel]: (typeof SOCIAL_WEB_CAMPAIGNS)[K][keyof (typeof SOCIAL_WEB_CAMPAIGNS)[K]];
+}[SocialChannel];
+
 export type WebsiteLaunchParameter =
   | "arena"
-  | (typeof WEBSITE_CAMPAIGNS)[keyof typeof WEBSITE_CAMPAIGNS];
+  | (typeof WEBSITE_CAMPAIGNS)[keyof typeof WEBSITE_CAMPAIGNS]
+  | SocialWebCampaignValue;
 
 /** Fixed, aggregate source buckets. No visitor IDs or arbitrary URL data. */
 export function campaignForCta(location: string): WebsiteLaunchParameter {

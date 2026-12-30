@@ -1,4 +1,11 @@
-import { GA_MEASUREMENT_ID, telegramLink, type WebsiteLaunchParameter } from "./config";
+import {
+  GA_MEASUREMENT_ID,
+  SOCIAL_WEB_CAMPAIGNS,
+  WEBSITE_CAMPAIGNS,
+  telegramLink,
+  type SocialChannel,
+  type WebsiteLaunchParameter,
+} from "./config";
 
 /**
  * Google Analytics (GA4) & Data Collection Utilities.
@@ -41,6 +48,7 @@ const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "ut
 
 export interface GtmAttribution {
   landing_path?: string;
+  social_channel?: SocialChannel;
   utm_source?: string;
   utm_medium?: string;
   utm_campaign?: string;
@@ -48,10 +56,33 @@ export interface GtmAttribution {
   utm_term?: string;
 }
 
+function detectSocialChannel(utmSource?: string, referrer?: string): SocialChannel | undefined {
+  const src = (utmSource || "").trim().toLowerCase();
+  if (src === "yt" || src.includes("youtube")) return "yt";
+  if (src === "ig" || src.includes("instagram")) return "ig";
+  if (src === "fb" || src.includes("facebook") || src === "meta") return "fb";
+  if (src === "x" || src.includes("twitter")) return "x";
+  if (src === "tg" || src.includes("telegram")) return "tg";
+
+  if (referrer) {
+    try {
+      const host = new URL(referrer).hostname.toLowerCase();
+      if (host === "youtu.be" || host.endsWith("youtube.com")) return "yt";
+      if (host.endsWith("instagram.com")) return "ig";
+      if (host.endsWith("facebook.com") || host.endsWith("fb.com")) return "fb";
+      if (host === "t.co" || host.endsWith("x.com") || host.endsWith("twitter.com")) return "x";
+      if (host === "t.me" || host.endsWith("telegram.org")) return "tg";
+    } catch {
+      // Ignore malformed referrer strings.
+    }
+  }
+  return undefined;
+}
+
 /**
- * Captures first-touch GTM campaign UTMs + landing path into sessionStorage so
- * downstream Telegram handoff clicks retain campaign attribution without
- * mutating the app's `startapp` parameter.
+ * Captures first-touch GTM campaign UTMs + allowlisted social channel into
+ * sessionStorage so downstream Telegram handoffs credit YouTube/IG/FB/X
+ * without exposing visitor IDs or arbitrary URL strings.
  */
 export function captureGtmAttribution(): void {
   if (typeof window === "undefined") return;
@@ -71,12 +102,29 @@ export function captureGtmAttribution(): void {
         changed = true;
       }
     }
+    if (!next.social_channel) {
+      const detected = detectSocialChannel(next.utm_source, document.referrer);
+      if (detected) {
+        next.social_channel = detected;
+        changed = true;
+      }
+    }
     if (changed) {
       window.sessionStorage.setItem(GTM_STORAGE_KEY, JSON.stringify(next));
     }
   } catch {
     // Ignore storage quota or private-mode restrictions.
   }
+}
+
+export function resolveAttributedLaunchParam(baseParam: WebsiteLaunchParameter): WebsiteLaunchParameter {
+  captureGtmAttribution();
+  const ch = getGtmAttribution().social_channel;
+  if (!ch || !(ch in SOCIAL_WEB_CAMPAIGNS)) return baseParam;
+  const map = SOCIAL_WEB_CAMPAIGNS[ch];
+  if (baseParam === WEBSITE_CAMPAIGNS.academy) return map.academy;
+  if (baseParam === WEBSITE_CAMPAIGNS.play || baseParam === "arena") return map.play;
+  return map.home;
 }
 
 export function getGtmAttribution(): GtmAttribution {

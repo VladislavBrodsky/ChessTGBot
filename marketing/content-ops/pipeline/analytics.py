@@ -18,6 +18,7 @@ from . import queue, x_publisher, telegram_publisher, youtube_analytics, meta_an
 logger = logging.getLogger("analytics")
 
 STATE_DIR = Path(__file__).resolve().parents[1] / "state"
+REPORTS_DIR = Path(__file__).resolve().parents[1] / "reports"
 METRICS_FILE = STATE_DIR / "performance_metrics.json"
 
 
@@ -251,7 +252,60 @@ def audit_performance() -> Dict[str, Any]:
     try:
         STATE_DIR.mkdir(parents=True, exist_ok=True)
         METRICS_FILE.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+        _write_daily_kpi_markdown(report)
     except Exception as e:
         logger.warning(f"Could not persist performance report: {e}")
 
     return report
+
+
+def _write_daily_kpi_markdown(report: Dict[str, Any]) -> None:
+    """Writes a concise daily closed-loop CMO & North Star KPI snapshot to reports/cmo-daily-kpi-YYYY-MM-DD.md."""
+    ts = str(report.get("timestamp") or "")
+    day_str = ts[:10] if len(ts) >= 10 else datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if day_str.startswith("2099"):
+        return
+    kpis = report.get("product_kpis") or {}
+    yt = report.get("youtube_reach") or {}
+    yt_period = yt.get("period") or {}
+    yt_chan = yt.get("channel") or {}
+    tg = report.get("telegram_reach") or {}
+    assess = report.get("cmo_strategic_assessment") or {}
+
+    lines = [
+        f"# Web3Chess Closed-Loop KPI Snapshot — {day_str}",
+        "",
+        f"Updated: `{ts}`",
+        "",
+        "## 1. North Star & Product Activation (`api.web3chess.online`)",
+        "| Metric | Value |",
+        "|---|---:|",
+        f"| **WAEP (7d North Star)** | `{kpis.get('waep_7d')}` |",
+        f"| **DAU / WAU / MAU** | `{kpis.get('dau')}` / `{kpis.get('wau')}` / `{kpis.get('mau')}` |",
+        f"| **D1 / D7 Retention** | `{kpis.get('d1_retention_pct')}%` / `{kpis.get('d7_retention_pct')}%` |",
+        f"| **Attributed Registrations** | `{kpis.get('attributed_registrations')}` |",
+        f"| **Attributed Play Starts** | `{kpis.get('attributed_play_starts')}` |",
+        f"| **Attributed Academy Active** | `{kpis.get('attributed_academy_starts')}` |",
+        "",
+        "## 2. Top-of-Funnel Channel Reach",
+        "| Channel | Reach / Subscribers | 28d Views / Engagement |",
+        "|---|---|---|",
+        f"| **YouTube (`@web3chessonline`)** | `{yt_chan.get('subscribers')}` subs · `{yt_chan.get('video_count')}` videos | `{yt_period.get('views')}` views · `{yt_period.get('avg_view_duration_seconds')}s` AVD |",
+        f"| **Telegram (`{tg.get('channel') or '@chess_hub'}`)** | `{tg.get('members')}` members | Live daily puzzle + Academy cadence |",
+        "",
+        "## 3. Attributed Funnel by Source Bucket",
+        "| Bucket | Registrations | Play Starts | Academy Active |",
+        "|---|---:|---:|---:|",
+    ]
+    for bucket, counts in sorted((kpis.get("by_bucket") or {}).items(), key=lambda kv: -int(kv[1].get("registrations") or 0)):
+        lines.append(
+            f"| `{bucket}` | `{counts.get('registrations', 0)}` | `{counts.get('players', 0)}` | `{counts.get('academy_active', 0)}` |"
+        )
+    lines.extend([
+        "",
+        "## 4. Primary Bottleneck",
+        f"- {assess.get('primary_bottleneck')}",
+        "",
+    ])
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    (REPORTS_DIR / f"cmo-daily-kpi-{day_str}.md").write_text("\n".join(lines), encoding="utf-8")

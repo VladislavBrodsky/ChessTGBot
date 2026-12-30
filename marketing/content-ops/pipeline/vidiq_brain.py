@@ -93,6 +93,78 @@ def _hash_embedding(tokens: List[str], dims: int = 64) -> List[float]:
     return [round(v / norm, 6) for v in vec]
 
 
+CHESS_KEYWORD_TERMS = (
+    "chess",
+    "elo",
+    "gambit",
+    "mate",
+    "checkmate",
+    "stalemate",
+    "blitz",
+    "bullet",
+    "rapid",
+    "opening",
+    "endgame",
+    "middlegame",
+    "stockfish",
+    "grandmaster",
+    "magnus",
+    "carlsen",
+    "hikaru",
+    "kasparov",
+    "fischer",
+    "morphy",
+    "tactic",
+    "puzzle",
+    "blunder",
+    "brilliant",
+    "rook",
+    "queen",
+    "knight",
+    "bishop",
+    "pawn",
+    "castling",
+    "en passant",
+    "sicilian",
+    "london",
+    "caro",
+    "ruy",
+    "italian",
+    "french",
+    "fork",
+    "skewer",
+    "zugzwang",
+    "fide",
+)
+
+OFF_TOPIC_KEYWORDS = {
+    "death metal",
+    "vibe music",
+    "how chess",
+    "how to chess",
+    "pin",
+    "chess slowed",
+    "chess playlist",
+    "edit chess",
+    "every chess",
+    "every chess explained",
+}
+
+
+_CHESS_TERM_RE = re.compile(
+    r"\b(?:" + "|".join(re.escape(t) + r"s?" for t in CHESS_KEYWORD_TERMS) + r")\b",
+    re.IGNORECASE,
+)
+
+
+def is_chess_keyword(keyword: str) -> bool:
+    """Rejects off-topic or malformed VidIQ CSV exports that pollute YouTube Category 20 Chess SEO."""
+    cleaned = re.sub(r"\s+", " ", (keyword or "").strip().lower())
+    if len(cleaned) < 4 or cleaned in OFF_TOPIC_KEYWORDS:
+        return False
+    return bool(_CHESS_TERM_RE.search(cleaned))
+
+
 def _parse_num(val: Any) -> float:
     s = re.sub(r"[^0-9.\-]", "", str(val or ""))
     try:
@@ -113,7 +185,7 @@ def load_vidiq_csv_rows(exports_dir: Optional[Path] = None) -> List[Dict[str, An
                 reader = csv.DictReader(fh)
                 for row in reader:
                     kw = (row.get("Keyword") or row.get("keyword") or row.get("Term") or "").strip()
-                    if not kw:
+                    if not kw or not is_chess_keyword(kw):
                         continue
                     vol = _parse_num(row.get("Search Volume") or row.get("Volume") or row.get("search_volume"))
                     comp = _parse_num(row.get("Competition") or row.get("competition"))
@@ -241,7 +313,7 @@ def query_vidiq_keywords(topic: str = "", limit: int = 8, brain_json: Optional[P
         return []
     try:
         data = json.loads(p.read_text(encoding="utf-8"))
-        kws = list(data.get("top_keywords") or [])
+        kws = [k for k in (data.get("top_keywords") or []) if is_chess_keyword(str(k.get("keyword") or ""))]
     except Exception:
         return []
     topic_tokens = set(_tokenize(topic))

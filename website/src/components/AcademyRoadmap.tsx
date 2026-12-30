@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { Icon, type IconName } from "@/icons";
 import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
-import { trackPlayClick } from "@/lib/analytics";
+import { resolveAttributedLaunchParam, trackPlayClick } from "@/lib/analytics";
 import { telegramLink, WEBSITE_CAMPAIGNS } from "@/lib/config";
 import { buttonClass } from "@/components/ui/button-styles";
+
+const noopSubscribe = () => () => {};
 
 export interface RoadmapTrack {
   id: string;
@@ -93,6 +95,11 @@ const ROADMAP_TRACKS: RoadmapTrack[] = [
 
 export function AcademyRoadmap() {
   const [selectedTrack, setSelectedTrack] = useState<string>("foundations");
+  const academyParam = useSyncExternalStore(
+    noopSubscribe,
+    () => resolveAttributedLaunchParam(WEBSITE_CAMPAIGNS.academy),
+    () => WEBSITE_CAMPAIGNS.academy,
+  );
 
   return (
     <div className="roadmap">
@@ -174,13 +181,13 @@ export function AcademyRoadmap() {
                 </div>
                 <div className="roadmap-bar" role="presentation"><i style={{ width: `${track.progressPercent}%` }} /></div>
                 <a
-                  href={telegramLink(WEBSITE_CAMPAIGNS.academy)}
+                  href={telegramLink(academyParam)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="roadmap-link"
                   onClick={(e) => {
                     e.stopPropagation();
-                    trackPlayClick(`academy_roadmap_${track.id}`, WEBSITE_CAMPAIGNS.academy);
+                    trackPlayClick(`academy_roadmap_${track.id}`, academyParam);
                   }}
                 >
                   <span>Practice Track {track.step}</span>
@@ -213,11 +220,11 @@ export function AcademyRoadmap() {
           </dl>
         </div>
         <a
-          href={telegramLink(WEBSITE_CAMPAIGNS.academy)}
+          href={telegramLink(academyParam)}
           target="_blank"
           rel="noopener noreferrer"
           className={buttonClass("primary", "", "md")}
-          onClick={() => trackPlayClick("academy_roadmap_summary", WEBSITE_CAMPAIGNS.academy)}
+          onClick={() => trackPlayClick("academy_roadmap_summary", academyParam)}
         >
           <span>Open Academy in Telegram</span>
           <Icon name="arrow-right" size={16} />
