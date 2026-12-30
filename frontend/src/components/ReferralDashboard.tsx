@@ -336,13 +336,15 @@ export default function ReferralDashboard({ referralCode, botUsername, hideHeade
             <div className="space-y-1.5">
               <BadgeRow>
                 <Badge variant="emerald">
-                  +{formatUsd(rewardTerms.referrer_bonus_cents)} USDT
+                  <bdi dir="ltr">+{formatUsd(rewardTerms.referrer_bonus_cents)} USDT</bdi>
                 </Badge>
                 {typeof rewardTerms.referrer_xp_bonus === 'number' && rewardTerms.referrer_xp_bonus > 0 && (
-                  <Badge variant="amber">+{rewardTerms.referrer_xp_bonus} XP</Badge>
+                  <Badge variant="amber">
+                    <bdi dir="ltr">+{rewardTerms.referrer_xp_bonus} XP</bdi>
+                  </Badge>
                 )}
                 <Badge variant="cyan" icon={<GramMark className="h-3.5 w-3.5" />}>
-                  +1 GRAM
+                  <bdi dir="ltr">+1 GRAM</bdi>
                 </Badge>
               </BadgeRow>
               {typeof rewardTerms.recruit_bonus_cents === 'number' && typeof rewardTerms.recruit_xp_bonus === 'number' && (
@@ -565,13 +567,13 @@ export default function ReferralDashboard({ referralCode, botUsername, hideHeade
                   {/* Milestone Rank Ladder & Progress Bar */}
                   {milestones.length > 0 && nextMilestone && (
                     <div className="space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex min-w-0 flex-1 items-start gap-2.5">
                           <span className={`ui-icon-tile shrink-0 ${nextMilestone.reached ? 'ui-icon-tile--success' : 'ui-icon-tile--gold'}`}>
                             <FaTrophy size={16} aria-hidden="true" />
                           </span>
-                          <div className="min-w-0">
-                            <p className="t-label text-brand-primary truncate">
+                          <div className="min-w-0 flex-1">
+                            <p className="t-label text-brand-primary break-words">
                               {milestones.every(m => m.reached)
                                 ? t('all_milestones_reached')
                                 : t('next_milestone_title', { rank: milestoneName(nextMilestone.code) })}
@@ -584,7 +586,7 @@ export default function ReferralDashboard({ referralCode, botUsername, hideHeade
                           </div>
                         </div>
 
-                        <span dir="ltr" className="t-numeric-sm tabular-nums text-brand-primary shrink-0">
+                        <span dir="ltr" className="t-numeric-sm tabular-nums text-brand-primary shrink-0 pt-0.5">
                           {activatedCount.toLocaleString(locale)} / {nextMilestone.target.toLocaleString(locale)}
                         </span>
                       </div>
@@ -605,10 +607,14 @@ export default function ReferralDashboard({ referralCode, botUsername, hideHeade
                       </div>
 
                       {/* Interactive 4-Node Milestone Stepper */}
-                      <div className="grid grid-cols-4 gap-1.5" role="group" aria-label={t('tab_milestones')}>
+                      <div className="grid grid-cols-2 gap-1.5 min-[360px]:grid-cols-4" role="group" aria-label={t('tab_milestones')}>
                         {milestones.map((item) => {
                           const isSelected = inspectedMilestone?.code === item.code;
                           const isCurrentTarget = !item.reached && nextMilestone.code === item.code;
+                          const compactXp =
+                            item.xp_reward >= 1000
+                              ? `${Number((item.xp_reward / 1000).toFixed(1))}k XP`
+                              : `${item.xp_reward} XP`;
                           return (
                             <button
                               key={item.code}
@@ -638,8 +644,8 @@ export default function ReferralDashboard({ referralCode, botUsername, hideHeade
                                 )}
                                 <span>{item.target}</span>
                               </span>
-                              <span className="t-caption text-brand-gold-ink tabular-nums truncate max-w-full">
-                                {item.usdt_reward_cents > 0 ? `+${formatUsd(item.usdt_reward_cents)}` : `+${item.xp_reward} XP`}
+                              <span className="t-caption text-brand-gold-ink tabular-nums" dir="ltr">
+                                {item.usdt_reward_cents > 0 ? `+${formatUsd(item.usdt_reward_cents)}` : `+${compactXp}`}
                               </span>
                             </button>
                           );
@@ -653,9 +659,9 @@ export default function ReferralDashboard({ referralCode, botUsername, hideHeade
                             <p className="t-label text-brand-primary">{milestoneName(inspectedMilestone.code)}</p>
                             <MetaLine className="t-caption text-brand-muted">
                               <span>{t('milestone_target_friends', { count: inspectedMilestone.target })}</span>
-                              <span className="text-brand-gold-ink font-semibold">+{inspectedMilestone.xp_reward.toLocaleString(locale)} XP</span>
+                              <bdi dir="ltr" className="text-brand-gold-ink font-semibold">+{inspectedMilestone.xp_reward.toLocaleString(locale)} XP</bdi>
                               {inspectedMilestone.usdt_reward_cents > 0 && (
-                                <span className="text-brand-action font-semibold">+{formatUsd(inspectedMilestone.usdt_reward_cents)} USDT</span>
+                                <bdi dir="ltr" className="text-brand-action font-semibold">+{formatUsd(inspectedMilestone.usdt_reward_cents)} USDT</bdi>
                               )}
                             </MetaLine>
                           </div>
@@ -674,13 +680,13 @@ export default function ReferralDashboard({ referralCode, botUsername, hideHeade
                   {/* Ongoing Commission Tier Card */}
                   {referralStats.commission_tier && (
                     <div className="space-y-2.5 rounded-xl border border-brand-border bg-brand-elevated p-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex min-w-0 flex-1 items-start gap-2.5">
                           <span className="ui-icon-tile ui-icon-tile--gold shrink-0">
                             <FaCrown size={15} aria-hidden="true" />
                           </span>
-                          <div className="min-w-0">
-                            <p className="t-label text-brand-primary truncate">
+                          <div className="min-w-0 flex-1">
+                            <p className="t-label text-brand-primary break-words">
                               {t('commission_tier_title', { tier: tierName(referralStats.commission_tier.name) })}
                             </p>
                             <MetaLine className="t-caption text-brand-muted">

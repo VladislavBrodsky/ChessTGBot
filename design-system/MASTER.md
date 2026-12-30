@@ -51,7 +51,7 @@ Tailwind 4 only reads `@theme` (see `styles/theme.css`); `tailwind.config.js` no
 | Academy | Course and puzzle progression | Continue learning | Unlocks, completions, rewards |
 | Challenges | Tasks and claimable rewards | Claim or complete task | Progress and claim state |
 | Wallet | Balance and transaction history | Deposit or withdraw | Balance, address, fees, ledger |
-| Profile | Identity, results, referrals | Review progress or invite | Stats, game results, referral earnings |
+| Profile | Identity, results, referrals | Review progress or invite | Stats, game results, referral progress, milestones, and earnings |
 | Marketplace | Available items and owned state | Inspect or purchase | XP balance, price, inventory |
 | Settings | App preferences and account controls | Change a preference | Persisted setting state |
 | Membership | Benefits and purchase choices | Review an upgrade | Current tier and exact checkout terms |

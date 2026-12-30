@@ -167,7 +167,7 @@ test('zero balance offers referrals, preserves settings, and never auto-starts a
   const drawer = page.getByRole('dialog', { name: 'Invite friends & earn rewards' });
   await expect(drawer).toBeVisible();
   await expect(drawer.getByText(/Earn 0.10 USDT per qualified friend/)).toBeVisible();
-  await expect(drawer.getByText(/a completed USDT deposit is also required for 1 GRAM/)).toBeVisible();
+  await expect(drawer.getByText(/Required for the 1 GRAM reward/)).toBeVisible();
   await expect(drawer.getByText('USDT bonuses credited')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: test.info().outputPath('referral-flow.png') });
