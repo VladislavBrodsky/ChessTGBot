@@ -217,7 +217,12 @@ export default function QuickMatchModal({ isOpen, onClose, initialWagerCents = 5
       </> : <Card variant="solid" className="p-4 space-y-3 text-center">
         <FaClock aria-hidden="true" className="mx-auto text-brand-success" />
         <p role="status" className="font-semibold">{step === 'cancelling' ? t('cancelling') : step === 'joining' ? t('joining') : tg('searching_opponent')}</p>
-        <p className="text-sm text-brand-muted"><bdi>{money(wagerCents)}</bdi> · {t('minutes', { count: timeControl / 60 })}</p>
+        <div className="flex justify-center">
+          <MetaLine className="text-sm text-brand-muted">
+            <bdi>{money(wagerCents)}</bdi>
+            <span>{t('minutes', { count: timeControl / 60 })}</span>
+          </MetaLine>
+        </div>
         <p className="text-caption text-brand-muted">{t('search_hint')}</p>
       </Card>}
       {!connected && <p role="status" className="text-caption text-brand-muted">{t('connection_error')}</p>}

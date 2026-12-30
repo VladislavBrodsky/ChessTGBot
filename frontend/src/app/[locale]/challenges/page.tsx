@@ -328,7 +328,7 @@ export default function ChallengesPage() {
 
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <h3 className="text-sm font-bold text-brand-primary truncate">{getTaskTitle(t, task.title_key)}</h3>
+                <h3 className="text-sm font-bold text-brand-primary leading-snug break-words">{getTaskTitle(t, task.title_key)}</h3>
                 {isDaily && (
                   <Badge variant="secondary" size="counter" className="text-caption font-semibold">
                     {t('tab_daily')}
@@ -353,13 +353,13 @@ export default function ChallengesPage() {
                   <div
                     className={`h-full rounded-full transition-all duration-700 ${
                       task.progress >= task.target_count
-                        ? 'bg-gradient-to-r from-emerald-400 to-teal-400'
+                        ? 'bg-brand-action'
                         : 'bg-brand-border'
                     }`}
                     style={{ width: `${Math.min(100, (task.progress / task.target_count) * 100)}%` }}
                   />
                 </div>
-                <span className={`text-caption font-bold tabular-nums shrink-0 ${task.progress >= task.target_count ? 'text-emerald-500' : 'text-brand-muted'}`}>
+                <span className={`text-caption font-bold tabular-nums shrink-0 ${task.progress >= task.target_count ? 'text-brand-success' : 'text-brand-muted'}`}>
                   {task.progress}/{task.target_count}
                 </span>
               </div>
@@ -374,7 +374,7 @@ export default function ChallengesPage() {
                 size="sm"
                 disabled={claimingId !== null}
                 onClick={() => handleClaim(task.task_id)}
-                className="whitespace-nowrap px-3 text-sm font-semibold"
+                className="px-3 text-sm font-semibold"
               >
                 {claimingId === task.task_id ? '...' : t('claim')}
               </Button>
@@ -385,7 +385,7 @@ export default function ChallengesPage() {
                 <Button
                   variant="secondary"
                   size="sm"
-                  className="flex-1 whitespace-nowrap text-caption font-semibold"
+                  className="flex-1 text-caption font-semibold"
                   onClick={() => {
                     const link = task.title_key === "join_channel" ? "https://t.me/chess_hub" : "https://t.me/chesshub_chat";
                     const host = (window as any).Telegram?.WebApp;
@@ -405,7 +405,7 @@ export default function ChallengesPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="flex-1 whitespace-nowrap text-caption font-semibold"
+                  className="flex-1 text-caption font-semibold"
                   isLoading={verifyingId === task.task_id}
                   disabled={verifyingId !== null}
                   onClick={() => handleVerify(task.task_id, task.title_key)}
@@ -417,7 +417,7 @@ export default function ChallengesPage() {
               <Button
                 variant="action"
                 size="sm"
-                className="whitespace-nowrap px-3 text-caption font-semibold"
+                className="px-3 text-caption font-semibold"
                 onClick={() => handleVerify(task.task_id, task.title_key)}
               >
                 {t('verify_btn')}
@@ -426,7 +426,7 @@ export default function ChallengesPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="whitespace-nowrap px-3 text-caption font-semibold"
+                className="px-3 text-caption font-semibold"
                 onClick={() => {
                   if (!stats?.referral_code || !/^[A-Za-z0-9_-]{1,60}$/.test(stats.referral_code)) return;
                   const inviteLink = mainMiniAppLink(stats.bot_username || 'chess_matbot', `ref_${stats.referral_code}`);
@@ -440,7 +440,7 @@ export default function ChallengesPage() {
                 <Button
                   variant="secondary"
                   size="sm"
-                  className="whitespace-nowrap px-3 text-caption font-semibold"
+                  className="px-3 text-caption font-semibold"
                   onClick={() => telegramHaptic('selection')}
                 >
                   {t('play_now')}

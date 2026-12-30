@@ -551,7 +551,7 @@ export default function AcademyPage() {
                     </div>
                     <div className="min-w-0">
                       <span className="ui-eyebrow text-brand-gold-ink">Current Objective</span>
-                      <h4 className="text-sm font-bold text-brand-primary truncate">
+                      <h4 className="text-sm font-bold text-brand-primary leading-snug break-words">
                         {(nextPuzzle.title ?? '').replace(/\s*[—\-]\s*Level\s*\d+/i, '') || `${t('level_prefix')} ${nextPuzzle.id}`}
                       </h4>
                     </div>

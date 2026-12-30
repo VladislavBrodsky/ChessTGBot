@@ -59,7 +59,7 @@ export default function WeeklyTournamentCard() {
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <span className="ui-icon-tile ui-icon-tile--gold"><FaTrophy size={19} aria-hidden="true" /></span>
-          <div className="min-w-0"><h2 className="t-title-3 truncate">{t('title')}</h2><Skeleton textRole="caption" width="16ch" /></div>
+          <div className="min-w-0"><h2 className="t-title-3 leading-snug">{t('title')}</h2><Skeleton textRole="caption" width="16ch" /></div>
         </div>
         <Button variant="secondary" size="sm" className="shrink-0 rounded-full text-xs" disabled>{t('rules_button')}</Button>
       </div>
@@ -124,7 +124,7 @@ export default function WeeklyTournamentCard() {
               </span>
               <span className="flex items-center gap-3 shrink-0">
                 <span className="t-numeric-sm tabular-nums">{t('pts', { count: s.score })}</span>
-                <span className="t-numeric-sm tabular-nums text-amber-300 font-semibold">{t('gram', { amount: nf(s.prize_gram) })}</span>
+                <span className="t-numeric-sm tabular-nums text-brand-gold-ink font-semibold">{t('gram', { amount: nf(s.prize_gram) })}</span>
               </span>
             </li>
           ))}
@@ -140,7 +140,7 @@ export default function WeeklyTournamentCard() {
 
     <Modal isOpen={rules} onClose={() => setRules(false)} title={t('rules_title')} description={t('pool', { amount: nf(data.prize_pool_gram) })}>
       <div className="space-y-3">
-        <ul className="space-y-1.5 t-body text-brand-muted list-disc pl-5">
+        <ul className="space-y-1.5 t-body text-brand-muted list-disc ps-5">
           <li>{t('rule_window')}</li>
           <li>{t('rule_score', data.rules.score)}</li>
           <li>{t('rule_games', { plies: data.rules.min_plies, opp: data.rules.max_games_per_opponent, day: data.rules.max_games_per_day })}</li>
@@ -149,7 +149,7 @@ export default function WeeklyTournamentCard() {
         </ul>
         <ol className="grid grid-cols-2 gap-1.5">
           {data.prizes_gram.map((p, i) => (
-            <li key={i} className="ui-list-row"><span className="t-numeric-sm">#{i + 1}</span><span className="t-numeric-sm text-amber-300">{t('gram', { amount: nf(p) })}</span></li>
+            <li key={i} className="ui-list-row"><span className="t-numeric-sm">#{i + 1}</span><span className="t-numeric-sm text-brand-gold-ink">{t('gram', { amount: nf(p) })}</span></li>
           ))}
         </ol>
         <Button variant="secondary" className="w-full" onClick={() => setRules(false)}>{t('close')}</Button>

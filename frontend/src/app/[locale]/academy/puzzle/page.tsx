@@ -175,22 +175,22 @@ function PuzzleContent() {
         {/* Grandmaster Coach Briefing & Theory Card */}
         {puzzle?.coach_theory && !completion && (
           <Card variant="solid" className="p-4 space-y-3 border border-brand-border">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2.5 min-w-0 flex-1">
                 <span className="ui-icon-tile ui-icon-tile--info shrink-0 text-brand-action" aria-hidden="true">
                   <FaGraduationCap />
                 </span>
-                <div className="min-w-0">
-                  <h3 className="t-caption font-bold text-brand-primary tracking-normal truncate">
-                    Coach Maestro • Grandmaster Briefing
+                <div className="min-w-0 flex-1">
+                  <h3 className="t-caption font-bold text-brand-primary leading-snug break-words">
+                    Coach Maestro — Grandmaster Briefing
                   </h3>
-                  <p className="text-caption text-brand-muted truncate">Tactical Motif & Way of Thinking</p>
+                  <p className="text-caption text-brand-muted leading-snug">Tactical Motif & Way of Thinking</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowTheory((prev) => !prev)}
-                className="p-2 text-brand-muted hover:text-brand-primary transition-colors cursor-pointer"
+                className="ui-tap-target inline-flex items-center justify-center rounded-xl text-brand-muted hover:text-brand-primary hover:bg-brand-elevated transition-colors cursor-pointer shrink-0"
                 aria-label={showTheory ? 'Collapse theory' : 'Expand theory'}
               >
                 {showTheory ? <FaChevronUp className="text-xs" /> : <FaChevronDown className="text-xs" />}

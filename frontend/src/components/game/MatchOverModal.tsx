@@ -55,34 +55,30 @@ export default function MatchOverModal({ matchResultLabel, eloChange, netPayout,
       )}
     </div>}>
     {questClaimable && (
-      <div
-        role="button"
-        tabIndex={0}
+      <button
+        type="button"
         onClick={() => {
           telegramHaptic('success');
           router.push(`/${locale}/home?claim_box=1`);
         }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            telegramHaptic('success');
-            router.push(`/${locale}/home?claim_box=1`);
-          }
-        }}
-        className="p-3 mb-3 rounded-2xl bg-gradient-to-r from-cyan-950/80 via-brand-surface to-cyan-950/80 border border-cyan-400/60 flex items-center justify-between gap-3 cursor-pointer hover:border-cyan-300 transition-all shadow-[inset_0_0_16px_rgba(0,240,255,0.18)] active:scale-98"
+        className="ui-tap-target w-full p-3 mb-3 rounded-2xl bg-brand-cyan-opacity-10 border border-brand-border flex items-center justify-between gap-3 cursor-pointer hover:bg-brand-elevated transition-colors text-start"
       >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <div className="w-9 h-9 rounded-xl bg-brand-elevated border border-brand-border flex items-center justify-center shrink-0">
             <Image src="/boxes/legendary.webp" alt="Platinum Mystery Box" width={28} height={28} className="object-contain" />
           </div>
-          <div className="min-w-0 text-left">
-            <p className="text-xs font-bold text-white truncate">🎁 Platinum Mystery Box Ready!</p>
-            <p className="text-xs font-medium text-cyan-300 truncate">3/3 Matches Finished · 1 Mo Free Premium</p>
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <p className="text-xs font-bold text-brand-primary leading-snug break-words">Platinum Mystery Box Ready</p>
+            <MetaLine className="t-caption text-[var(--badge-cyan-ink)] font-medium">
+              <span>3/3 Matches Finished</span>
+              <span>1 Mo Free Premium</span>
+            </MetaLine>
           </div>
         </div>
-        <span className="text-xs font-bold text-cyan-300 bg-cyan-500/20 border border-cyan-400/40 px-2.5 py-1 rounded-lg shrink-0">
-          Claim →
+        <span className="ui-badge ui-badge--cyan shrink-0">
+          Claim
         </span>
-      </div>
+      </button>
     )}
     <dl className="result-metrics">
       <div><dt>{t('global_elo')}</dt><dd>{newElo === undefined ? '—' : <><CountUp value={newElo} /> ELO</>}{eloChange && <span className="t-caption text-brand-muted"> ({eloChange})</span>}</dd></div>

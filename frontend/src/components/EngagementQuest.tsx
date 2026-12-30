@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Modal } from '@/components/ui/Modal';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { MetaLine } from '@/components/ui/MetaLine';
 import { Skeleton } from '@/components/ui/Skeleton';
 import PlatinumUnboxingModal from '@/components/PlatinumUnboxingModal';
 
@@ -140,10 +141,10 @@ export default function EngagementQuest({ onPlayMatch }: EngagementQuestProps = 
   if (data?.state === 'claimed' && !busy && !revealed) return null;
   if (!data && error) return <ErrorState title={t('load_error')} message={t('retry_message')} onRetry={() => void mutate()} retryLabel={t('retry')} />;
   if (!stats || !data) return <Card variant="solid" className="p-4 space-y-3" aria-busy="true" aria-label={t('loading')}>
-    <div className="flex items-center justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="ui-icon-tile ui-icon-tile--gold"><FiGift size={20} aria-hidden="true" /></span>
-        <div className="min-w-0"><h2 className="t-title-3 truncate">{t('title')}</h2><p className="t-caption text-brand-muted">{t('subtitle')}</p></div>
+    <div className="flex items-start justify-between gap-3">
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        <span className="ui-icon-tile ui-icon-tile--gold shrink-0"><FiGift size={20} aria-hidden="true" /></span>
+        <div className="min-w-0 flex-1"><h2 className="t-title-3 leading-snug break-words">{t('title')}</h2><p className="t-caption text-brand-muted leading-snug break-words">{t('subtitle')}</p></div>
       </div>
       <Button variant="secondary" size="sm" disabled className="shrink-0">{t('brief')}</Button>
     </div>
@@ -151,7 +152,6 @@ export default function EngagementQuest({ onPlayMatch }: EngagementQuestProps = 
       <Skeleton variant="rectangular" height={8} width="100%" />
       <div className="flex justify-center items-center gap-2">
         <Skeleton textRole="numeric-sm" width="3ch" />
-        <span className="text-brand-muted select-none">•</span>
         <Skeleton textRole="caption" width="16ch" />
       </div>
     </div>
@@ -185,29 +185,29 @@ export default function EngagementQuest({ onPlayMatch }: EngagementQuestProps = 
       aria-labelledby="engagement-title"
       aria-busy={busy}
     >
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="flex items-start gap-3 min-w-0 flex-1">
           {isPlatinum ? (
-            <div className="relative w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-cyan-500/20 via-brand-elevated to-blue-500/20 border border-cyan-400/40 flex items-center justify-center overflow-hidden shadow-xs">
+            <div className="relative w-11 h-11 shrink-0 rounded-xl bg-brand-cyan-opacity-10 border border-brand-border flex items-center justify-center overflow-hidden shadow-xs">
               <Image
                 src="/boxes/legendary.webp"
                 alt="Platinum Sovereign Mystery Box"
                 width={38}
                 height={38}
                 priority
-                className="object-contain drop-shadow-[0_2px_8px_rgba(0,240,255,0.35)]"
+                className="object-contain"
               />
             </div>
           ) : (
-            <span className="ui-icon-tile ui-icon-tile--gold">
+            <span className="ui-icon-tile ui-icon-tile--gold shrink-0">
               <FiGift size={20} aria-hidden="true" />
             </span>
           )}
-          <div className="min-w-0">
-            <h2 id="engagement-title" className="t-title-3 truncate">
+          <div className="min-w-0 flex-1">
+            <h2 id="engagement-title" className="t-title-3 text-brand-primary leading-snug break-words">
               {isPlatinum ? t('platinum_title') : t('title')}
             </h2>
-            <p className="t-caption text-brand-muted truncate">
+            <p className="t-caption text-brand-muted leading-snug break-words">
               {isPlatinum ? t('platinum_subtitle') : t('subtitle')}
             </p>
           </div>
@@ -220,7 +220,7 @@ export default function EngagementQuest({ onPlayMatch }: EngagementQuestProps = 
             telegramHaptic('selection');
             setDetails(true);
           }}
-          className="shrink-0 flex items-center gap-1.5 px-2.5 rounded-full bg-brand-elevated/80 border border-brand-border text-brand-muted hover:text-white hover:border-brand-action/40 transition-all text-xs font-semibold cursor-pointer active:scale-95 whitespace-nowrap"
+          className="shrink-0 flex items-center gap-1.5 px-2.5 rounded-full bg-brand-elevated border border-brand-border text-brand-muted hover:text-brand-primary transition-colors text-xs font-semibold cursor-pointer active:scale-95"
           aria-label={t('odds')}
         >
           <FiInfo size={13} className="text-brand-action" aria-hidden="true" />
@@ -252,20 +252,21 @@ export default function EngagementQuest({ onPlayMatch }: EngagementQuestProps = 
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center" aria-live="polite">
-            <span className="t-numeric-sm tabular-nums font-bold text-white shrink-0">
-              {data.progress}/{data.target}
-            </span>
-            <span className="text-brand-muted select-none" aria-hidden="true">•</span>
-            <p className="t-caption text-brand-muted font-medium">
-              {busy
-                ? t('loading')
-                : data.state === 'claimed' && data.reward_key
-                ? rewardLabel(data.reward_key)
-                : data.state === 'active'
-                ? t('remaining', { count: data.target - data.progress })
-                : t('qualification')}
-            </p>
+          <div className="flex justify-center" aria-live="polite">
+            <MetaLine className="t-caption text-brand-muted font-medium">
+              <span className="t-numeric-sm tabular-nums font-bold text-brand-primary shrink-0">
+                {data.progress}/{data.target}
+              </span>
+              <span>
+                {busy
+                  ? t('loading')
+                  : data.state === 'claimed' && data.reward_key
+                  ? rewardLabel(data.reward_key)
+                  : data.state === 'active'
+                  ? t('remaining', { count: data.target - data.progress })
+                  : t('qualification')}
+              </span>
+            </MetaLine>
           </div>
         </div>
       </div>
@@ -322,25 +323,28 @@ export default function EngagementQuest({ onPlayMatch }: EngagementQuestProps = 
     >
       <div className="space-y-4">
         {revealed && !isPlatinum && data.reward_key && (
-          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-center space-y-1">
+          <div className="p-4 rounded-2xl bg-brand-amber-opacity-10 border border-brand-border text-center space-y-1">
             <span className="ui-eyebrow text-brand-muted block">{t('revealed')}</span>
-            <p className="t-title-2 text-white" role="status">{rewardLabel(data.reward_key)}</p>
+            <p className="t-title-2 text-brand-primary" role="status">{rewardLabel(data.reward_key)}</p>
           </div>
         )}
 
         {isPlatinum && (
-          <div className="p-3.5 rounded-2xl bg-cyan-950/40 border border-cyan-400/30 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="ui-eyebrow font-bold text-cyan-300">{t('pioneer_badge')}</span>
+          <div className="p-3.5 rounded-2xl bg-brand-cyan-opacity-10 border border-brand-border space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="ui-eyebrow font-bold text-brand-primary">{t('pioneer_badge')}</span>
               {typeof data.premium_slots_remaining === 'number' && (
-                <span className="text-xs font-semibold text-emerald-400">
+                <span className="t-caption font-semibold text-brand-success">
                   {t('pioneer_remaining', { count: data.premium_slots_remaining })}
                 </span>
               )}
             </div>
-            <p className="text-xs text-brand-muted leading-relaxed">
-              {t('perk_academy')} · {t('perk_boost')} · {t('perk_border')} · {t('perk_vip')}
-            </p>
+            <MetaLine className="t-caption text-brand-muted">
+              <span>{t('perk_academy')}</span>
+              <span>{t('perk_boost')}</span>
+              <span>{t('perk_border')}</span>
+              <span>{t('perk_vip')}</span>
+            </MetaLine>
           </div>
         )}
 

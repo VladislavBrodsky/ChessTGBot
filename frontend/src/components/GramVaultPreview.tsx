@@ -10,6 +10,7 @@ import { FiInfo, FiArrowRight, FiZap, FiCheckCircle, FiShield } from 'react-icon
 import { FaFire } from 'react-icons/fa';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { MetaLine } from '@/components/ui/MetaLine';
 import { Modal } from '@/components/ui/Modal';
 import { telegramHaptic } from '@/lib/telegram';
 import { useAnimationsEnabled } from '@/hooks/useAnimationsEnabled';
@@ -72,30 +73,26 @@ const ELIGIBLE_TIERS = [
   {
     name: 'Silver',
     glyph: '♞',
-    boxStyle:
-      'border-brand-border bg-gradient-to-b from-brand-elevated to-brand-surface text-brand-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]',
+    boxStyle: 'border-brand-border bg-brand-elevated text-brand-primary',
     badgeStyle: 'text-brand-muted bg-brand-surface border-brand-border',
   },
   {
     name: 'Gold',
     glyph: '♛',
-    boxStyle:
-      'border-amber-400/40 bg-gradient-to-b from-amber-500/15 via-brand-surface to-brand-surface text-amber-300 shadow-[0_0_14px_rgba(245,158,11,0.12),inset_0_1px_0_rgba(245,158,11,0.25)]',
-    badgeStyle: 'text-amber-300 bg-amber-500/20 border-amber-500/30',
+    boxStyle: 'border-amber-500/35 bg-brand-amber-opacity-10 text-brand-gold-ink',
+    badgeStyle: 'text-brand-gold-ink bg-brand-surface border-brand-border',
   },
   {
     name: 'Platinum',
     glyph: '♚',
-    boxStyle:
-      'border-cyan-400/40 bg-gradient-to-b from-cyan-500/15 via-brand-surface to-brand-surface text-cyan-300 shadow-[0_0_14px_rgba(6,182,212,0.12),inset_0_1px_0_rgba(6,182,212,0.25)]',
-    badgeStyle: 'text-cyan-300 bg-cyan-500/20 border-cyan-500/30',
+    boxStyle: 'border-cyan-500/35 bg-brand-cyan-opacity-10 text-brand-primary',
+    badgeStyle: 'text-brand-primary bg-brand-surface border-brand-border',
   },
   {
     name: 'Ruby',
     glyph: '♜',
-    boxStyle:
-      'border-rose-500/40 bg-gradient-to-b from-rose-500/15 via-brand-surface to-brand-surface text-rose-400 shadow-[0_0_14px_rgba(244,63,94,0.12),inset_0_1px_0_rgba(244,63,94,0.25)]',
-    badgeStyle: 'text-rose-400 bg-rose-500/20 border-rose-500/30',
+    boxStyle: 'border-rose-500/35 bg-brand-rose-opacity-10 text-brand-danger',
+    badgeStyle: 'text-brand-danger bg-brand-surface border-brand-border',
   },
 ];
 
@@ -161,10 +158,10 @@ export function GramVaultPreview() {
               e.stopPropagation();
               handleOpenModal();
             }}
-            className="shrink-0 flex items-center gap-1.5 px-3 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 group-hover:text-white group-hover:border-sky-400/50 transition-all text-xs font-semibold cursor-pointer active:scale-95 whitespace-nowrap"
+            className="shrink-0 flex items-center gap-1.5 px-3 rounded-full bg-brand-cyan-opacity-10 border border-brand-border text-brand-primary transition-colors text-xs font-semibold cursor-pointer active:scale-95"
             aria-label={t('details')}
           >
-            <FiInfo size={14} className="text-sky-400" aria-hidden="true" />
+            <FiInfo size={14} className="text-[var(--badge-cyan-ink)]" aria-hidden="true" />
             <span className="max-[380px]:sr-only">{t('details')}</span>
           </Button>
         </div>
@@ -181,34 +178,21 @@ export function GramVaultPreview() {
           </div>
         }
         description={
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-brand-muted font-medium">{t('status')}</span>
-            <span className="text-brand-muted select-none" aria-hidden="true">•</span>
-            <span className="text-sky-400 font-semibold">1,000 Draw Cycle</span>
-          </div>
+          <MetaLine className="t-caption text-brand-muted font-medium">
+            <span>{t('status')}</span>
+            <span className="text-[var(--badge-cyan-ink)] font-semibold">1,000 Draw Cycle</span>
+          </MetaLine>
         }
         maxWidth="md"
       >
         <div className="space-y-4 pt-1">
-          {/* Hero Banner with Celestial Glow & Floating Vibing GRAM */}
-          <div className="relative overflow-hidden rounded-3xl border border-sky-500/30 bg-gradient-to-b from-sky-950/40 via-brand-surface to-brand-surface p-5 sm:p-6 text-center shadow-[inset_0_0_30px_rgba(56,189,248,0.12)]">
-            {/* Static concentric ambient atmospheric glows */}
-            <div
-              className="absolute -top-10 left-1/2 -translate-x-1/2 w-56 h-56 rounded-full pointer-events-none"
-              style={{ background: 'radial-gradient(circle, rgba(56, 189, 248, 0.2) 0%, transparent 68%)' }}
-              aria-hidden="true"
-            />
-            <div
-              className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-40 h-24 rounded-full pointer-events-none"
-              style={{ background: 'radial-gradient(circle, rgba(251, 191, 36, 0.12) 0%, transparent 72%)' }}
-              aria-hidden="true"
-            />
-
+          {/* Hero Banner with Subtle Glow & Floating Vibing GRAM */}
+          <div className="relative overflow-hidden rounded-3xl border border-brand-border bg-brand-elevated p-5 sm:p-6 text-center">
             <div className="relative z-10 flex flex-col items-center">
               {/* Grand Jackpot Vault Pill */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 mb-3">
-                <span className="inline-flex rounded-full h-2 w-2 bg-sky-400" aria-hidden="true" />
-                <span className="text-xs font-bold text-sky-400">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-cyan-opacity-10 border border-brand-border mb-3">
+                <span className="inline-flex rounded-full h-2 w-2 bg-[var(--badge-cyan-ink)]" aria-hidden="true" />
+                <span className="text-xs font-bold text-[var(--badge-cyan-ink)]">
                   100 GRAM Jackpot Vault
                 </span>
               </div>
@@ -217,14 +201,14 @@ export function GramVaultPreview() {
               <VibingGramIcon size={64} className="mb-2" />
 
               {/* Grand Prize Hero Figure */}
-              <div className="flex items-center justify-center gap-2 mt-1 mb-2">
+              <div className="flex flex-wrap items-center justify-center gap-2 mt-1 mb-2">
                 <span className="text-3xl sm:text-4xl font-black tracking-tight tabular-nums text-brand-primary">
                   100
                 </span>
-                <span className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-sky-400 via-cyan-400 to-amber-400 bg-clip-text text-transparent">
+                <span className="text-2xl sm:text-3xl font-black text-[var(--badge-cyan-ink)]">
                   GRAM
                 </span>
-                <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-brand-gold-ink self-center">
+                <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-brand-amber-opacity-10 border border-brand-border text-brand-gold-ink self-center">
                   GRAND PRIZE
                 </span>
               </div>
@@ -236,8 +220,8 @@ export function GramVaultPreview() {
           </div>
 
           {/* Vault Mechanics: 2-Phase Progression & Benefits */}
-          <div className="rounded-2xl border border-brand-border bg-brand-surface/90 p-3.5 sm:p-4 space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="rounded-2xl border border-brand-border bg-brand-surface p-3.5 sm:p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-brand-muted">
                 Vault Progression
               </span>
@@ -248,22 +232,22 @@ export function GramVaultPreview() {
 
             <div className="space-y-2.5">
               {/* Phase 1: Community Vault Power */}
-              <div className="rounded-xl border border-sky-500/25 bg-gradient-to-r from-sky-950/30 via-brand-elevated/40 to-brand-elevated/40 p-3 space-y-1.5 transition-all">
-                <div className="flex items-center justify-between gap-2">
+              <div className="rounded-xl border border-brand-border bg-brand-elevated p-3 space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-500/35 text-sky-400 shrink-0 shadow-[0_0_10px_rgba(56,189,248,0.2)]">
+                    <span className="ui-icon-tile ui-icon-tile--info w-7 h-7 shrink-0">
                       <FiZap size={14} aria-hidden="true" />
                     </span>
-                    <span className="text-xs sm:text-sm font-bold text-brand-primary truncate">
+                    <span className="text-xs sm:text-sm font-bold text-brand-primary break-words">
                       {t('phase_one_title')}
                     </span>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-400 border border-sky-400/30 shrink-0">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-brand-cyan-opacity-10 text-[var(--badge-cyan-ink)] border border-brand-border shrink-0">
                     <FiZap size={12} aria-hidden="true" />
                     Live Meter
                   </span>
                 </div>
-                <p className="text-xs text-brand-muted leading-relaxed pl-9">
+                <p className="text-xs text-brand-muted leading-relaxed ps-9">
                   {t('phase_one')}
                 </p>
               </div>
@@ -271,43 +255,43 @@ export function GramVaultPreview() {
               {/* Connecting Step Indicator */}
               <div className="flex items-center justify-center -my-0.5">
                 <span className="text-xs font-semibold text-brand-muted flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-elevated border border-brand-border">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand-gold" />
                   80% Charge Unlocks Hot Zone
                 </span>
               </div>
 
               {/* Phase 2: The Hot Zone Surge */}
-              <div className="relative rounded-xl border border-amber-500/40 bg-gradient-to-br from-amber-500/15 via-brand-surface to-brand-elevated/60 p-3 space-y-2 overflow-hidden shadow-[0_0_18px_rgba(245,158,11,0.12)]">
-                <div className="flex items-center justify-between gap-2">
+              <div className="relative rounded-xl border border-amber-500/35 bg-brand-amber-opacity-10 p-3 space-y-2 overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-amber-500/25 border border-amber-500/45 text-amber-400 shrink-0 shadow-[0_0_10px_rgba(245,158,11,0.3)]">
+                    <span className="ui-icon-tile ui-icon-tile--gold w-7 h-7 shrink-0">
                       <FaFire size={14} aria-hidden="true" />
                     </span>
-                    <span className="text-xs sm:text-sm font-bold text-amber-300 truncate">
+                    <span className="text-xs sm:text-sm font-bold text-brand-gold-ink break-words">
                       {t('phase_two_title')}
                     </span>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-brand-gold-ink border border-amber-400/40 shrink-0">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-surface text-brand-gold-ink border border-brand-border shrink-0">
                     <FaFire size={12} aria-hidden="true" />
                     Jackpot Surge
                   </span>
                 </div>
-                <p className="text-xs text-brand-muted leading-relaxed pl-9">
+                <p className="text-xs text-brand-muted leading-relaxed ps-9">
                   {t('phase_two')}
                 </p>
               </div>
 
               {/* Guaranteed Perk Banner */}
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 shrink-0">
+              <div className="flex items-start gap-3 p-3 rounded-xl bg-brand-emerald-opacity-10 border border-brand-emerald-opacity-20">
+                <span className="ui-icon-tile ui-icon-tile--success w-7 h-7 shrink-0">
                   <FiCheckCircle size={15} aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-white truncate">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-brand-primary break-words">
                       Guaranteed Rewards & Direct Drop
                     </span>
-                    <span className="text-xs font-bold text-emerald-400 shrink-0">
+                    <span className="text-xs font-bold text-brand-success shrink-0">
                       Instant Credit
                     </span>
                   </div>
@@ -320,27 +304,27 @@ export function GramVaultPreview() {
           </div>
 
           {/* Qualifying Crates Grid */}
-          <div className="rounded-2xl border border-brand-border bg-brand-surface/90 p-3.5 sm:p-4 space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="rounded-2xl border border-brand-border bg-brand-surface p-3.5 sm:p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-brand-muted">
                 {t('eligible_tiers')}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-emerald-opacity-10 border border-brand-emerald-opacity-20 text-brand-success text-xs font-semibold">
                 <FiShield size={12} aria-hidden="true" />
                 <span>100% Verified RNG</span>
               </span>
             </div>
 
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {ELIGIBLE_TIERS.map((tier) => (
                 <div
                   key={tier.name}
-                  className={`group relative flex flex-col items-center justify-between p-2.5 rounded-xl border ${tier.boxStyle} text-center transition-all hover:scale-[1.03] select-none`}
+                  className={`group relative flex flex-col items-center justify-between p-2.5 rounded-xl border ${tier.boxStyle} text-center select-none`}
                 >
-                  <span className="text-xl sm:text-2xl mb-1 filter drop-shadow select-none">
+                  <span className="text-xl sm:text-2xl mb-1 select-none" aria-hidden="true">
                     {tier.glyph}
                   </span>
-                  <span className="text-xs font-bold text-white truncate w-full">
+                  <span className="text-xs font-bold text-brand-primary truncate w-full">
                     {tier.name}
                   </span>
                   <span
@@ -363,38 +347,23 @@ export function GramVaultPreview() {
           {/* Action CTAs */}
           <div className="space-y-2 pt-1">
             {isMarketplace ? (
-              <button
-                type="button"
-                onClick={handleGoToMarketplace}
-                className="relative group overflow-hidden w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 text-black font-extrabold text-sm py-3.5 shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:shadow-[0_0_32px_rgba(245,158,11,0.55)] active:scale-[0.98] transition-all text-center cursor-pointer select-none"
-              >
-                <span className="relative z-10">{t('cta')}</span>
-                <FiArrowRight
-                  size={16}
-                  className="relative z-10 transition-transform group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-                <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
-              </button>
+              <Button variant="action" size="lg" onClick={handleGoToMarketplace} rightIcon={<FiArrowRight size={16} className="rtl:rotate-180" />} className="w-full">
+                {t('cta')}
+              </Button>
             ) : (
               <Link
                 href={`/${locale}/marketplace`}
                 onClick={handleGoToMarketplace}
-                className="relative group overflow-hidden w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 text-black font-extrabold text-sm py-3.5 shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:shadow-[0_0_32px_rgba(245,158,11,0.55)] active:scale-[0.98] transition-all text-center cursor-pointer select-none"
+                className="ui-button action-button w-full inline-flex items-center justify-center gap-2 min-h-12 px-5 py-3 text-base rounded-2xl"
               >
-                <span className="relative z-10">{t('cta')}</span>
-                <FiArrowRight
-                  size={16}
-                  className="relative z-10 transition-transform group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-                <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
+                <span>{t('cta')}</span>
+                <FiArrowRight size={16} className="rtl:rotate-180" aria-hidden="true" />
               </Link>
             )}
 
             <Button
               variant="ghost"
-              className="w-full text-xs font-semibold text-brand-muted hover:text-white"
+              className="w-full text-xs font-semibold text-brand-muted hover:text-brand-primary"
               onClick={() => setOpen(false)}
             >
               {t('close')}

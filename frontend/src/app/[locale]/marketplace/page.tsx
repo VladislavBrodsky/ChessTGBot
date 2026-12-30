@@ -567,7 +567,7 @@ export default function MarketplacePage() {
                                                         </h3>
                                                         <p className="mt-1 text-sm leading-5 text-brand-muted">{item.desc}</p>
                                                     </div>
-                                                    <div className="text-right shrink-0 mt-0.5">
+                                                    <div className="text-end shrink-0 mt-0.5">
                                                         {isYearly && (
                                                             <span className="block text-caption text-brand-muted line-through">
                                                                 180,000 XP
@@ -584,10 +584,10 @@ export default function MarketplacePage() {
                                                     <span className="px-2 py-0.5 rounded-md bg-brand-elevated border border-brand-border">📊 Advanced Analytics</span>
                                                     <span className="px-2 py-0.5 rounded-md bg-brand-elevated border border-brand-border">👑 Crown Badge</span>
                                                     {isYearly && (
-                                                        <span className="px-2 py-0.5 rounded-md bg-brand-elevated border border-brand-border text-amber-400 font-semibold">💎 2× Login Bonus</span>
+                                                        <span className="px-2 py-0.5 rounded-md bg-brand-elevated border border-brand-border text-brand-gold-ink font-semibold">2× Login Bonus</span>
                                                     )}
                                                     {isYearly && (
-                                                        <span className="px-2 py-0.5 rounded-md bg-brand-elevated border border-brand-border text-emerald-400 font-semibold">Save 60,000 XP</span>
+                                                        <span className="px-2 py-0.5 rounded-md bg-brand-elevated border border-brand-border text-brand-success font-semibold">Save 60,000 XP</span>
                                                     )}
                                                 </div>
                                             </div>
@@ -638,14 +638,14 @@ export default function MarketplacePage() {
                                                     setPreviewTheme(theme);
                                                 }}
                                             >
-                                                <div className="flex items-center gap-3.5 text-left min-w-0">
+                                                <div className="flex items-center gap-3.5 text-start min-w-0 flex-1">
                                                     <div className="flex h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-brand-border-opacity-20 shadow-inner group-hover:scale-105 transition-transform">
                                                         <div className="flex-1" style={{ background: swatch[0] }} />
                                                         <div className="flex-1" style={{ background: swatch[1] }} />
                                                     </div>
-                                                    <div className="space-y-1 min-w-0">
+                                                    <div className="space-y-1 min-w-0 flex-1">
                                                         <div className="flex flex-wrap items-center gap-2">
-                                                            <h3 className="truncate text-sm font-semibold leading-none text-brand-primary">{theme.name}</h3>
+                                                            <h3 className="text-sm font-semibold leading-snug break-words text-brand-primary">{theme.name}</h3>
                                                             {theme.owned && (
                                                                 <Badge variant="emerald">{t('owned')}</Badge>
                                                             )}
