@@ -104,7 +104,7 @@ def _call(token: str, method: str, fields: dict, file: tuple[str, Path] | None =
             f"Content-Type: {ctype}\r\n\r\n"
         ).encode() + path.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
         request = Request(url, data=body, headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
-        timeout_s = 180 if method == "sendVideo" or field == "video" else 45
+        timeout_s = 300 if method == "sendVideo" or field == "video" else 90
     else:
         request = Request(url, data=json.dumps(fields).encode(), headers={"Content-Type": "application/json"})
     for attempt in range(3):
@@ -121,11 +121,23 @@ def _call(token: str, method: str, fields: dict, file: tuple[str, Path] | None =
                 time.sleep(min(60, int(payload.get("parameters", {}).get("retry_after", 5))))
                 continue
             raise RuntimeError(f"Telegram {method} failed: {exc.code} {payload.get('description', '')}") from None
+        except (BrokenPipeError, ConnectionResetError) as exc:
+            if file is not None:
+                if attempt < 2:
+                    time.sleep(3 * (attempt + 1))
+                    continue
+                raise TransientDeliveryError(f"Telegram {method} upload interrupted: {type(exc).__name__}") from None
+            raise RuntimeError(f"Telegram {method} outcome unknown: {type(exc).__name__}") from None
         except URLError as exc:
             # DNS resolution failure happens strictly before any TCP packet reaches Telegram,
             # so no broadcast could have been accepted.
             if isinstance(exc.reason, socket.gaierror):
                 raise TransientDeliveryError(f"Telegram {method} pre-connect DNS failure: gaierror") from None
+            if file is not None and isinstance(exc.reason, (BrokenPipeError, ConnectionResetError)):
+                if attempt < 2:
+                    time.sleep(3 * (attempt + 1))
+                    continue
+                raise TransientDeliveryError(f"Telegram {method} upload interrupted: {type(exc.reason).__name__}") from None
             # A timeout/reset after connect is ambiguous; retrying could duplicate a broadcast.
             raise RuntimeError(f"Telegram {method} outcome unknown: {type(exc.reason).__name__}") from None
     raise RuntimeError("unreachable")

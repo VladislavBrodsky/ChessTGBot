@@ -29,7 +29,8 @@ CHANNELS_BRANDING_ENDPOINT = "https://www.googleapis.com/youtube/v3/channels?par
 COMMENT_THREADS_ENDPOINT = "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet"
 
 # Standard chunk size must be a multiple of 256KB (262,144 bytes).
-DEFAULT_CHUNK_SIZE = 5 * 1024 * 1024  # 5 MB
+# 1 MB chunks complete reliably even on slow/congested Wi-Fi links without hitting write timeouts.
+DEFAULT_CHUNK_SIZE = 1 * 1024 * 1024  # 1 MB
 MAX_THUMBNAIL_BYTES = 2 * 1024 * 1024  # 2 MB YouTube limit
 MAX_DESCRIPTION_CHARS = 5000
 MAX_TAGS_TOTAL_CHARS = 500
@@ -190,7 +191,7 @@ def initiate_resumable_upload(
         "X-Upload-Content-Type": mime_type,
     })
 
-    resp = _request_with_retry("POST", UPLOAD_INIT_ENDPOINT, headers=headers, json=metadata, timeout=15)
+    resp = _request_with_retry("POST", UPLOAD_INIT_ENDPOINT, headers=headers, json=metadata, timeout=30)
     if not resp.ok:
         logger.error(
             "YouTube resumable upload initiation failed: status=%s body=%s",
@@ -233,7 +234,7 @@ def upload_chunks(
                 "Content-Range": f"bytes {start_byte}-{end_byte}/{file_size}",
             }
 
-            resp = _request_with_retry("PUT", upload_url, headers=headers, data=chunk_data, timeout=60)
+            resp = _request_with_retry("PUT", upload_url, headers=headers, data=chunk_data, timeout=120)
 
             if resp.status_code in (200, 201):
                 # Upload complete
@@ -587,6 +588,18 @@ def publish_entry_by_id(entry_id: str, dry_run: bool = False, due: bool = True) 
                 logger.warning("Auto-comment skipped for %s: %s", entry_id, type(c_exc).__name__)
         queue.set_status(entry, "published", published=published_meta)
         return {"id": entry_id, "ok": True, **res}
+    except requests.RequestException as exc:
+        # Incomplete resumable uploads never create a published YouTube video; allow up to 3 tick retries
+        # on transient transport/timeout errors before marking the slot permanently failed.
+        attempts = int(entry.get("upload_attempts") or 0) + 1
+        next_status = "approved" if attempts < 3 else "failed"
+        queue.set_status(
+            entry,
+            next_status,
+            upload_attempts=attempts,
+            last_error=f"{type(exc).__name__}: {exc}"[:240],
+        )
+        raise
     except Exception as exc:
         queue.set_status(entry, "failed", error=f"{type(exc).__name__}: {exc}")
         raise

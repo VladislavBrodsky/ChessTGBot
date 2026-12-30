@@ -699,7 +699,8 @@ class CmoDailyRoutine:
         raw_category = str(idea_obj.get("category") or "Chess Culture")
         category = raw_category if raw_category in brand.CATEGORIES else "Chess Culture"
         lesson = str(idea_obj.get("lesson") or "").strip()
-        safe_title = html.escape(str(script["title"]), quote=False)
+        clean_title = re.sub(r"\s*#Shorts\b", "", str(script["title"]), flags=re.I).strip() or str(script["title"])
+        safe_title = html.escape(clean_title, quote=False)
         safe_lesson = html.escape(lesson, quote=False)
         is_academy_video = category in ("Tactics", "Openings", "Academy", "Endgame", "History")
         video_cta = "academy_app" if is_academy_video else "play"
@@ -722,7 +723,7 @@ class CmoDailyRoutine:
             "category": category,
             "format": "video_16x9",
             "idea_id": idea_id,
-            "hook": script["title"],
+            "hook": clean_title,
             "text": caption,
             "cta": video_cta,
             "video_path": video_path,

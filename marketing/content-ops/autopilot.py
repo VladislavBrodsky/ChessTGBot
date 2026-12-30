@@ -635,6 +635,33 @@ def run_tick(
         else:
             logger.info("No due approved YouTube uploads waiting in queue.")
 
+        # Retry at most one same-day Facebook Page video cross-post that missed due to a transient network reset
+        meta_cfg = queue.CONFIG.get("meta") or {}
+        if not dry_run and meta_cfg.get("enabled") and (meta_cfg.get("facebook") or {}).get("enabled") and meta_auth.is_configured():
+            for entry in queue.all_entries("youtube", "published", day=today_utc):
+                is_short = entry.get("format") == "short" or bool(entry.get("is_short"))
+                pub = dict(entry.get("published") or {})
+                vp = entry.get("video_path")
+                attempts = int(entry.get("fb_crosspost_attempts") or 0)
+                if not is_short or pub.get("facebook_video_id") or not vp or attempts >= 3 or not Path(vp).exists():
+                    continue
+                entry["fb_crosspost_attempts"] = attempts + 1
+                queue.save(entry)
+                try:
+                    fb_res = meta_publisher.publish_facebook_video(
+                        video=vp,
+                        description=meta_publisher.build_meta_reel_caption(entry, platform="facebook"),
+                        title=re.sub(r"\s*#Shorts\b", "", str(entry.get("title") or ""), flags=re.I).strip() or entry.get("title"),
+                    )
+                    if fb_res.get("video_id"):
+                        pub["facebook_video_id"] = fb_res["video_id"]
+                        entry["published"] = pub
+                        queue.save(entry)
+                        logger.info(f"Backfilled Facebook Page video cross-post for {entry['id']}: {fb_res['video_id']}")
+                except Exception as fb_err:
+                    logger.warning(f"Facebook Page video cross-post retry failed for {entry['id']}: {fb_err}")
+                break  # at most 1 backfill upload per tick
+
     # 4. Reply Sniper: comment on viral high-reach target tweets to siphon audience reach
     if enable_sniper:
         try:

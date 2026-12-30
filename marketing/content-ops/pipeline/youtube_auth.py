@@ -132,7 +132,7 @@ def exchange_code_for_tokens(
         "grant_type": "authorization_code",
     }
 
-    resp = requests.post(TOKEN_ENDPOINT, data=payload, timeout=15)
+    resp = requests.post(TOKEN_ENDPOINT, data=payload, timeout=30)
     if not resp.ok:
         logger.error("Token exchange failed: status=%s body=%s", resp.status_code, resp.text)
         resp.raise_for_status()
@@ -143,8 +143,11 @@ def exchange_code_for_tokens(
     tokens["obtained_at"] = int(time.time())
     if "expires_in" in tokens:
         tokens["expires_at"] = tokens["obtained_at"] + int(tokens["expires_in"])
-    if "refresh_token_expires_in" in tokens:
+    if tokens.get("refresh_token_expires_in") is not None:
         tokens["refresh_token_expires_at"] = tokens["obtained_at"] + int(tokens["refresh_token_expires_in"])
+    else:
+        tokens["refresh_token_expires_in"] = None
+        tokens["refresh_token_expires_at"] = None
 
     save_tokens(tokens)
     return tokens
@@ -166,7 +169,7 @@ def refresh_access_token(refresh_token: Optional[str] = None) -> Dict[str, Any]:
         "grant_type": "refresh_token",
     }
 
-    resp = requests.post(TOKEN_ENDPOINT, data=payload, timeout=15)
+    resp = requests.post(TOKEN_ENDPOINT, data=payload, timeout=30)
     if not resp.ok:
         logger.error("Token refresh failed: status=%s body=%s", resp.status_code, resp.text)
         resp.raise_for_status()
@@ -178,8 +181,12 @@ def refresh_access_token(refresh_token: Optional[str] = None) -> Dict[str, Any]:
     data["obtained_at"] = int(time.time())
     if "expires_in" in data:
         data["expires_at"] = data["obtained_at"] + int(data["expires_in"])
-    if "refresh_token_expires_in" in data:
+    if data.get("refresh_token_expires_in") is not None:
         data["refresh_token_expires_at"] = data["obtained_at"] + int(data["refresh_token_expires_in"])
+    else:
+        # Google omits refresh_token_expires_in once the OAuth app is in Production (non-expiring grant).
+        data["refresh_token_expires_in"] = None
+        data["refresh_token_expires_at"] = None
 
     save_tokens(data)
     return data

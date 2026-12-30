@@ -328,6 +328,52 @@ class TestYouTubeAnalytics(unittest.TestCase):
         self.assertIn("telegram", desc.lower())
         self.assertIn("chess tactics", tags)
 
+    def test_refresh_clears_stale_testing_expiry_when_omitted_by_google(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_file = Path(tmp) / "youtube_tokens.json"
+            cache_file.write_text(json.dumps({
+                "client_id": "cid",
+                "client_secret": "csec",
+                "refresh_token": "rtok",
+                "refresh_token_expires_in": 2348,
+                "refresh_token_expires_at": 1700000000,
+            }))
+            mock_resp = Mock(ok=True)
+            mock_resp.json.return_value = {"access_token": "fresh-tok", "expires_in": 3599, "scope": "https://www.googleapis.com/auth/youtube"}
+            with patch.object(youtube_auth, "TOKEN_CACHE_FILE", cache_file), \
+                 patch.object(youtube_auth.requests, "post", return_value=mock_resp):
+                youtube_auth.refresh_access_token()
+                health = youtube_auth.token_health()
+            self.assertIsNone(health["refresh_expires_in_s"])
+            self.assertFalse(health["refresh_expiring_soon"])
+            self.assertIsNone(health["warning"])
+
+    def test_publish_entry_keeps_approved_on_transient_network_error_until_max_attempts(self):
+        import requests as _req
+        with tempfile.TemporaryDirectory() as tmp:
+            vid = Path(tmp) / "short.mp4"
+            vid.write_bytes(b"mp4bytes")
+            entry = {
+                "id": "2099-05-10-yt-1",
+                "kind": "youtube",
+                "date": "2099-05-10",
+                "format": "short",
+                "status": "approved",
+                "title": "Transient Test",
+                "description": "Test desc",
+                "video_path": str(vid),
+                "scheduled_at": "2099-05-10T18:00:00Z",
+            }
+            with patch.object(youtube_publisher.queue, "QUEUE", Path(tmp)):
+                youtube_publisher.queue.save(entry)
+                with patch.object(youtube_publisher.gate, "blockers", return_value=[]), \
+                     patch.object(youtube_publisher.youtube_auth, "get_access_token", return_value="tok"), \
+                     patch.object(youtube_publisher, "publish_video", side_effect=_req.ConnectionError("write timeout")):
+                    for expected_status in ("approved", "approved", "failed"):
+                        with self.assertRaises(_req.ConnectionError):
+                            youtube_publisher.publish_entry_by_id("2099-05-10-yt-1", dry_run=False, due=False)
+                        self.assertEqual(youtube_publisher.queue.load("2099-05-10-yt-1")["status"], expected_status)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -336,13 +336,25 @@ def publish_facebook_video(
     payload.update(meta_auth.auth_params(token))
     endpoint = meta_auth.graph_url(f"{page_id}/videos")
 
-    if is_url:
-        resp = requests.post(endpoint, data=payload, timeout=60)
-    else:
-        mime_type, _ = mimetypes.guess_type(str(local_path))
-        with open(local_path, "rb") as fh:
-            files = {"source": (local_path.name, fh, mime_type or "video/mp4")}
-            resp = requests.post(endpoint, data=payload, files=files, timeout=180)
+    resp = None
+    for attempt in range(3):
+        try:
+            if is_url:
+                resp = requests.post(endpoint, data=payload, timeout=(30, 120))
+            else:
+                mime_type, _ = mimetypes.guess_type(str(local_path))
+                with open(local_path, "rb") as fh:
+                    files = {"source": (local_path.name, fh, mime_type or "video/mp4")}
+                    resp = requests.post(endpoint, data=payload, files=files, timeout=300)
+            if resp.status_code >= 500 and attempt < 2:
+                time.sleep(2 * (attempt + 1))
+                continue
+            break
+        except requests.RequestException:
+            if attempt >= 2:
+                raise
+            time.sleep(3 * (attempt + 1))
+    assert resp is not None
 
     data = _check_graph_response(resp, "Facebook video post")
     vid_id = data.get("id")

@@ -192,6 +192,17 @@ class Publisher(unittest.TestCase):
         out = telegram_publisher.publish({"id": "x", "text": "t", "cta": "play", "category": "Tactics"}, dry_run=True)
         self.assertEqual(out["would_send"], "message")
 
+    def test_file_upload_broken_pipe_retries_and_raises_transient_error(self):
+        from urllib.error import URLError
+        with tempfile.TemporaryDirectory() as tmp:
+            vid = Path(tmp) / "clip.mp4"
+            vid.write_bytes(b"0" * 32)
+            with patch.object(telegram_publisher, "urlopen", side_effect=URLError(BrokenPipeError("pipe"))) as u, \
+                 patch.object(telegram_publisher.time, "sleep"):
+                with self.assertRaises(telegram_publisher.TransientDeliveryError):
+                    telegram_publisher._call("tok", "sendVideo", {"chat_id": "@c"}, file=("video", vid))
+            self.assertEqual(u.call_count, 3)
+
     def test_publish_due_handles_missing_scheduled_at_without_crashing(self):
         day = queue.QUEUE / "2099-01-01"
         day.mkdir(parents=True, exist_ok=True)
