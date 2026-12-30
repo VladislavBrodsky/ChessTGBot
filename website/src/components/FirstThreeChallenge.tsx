@@ -21,21 +21,21 @@ const REWARD_DROPS = [
     id: "xp",
     short: "250 XP",
     tag: "Instant Profile XP",
-    detail: "Credits 250 XP straight to your Web3Chess profile rank after completing your third qualifying Free Coach game.",
+    detail: "+250 profile XP credited immediately after game 3.",
     Emblem: XpEmblem,
   },
   {
     id: "boost",
     short: "24h Boost",
     tag: "2× XP Multiplier",
-    detail: "Activates a 24-hour XP multiplier across qualifying games and tactical Academy levels.",
+    detail: "2× XP multiplier for 24h across Arena matches and Academy levels.",
     Emblem: BoostEmblem,
   },
   {
     id: "border",
     short: "Gold Ring",
-    tag: "Cosmetic Avatar Frame",
-    detail: "Unlocks a cosmetic gold profile border displayed on your avatar in the Mini App lobby and match headers.",
+    tag: "Avatar Frame",
+    detail: "Cosmetic gold profile ring displayed in lobby and live matches.",
     Emblem: BorderEmblem,
   },
 ] as const;
@@ -88,14 +88,14 @@ export function FirstThreeChallenge() {
               <h2 className="text-heading-sm font-semibold tracking-tight text-fg">
                 Three games. One mystery box
               </h2>
-              <p className="mt-1 text-caption text-fg-muted">
-                Zero deposit · Win, lose, or draw counts
+              <p className="mt-0.5 text-caption text-fg-muted">
+                0 USDT deposit · 3 Free Coach games (10+ moves) → 1 drop
               </p>
             </div>
           </div>
 
-          <p className="text-body-sm text-fg-muted max-w-[46ch]">
-            Start free against Free Coach. Finish three qualifying games (10+ moves per side) to unlock one guaranteed in-app drop before you ever play a staked match.
+          <p className="hidden text-body-sm text-fg-muted max-w-[46ch] md:block">
+            Finish three qualifying games against Free Coach (win, lose, or draw) to unlock one guaranteed in-app drop before playing for stakes.
           </p>
 
           {/* Compact Mobile 3-Step Micro-Rail (replaces tall nested mobile tab box) */}
@@ -157,11 +157,11 @@ export function FirstThreeChallenge() {
           </div>
 
           <div className="mystery-drop-readout" aria-live="polite">
-            <BlurCrossfade contentKey={currentReward.id} className="flex items-start gap-3">
-              <span className="hue-chip mt-0.5" aria-hidden="true">
+            <BlurCrossfade contentKey={currentReward.id} className="flex items-center gap-2.5">
+              <span className="hue-chip hidden sm:inline-grid" aria-hidden="true">
                 <currentReward.Emblem className="size-4" />
               </span>
-              <div className="min-w-0 flex-1 space-y-0.5">
+              <div className="min-w-0 flex-1">
                 <div className="flex flex-nowrap items-center justify-between gap-2">
                   <strong className="truncate text-caption font-semibold hue-ink">
                     {currentReward.short} · {currentReward.tag}
@@ -170,7 +170,7 @@ export function FirstThreeChallenge() {
                     Free drop
                   </span>
                 </div>
-                <p className="text-caption leading-relaxed text-fg-muted">
+                <p className="text-caption leading-snug text-fg-muted">
                   {currentReward.detail}
                 </p>
               </div>

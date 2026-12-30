@@ -103,16 +103,16 @@ export function InstantDuelInvite() {
             </span>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <h3 className="text-heading-sm font-semibold tracking-tight text-fg">
-              Send a 1-tap chess duel in Telegram
+              Send a 1-tap chess duel
             </h3>
-            <p className="max-w-[48ch] text-body-sm text-fg-muted">
-              Configure a match card and drop it straight into any Telegram DM or chess group. Decided wager pots allocate{" "}
+            <p className="max-w-[44ch] text-caption sm:text-body-sm text-fg-muted">
+              Pick stake &amp; clock to drop into any Telegram chat —{" "}
               <strong className="font-semibold text-fg">
-                {SETTLEMENT.referralFeePercent}% across 6 referral tiers
-              </strong>
-              .
+                {SETTLEMENT.referralFeePercent}% of decided pots
+              </strong>{" "}
+              funds 6 referral tiers.
             </p>
           </div>
 
@@ -175,18 +175,20 @@ export function InstantDuelInvite() {
             <span className="showcase-timer-pill shrink-0">{stakeOpt.chip}</span>
           </div>
 
-          <div aria-live="polite" className="py-3">
-            <BlurCrossfade contentKey={`${stakeId}-${paceId}`} className="space-y-2.5">
+          <div aria-live="polite" className="py-2.5">
+            <BlurCrossfade contentKey={`${stakeId}-${paceId}`} className="space-y-2">
               <div className="flex min-w-0 flex-nowrap items-center justify-between gap-2">
-                <strong className="truncate text-body font-semibold text-fg">
+                <strong className="truncate text-body-sm sm:text-body font-semibold text-fg">
                   {paceOpt.clock} {paceOpt.name} · {stakeOpt.label}
                 </strong>
                 <span className="shrink-0 font-mono text-overline font-semibold text-fg-muted">
                   0s inc
                 </span>
               </div>
-              <p className="text-caption leading-relaxed text-fg-muted">
-                {inviteText}
+              <p className="text-caption leading-snug text-fg-muted">
+                {winPayout
+                  ? `${stakeOpt.stake} USDT vs ${stakeOpt.stake} USDT → $${winPayout} winner pot (${SETTLEMENT.winnerPercent}%) · 0% draw fee`
+                  : "0 USDT practice match · 100 free tactics levels & Free Coach AI"}
               </p>
               <div className="showcase-chip-row hidden sm:flex">
                 <span className="showcase-mini-chip">
@@ -233,7 +235,7 @@ export function InstantDuelInvite() {
             </button>
           </div>
           <p className="mt-2 text-caption text-fg-muted">
-            In-app friend matches require an eligible stake (18+); free mode opens Free Coach practice.
+            18+ staked duels · Free opens Free Coach.
           </p>
         </div>
       </div>

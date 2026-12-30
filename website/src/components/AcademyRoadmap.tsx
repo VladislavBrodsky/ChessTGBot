@@ -138,7 +138,7 @@ export function AcademyRoadmap() {
             <article
               key={track.id}
               id={`roadmap-${track.id}`}
-              className={`roadmap-card relative overflow-hidden ${isSelected ? "hue-surface hue-surface--quiet" : "cursor-pointer"}`}
+              className={`roadmap-card relative overflow-hidden ${isSelected ? "hue-surface hue-surface--quiet" : "hidden cursor-pointer md:flex"}`}
               data-selected={isSelected || undefined}
               aria-labelledby={`roadmap-${track.id}-title`}
               onClick={() => setSelectedTrack(track.id)}

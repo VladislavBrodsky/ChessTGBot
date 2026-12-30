@@ -15,9 +15,9 @@ export function HomeAcademySection() {
             Free chess puzzles online &amp; Free Coach practice
           </h2>
           <p className="max-w-[42ch] section-lead text-fg-muted">
-            Master opening principles, spot winning forks and pins, and train against Free Coach anytime without risking crypto
+            100 free tactics levels &amp; unlimited Free Coach AI practice — zero deposit required
           </p>
-          <div className="pt-1">
+          <div className="hidden pt-1 sm:block">
             <Link
               href="/academy"
               className="link-inline inline-flex min-h-11 items-center gap-1.5 text-body-sm font-semibold text-fg-win"

@@ -28,7 +28,7 @@ const TEMPO_PRESETS: readonly TempoPreset[] = [
     label: "Bullet",
     spec: "1+0 · Bullet",
     cadence: "60s sprint",
-    note: "One minute per side with no time added after each move — built for pure instinct and premove speed.",
+    note: "1 min flat per side · pure instinct & premove speed.",
   },
   {
     id: "blitz3",
@@ -37,7 +37,7 @@ const TEMPO_PRESETS: readonly TempoPreset[] = [
     label: "Blitz",
     spec: "3+0 · Blitz",
     cadence: "Sharp blitz",
-    note: "Three minutes per side with no increment — sharp tactical battles on a server-kept clock.",
+    note: "3 min flat per side · sharp tactics on a server clock.",
   },
   {
     id: "blitz5",
@@ -46,7 +46,7 @@ const TEMPO_PRESETS: readonly TempoPreset[] = [
     label: "Blitz",
     spec: "5+0 · Blitz",
     cadence: "Balanced blitz",
-    note: "Five minutes per side with no increment — room for middlegame plans and clean endgame conversion.",
+    note: "5 min flat per side · room for middlegame plans & endgames.",
   },
   {
     id: "rapid",
@@ -55,7 +55,7 @@ const TEMPO_PRESETS: readonly TempoPreset[] = [
     label: "Rapid",
     spec: "10+0 · Rapid",
     cadence: "Deep calculation",
-    note: "Ten minutes per side with no increment — deliberate calculation when playing for larger pots.",
+    note: "10 min flat per side · deliberate calculation for bigger pots.",
   },
 ];
 
@@ -285,26 +285,26 @@ export function HomeShowcaseHub({
             />
 
             {tab === "arena" ? (
-              <div className="showcase-section-intro gap-2.5">
+              <div className="showcase-section-intro gap-2">
                 <h2 id="play-heading" className="editorial-title">
                   Challenge rivals worldwide
                 </h2>
-                <p>
-                  Practise free with Free Coach, or match with another player at equal stakes. The server validates moves, with{" "}
+                <p className="text-body-sm text-fg-muted">
+                  Equal stakes, server-validated moves,{" "}
                   <strong className="font-semibold text-fg">
-                    {SETTLEMENT.winnerPercent}% winner balance credit
+                    {SETTLEMENT.winnerPercent}% winner pot
                   </strong>{" "}
-                  and full refunds on draws.
+                  and 0% draw fee.
                 </p>
               </div>
             ) : (
-              <div className="showcase-section-intro gap-2.5">
+              <div className="showcase-section-intro gap-2">
                 <h2 id="play-heading" className="editorial-title">
                   Play in Telegram, settle in app
                 </h2>
-                <p>
-                  Launch inside Telegram without an app store install. Deposits require a personal{" "}
-                  <code className="font-mono text-fg">ref_</code> comment; standard withdrawals are confirmed separately in bot chat.
+                <p className="text-body-sm text-fg-muted">
+                  Zero installs. Deposit USDT on TON with your{" "}
+                  <code className="font-mono text-fg">ref_</code> memo; confirm withdrawals in bot chat.
                 </p>
               </div>
             )}

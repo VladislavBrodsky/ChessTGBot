@@ -146,24 +146,24 @@ export default async function PlayPage() {
 
           {/* Unified Cross-Platform Account Strip */}
           <Card className="border border-line">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
               <Eyebrow icon="globe">One account everywhere</Eyebrow>
               <span className="font-mono text-overline font-semibold text-fg-muted">Telegram · Desktop Web</span>
             </div>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               {[
-                { hue: "sapphire" as const, icon: "users-three" as const, title: "Shared ELO & Profile", note: "One Telegram identity across mobile and desktop" },
-                { hue: "violet" as const, icon: "graduation-cap" as const, title: "100 Free Levels & Coach", note: "Unlimited puzzles and AI practice with zero risk" },
-                { hue: "emerald" as const, icon: "wallet" as const, title: "Unified TON Balance", note: "Single in-app USDT balance and match history" },
-                { hue: "emerald" as const, icon: "shield-check" as const, title: "Server-Validated Clocks", note: "Same FIDE rules engine on every screen" },
+                { hue: "sapphire" as const, icon: "users-three" as const, title: "Shared ELO", note: "One Telegram profile" },
+                { hue: "violet" as const, icon: "graduation-cap" as const, title: "100 Free Levels", note: "Free Coach AI & tactics" },
+                { hue: "emerald" as const, icon: "wallet" as const, title: "TON Balance", note: "Bot-confirmed payouts" },
+                { hue: "emerald" as const, icon: "shield-check" as const, title: "Server Rules", note: "Authoritative FIDE clocks" },
               ].map((item) => (
-                <li key={item.title} className="flex items-start gap-3" data-hue={item.hue}>
+                <li key={item.title} className="flex items-start gap-2.5" data-hue={item.hue}>
                   <span className="hue-chip shrink-0" aria-hidden="true">
-                    <Icon name={item.icon} size={16} />
+                    <Icon name={item.icon} size={15} />
                   </span>
                   <div className="min-w-0">
-                    <strong className="block text-body-sm font-semibold text-fg">{item.title}</strong>
-                    <span className="text-caption text-fg-muted">{item.note}</span>
+                    <strong className="block text-caption sm:text-body-sm font-semibold text-fg">{item.title}</strong>
+                    <span className="block text-caption text-fg-muted">{item.note}</span>
                   </div>
                 </li>
               ))}
@@ -200,28 +200,6 @@ export default async function PlayPage() {
 
           {/* 1-Tap Viral Telegram Duel Share Studio */}
           <InstantDuelInvite />
-
-          {/* Trust & Safe Space Guarantees */}
-          <div className="grid grid-cols-1 divide-y divide-line border-y border-line text-caption sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <div className="flex items-center justify-center gap-2.5 py-4 font-medium text-fg" data-hue="emerald">
-              <span className="hue-chip" aria-hidden="true">
-                <Icon name="shield-check" size={16} />
-              </span>
-              <span>Stakes Locked at Match Start</span>
-            </div>
-            <div className="flex items-center justify-center gap-2.5 py-4 font-medium text-fg" data-hue="sapphire">
-              <span className="hue-chip" aria-hidden="true">
-                <Icon name="lightning" size={16} />
-              </span>
-              <span>Bot-Confirmed Withdrawals</span>
-            </div>
-            <div className="flex items-center justify-center gap-2.5 py-4 font-medium text-fg" data-hue="violet">
-              <span className="hue-chip" aria-hidden="true">
-                <Icon name="cpu" size={16} />
-              </span>
-              <span>Server Move Validation</span>
-            </div>
-          </div>
 
           {/* Frequently Asked Questions */}
           <section id="faq" aria-labelledby="play-faq-heading" className="pt-4">

@@ -99,3 +99,9 @@
 - [x] Flattened triple-nested mobile cards in both Dark and Light modes across `InstantDuelInvite` (split `Send` + `Copy` row, wrapped badge), `FirstThreeChallenge` (inline 3-step micro-rail + single bottom CTA), and `HomeShowcaseHub` (hairline-divided 3-col KPI strip, flat Clock examples, removed duplicate mobile green CTA)
 - [x] Unified mobile `.editorial-title` to flush-left sentence-case `Onest 600` (`24–30px`) with calibrated `15px` mobile leads and `22px` section padding
 - [x] Unblocked `Frontend browser E2E` CI (`frontend/e2e/lobby.spec.ts` `22/22` passed) alongside Desktop `100/100/100/100` & Mobile `87–90 / 100 / 100 / 100` Lighthouse CI
+
+### Wave 9 — Centered Mobile Display Parity, Minimalist Copy & Math-First Subpages (Completed 2026-12-30)
+- [x] Restored centered uppercase `Barlow Condensed 700` mobile `.editorial-title` display titles (`clamp(1.75rem, 6.8vw, 2.25rem)`) + centered eyebrows/leads/actions on `<768px`, keeping financial ledgers & card rows flush-left
+- [x] Stripped verbose fluff across Home viral modules (`FirstThreeChallenge`, `InstantDuelInvite` visual math ticket, `HomeShowcaseHub`) and flattened `HomeAcademySection` 5 nested boxes into 1 hairline-divided card
+- [x] Rebuilt `/wagers`: added above-the-fold mobile Winner Payout summary banner & wrapped 3×3 preset grid in `WagerDemo`, removed redundant `SettlementBreakdown` duplicate, collapsed `WalletRailsWalkthrough` into 1 divided card on `<640px`
+- [x] Compacted subpages on mobile: tab-filtered `AcademyRoadmap` active card (`<768px`), single divided card for `FairPlaySafeguards` (`<640px`), tightened `/play` 2×2 account strip (removing redundant 3-item guarantee bar) & `/referrals`

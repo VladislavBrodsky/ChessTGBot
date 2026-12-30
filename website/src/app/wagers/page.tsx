@@ -12,7 +12,6 @@ import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { PageFinalCta } from "@/components/PageFinalCta";
 import { Icon } from "@/icons";
-import { SettlementBreakdown } from "@/components/SettlementBreakdown";
 import { EscrowFlowDiagram } from "@/components/EscrowFlowDiagram";
 import { WalletRailsWalkthrough } from "@/components/WalletRailsWalkthrough";
 import { Faq } from "@/components/Faq";
@@ -96,17 +95,17 @@ export default function WagersPage() {
           </p>
         </PageHero>
         <section id="calculator" aria-labelledby="example-heading">
-          <div className="section-head flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8">
-            <div className="space-y-2">
+          <div className="section-head flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 mb-6">
+            <div className="space-y-1.5">
               <Eyebrow icon="coins">Interactive estimator</Eyebrow>
               <h2 id="example-heading" className="editorial-title">
                 Calculate a match payout
               </h2>
-              <p className="max-w-[56ch] section-lead text-fg-muted">
-                Model equal stakes from {STAKE_RANGE} or a custom amount — fees round down to whole cents with about {SETTLEMENT.winnerPercent}% credited to the winner
+              <p className="max-w-[50ch] section-lead text-fg-muted">
+                Equal stakes ({STAKE_RANGE}) — 95% winner pot, 3% platform, 2% referrals, 0% on draws
               </p>
             </div>
-            <div className="flex shrink-0 items-center gap-2 text-caption text-fg-muted">
+            <div className="hidden shrink-0 items-center gap-2 text-caption text-fg-muted lg:flex">
               <Icon name="check-circle" size={16} className="text-fg-win" />
               <span>Transparent {SETTLEMENT.winnerPercent}/{SETTLEMENT.platformFeePercent + SETTLEMENT.referralFeePercent} settlement</span>
             </div>
@@ -114,22 +113,21 @@ export default function WagersPage() {
 
           <WagerDemo />
         </section>
-        <section id="flow" aria-labelledby="balance-heading" className="space-y-6">
+        <section id="flow" aria-labelledby="balance-heading" className="space-y-5">
           <div className="section-head flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Eyebrow icon="wallet">TON deposit &amp; withdrawal rails</Eyebrow>
               <h2 id="balance-heading" className="editorial-title">
                 From deposit to your own wallet
               </h2>
             </div>
-            <ButtonLink href="/referrals" variant="secondary" size="sm" className="shrink-0">
+            <ButtonLink href="/referrals" variant="secondary" size="sm" className="shrink-0 self-center sm:self-auto">
               <Icon name="share-network" size={14} />
               <span>2% referral pool</span>
             </ButtonLink>
           </div>
 
           <WalletRailsWalkthrough />
-          <SettlementBreakdown />
 
           <details className="home-extra-details">
             <summary>Compare 5, 25, and 100 USDT win vs draw examples</summary>
@@ -140,54 +138,33 @@ export default function WagersPage() {
 
           <details className="home-extra-details">
             <summary>Read the detailed wallet safeguards</summary>
-            <ol className="mt-3 divide-y divide-line border-t border-line">
+            <ul className="mt-3 divide-y divide-line border-t border-line">
               {[
                 {
-                  step: "01",
                   icon: "wallet" as const,
-                  title: "Deposit USDT on TON",
-                  chip: "ref_ comment required",
-                  body: "Use the deposit instructions in the Wallet tab, including your unique reference comment. Verify network, token, address, and displayed fee before sending; your app balance credits once confirmed on-chain.",
+                  title: "Only ref_ USDT transfers on TON credit your game balance",
+                  body: "Buying or swapping into your personal wallet (STON.fi, Transak, or external bridges) delivers to your own wallet and never auto-credits Web3Chess.",
                 },
                 {
-                  step: "02",
-                  icon: "lightning" as const,
-                  title: "Locked stakes & settlement",
-                  chip: `${SETTLEMENT.winnerPercent}% pot credit`,
-                  body: `Both players’ equal stakes lock from their platform balances at move one. After checkmate, resignation, or timeout, ${SETTLEMENT.winnerPercent}% of the combined pot credits to the winner’s platform balance.`,
-                },
-                {
-                  step: "03",
                   icon: "paper-plane-tilt" as const,
-                  title: "Request & confirm withdrawal",
-                  chip: "1-tap HMAC confirm",
-                  body: "Choose withdrawal details in the app, then tap Confirm in the Telegram bot chat. Standard requests broadcast right after confirmation; larger requests wait for manual review.",
+                  title: "1-tap Telegram bot confirmation & review guard",
+                  body: "Standard withdrawals broadcast after you tap Confirm in bot chat; larger requests undergo manual security review.",
                 },
                 {
-                  step: "04",
                   icon: "shield-check" as const,
-                  title: "Track the completed transfer",
-                  chip: "Tonviewer receipt",
-                  body: "Once broadcast, verify the transfer on Tonviewer using the immutable blockchain hash. Platform balances remain held by Web3Chess until you withdraw.",
+                  title: "On-chain Tonviewer verification",
+                  body: "Every completed USDT payout publishes an immutable TON transaction hash you can verify independently on Tonviewer.",
                 },
               ].map((item) => (
-                <li key={item.step} className="flex items-start gap-3 py-4">
-                  <DuotoneIcon name={item.icon} tone={item.step === "01" || item.step === "04" ? "accent" : "neutral"} size="sm" />
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <strong className="text-body-sm font-semibold text-fg">
-                        <span className="me-1.5 font-mono text-overline tabular-nums text-fg-muted">{item.step}</span>
-                        {item.title}
-                      </strong>
-                      <span className="rounded-pill border border-line bg-inset px-2.5 py-0.5 font-mono text-overline font-semibold text-fg-win">
-                        {item.chip}
-                      </span>
-                    </div>
-                    <p className="text-caption leading-relaxed text-fg-muted">{item.body}</p>
+                <li key={item.title} className="flex items-start gap-3 py-3">
+                  <DuotoneIcon name={item.icon} tone="accent" size="sm" />
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <strong className="block text-body-sm font-semibold text-fg">{item.title}</strong>
+                    <p className="text-caption leading-snug text-fg-muted">{item.body}</p>
                   </div>
                 </li>
               ))}
-            </ol>
+            </ul>
           </details>
         </section>
         <section id="faq" aria-labelledby="wagers-faq-heading" className="space-y-6">

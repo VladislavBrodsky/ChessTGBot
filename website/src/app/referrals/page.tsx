@@ -191,7 +191,7 @@ export default function ReferralsPage() {
                   </h2>
                 </div>
                 <p className="max-w-[68ch] text-body-sm text-fg-muted">
-                  Self-referrals, duplicate accounts, and same-IP sign-ups are blocked automatically. Direct referrals are also excluded from auto-wager matchmaking so the 2% pool stays tied to honest, independent competition. Platform balances remain separate from personal wallets until withdrawn.
+                  Self-referrals, duplicate accounts, and same-IP sign-ups are blocked; direct referrals cannot auto-pair in wager matchmaking. Platform balances stay separate from personal wallets until withdrawn.
                 </p>
               </div>
               <ButtonLink href="/fair-play" variant="secondary" className="shrink-0">

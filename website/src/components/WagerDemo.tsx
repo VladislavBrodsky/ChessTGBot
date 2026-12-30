@@ -29,21 +29,43 @@ export function WagerDemo() {
   }
 
   return (
-    <Card className="wager-example bento-canopy grid content-start gap-5 border border-line bg-surface" data-interactive-workspace>
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
-        <div>
-          <h3 className="text-heading-sm font-semibold tracking-tight">Match payout calculator</h3>
-          <p className="mt-1 text-body-sm text-fg-muted">
-            Choose a stake per player. This example uses two equal stakes and shows a decided match, not a guaranteed return.
-          </p>
-        </div>
+    <Card className="wager-example bento-canopy grid content-start gap-4 border border-line bg-surface" data-interactive-workspace>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+        <h3 className="text-heading-sm font-semibold tracking-tight">Match payout calculator</h3>
         <span className="affect-status-chip affect-status-chip--active">
           {SETTLEMENT.winnerPercent}/{SETTLEMENT.platformFeePercent}/{SETTLEMENT.referralFeePercent} Split
         </span>
       </div>
 
+      {/* Instant Math-First Live Result Banner (immediately visible above fold on phones) */}
+      {example && (
+        <div
+          aria-live="polite"
+          aria-atomic="true"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-media border border-mint-border bg-mint-tint px-3.5 py-2.5 sm:hidden"
+        >
+          <div className="min-w-0">
+            <span className="block font-mono text-overline font-semibold uppercase text-fg-muted">
+              Winner credit ({SETTLEMENT.winnerPercent}% pot)
+            </span>
+            <strong className="poster text-heading-lg text-fg-win tabular-nums">
+              <RollingNumber value={example.payoutCents / 100} />{" "}
+              <span className="font-sans text-caption font-semibold">USDT</span>
+            </strong>
+          </div>
+          <div className="text-right font-mono text-caption tabular-nums">
+            <span className="block font-semibold text-fg-win">
+              +<RollingNumber value={example.netCents / 100} suffix=" net" />
+            </span>
+            <span className="block text-fg-muted">
+              Draw: <RollingNumber value={example.stakeCents / 100} suffix=" refund" />
+            </span>
+          </div>
+        </div>
+      )}
+
       <div className="affect-wager-workspace">
-        <div className="wager-example-controls grid min-w-0 content-start gap-4">
+        <div className="wager-example-controls grid min-w-0 content-start gap-3.5">
           <div className="grid min-w-0 gap-2">
             <p className="text-caption font-semibold text-fg">Stake per player (USDT)</p>
             <div
@@ -67,8 +89,8 @@ export function WagerDemo() {
               })}
             </div>
           </div>
-          <div className="grid gap-1.5">
-            <label htmlFor="custom-stake-input" className="text-body-sm font-medium">Custom stake (USDT)</label>
+          <div className="grid gap-1">
+            <label htmlFor="custom-stake-input" className="text-caption font-semibold text-fg">Custom stake (USDT)</label>
             <div key={shakeCount} className={shakeCount > 0 && !example ? "input-error-shake" : ""}>
               <Input
                 id="custom-stake-input"
@@ -81,11 +103,11 @@ export function WagerDemo() {
                 className="tabular-nums"
               />
             </div>
-            <p id="example-stake-help" className="text-caption text-fg-muted">
-              {example
-                ? "This calculator accepts up to two decimal places."
-                : `Enter ${MATCH_RULES.minStakeUsdt}–${MAX_EXAMPLE_STAKE_USDT.toLocaleString("en-US")} USDT with up to two decimal places. This range is for the example only.`}
-            </p>
+            {!example && (
+              <p id="example-stake-help" className="text-caption text-fg-muted">
+                Enter {MATCH_RULES.minStakeUsdt}–{MAX_EXAMPLE_STAKE_USDT.toLocaleString("en-US")} USDT (up to 2 decimals).
+              </p>
+            )}
           </div>
         </div>
 
@@ -153,13 +175,12 @@ export function WagerDemo() {
         </div>
       </div>
 
-      <p className="text-caption text-fg-muted">
-        Fees are rounded down to whole cents. Balance credit and wallet withdrawal are separate.{" "}
-        <span data-hue="coral" className="hue-ink font-medium">18+ · You can lose your stake.</span>
-      </p>
-      <div className="grid gap-2 border-t border-line pt-4">
+      <div className="grid gap-2 border-t border-line pt-3">
         <PlayButton size="md" label="Open Web3Chess in Telegram" trackingLocation="wager_calculator_cta" className="w-full" />
-        <p className="text-caption text-fg-muted">Choose an available stake in the app. This example does not place or preselect a wager.</p>
+        <p className="text-caption text-fg-muted">
+          Whole-cent fee rounding · Balance credit &amp; wallet withdrawal are separate · This example does not place or preselect a wager ·{" "}
+          <span data-hue="coral" className="hue-ink font-medium">18+ · You can lose your stake.</span>
+        </p>
       </div>
     </Card>
   );
