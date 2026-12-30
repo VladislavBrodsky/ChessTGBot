@@ -215,14 +215,31 @@ def run_local_server_auth(port: int = 8080) -> Dict[str, Any]:
         def log_message(self, format, *args):
             pass
 
-    server = HTTPServer(("localhost", port), OAuthCallbackHandler)
+    import socket
+    import subprocess
+    import sys
+
+    class DualStackHTTPServer(HTTPServer):
+        address_family = socket.AF_INET6
+
+        def server_bind(self):
+            self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+            super().server_bind()
+
+    try:
+        server: HTTPServer = DualStackHTTPServer(("::", port), OAuthCallbackHandler)
+    except OSError:
+        server = HTTPServer(("127.0.0.1", port), OAuthCallbackHandler)
     server.timeout = 120
 
-    print(f"\n1. Open this URL in Brave to authorize:\n\n   {auth_url}\n")
+    print(f"\n1. Open this URL in your browser to authorize:\n\n   {auth_url}\n")
     print(f"Waiting for authorization callback on {redirect_uri}...")
 
     try:
-        webbrowser.open(auth_url)
+        if sys.platform == "darwin":
+            subprocess.Popen(["/usr/bin/open", auth_url])
+        else:
+            webbrowser.open(auth_url)
     except Exception:
         pass
 
