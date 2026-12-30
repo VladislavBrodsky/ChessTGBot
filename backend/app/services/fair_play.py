@@ -28,6 +28,7 @@ import chess.engine
 from sqlalchemy import and_, select
 from sqlalchemy.exc import IntegrityError
 
+from app.core.async_errors import LoopOutageMonitor
 from app.models.fair_play import FairPlayAnalysis, FairPlayReview
 from app.models.game_history import GameHistory
 
@@ -216,6 +217,7 @@ async def start_fair_play_screening():
             await asyncio.sleep(3600)
     logger.info(f"Fair-play screening started with {path} at depth {ENGINE_DEPTH}")
     transport, engine = await chess.engine.popen_uci(path)
+    outage_monitor = LoopOutageMonitor("Fair-play screening", failures_before_alert=10, reminder_interval=30)
     try:
         await engine.configure({"Threads": 1, "Hash": 16})
         while True:
@@ -224,12 +226,14 @@ async def start_fair_play_screening():
                     game = await next_unanalysed_game(db)
                     if game is not None:
                         await screen_game(db, game, engine)
+                        outage_monitor.record_success(logger)
                         await asyncio.sleep(1)
                         continue
+                outage_monitor.record_success(logger)
             except chess.engine.EngineTerminatedError:
                 raise
             except Exception as exc:
-                logger.warning(f"Fair-play screening pass failed: {exc}")
+                outage_monitor.record_failure(logger, exc)
             await asyncio.sleep(LOOP_INTERVAL_SECONDS)
     finally:
         try:

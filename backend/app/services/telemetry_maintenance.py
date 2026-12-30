@@ -5,6 +5,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import delete, distinct, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.async_errors import LoopOutageMonitor
 from app.core.config import get_settings
 from app.core.database import AsyncSessionLocal
 from app.models.telemetry import TelemetryDailyRollup, TelemetryLog
@@ -121,13 +122,19 @@ async def start_telemetry_maintenance_loop() -> None:
         logger.warning("Invalid TELEMETRY_MAINTENANCE_HOUR_UTC=%s; using 2", hour)
         hour = 2
 
+    outage_monitor = LoopOutageMonitor("Telemetry maintenance", failures_before_alert=2, reminder_interval=2)
+    retry_delay: float | None = None
     while True:
         try:
-            now = datetime.now(timezone.utc)
-            next_run = now.replace(hour=hour, minute=0, second=0, microsecond=0)
-            if next_run <= now:
-                next_run += timedelta(days=1)
-            await asyncio.sleep((next_run - now).total_seconds())
+            if retry_delay is not None:
+                await asyncio.sleep(retry_delay)
+                retry_delay = None
+            else:
+                now = datetime.now(timezone.utc)
+                next_run = now.replace(hour=hour, minute=0, second=0, microsecond=0)
+                if next_run <= now:
+                    next_run += timedelta(days=1)
+                await asyncio.sleep((next_run - now).total_seconds())
 
             async with AsyncSessionLocal() as db:
                 result = await run_telemetry_maintenance(db)
@@ -140,7 +147,10 @@ async def start_telemetry_maintenance_loop() -> None:
                         result["rollup_rows"],
                         result["raw_deleted"],
                     )
+            outage_monitor.record_success(logger)
         except asyncio.CancelledError:
             break
-        except Exception:
-            logger.exception("Telemetry maintenance failed; it will retry next night")
+        except Exception as exc:
+            transient = outage_monitor.record_failure(logger, exc)
+            if transient and outage_monitor.consecutive_failures < 3:
+                retry_delay = 300.0

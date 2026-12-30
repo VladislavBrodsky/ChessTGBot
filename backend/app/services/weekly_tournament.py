@@ -26,6 +26,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
+from app.core.async_errors import LoopOutageMonitor
 from app.core.config import get_settings
 from app.models.game_history import GameHistory
 from app.models.user import User
@@ -357,10 +358,12 @@ async def tick(now: datetime | None = None) -> WeeklyTournament | None:
 
 async def start_weekly_tournament_loop():
     await asyncio.sleep(30)
+    outage_monitor = LoopOutageMonitor("Weekly tournament settlement loop", failures_before_alert=3, reminder_interval=10)
     while True:
         try:
             if get_settings().WEEKLY_TOURNAMENT_ENABLED:
                 await tick()
-        except Exception:
-            logger.exception("Weekly tournament settlement tick failed")
+            outage_monitor.record_success(logger)
+        except Exception as exc:
+            outage_monitor.record_failure(logger, exc)
         await asyncio.sleep(60)

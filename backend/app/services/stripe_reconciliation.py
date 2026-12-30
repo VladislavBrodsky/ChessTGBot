@@ -7,6 +7,7 @@ from typing import Dict, Any
 from sqlalchemy import select
 
 from app.api.v1.endpoints.wallet import _credit_stripe_deposit
+from app.core.async_errors import LoopOutageMonitor
 from app.core.config import get_settings
 from app.core.database import AsyncSessionLocal
 from app.models.transaction import Transaction
@@ -152,17 +153,23 @@ async def reconcile_stripe_deposits(db) -> Dict[str, int]:
 async def start_stripe_reconciliation_loop() -> None:
     """Schedule Checkout recovery inside the backend service."""
     settings = get_settings()
-    if settings.TESTING or not settings.STRIPE_SECRET_KEY:
-        logger.info("Stripe reconciliation loop disabled. Skipping.")
+    if settings.TESTING:
+        logger.info("Stripe reconciliation loop disabled in testing. Skipping.")
         return
+    if not settings.STRIPE_SECRET_KEY:
+        logger.info("Stripe reconciliation loop disabled (no STRIPE_SECRET_KEY). Idling.")
+        while True:  # an owned service must not exit
+            await asyncio.sleep(3600)
 
     await asyncio.sleep(60)
+    outage_monitor = LoopOutageMonitor("Stripe reconciliation loop", failures_before_alert=3, reminder_interval=6)
     while True:
         try:
             summary = await reconcile_pending_stripe_sessions()
             logger.info("Stripe reconciliation complete: %s", summary)
+            outage_monitor.record_success(logger)
         except asyncio.CancelledError:
             break
         except Exception as exc:
-            logger.error("Stripe reconciliation loop failed: %s", exc, exc_info=True)
+            outage_monitor.record_failure(logger, exc)
         await asyncio.sleep(300)

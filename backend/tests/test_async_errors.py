@@ -5,6 +5,8 @@ import pytest
 import gc
 import httpx
 from app.core.async_errors import (
+    LoopOutageMonitor,
+    is_transient_infra_error,
     is_transient_network_error,
     install_asyncio_exception_handler,
 )
@@ -165,3 +167,64 @@ async def test_unretrieved_future_exception_warning_only(caplog):
     # which is the exact production regression this guards.
     errors = [r for r in caplog.records if r.levelname == "ERROR"]
     assert errors == [], f"orphaned future paged as ERROR: {[(r.name, r.message) for r in errors]}"
+
+
+def test_is_transient_infra_error_classifies_db_redis_and_unwraps():
+    from sqlalchemy import exc as sa_exc
+    from redis import exceptions as redis_exc
+    from app.core.coordination import SharedStateUnavailable
+
+    assert is_transient_infra_error(TimeoutError()) is True
+    assert is_transient_infra_error(SharedStateUnavailable("busy")) is True
+    assert is_transient_infra_error(redis_exc.ConnectionError("redis down")) is True
+    assert is_transient_infra_error(sa_exc.OperationalError("SELECT 1", {}, TimeoutError())) is True
+    assert is_transient_infra_error(sa_exc.ProgrammingError("BAD SQL", {}, ValueError("syntax"))) is False
+    assert is_transient_infra_error(ValueError("bug")) is False
+
+
+def test_loop_outage_monitor_gates_transient_and_alerts_bugs(caplog):
+    test_log = logging.getLogger("tests.loop_monitor")
+    monitor = LoopOutageMonitor("Sample loop", failures_before_alert=3, reminder_interval=2)
+
+    with caplog.at_level(logging.INFO, logger=test_log.name):
+        # Transient failures stay at WARNING until threshold, then alert on threshold + reminder.
+        transient_results = [monitor.record_failure(test_log, TimeoutError()) for _ in range(5)]
+        monitor.record_success(test_log)
+        # Non-transient bugs alert immediately on the very first failure.
+        bug_result = monitor.record_failure(test_log, ValueError("unexpected state"))
+
+    assert transient_results == [True] * 5
+    assert bug_result is False
+
+    records = [r for r in caplog.records if r.name == test_log.name]
+    warnings = [r for r in records if r.levelno == logging.WARNING]
+    errors = [r for r in records if r.levelno == logging.ERROR]
+    infos = [r for r in records if r.levelno == logging.INFO]
+
+    assert len(warnings) == 3  # failures 1, 2, and 4
+    assert [e.getMessage().splitlines()[0] for e in errors] == [
+        "Sample loop sustained outage",
+        "Sample loop sustained outage",
+        "Sample loop failed: ValueError: unexpected state",
+    ]
+    assert len(infos) == 1 and "recovered after 5 consecutive failed tick(s)" in infos[0].getMessage()
+
+
+def test_asyncpg_engine_configures_connect_and_command_timeouts(monkeypatch):
+    from unittest.mock import MagicMock
+    from app.core import database as db_mod
+
+    captured = {}
+
+    def fake_create_engine(url, **kwargs):
+        captured["url"] = url
+        captured["kwargs"] = kwargs
+        return MagicMock()
+
+    monkeypatch.setattr(db_mod, "create_async_engine", fake_create_engine)
+    db_mod._build_async_engine("postgresql+asyncpg://user:pw@postgres.railway.internal/railway")
+
+    assert captured["kwargs"]["connect_args"] == {
+        "timeout": db_mod.settings.DB_CONNECT_TIMEOUT_SECONDS,
+        "command_timeout": db_mod.settings.DB_COMMAND_TIMEOUT_SECONDS,
+    }

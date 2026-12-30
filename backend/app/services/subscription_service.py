@@ -3,6 +3,7 @@ import logging
 from datetime import datetime, timezone, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from app.core.async_errors import LoopOutageMonitor
 from app.models.user import User
 from app.services.telegram_bot import TelegramService
 
@@ -164,13 +165,18 @@ async def start_subscription_checker():
     # Wait for bot and startup sequences to settle
     await asyncio.sleep(15)
     logger.info("Subscription background scheduler task started.")
-    
+
+    outage_monitor = LoopOutageMonitor("Subscription checker", failures_before_alert=2, reminder_interval=2)
     while True:
+        sleep_seconds = 21600
         try:
             async with AsyncSessionLocal() as db:
                 await SubscriptionService.check_and_notify_subscriptions(db)
+            outage_monitor.record_success(logger)
         except Exception as e:
-            logger.error(f"Error in background subscription check loop: {e}", exc_info=True)
-            
+            transient = outage_monitor.record_failure(logger, e)
+            if transient and outage_monitor.consecutive_failures < 3:
+                sleep_seconds = 60
+
         # Run every 6 hours to ensure notifications are delivered on time without spam
-        await asyncio.sleep(21600)
+        await asyncio.sleep(sleep_seconds)

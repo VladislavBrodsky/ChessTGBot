@@ -1,6 +1,6 @@
 :HL["/_next/static/css/4373ddba3d9abc4d.css","style"]
-:HL["/_next/static/css/58abc179026b5f43.css","style"]
+:HL["/_next/static/css/de38e9c06abf654b.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"home","h":64,"c":"$Q3"}]]
 1:[["children",{"s":{"n":"locale","t":"d","k":"pt","s":["_not-found","_global-error"]},"h":32,"c":"$Q2"}]]
-0:{"b":"myH0IceFwVQ-DRzx5HdXg","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"HwPj_XBiNLc3mv5rZ-8C7","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

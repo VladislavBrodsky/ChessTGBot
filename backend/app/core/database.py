@@ -18,21 +18,30 @@ def normalize_database_url(url: str | None) -> str:
         return url.replace("postgresql://", "postgresql+asyncpg://", 1)
     return url
 
+def _build_async_engine(url: str):
+    """Build an async SQLAlchemy engine with driver-appropriate pooling and timeouts."""
+    if url.startswith("sqlite"):
+        return create_async_engine(url, echo=False)
+    kwargs = {
+        "echo": False,
+        "pool_size": settings.DB_POOL_SIZE,
+        "max_overflow": settings.DB_MAX_OVERFLOW,
+        "pool_timeout": settings.DB_POOL_TIMEOUT_SECONDS,
+        "pool_recycle": 300,
+        "pool_pre_ping": True,
+    }
+    if url.startswith("postgresql+asyncpg"):
+        # Fail fast on unreachable internal DB endpoints instead of stalling on asyncpg's 60s default.
+        kwargs["connect_args"] = {
+            "timeout": settings.DB_CONNECT_TIMEOUT_SECONDS,
+            "command_timeout": settings.DB_COMMAND_TIMEOUT_SECONDS,
+        }
+    return create_async_engine(url, **kwargs)
+
+
 DATABASE_URL = normalize_database_url(settings.DATABASE_URL)
 
-is_sqlite = DATABASE_URL.startswith("sqlite")
-if is_sqlite:
-    engine = create_async_engine(DATABASE_URL, echo=False)
-else:
-    engine = create_async_engine(
-        DATABASE_URL,
-        echo=False,
-        pool_size=settings.DB_POOL_SIZE,
-        max_overflow=settings.DB_MAX_OVERFLOW,
-        pool_timeout=settings.DB_POOL_TIMEOUT_SECONDS,
-        pool_recycle=300,
-        pool_pre_ping=True
-    )
+engine = _build_async_engine(DATABASE_URL)
 AsyncSessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 # Read-only database replica configuration
@@ -42,19 +51,7 @@ if DATABASE_READ_URL == DATABASE_URL:
     read_engine = engine
     AsyncReadSessionLocal = AsyncSessionLocal
 else:
-    is_read_sqlite = DATABASE_READ_URL.startswith("sqlite")
-    if is_read_sqlite:
-        read_engine = create_async_engine(DATABASE_READ_URL, echo=False)
-    else:
-        read_engine = create_async_engine(
-            DATABASE_READ_URL,
-            echo=False,
-            pool_size=settings.DB_POOL_SIZE,
-            max_overflow=settings.DB_MAX_OVERFLOW,
-            pool_timeout=settings.DB_POOL_TIMEOUT_SECONDS,
-            pool_recycle=300,
-            pool_pre_ping=True
-        )
+    read_engine = _build_async_engine(DATABASE_READ_URL)
     AsyncReadSessionLocal = async_sessionmaker(read_engine, class_=AsyncSession, expire_on_commit=False)
 
 class Base(DeclarativeBase):

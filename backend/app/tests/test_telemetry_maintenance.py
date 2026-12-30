@@ -115,3 +115,43 @@ async def test_rollup_replaces_late_data_before_pruning_raw_logs(db):
     )
     assert "expired_event" not in remaining_types
     assert "today_is_incomplete" in remaining_types
+
+
+@pytest.mark.asyncio
+async def test_telemetry_maintenance_retries_transient_db_timeout_before_alerting(monkeypatch, caplog):
+    import asyncio
+    import logging
+    from app.services import telemetry_maintenance as tm
+
+    sleeps = []
+    calls = {"n": 0}
+
+    class FailingSession:
+        async def __aenter__(self):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise TimeoutError()
+            return "ok"
+
+        async def __aexit__(self, *args):
+            return False
+
+    async def fake_run(_db):
+        return {"skipped": False, "rolled_days": 1, "rollup_rows": 2, "raw_deleted": 0}
+
+    async def fake_sleep(seconds):
+        sleeps.append(seconds)
+        if len(sleeps) >= 3:
+            raise asyncio.CancelledError
+
+    monkeypatch.setattr(tm, "AsyncSessionLocal", lambda: FailingSession())
+    monkeypatch.setattr(tm, "run_telemetry_maintenance", fake_run)
+    monkeypatch.setattr(tm.asyncio, "sleep", fake_sleep)
+
+    with caplog.at_level(logging.WARNING, logger=tm.logger.name):
+        await tm.start_telemetry_maintenance_loop()
+
+    assert sleeps[1] == 300.0
+    assert [r for r in caplog.records if r.name == tm.logger.name and r.levelno == logging.ERROR] == []
+    warnings = [r for r in caplog.records if r.name == tm.logger.name and r.levelno == logging.WARNING]
+    assert len(warnings) == 1 and "TimeoutError" in warnings[0].getMessage()

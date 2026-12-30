@@ -7,14 +7,34 @@ jest.mock('next-intl', () => ({ useLocale: () => 'en', useTranslations: (namespa
 jest.mock('next/link', () => ({ __esModule: true, default: ({ children, ...props }: any) => <a {...props}>{children}</a> }));
 jest.mock('@/context/UserContext', () => ({ useUser: () => ({ stats: { referral_code: 'abc123', bot_username: 'chess_bot' }, syncStats: jest.fn() }) }));
 jest.mock('@/context/ReducedMotionContext', () => ({ useReducedMotionPreference: () => ({ reducedMotion: true }) }));
+jest.mock('@/hooks/useAnimationsEnabled', () => ({ useAnimationsEnabled: () => false }));
 jest.mock('@/lib/telegram', () => ({ telegramHaptic: jest.fn() }));
 jest.mock('@/lib/clipboard', () => ({ copyToClipboard: jest.fn().mockResolvedValue(true) }));
 jest.mock('@/lib/invitations', () => ({ mainMiniAppLink: (bot: string, param: string) => `https://t.me/${bot}?startapp=${param}`, shareInvitation: jest.fn() }));
-let mockData: Record<string, unknown> | undefined;
-jest.mock('@/hooks/useSWRFetch', () => ({ useSWRFetch: () => ({ data: mockData, error: undefined, isLoading: false, mutate: jest.fn() }) }));
 
-const stats = { total_referrals: 3, active_referrals: 2, total_earnings_usdt: 1.25, earnings_chart: [], qualifying_min_moves: 10, gram_rewards_nano: '1000000000', gram_rewarded_referrals: 1 };
-beforeEach(() => { mockData = { ...stats }; });
+let mockData: Record<string, unknown> | undefined;
+let mockLoading = false;
+let mockError: unknown;
+jest.mock('@/hooks/useSWRFetch', () => ({
+  useSWRFetch: () => ({ data: mockData, error: mockError, isLoading: mockLoading, mutate: jest.fn() }),
+}));
+
+const stats = {
+  total_referrals: 3,
+  activated_referrals: 2,
+  active_referrals: 2,
+  total_earnings_usdt: 1.25,
+  earnings_chart: [],
+  qualifying_min_moves: 10,
+  gram_rewards_nano: '1000000000',
+  gram_rewarded_referrals: 1,
+};
+
+beforeEach(() => {
+  mockData = { ...stats };
+  mockLoading = false;
+  mockError = undefined;
+});
 
 it('shows earnings as a short dollar value with no wrapping unit or dangling separator', () => {
   render(<ReferralDashboard />);
@@ -29,7 +49,7 @@ it('lays the qualification rules out as numbered steps instead of a paragraph', 
   const steps = within(card).getAllByRole('listitem');
   expect(steps.map(step => step.textContent)).toEqual([
     'Join through your link',
-    'Deposit USDT',
+    'Deposit USDTRequired for the 1 GRAM reward',
     'Complete 3 human wager matchesEach qualifying match needs at least 10 individual moves.',
   ]);
   expect(within(card).getByText('The reward is credited once, after qualification.')).toBeVisible();
@@ -53,10 +73,25 @@ it('omits the move hint when the server does not say how many moves qualify', ()
 });
 
 it('keeps qualified activity distinct from credited money and shows server reward terms', () => {
-  mockData = { ...stats, reward_terms: { referrer_bonus_cents: 20, daily_bonus_cap: 7 },
-    milestone_progress: { joined: 3, pending_activity: 1, qualified: 2, usdt_credited: 1, gram_credited: 0 } };
+  mockData = {
+    ...stats,
+    reward_terms: {
+      required_games: 3,
+      referrer_bonus_cents: 20,
+      referrer_xp_bonus: 100,
+      recruit_bonus_cents: 5,
+      recruit_xp_bonus: 20,
+      gram_reward_nano: '1000000000',
+      gram_requires_deposit: true,
+      daily_bonus_cap: 7,
+      daily_bonuses_used: 2,
+    },
+    milestone_progress: { joined: 3, pending_activity: 1, qualified: 2, usdt_credited: 1, gram_credited: 0 },
+  };
   render(<ReferralDashboard />);
   expect(screen.getByText('Earn 0.20 USDT per qualified friend; daily cap: 7 bonuses')).toBeVisible();
+  expect(screen.getByRole('progressbar', { name: 'Daily bonus slots' })).toHaveAttribute('aria-valuenow', '2');
+  expect(screen.getByRole('progressbar', { name: 'Daily bonus slots' })).toHaveAttribute('aria-valuemax', '7');
   const qualified = screen.getByRole('term', { name: '3 qualifying matches completed' }).parentElement!;
   expect(within(qualified).getByText('2')).toBeVisible();
   const credited = screen.getByText('USDT bonuses credited').parentElement!;
@@ -64,6 +99,61 @@ it('keeps qualified activity distinct from credited money and shows server rewar
   expect(screen.getByText('GRAM rewards are separate from your USDT wager balance')).toBeVisible();
 });
 
+it('renders interactive milestones, commission tier, and live friend progress tabs', () => {
+  mockData = {
+    ...stats,
+    activated_referrals: 6,
+    milestone_progress: { joined: 12, pending_activity: 10, qualified: 2, usdt_credited: 6, gram_credited: 1 },
+    commission_tier: {
+      name: 'Knight',
+      level: 24,
+      active_depth: 3,
+      tier_max_depth: 3,
+      wager_l1_percent: 1,
+      subscription_l1_percent: 12,
+      next_tier_name: 'Master',
+      next_tier_level: 31,
+    },
+    milestones: [
+      { target: 1, code: 'recruit', xp_reward: 50, usdt_reward_cents: 0, reached: true, credited: true },
+      { target: 5, code: 'architect', xp_reward: 200, usdt_reward_cents: 0, reached: true, credited: true },
+      { target: 10, code: 'commander', xp_reward: 500, usdt_reward_cents: 100, reached: false, credited: false },
+      { target: 25, code: 'elite', xp_reward: 1500, usdt_reward_cents: 0, reached: false, credited: false },
+    ],
+    recent_referrals: [
+      {
+        display_name: 'Elena',
+        joined_at: '2026-11-01T10:00:00',
+        qualifying_games: 2,
+        required_games: 3,
+        has_deposited: true,
+        qualified: false,
+        usdt_credited: false,
+        gram_credited: false,
+      },
+    ],
+  };
+
+  render(<ReferralDashboard />);
+
+  // Milestone progress bar points to Network Commander (6 / 10)
+  const milestoneBar = screen.getByRole('progressbar', { name: 'Milestone progress: 6 of 10 activated friends' });
+  expect(milestoneBar).toHaveAttribute('aria-valuenow', '6');
+  expect(milestoneBar).toHaveAttribute('aria-valuemax', '10');
+  expect(screen.getByText('Next milestone: Network Commander')).toBeVisible();
+  expect(screen.getByText('Knight commission tier')).toBeVisible();
+
+  // Clicking the 25-friend milestone node switches the detail panel to Network Elite
+  fireEvent.click(screen.getByRole('button', { name: /25/ }));
+  expect(screen.getByText('Network Elite')).toBeVisible();
+
+  // Switching to Friends tab reveals live per-friend progress
+  fireEvent.click(screen.getByRole('tab', { name: /Friends/ }));
+  expect(screen.getByText('Elena')).toBeVisible();
+  expect(screen.getByText('2/3 matches')).toBeVisible();
+  expect(screen.getByText('Deposited')).toBeVisible();
+  expect(screen.getByRole('progressbar', { name: '2/3 matches' })).toHaveAttribute('aria-valuenow', '2');
+});
 
 it('shares referral-specific copy without promising a free human game', () => {
   render(<ReferralDashboard />);
@@ -71,4 +161,9 @@ it('shares referral-specific copy without promising a free human game', () => {
   const share = jest.requireMock('@/lib/invitations').shareInvitation;
   expect(share).toHaveBeenLastCalledWith(expect.stringContaining('startapp=ref_'), expect.stringContaining('Start with Free Coach'));
   expect(share.mock.calls.at(-1)[1]).not.toMatch(/accept my request|free chess/);
+});
+
+it('hides the outer section header when embedded inside a titled drawer', () => {
+  render(<ReferralDashboard hideHeader />);
+  expect(screen.queryByRole('heading', { name: 'Referral Program' })).not.toBeInTheDocument();
 });

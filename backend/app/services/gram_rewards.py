@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
+from app.core.async_errors import LoopOutageMonitor
 from app.core.config import get_settings
 from app.core.database import AsyncSessionLocal
 from app.models.gram_reward import GramReward
@@ -190,11 +191,13 @@ async def dispatch_notifications(limit=10):
 
 
 async def start_gram_reward_notifications():
+    outage_monitor = LoopOutageMonitor("GRAM reward notification worker", failures_before_alert=5, reminder_interval=15)
     while True:
         try:
             await dispatch_notifications()
-        except Exception:
-            logger.exception("GRAM reward notification worker failed")
+            outage_monitor.record_success(logger)
+        except Exception as exc:
+            outage_monitor.record_failure(logger, exc)
         await asyncio.sleep(5)
 
 

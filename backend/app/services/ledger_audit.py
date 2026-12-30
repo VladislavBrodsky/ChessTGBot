@@ -2,6 +2,7 @@ import asyncio
 import logging
 from sqlalchemy import select, func, and_, or_, exists, literal, cast, String
 from sqlalchemy.orm import aliased
+from app.core.async_errors import LoopOutageMonitor
 from app.models.user import User
 from app.models.transaction import Transaction
 
@@ -77,8 +78,10 @@ async def start_ledger_audit_loop():
     # Wait for bot and database startup sequences to settle
     await asyncio.sleep(30)
     logger.info("Ledger audit background loop scheduler started.")
-    
+
+    outage_monitor = LoopOutageMonitor("Ledger audit loop", failures_before_alert=2, reminder_interval=2)
     while True:
+        sleep_seconds = 43200
         try:
             async with AsyncSessionLocal() as db:
                 mismatches = await LedgerAuditService.run_audit(db)
@@ -112,8 +115,11 @@ async def start_ledger_audit_loop():
                     )
                 else:
                     logger.info("✅ Ledger reconciliation audit run: 0 anomalies detected.")
+            outage_monitor.record_success(logger)
         except Exception as e:
-            logger.error(f"Error in background ledger audit loop: {e}", exc_info=True)
-            
+            transient = outage_monitor.record_failure(logger, e)
+            if transient and outage_monitor.consecutive_failures < 3:
+                sleep_seconds = 60
+
         # Run audit every 12 hours (43200 seconds)
-        await asyncio.sleep(43200)
+        await asyncio.sleep(sleep_seconds)

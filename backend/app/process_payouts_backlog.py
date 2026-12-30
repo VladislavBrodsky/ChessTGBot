@@ -9,6 +9,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.core.database import AsyncSessionLocal
 from app.models.transaction import Transaction
 from app.models.user import User
+from app.core.async_errors import LoopOutageMonitor
 from app.core.config import get_settings
 from app.core.logger import exception_summary, setup_logging
 from app.services.payout_service import execute_usdt_payout
@@ -132,8 +133,10 @@ async def start_payout_backlog_loop():
     # Settle bot and main startup sequence
     await asyncio.sleep(45)
     logger.info("USDT payout backlog background loop scheduler started.")
-    
+
+    outage_monitor = LoopOutageMonitor("Payout backlog loop", failures_before_alert=2, reminder_interval=2)
     while True:
+        sleep_seconds = 21600
         try:
             settings = get_settings()
             from app.services.payout_readiness import get_payout_readiness
@@ -143,11 +146,14 @@ async def start_payout_backlog_loop():
                 await process_payouts_backlog()
             else:
                 logger.debug("Payout backlog scan skipped (payouts disabled).")
+            outage_monitor.record_success(logger)
         except Exception as e:
-            logger.error(f"Error in background payout backlog loop: {e}", exc_info=True)
-            
+            transient = outage_monitor.record_failure(logger, e)
+            if transient and outage_monitor.consecutive_failures < 3:
+                sleep_seconds = 60
+
         # Run every 6 hours (21600 seconds)
-        await asyncio.sleep(21600)
+        await asyncio.sleep(sleep_seconds)
 
 if __name__ == "__main__":
     # Setup manual execution logger

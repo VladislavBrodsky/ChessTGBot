@@ -661,10 +661,7 @@ export default function ChallengesPage() {
         )}
 
         {/* Referral Dashboard */}
-        <section aria-labelledby="referral-heading" className="w-full">
-          <h2 id="referral-heading" className="sr-only">{t('referral_dashboard')}</h2>
-          <ReferralDashboard referralCode={stats?.referral_code} botUsername={stats?.bot_username} />
-        </section>
+        <ReferralDashboard referralCode={stats?.referral_code} botUsername={stats?.bot_username} />
 
       </main>
     </LayoutWrapper>

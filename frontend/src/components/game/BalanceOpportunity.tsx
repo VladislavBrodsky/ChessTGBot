@@ -66,7 +66,7 @@ export function BalanceOpportunity({ stake, source, onTopUp, showTopUp = true, t
       <p className="t-caption text-brand-muted border-t border-brand-border pt-3">{t('separate')}</p>
     </Card>}
     {view === 'referrals' && <Drawer isOpen layer={110} onClose={() => { setView('offer'); void Promise.resolve(syncBalance()).catch(() => undefined); }} title={t('invite')}>
-      <ReferralDashboard />
+      <ReferralDashboard hideHeader />
     </Drawer>}
     {view === 'ai' && <AiDifficultyDrawer layer={110} error={error ? t('failed') : undefined} onClose={() => setView('offer')} onSelect={difficulty => { void practice(difficulty); }} isCreating={busy} />}
   </>;

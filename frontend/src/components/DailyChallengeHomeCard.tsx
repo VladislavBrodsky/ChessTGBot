@@ -54,19 +54,22 @@ export default function DailyChallengeHomeCard() {
   if (!stats || !data) {
     return (
       <Card variant="solid" className="p-4 space-y-3" aria-busy="true" aria-label={t('daily_challenge')}>
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-start justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="ui-icon-tile ui-icon-tile--info shrink-0">
               <FaGraduationCap size={18} aria-hidden="true" />
             </span>
             <div className="min-w-0 space-y-1">
               <Skeleton textRole="caption" width="12ch" />
-              <Skeleton textRole="title-3" width="20ch" />
+              <Skeleton textRole="title-3" width="18ch" />
             </div>
           </div>
           <Skeleton textRole="caption" width="7ch" />
         </div>
-        <Skeleton textRole="body" width="85%" />
+        <div className="min-h-[2.75rem] space-y-1.5">
+          <Skeleton textRole="body" width="90%" />
+          <Skeleton textRole="body" width="60%" />
+        </div>
         <Button variant="secondary" size="md" className="w-full" disabled>
           {t('start_puzzle')}
         </Button>
@@ -99,7 +102,7 @@ export default function DailyChallengeHomeCard() {
         )}
       </div>
 
-      <p className="t-body text-brand-muted line-clamp-2">
+      <p className="t-body text-brand-muted line-clamp-2 min-h-[2.75rem]">
         {data.description} · {t('daily_challenge_free')}
       </p>
 

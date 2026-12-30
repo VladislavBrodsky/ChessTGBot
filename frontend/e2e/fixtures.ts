@@ -16,3 +16,17 @@ export const weeklyTournament = {
   standings: [1, 2, 3, 4, 5].map(rank => ({ rank, name: `Player${rank}`, score: 30 - rank * 3, wins: 10 - rank, games: 12, prize_gram: [300, 200, 150, 100, 80][rank - 1], is_me: false })),
   me: { rank: 4, score: 18, games: 12, wins: 6, games_to_place: 0 },
 };
+
+export const dailyChallenge = {
+  date: '2026-12-30',
+  already_solved: false,
+  id: 42,
+  title: 'Back-Rank Mate',
+  stage: 1,
+  stage_name: 'Foundations',
+  theme: 'back_rank',
+  difficulty: 1,
+  description: 'Find the forcing rook checkmate on the back rank.',
+  xp_reward: 50,
+  move_count: 1,
+};

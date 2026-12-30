@@ -3,7 +3,9 @@ import os
 from telegram import Update, WebAppInfo, InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonWebApp, MenuButtonDefault
 from telegram.error import BadRequest, Forbidden
 from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, Application, ChatMemberHandler
+from app.core.async_errors import is_transient_infra_error
 from app.core.config import get_settings
+from app.core.logger import exception_summary
 from app.core.redis_client import create_redis_client
 import logging
 
@@ -596,7 +598,7 @@ class TelegramService:
             share_url = f"https://t.me/share/url?url={urllib.parse.quote(referral_link)}&text={urllib.parse.quote(share_msg_text)}"
 
             keyboard = [
-                [InlineKeyboardButton(msgs["btn"], web_app=WebAppInfo(url=web_app_url))],
+                [InlineKeyboardButton(btn_label, web_app=WebAppInfo(url=web_app_url))],
                 [InlineKeyboardButton(share_btn_text, url=share_url)]
             ]
             reply_markup = InlineKeyboardMarkup(keyboard)
@@ -944,82 +946,97 @@ class TelegramService:
             instance_id = f"bot_{settings.PROJECT_NAME}_{os.getpid()}_{asyncio.get_event_loop().time()}"
             cls.instance_id = instance_id
             lock_key = "telegram_bot_leader"
-            
-            while True:
-                redis_client = None
-                try:
-                    # Verify database health before participating in leader election
-                    from sqlalchemy import text
-                    from app.core.database import AsyncSessionLocal
-                    db_healthy = True
+            redis_client = None
+
+            try:
+                while True:
                     try:
-                        async with AsyncSessionLocal() as session:
-                            await session.execute(text("SELECT 1"))
-                    except Exception as db_err:
-                        db_healthy = False
-                        logger.error(f"❌ [LEADER ELECTION] Database health check failed, instance cannot be leader: {db_err}")
+                        # Verify database health before participating in leader election
+                        from sqlalchemy import text
+                        from app.core.database import AsyncSessionLocal
+                        db_healthy = True
+                        try:
+                            async with AsyncSessionLocal() as session:
+                                await session.execute(text("SELECT 1"))
+                        except Exception as db_err:
+                            db_healthy = False
+                            log_fn = logger.warning if is_transient_infra_error(db_err) else logger.error
+                            log_fn(
+                                "❌ [LEADER ELECTION] Database health check failed, instance cannot be leader: %s",
+                                exception_summary(db_err),
+                            )
 
-                    redis_client = create_redis_client(settings.REDIS_URL, decode_responses=True)
+                        if redis_client is None:
+                            redis_client = create_redis_client(settings.REDIS_URL, decode_responses=True)
 
-                    if not db_healthy:
-                        if cls.is_currently_leader:
-                            logger.warning("⚠️ [LEADER ELECTION] Database unhealthy. Demoting leader to PASSIVE...")
-                            cls.is_currently_leader = False
-                            await cls.stop_receiver()
-                        
-                        current_owner = await redis_client.get(lock_key)
-                        if current_owner == instance_id:
-                            await redis_client.delete(lock_key)
-                        
-                        await asyncio.sleep(10)
-                        continue
+                        if not db_healthy:
+                            if cls.is_currently_leader:
+                                logger.warning("⚠️ [LEADER ELECTION] Database unhealthy. Demoting leader to PASSIVE...")
+                                cls.is_currently_leader = False
+                                await cls.stop_receiver()
 
-                    # Try to acquire or extend leadership lease
-                    # Lock holds for 20 seconds, we check/renew every 10 seconds.
-                    acquired = await redis_client.set(lock_key, instance_id, nx=True, ex=20)
-                    
-                    if acquired:
-                        if not cls.is_currently_leader:
-                            logger.info(f"👑 [LEADER ELECTION] Acquired lock. Promoting instance {instance_id} to ACTIVE leader...")
-                            cls.is_currently_leader = True
-                            await cls.start_receiver()
-                    else:
-                        # Check if we already own it
-                        current_owner = await redis_client.get(lock_key)
-                        if current_owner == instance_id:
-                            # Renew lease
-                            await redis_client.expire(lock_key, 20)
+                            current_owner = await redis_client.get(lock_key)
+                            if current_owner == instance_id:
+                                await redis_client.delete(lock_key)
+
+                            await asyncio.sleep(10)
+                            continue
+
+                        # Try to acquire or extend leadership lease
+                        # Lock holds for 20 seconds, we check/renew every 10 seconds.
+                        acquired = await redis_client.set(lock_key, instance_id, nx=True, ex=20)
+
+                        if acquired:
                             if not cls.is_currently_leader:
+                                logger.info(f"👑 [LEADER ELECTION] Acquired lock. Promoting instance {instance_id} to ACTIVE leader...")
                                 cls.is_currently_leader = True
                                 await cls.start_receiver()
                         else:
-                            # Someone else is the leader
+                            # Check if we already own it
+                            current_owner = await redis_client.get(lock_key)
+                            if current_owner == instance_id:
+                                # Renew lease
+                                await redis_client.expire(lock_key, 20)
+                                if not cls.is_currently_leader:
+                                    cls.is_currently_leader = True
+                                    await cls.start_receiver()
+                            else:
+                                # Someone else is the leader
+                                if cls.is_currently_leader:
+                                    logger.warning(f"⚠️ [LEADER ELECTION] Leadership lost to {current_owner}. Demoting to PASSIVE...")
+                                    cls.is_currently_leader = False
+                                    await cls.stop_receiver()
+                    except asyncio.CancelledError:
+                        raise
+                    except Exception as e:
+                        log_fn = logger.warning if is_transient_infra_error(e) else logger.error
+                        log_fn("[LEADER ELECTION] Error in loop: %s", exception_summary(e))
+                        if redis_client is not None:
+                            try:
+                                await redis_client.aclose()
+                            except Exception as close_err:
+                                logger.warning("[LEADER ELECTION] Error closing redis client: %s", exception_summary(close_err))
+                            redis_client = None
+                        # Local fallback: if Redis connection fails and we are running in localhost/development,
+                        # we should still allow the bot to run to make local testing easy.
+                        if "localhost" in settings.WEBAPP_URL or "127.0.0.1" in settings.WEBAPP_URL:
+                            if not cls.is_currently_leader:
+                                logger.info("ℹ️ Local/Development environment detected. Bypassing Redis leader election and promoting to ACTIVE leader.")
+                                cls.is_currently_leader = True
+                                await cls.start_receiver()
+                        else:
+                            # In case of Redis outage in production, suspend receiver to avoid duplicate update polling conflicts
                             if cls.is_currently_leader:
-                                logger.warning(f"⚠️ [LEADER ELECTION] Leadership lost to {current_owner}. Demoting to PASSIVE...")
                                 cls.is_currently_leader = False
                                 await cls.stop_receiver()
-                except Exception as e:
-                    logger.error(f"[LEADER ELECTION] Error in loop: {e}")
-                    # Local fallback: if Redis connection fails and we are running in localhost/development,
-                    # we should still allow the bot to run to make local testing easy.
-                    if "localhost" in settings.WEBAPP_URL or "127.0.0.1" in settings.WEBAPP_URL:
-                        if not cls.is_currently_leader:
-                            logger.info("ℹ️ Local/Development environment detected. Bypassing Redis leader election and promoting to ACTIVE leader.")
-                            cls.is_currently_leader = True
-                            await cls.start_receiver()
-                    else:
-                        # In case of Redis outage in production, suspend receiver to avoid duplicate update polling conflicts
-                        if cls.is_currently_leader:
-                            cls.is_currently_leader = False
-                            await cls.stop_receiver()
-                finally:
-                    if redis_client is not None:
-                        try:
-                            await redis_client.close()
-                        except Exception as close_err:
-                            logger.warning(f"[LEADER ELECTION] Error closing redis client: {close_err}")
-                
-                await asyncio.sleep(10)
+
+                    await asyncio.sleep(10)
+            finally:
+                if redis_client is not None:
+                    try:
+                        await redis_client.aclose()
+                    except Exception as close_err:
+                        logger.warning("[LEADER ELECTION] Error closing redis client: %s", exception_summary(close_err))
 
         cls.election_task = asyncio.create_task(election_loop())
 

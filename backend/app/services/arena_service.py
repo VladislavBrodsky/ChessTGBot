@@ -26,7 +26,9 @@ from typing import Callable, Optional
 
 from sqlalchemy import select, and_
 
+from app.core.async_errors import LoopOutageMonitor
 from app.core.config import get_settings
+from app.core.logger import exception_summary
 
 settings = get_settings()
 logger = logging.getLogger(__name__)
@@ -50,6 +52,9 @@ ARENA_ENABLED = False
 NOTIFY_BEFORE_MINUTES = 15
 SETTLE_GRACE_SECONDS = 240  # let in-flight games finish before prizes
 LOOP_INTERVAL_SECONDS = 4
+DISABLED_LOOP_INTERVAL_SECONDS = 60
+ARENA_FAILURES_BEFORE_ALERT = 5
+ARENA_ALERT_REMINDER_TICKS = 15
 
 
 def _utcnow() -> datetime:
@@ -567,6 +572,7 @@ async def start_arena_loop():
     service = ArenaService()
 
     # Recover a live/settling arena after a container restart
+    recovered_cleanly = False
     try:
         from app.core.database import AsyncSessionLocal
         from app.models.arena import Arena
@@ -576,13 +582,43 @@ async def start_arena_loop():
             if arena:
                 service.current_arena_id = arena.id
                 logger.info(f"Arena loop recovered arena {arena.id} in status {arena.status}")
+        recovered_cleanly = True
     except Exception as e:
-        logger.warning(f"Arena recovery check failed: {e}")
+        logger.warning("Arena recovery check failed: %s", exception_summary(e))
 
+    outage_monitor = LoopOutageMonitor(
+        "Arena loop",
+        failures_before_alert=ARENA_FAILURES_BEFORE_ALERT,
+        reminder_interval=ARENA_ALERT_REMINDER_TICKS,
+    )
     logger.info("Background daily-arena loop started.")
     while True:
+        # When the arena is disabled and no leftover live/settling arena needs
+        # settling, avoid hammering Redis locks and PostgreSQL every 4 seconds.
+        if (
+            not ARENA_ENABLED
+            and recovered_cleanly
+            and service.current_arena_id is None
+            and not service.pool
+        ):
+            await asyncio.sleep(DISABLED_LOOP_INTERVAL_SECONDS)
+            continue
+
         try:
             await _tick(service)
+            recovered_cleanly = True
+            outage_monitor.record_success(logger)
         except Exception as e:
-            logger.error(f"Arena loop error: {e}", exc_info=True)
-        await asyncio.sleep(LOOP_INTERVAL_SECONDS)
+            outage_monitor.record_failure(logger, e)
+
+        sleep_seconds = (
+            DISABLED_LOOP_INTERVAL_SECONDS
+            if (
+                not ARENA_ENABLED
+                and recovered_cleanly
+                and service.current_arena_id is None
+                and not service.pool
+            )
+            else LOOP_INTERVAL_SECONDS
+        )
+        await asyncio.sleep(sleep_seconds)

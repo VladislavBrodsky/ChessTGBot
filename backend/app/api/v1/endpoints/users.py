@@ -100,9 +100,13 @@ class ReferralEarningPoint(BaseModel):
 class ReferralRewardTerms(BaseModel):
     required_games: int = 3
     referrer_bonus_cents: int
+    referrer_xp_bonus: int = 50
+    recruit_bonus_cents: int = 5
+    recruit_xp_bonus: int = 20
     gram_reward_nano: str = "1000000000"
     gram_requires_deposit: bool = True
     daily_bonus_cap: int
+    daily_bonuses_used: int = 0
 
 class ReferralProgress(BaseModel):
     joined: int
@@ -111,9 +115,47 @@ class ReferralProgress(BaseModel):
     usdt_credited: int
     gram_credited: int
 
+class ReferralCommissionTier(BaseModel):
+    name: str
+    level: int
+    active_depth: int
+    tier_max_depth: int
+    wager_l1_percent: float
+    subscription_l1_percent: float
+    next_tier_name: Optional[str] = None
+    next_tier_level: Optional[int] = None
+
+class ReferralMilestone(BaseModel):
+    target: int
+    code: str
+    xp_reward: int
+    usdt_reward_cents: int
+    reached: bool
+    credited: bool
+
+class RecentReferralItem(BaseModel):
+    display_name: str
+    joined_at: str
+    qualifying_games: int
+    required_games: int = 3
+    has_deposited: bool
+    qualified: bool
+    usdt_credited: bool
+    gram_credited: bool
+
+REFERRAL_MILESTONE_DEFS = (
+    (1, "recruit", 50, 0),
+    (5, "architect", 200, 0),
+    (10, "commander", 500, 100),
+    (25, "elite", 1500, 0),
+)
+
 class ReferralStats(BaseModel):
     reward_terms: Optional[ReferralRewardTerms] = None
     milestone_progress: Optional[ReferralProgress] = None
+    commission_tier: Optional[ReferralCommissionTier] = None
+    milestones: List[ReferralMilestone] = []
+    recent_referrals: List[RecentReferralItem] = []
     qualifying_min_moves: int = 10
     gram_rewards_nano: str = "0"
     gram_rewarded_referrals: int = 0
@@ -247,11 +289,182 @@ async def get_referral_stats(
         Transaction.reference_id.like("ref_signup_bonus_%"),
         ~Transaction.reference_id.like("ref_signup_bonus_recruit_%"),
     ))).scalar() or 0)
+
+    # 6. Rolling 24h signup bonus cap usage (matches GamificationService.check_referral_game_milestone)
+    since_24h = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=24)
+    daily_bonuses_used = int((await db.execute(
+        select(func.count(Transaction.id)).where(
+            and_(
+                Transaction.user_id == current_user.telegram_id,
+                Transaction.type == "referral_commission",
+                Transaction.reference_id.like("ref_signup_bonus_%"),
+                ~Transaction.reference_id.like("ref_signup_bonus_recruit_%"),
+                Transaction.status == "completed",
+                Transaction.created_at >= since_24h,
+            )
+        )
+    )).scalar() or 0)
+
+    # 7. Real commission tier from ReferralCommissionService
+    from app.services.referral_commission_service import ReferralCommissionService
+    user_level = max(1, int(current_user.level or 1))
+    tier_info = ReferralCommissionService.get_commission_tier(user_level)
+    tier_name = tier_info["name"]
+    wager_rates = tier_info["rates"]
+    sub_rates = ReferralCommissionService.SUBSCRIPTION_TIER_RATES[tier_name]
+    tier_max_depth = max((d for d, r in wager_rates.items() if r > 0), default=1)
+    active_depth = tier_max_depth if current_user.is_premium_active else min(tier_max_depth, 3)
+    if user_level <= 10:
+        next_tier_name, next_tier_level = "Pawn", 11
+    elif user_level <= 20:
+        next_tier_name, next_tier_level = "Knight", 21
+    elif user_level <= 30:
+        next_tier_name, next_tier_level = "Master", 31
+    elif user_level <= 50:
+        next_tier_name, next_tier_level = "Elite", 51
+    else:
+        next_tier_name, next_tier_level = None, None
+    commission_tier = ReferralCommissionTier(
+        name=tier_name,
+        level=user_level,
+        active_depth=active_depth,
+        tier_max_depth=tier_max_depth,
+        wager_l1_percent=round(wager_rates.get(1, 0.0) * 100, 2),
+        subscription_l1_percent=round(sub_rates.get(1, 0.0) * 100, 1),
+        next_tier_name=next_tier_name,
+        next_tier_level=next_tier_level,
+    )
+
+    # 8. Referral milestone ladder (matches GamificationService.check_referral_game_milestone)
+    milestone_ref_ids = [f"milestone_ref_{target}" for target, _, _, _ in REFERRAL_MILESTONE_DEFS]
+    credited_milestones = set((await db.execute(
+        select(Transaction.reference_id).where(
+            and_(
+                Transaction.user_id == current_user.telegram_id,
+                Transaction.status == "completed",
+                Transaction.reference_id.in_(milestone_ref_ids),
+            )
+        )
+    )).scalars().all())
+    milestones = [
+        ReferralMilestone(
+            target=target,
+            code=code,
+            xp_reward=xp_reward,
+            usdt_reward_cents=usdt_reward_cents,
+            reached=(f"milestone_ref_{target}" in credited_milestones) or (activated_referrals >= target),
+            credited=f"milestone_ref_{target}" in credited_milestones,
+        )
+        for target, code, xp_reward, usdt_reward_cents in REFERRAL_MILESTONE_DEFS
+    ]
+
+    # 9. Batched progress for up to 5 recent / progressing referred friends (bounded, no N+1)
+    recent_referrals: List[RecentReferralItem] = []
+    recent_ref_rows = (await db.execute(
+        select(Referral.referred_user_id, Referral.created_at, User.telegram_id, User.first_name)
+        .join(User, User.id == Referral.referred_user_id)
+        .where(Referral.referrer_id == current_user.id)
+        .order_by(Referral.created_at.desc(), Referral.id.desc())
+        .limit(20)
+    )).all()
+    if recent_ref_rows:
+        ref_user_ids = [r.referred_user_id for r in recent_ref_rows]
+        ref_tg_ids = [r.telegram_id for r in recent_ref_rows]
+
+        games_rows = (await db.execute(
+            select(Referral.referred_user_id, func.count(GameHistory.id))
+            .join(User, User.id == Referral.referred_user_id)
+            .join(
+                GameHistory,
+                and_(*qualifying_referral_games(User.telegram_id, Referral.created_at, settings.REFERRAL_MILESTONE_MIN_MOVES)),
+            )
+            .where(
+                Referral.referrer_id == current_user.id,
+                Referral.referred_user_id.in_(ref_user_ids),
+            )
+            .group_by(Referral.referred_user_id)
+        )).all()
+        games_by_uid = {uid: int(cnt) for uid, cnt in games_rows}
+
+        deposited_uids = set((await db.execute(
+            select(func.distinct(Referral.referred_user_id))
+            .join(User, User.id == Referral.referred_user_id)
+            .join(
+                Transaction,
+                and_(
+                    Transaction.user_id == User.telegram_id,
+                    Transaction.type == "deposit",
+                    Transaction.status == "completed",
+                    Transaction.amount > 0,
+                    Transaction.created_at >= Referral.created_at,
+                ),
+            )
+            .where(
+                Referral.referrer_id == current_user.id,
+                Referral.referred_user_id.in_(ref_user_ids),
+            )
+        )).scalars().all())
+
+        bonus_ref_keys = [f"ref_signup_bonus_{tg_id}" for tg_id in ref_tg_ids]
+        usdt_credited_refs = set((await db.execute(
+            select(Transaction.reference_id).where(
+                Transaction.user_id == current_user.telegram_id,
+                Transaction.type == "referral_commission",
+                Transaction.status == "completed",
+                Transaction.reference_id.in_(bonus_ref_keys),
+            )
+        )).scalars().all())
+
+        gram_keys = [f"referral:{uid}" for uid in ref_user_ids]
+        gram_credited_keys = set((await db.execute(
+            select(GramReward.source_key).where(
+                GramReward.user_id == current_user.id,
+                GramReward.source_kind == "referral",
+                GramReward.source_key.in_(gram_keys),
+            )
+        )).scalars().all())
+
+        ranked_items = []
+        for row in recent_ref_rows:
+            g_count = games_by_uid.get(row.referred_user_id, 0)
+            has_dep = row.referred_user_id in deposited_uids
+            is_qual = g_count >= 3
+            u_cred = f"ref_signup_bonus_{row.telegram_id}" in usdt_credited_refs
+            g_cred = f"referral:{row.referred_user_id}" in gram_credited_keys
+            clean_name = (row.first_name or "").strip()[:32] or "Player"
+            ts = row.created_at.timestamp() if row.created_at else 0.0
+            ranked_items.append((
+                1 if (not u_cred and (g_count > 0 or has_dep)) else 0,
+                min(g_count, 3) + (1 if has_dep else 0),
+                ts,
+                RecentReferralItem(
+                    display_name=clean_name,
+                    joined_at=row.created_at.isoformat() if row.created_at else "",
+                    qualifying_games=min(g_count, 3),
+                    required_games=3,
+                    has_deposited=has_dep,
+                    qualified=is_qual,
+                    usdt_credited=u_cred,
+                    gram_credited=g_cred,
+                ),
+            ))
+        ranked_items.sort(key=lambda item: (item[0], item[1], item[2]), reverse=True)
+        recent_referrals = [item[3] for item in ranked_items[:5]]
+
     return ReferralStats(
-        reward_terms=ReferralRewardTerms(referrer_bonus_cents=20 if current_user.is_premium_active else 10,
-            daily_bonus_cap=settings.REFERRAL_SIGNUP_BONUS_DAILY_CAP),
+        reward_terms=ReferralRewardTerms(
+            referrer_bonus_cents=20 if current_user.is_premium_active else 10,
+            referrer_xp_bonus=100 if current_user.is_premium_active else 50,
+            recruit_bonus_cents=5,
+            recruit_xp_bonus=20,
+            daily_bonus_cap=settings.REFERRAL_SIGNUP_BONUS_DAILY_CAP,
+            daily_bonuses_used=daily_bonuses_used,
+        ),
         milestone_progress=ReferralProgress(joined=total_referrals, pending_activity=max(0, total_referrals-qualified),
             qualified=qualified, usdt_credited=credited, gram_credited=int(gram_result[1])),
+        commission_tier=commission_tier,
+        milestones=milestones,
+        recent_referrals=recent_referrals,
         qualifying_min_moves=settings.REFERRAL_MILESTONE_MIN_MOVES,
         gram_rewards_nano=str(gram_result[0]), gram_rewarded_referrals=int(gram_result[1]),
         total_referrals=total_referrals,

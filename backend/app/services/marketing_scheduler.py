@@ -3,6 +3,7 @@ import logging
 import random
 from datetime import datetime, timezone
 from sqlalchemy import select
+from app.core.async_errors import LoopOutageMonitor
 from app.core.config import get_settings
 from app.models.user import User
 from app.services.telegram_bot import TelegramService
@@ -115,7 +116,8 @@ async def start_marketing_loop():
     
     # Wait a bit after startup so we don't block other tasks
     await asyncio.sleep(45)
-    
+
+    outage_monitor = LoopOutageMonitor("Marketing scheduler loop", failures_before_alert=3, reminder_interval=10)
     while True:
         try:
             now = datetime.now(timezone.utc)
@@ -133,9 +135,9 @@ async def start_marketing_loop():
                     _last_sent_date = current_date_str
                     logger.info("Triggering scheduled marketing broadcast.")
                     await broadcast_marketing_messages()
-                    
+            outage_monitor.record_success(logger)
         except Exception as e:
-            logger.error(f"Error in marketing scheduler loop: {e}")
-            
+            outage_monitor.record_failure(logger, e)
+
         # Check every 60 seconds
         await asyncio.sleep(60)

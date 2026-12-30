@@ -31,6 +31,7 @@ from sqlalchemy import select, func
 
 from app.models.user import User
 from app.models.transaction import Transaction
+from app.core.async_errors import LoopOutageMonitor
 from app.core.config import get_settings
 from app.core.logger import exception_summary
 
@@ -245,15 +246,20 @@ async def start_solvency_alert_loop():
     from app.core.database import AsyncSessionLocal
 
     settings = get_settings()
-    if settings.TESTING or not settings.SOLVENCY_ALERTS_ENABLED:
-        logger.info("Solvency alert loop disabled. Skipping.")
+    if settings.TESTING:
+        logger.info("Solvency alert loop disabled in testing. Skipping.")
         return
+    if not settings.SOLVENCY_ALERTS_ENABLED:
+        logger.info("Solvency alert loop disabled. Idling.")
+        while True:  # an owned service must not exit
+            await asyncio.sleep(3600)
 
     # Let startup settle (mirrors the ledger audit loop).
     await asyncio.sleep(30)
     logger.info("Solvency alert loop started.")
 
     consecutive_deficits = 0
+    outage_monitor = LoopOutageMonitor("Solvency alert loop", failures_before_alert=2, reminder_interval=4)
     while True:
         try:
             async with AsyncSessionLocal() as db:
@@ -290,8 +296,9 @@ async def start_solvency_alert_loop():
                     "Verify reserves and top up the payout wallet if withdrawals are at risk.</i>"
                 )
                 await send_alert_with_redis_rate_limit("solvency_deficit", alert_text, system="treasury")
+            outage_monitor.record_success(logger)
         except Exception as e:
-            logger.error(f"Error in solvency alert loop: {e}", exc_info=True)
+            outage_monitor.record_failure(logger, e)
 
         await asyncio.sleep(settings.SOLVENCY_CHECK_INTERVAL_SECONDS)
 
@@ -307,13 +314,18 @@ async def start_gas_float_alert_loop():
     an unknown reading (TonAPI failure) is skipped, never treated as zero.
     """
     settings = get_settings()
-    if settings.TESTING or not settings.GAS_FLOAT_ALERTS_ENABLED:
-        logger.info("Gas-float alert loop disabled. Skipping.")
+    if settings.TESTING:
+        logger.info("Gas-float alert loop disabled in testing. Skipping.")
         return
+    if not settings.GAS_FLOAT_ALERTS_ENABLED:
+        logger.info("Gas-float alert loop disabled. Idling.")
+        while True:  # an owned service must not exit
+            await asyncio.sleep(3600)
 
     await asyncio.sleep(35)  # let startup settle
     logger.info("Gas-float alert loop started.")
 
+    outage_monitor = LoopOutageMonitor("Gas-float alert loop", failures_before_alert=2, reminder_interval=4)
     while True:
         try:
             ton_balance, err = await SolvencyService.get_master_ton_balance()
@@ -333,7 +345,8 @@ async def start_gas_float_alert_loop():
                     "with TON or withdrawals will start failing.</i>"
                 )
                 await send_alert_with_redis_rate_limit("gas_float_low", alert_text, system="treasury")
+            outage_monitor.record_success(logger)
         except Exception as e:
-            logger.error(f"Error in gas-float alert loop: {e}", exc_info=True)
+            outage_monitor.record_failure(logger, e)
 
         await asyncio.sleep(settings.GAS_FLOAT_CHECK_INTERVAL_SECONDS)

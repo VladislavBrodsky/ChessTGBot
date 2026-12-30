@@ -3,6 +3,7 @@ import httpx
 import logging
 from datetime import datetime, timezone
 from sqlalchemy import select
+from app.core.async_errors import LoopOutageMonitor
 from app.core.config import get_settings
 from app.core.database import AsyncSessionLocal
 from app.models.transaction import Transaction
@@ -98,7 +99,8 @@ async def start_withdrawal_crawler():
     headers = {}
     if settings.TON_API_KEY:
         headers["Authorization"] = f"Bearer {settings.TON_API_KEY}"
-        
+
+    outage_monitor = LoopOutageMonitor("Withdrawal crawler", failures_before_alert=3, reminder_interval=10)
     while True:
         try:
             async with AsyncSessionLocal() as db:
@@ -172,10 +174,10 @@ async def start_withdrawal_crawler():
                     # Transaction not found on-chain
                     if age_seconds > 900:
                         await flag_unconfirmed_broadcast(tx, "Transaction not indexed after 15 minutes")
-                        
+            outage_monitor.record_success(logger)
         except Exception as loop_err:
-            logger.error(f"Error in background withdrawal crawler loop: {loop_err}", exc_info=True)
-            
+            outage_monitor.record_failure(logger, loop_err)
+
         # Poll every 60 seconds
         await asyncio.sleep(60)
 

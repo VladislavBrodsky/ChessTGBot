@@ -213,3 +213,89 @@ def test_multiple_arenas_scheduling():
         starts, ends = ArenaService.window_for(now)
         assert starts == datetime(2026, 7, 12, 3, 0, 0)
         assert ends == datetime(2026, 7, 12, 3, 30, 0)
+
+
+class _EmptyResult:
+    def scalars(self):
+        return self
+
+    def first(self):
+        return None
+
+
+class _FakeRecoverySession:
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *args):
+        return False
+
+    async def execute(self, _stmt):
+        return _EmptyResult()
+
+
+@pytest.mark.asyncio
+async def test_disabled_arena_loop_skips_tick_when_idle(monkeypatch):
+    import asyncio
+    from app.core import database as db_mod
+    from app.services import arena_service as arena_mod
+
+    sleeps = []
+    ticks = {"n": 0}
+
+    async def fake_sleep(seconds):
+        sleeps.append(seconds)
+        if len(sleeps) >= 3:
+            raise asyncio.CancelledError
+
+    async def fake_tick(_service):
+        ticks["n"] += 1
+
+    monkeypatch.setattr(arena_mod, "ARENA_ENABLED", False)
+    monkeypatch.setattr(arena_mod, "_tick", fake_tick)
+    monkeypatch.setattr(arena_mod.asyncio, "sleep", fake_sleep)
+    monkeypatch.setattr(db_mod, "AsyncSessionLocal", lambda: _FakeRecoverySession())
+
+    with pytest.raises(asyncio.CancelledError):
+        await arena_mod.start_arena_loop()
+
+    assert ticks["n"] == 0
+    assert sleeps == [20, arena_mod.DISABLED_LOOP_INTERVAL_SECONDS, arena_mod.DISABLED_LOOP_INTERVAL_SECONDS]
+
+
+@pytest.mark.asyncio
+async def test_arena_loop_gates_transient_connect_timeout_alerts(monkeypatch, caplog):
+    import asyncio
+    import logging
+    from app.core import database as db_mod
+    from app.services import arena_service as arena_mod
+
+    calls = {"n": 0}
+    total_ticks = arena_mod.ARENA_FAILURES_BEFORE_ALERT + 1
+
+    async def failing_tick(_service):
+        calls["n"] += 1
+        if calls["n"] < total_ticks:
+            raise TimeoutError()  # simulates asyncpg.connect TimeoutError
+        if calls["n"] == total_ticks:
+            return None
+        raise asyncio.CancelledError
+
+    async def no_sleep(_seconds):
+        return None
+
+    monkeypatch.setattr(arena_mod, "ARENA_ENABLED", True)
+    monkeypatch.setattr(arena_mod, "_tick", failing_tick)
+    monkeypatch.setattr(arena_mod.asyncio, "sleep", no_sleep)
+    monkeypatch.setattr(db_mod, "AsyncSessionLocal", lambda: _FakeRecoverySession())
+
+    with caplog.at_level(logging.WARNING, logger=arena_mod.logger.name):
+        with pytest.raises(asyncio.CancelledError):
+            await arena_mod.start_arena_loop()
+
+    warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
+    errors = [r for r in caplog.records if r.levelno == logging.ERROR]
+    assert len(warnings) == arena_mod.ARENA_FAILURES_BEFORE_ALERT - 1
+    assert all("TimeoutError" in r.getMessage() for r in warnings)
+    assert len(errors) == 1
+    assert errors[0].getMessage().splitlines()[0] == "Arena loop sustained outage"

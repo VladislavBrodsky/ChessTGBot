@@ -7,6 +7,7 @@ from app.core.database import AsyncSessionLocal
 from app.models.user import User
 from app.models.transaction import Transaction
 from app.api.v1.endpoints.wallet import convert_ton_address_to_hex, _is_usdt_master, _split_web3_top_up, is_master_usdt_receipt
+from app.core.async_errors import LoopOutageMonitor
 from app.core.logger import exception_summary
 
 logger = logging.getLogger(__name__)
@@ -66,9 +67,13 @@ async def start_deposit_crawler():
     master_wallet = settings.MASTER_WALLET_ADDRESS
     if not master_wallet:
         logger.warning("DepositCrawler: MASTER_WALLET_ADDRESS not configured. Background crawler idle.")
-        return
+        if settings.TESTING:
+            return
+        while True:  # an owned service must not exit
+            await asyncio.sleep(3600)
 
     base_url = f"https://tonapi.io/v2/accounts/{master_wallet}/events"
+    outage_monitor = LoopOutageMonitor("Deposit crawler", failures_before_alert=3, reminder_interval=10)
 
     while True:
         try:
@@ -305,8 +310,9 @@ async def start_deposit_crawler():
                     continue
                 else:
                     logger.warning(f"DepositCrawler: TonAPI returned status {status}")
+            outage_monitor.record_success(logger)
         except Exception as loop_err:
-            logger.error(f"Error in background deposit crawler loop: {loop_err}", exc_info=True)
-            
+            outage_monitor.record_failure(logger, loop_err)
+
         # Poll every 90 seconds
         await asyncio.sleep(90)

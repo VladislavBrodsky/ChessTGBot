@@ -53,6 +53,8 @@ class Settings(BaseSettings):
     DB_POOL_SIZE: int = int(os.getenv("DB_POOL_SIZE") or "10")
     DB_MAX_OVERFLOW: int = int(os.getenv("DB_MAX_OVERFLOW") or "20")
     DB_POOL_TIMEOUT_SECONDS: float = 5.0
+    DB_CONNECT_TIMEOUT_SECONDS: float = float(os.getenv("DB_CONNECT_TIMEOUT_SECONDS") or "10.0")
+    DB_COMMAND_TIMEOUT_SECONDS: float = float(os.getenv("DB_COMMAND_TIMEOUT_SECONDS") or "60.0")
 
     # Raw events support debugging; daily aggregates remain available for trends.
     TELEMETRY_RAW_RETENTION_DAYS: int = int(os.getenv("TELEMETRY_RAW_RETENTION_DAYS", "30"))
