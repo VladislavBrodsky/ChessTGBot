@@ -1,81 +1,118 @@
 {
-  "version": 3,
+  "version": 4,
   "mode": {
     "telegram": "cmo",
     "site": "review",
     "x": "cmo",
     "youtube": "cmo"
   },
-  "note": "Telegram: two posts a day (an engine-checked puzzle, then an Academy lesson); `telegram.formats` names the post built for each slot in `slots_utc` and must have the same length. X is paused (`x.enabled: false`) while its API credits are depleted (402 since 2026-11-04); its six slots stay configured, set enabled to true to resume. In cmo mode the CMO agent approves each draft (agents/cmo.py release_review) and the dispatch gate re-checks it; articles stay in human review. Publication requires approved queue entries and a trusted runner.",
+  "note": "Telegram: 4 curated daily slots (engine-verified multi-move puzzle + native quiz, viral YouTube chess video #1, Academy lesson / weekly feature / Sunday Brand Spotlight, viral YouTube chess video #2) plus 1 daily 16:9 widescreen strategy video (`telegram_video`) = 5 evenly spaced posts/day (3h apart, 2h min spacing guard). YouTube: 5 Shorts/day cross-posted to Facebook Reels (+ IG Reels when linked). X is paused (`x.enabled: false`) while its API credits are depleted (402 since 2026-11-04). In cmo mode CmoAgent approves each draft and the dispatch gate re-checks it; blog articles stay in human review.",
   "telegram": {
     "channel_env": "W3_TG_CHANNEL",
     "token_env": "W3_TG_BOT_TOKEN",
     "slots_utc": [
-      "09:30",
-      "15:30"
+      "08:30",
+      "11:30",
+      "14:30",
+      "17:30"
     ],
     "formats": [
       "tactics",
-      "academy_lesson"
+      "youtube_event",
+      "academy_lesson",
+      "youtube_event"
     ],
+    "format_overrides": {
+      "sun": {
+        "3": "brand_spotlight"
+      }
+    },
     "weekly_formats": {
       "mon": [
         "tactics",
-        "academy_progression"
+        "youtube_event",
+        "academy_lesson",
+        "youtube_event"
       ],
       "tue": [
         "tactics",
-        "friend_duel"
+        "youtube_event",
+        "friend_duel",
+        "youtube_event"
       ],
       "wed": [
         "opening_trap",
-        "match_setup"
+        "youtube_event",
+        "match_setup",
+        "youtube_event"
       ],
       "thu": [
         "tactics",
-        "academy_lesson"
+        "youtube_event",
+        "academy_progression",
+        "youtube_event"
       ],
       "fri": [
         "tactics",
-        "weekly_tournament"
+        "youtube_event",
+        "weekly_tournament",
+        "youtube_event"
       ],
       "sat": [
         "tactics",
-        "academy_progression"
+        "youtube_event",
+        "free_coach",
+        "youtube_event"
       ],
       "sun": [
         "opening_trap",
-        "free_coach"
+        "youtube_event",
+        "academy_lesson",
+        "youtube_event"
       ]
     },
     "rotation": {
       "mon": [
         "Tactics",
-        "Academy"
+        "Chess News",
+        "Academy",
+        "Chess News"
       ],
       "tue": [
         "Tactics",
-        "Chess Culture"
+        "Chess News",
+        "Chess Culture",
+        "Chess News"
       ],
       "wed": [
         "Openings",
-        "Match Rules"
+        "Chess News",
+        "Match Rules",
+        "Chess News"
       ],
       "thu": [
         "Tactics",
-        "Academy"
+        "Chess News",
+        "Academy",
+        "Chess News"
       ],
       "fri": [
         "Tactics",
-        "Product"
+        "Chess News",
+        "Product",
+        "Chess News"
       ],
       "sat": [
         "Tactics",
-        "Academy"
+        "Chess News",
+        "Academy",
+        "Chess News"
       ],
       "sun": [
         "Openings",
-        "Academy"
+        "Chess News",
+        "Product",
+        "Chess News"
       ]
     },
     "creative_defaults": {
@@ -108,7 +145,17 @@
         "format": "rules"
       }
     },
-    "min_gap_hours": 3
+    "min_gap_hours": 2
+  },
+  "videos": {
+    "languages": [
+      "en"
+    ],
+    "max_age_hours": 120,
+    "min_views": 5000,
+    "same_game_days": 10,
+    "refresh_lead_hours": 5,
+    "note": "pipeline/videos.py ranks state/latest-discovery.json (refreshed every 6 hours via official YouTube Data API v3 OAuth/key) and falls back to pipeline/video_vault.json. A video slot due within refresh_lead_hours is re-picked once if a clearly better video appeared."
   },
   "x": {
     "enabled": false,
@@ -266,7 +313,7 @@
     ],
     "max_per_tick": 1,
     "max_per_day": 12,
-    "note": "pipeline/ai_refill.py rewrites empty, QA-failed or recycled-refused slots via pipeline/writer.py (needs ANTHROPIC_API_KEY in marketing/.env). X is left out while its API credits are depleted (since 2026-11-04); add x to channels after a top-up."
+    "note": "pipeline/ai_refill.py rewrites empty, QA-failed or recycled-refused slots via pipeline/writer.py (needs ANTHROPIC_API_KEY with active credits in marketing/.env). X is left out while its API credits are depleted (since 2026-11-04)."
   },
   "youtube": {
     "enabled": true,
@@ -282,14 +329,14 @@
     "shorts_enabled": true,
     "long_videos_enabled": true,
     "crosspost_reels": true,
-    "note": "Autoposting for Shorts and long videos via pipeline/youtube_publisher.py, rendered by pipeline/shorts_renderer.py, owned by CmoAgent & CmoDailyRoutine, with optional IG Reels cross-post and YouTube Analytics integration."
+    "note": "Autoposting for Shorts and long videos via pipeline/youtube_publisher.py, rendered by pipeline/shorts_renderer.py, owned by CmoAgent & CmoDailyRoutine, with Facebook/Instagram Reels cross-post and YouTube Analytics integration."
   },
   "telegram_video": {
     "enabled": true,
-    "slot_utc": "20:00",
+    "slot_utc": "20:30",
     "aspect": "16:9",
     "cta_pill_text": "Play in Bot ↗",
-    "note": "Daily 16:9 widescreen 60-120s chess story/strategy video dispatched to Telegram alongside static Tactics and Academy posts."
+    "note": "Daily 16:9 widescreen 60-120s chess story/strategy video dispatched to Telegram at 20:30 UTC (3h after the 17:30 UTC viral video slot)."
   },
   "meta": {
     "enabled": true,

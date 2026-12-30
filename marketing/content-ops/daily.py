@@ -308,21 +308,18 @@ def cmd_health(args):
 
     # 3. Platform readiness (never prints secret values)
     meta_cfg = queue.CONFIG.get("meta") or {}
-    meta_status = {}
-    try:
-        meta_status = meta_auth.status() if hasattr(meta_auth, "status") else {}
-    except Exception:
-        pass
-    ig_ready = bool(meta_status.get("ig_user_id") or meta_status.get("ig_configured"))
+    ig_ready = meta_auth.is_configured(require_ig=True)
+    yt_health = youtube_auth.token_health()
     platforms = {
         "telegram": {
             "enabled": queue.enabled("telegram"),
-            "configured": bool(os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("BOT_TOKEN") or (here.parent / ".env").exists()),
+            "configured": bool(all(telegram_publisher._credentials())),
+            "slots_per_day": len((queue.CONFIG.get("telegram") or {}).get("slots_utc") or [])
+            + (1 if (queue.CONFIG.get("telegram_video") or {}).get("enabled") else 0),
         },
         "youtube": {
             "enabled": queue.enabled("youtube"),
-            "configured": youtube_auth.is_configured(),
-            "has_refresh_token": bool(youtube_auth.get_refresh_token()),
+            **yt_health,
             "recent_401_warning": yt_recent_401,
         },
         "meta_facebook": {
@@ -332,27 +329,61 @@ def cmd_health(args):
         "meta_instagram": {
             "enabled": bool(meta_cfg.get("enabled") and (meta_cfg.get("instagram") or {}).get("enabled")),
             "configured": ig_ready,
+            "warning": None if ig_ready else "Instagram Professional account not linked to Facebook Page (ig_user_id is null).",
         },
         "x": {
             "enabled": queue.enabled("x"),
         },
     }
 
-    # 4. Idea catalog verification
+    # 3b. Discovery & viral YouTube radar freshness
+    disc_file = state_dir / "latest-discovery.json"
+    discovery_info: dict = {"available": False}
+    if disc_file.exists():
+        try:
+            d_raw = json.loads(disc_file.read_text(encoding="utf-8"))
+            cap = datetime.fromisoformat(str(d_raw["captured_at"]).replace("Z", "+00:00"))
+            age_h = round((now - cap).total_seconds() / 3600, 1)
+            discovery_info = {
+                "available": True,
+                "captured_at": d_raw.get("captured_at"),
+                "age_hours": age_h,
+                "stale": age_h > 12,
+                "youtube_videos": len(d_raw.get("youtube") or []),
+                "news_items": len(d_raw.get("news") or []),
+                "failures": (d_raw.get("failures") or [])[:5],
+            }
+        except Exception as exc:
+            discovery_info = {"available": False, "error": str(exc)[:120]}
+
+    # 4. Idea catalog & content supply verification
     catalog_issues = idea_bank.verify_catalog()
+    from pipeline import library, spotlight, videos
+    cat_counts = collections.Counter(i.get("category") or "unset" for i in idea_bank.IDEAS)
 
     # 5. Today + tomorrow queue snapshot
     queue_summary: dict[str, list[dict]] = {}
+    today_str = now.date().isoformat()
     for offset in (0, 1):
         d = (now.date() + timedelta(days=offset)).isoformat()
         day_items = []
         for entry in queue.all_entries(day=d):
-            b = gate.blockers(entry, now, due=False) if entry.get("status") == "approved" else gate.content_blockers(entry)
+            st = entry.get("status")
+            if st == "published":
+                b = []
+            elif st == "approved":
+                b = (
+                    gate.blockers(entry, now, due=False)
+                    if d == today_str
+                    else (gate.approval_blockers(entry) + gate.content_blockers(entry))
+                )
+            else:
+                b = gate.content_blockers(entry)
             day_items.append({
                 "id": entry.get("id"),
                 "kind": entry.get("kind"),
                 "format": entry.get("format"),
-                "status": entry.get("status"),
+                "status": st,
                 "qa_passed": bool((entry.get("qa") or {}).get("passed")),
                 "blockers": b[:5],
             })
@@ -385,9 +416,13 @@ def cmd_health(args):
         "daemon": daemon_info,
         "playwright": playwright_info,
         "platforms": platforms,
+        "discovery": discovery_info,
         "idea_bank": {
             "ideas_count": len(idea_bank.IDEAS),
-            "vault_count": len(idea_bank.VIRAL_YOUTUBE_VAULT),
+            "by_category": dict(sorted(cat_counts.items())),
+            "vault_count": len(videos.vault()),
+            "academy_lessons_count": len(library.lessons()),
+            "spotlight_facts_count": len(spotlight.FACTS),
             "issue_count": len(catalog_issues),
             "issues": catalog_issues[:20],
         },

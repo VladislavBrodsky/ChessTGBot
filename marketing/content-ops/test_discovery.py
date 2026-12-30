@@ -72,13 +72,23 @@ class DiscoveryTests(unittest.TestCase):
             self.assertTrue(all(len(rotation) == len(times) for rotation in cfg[channel]['rotation'].values()))
             self.assertIn(cfg['mode'][channel], ('review', 'cmo'))  # never 'auto': an approval record is always required
 
-    def test_current_cadence_is_two_telegram_posts_and_x_paused(self):
-        # 2026-11-12 audit: 61 subscribers saw 10-16 views/post at 1-2 posts/day and 4-6 at 6/day; X API credits ran out.
+    def test_current_cadence_is_four_telegram_slots_with_viral_videos_and_x_paused(self):
         cfg = json.loads((Path(__file__).parent / 'pipeline/config.json').read_text())
-        self.assertEqual(cfg['telegram']['formats'], ['tactics', 'academy_lesson'])
-        self.assertEqual(len(cfg['telegram']['slots_utc']), 2)
+        self.assertEqual(cfg['telegram']['formats'], ['tactics', 'youtube_event', 'academy_lesson', 'youtube_event'])
+        self.assertEqual(len(cfg['telegram']['slots_utc']), 4)
+        self.assertEqual(cfg['telegram']['format_overrides'], {'sun': {'3': 'brand_spotlight'}})
         self.assertIs(cfg['x']['enabled'], False)
         self.assertEqual(len(cfg['x']['slots_utc']), 6)  # kept, so resuming X is one flag
+
+    def test_discovery_resolves_youtube_oauth_when_api_key_absent(self):
+        with patch.dict('os.environ', {}, clear=False), \
+             patch.object(discovery.os, 'getenv', return_value=''), \
+             patch.object(discovery.youtube_auth, 'is_configured', return_value=True), \
+             patch.object(discovery.youtube_auth, 'get_auth_headers', return_value={'Authorization': 'Bearer oauth_tok'}):
+            api_key, headers, err = discovery._resolve_youtube_auth()
+        self.assertIsNone(api_key)
+        self.assertEqual(headers, {'Authorization': 'Bearer oauth_tok'})
+        self.assertIsNone(err)
 
     def test_x_batch_fills_planned_slots_without_rewriting_reviewed_post(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(queue, 'QUEUE', Path(directory)):

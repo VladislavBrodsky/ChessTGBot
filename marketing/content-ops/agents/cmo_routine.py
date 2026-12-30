@@ -19,7 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from pipeline import analytics, brand, cleanup, qa, queue, renderer, shorts_renderer, telegram_publisher, x_publisher
+from pipeline import analytics, brand, cleanup, gate, hygiene, qa, queue, renderer, shorts_renderer, telegram_publisher, x_publisher
 from .audit import AuditAgent
 from .chess_editor import ChessEditorAgent
 from .cmo import CmoAgent, StrategicDirective
@@ -576,11 +576,17 @@ class CmoDailyRoutine:
         }
         created_or_existing: List[Dict[str, Any]] = []
         newly_created = 0
+        now_utc = queue.utcnow()
+        late_cutoff = queue.iso(now_utc - gate.WINDOW)
+        is_today = self.target_date == now_utc.date()
         for slot_idx, slot_hhmm in enumerate(slots, start=1):
             entry_id = f"{d_str}-yt-{slot_idx}"
             if queue.path_for(entry_id, d_str).exists():
                 created_or_existing.append(queue.load(entry_id))
                 continue
+            scheduled_at = f"{d_str}T{slot_hhmm}:00Z"
+            if is_today and scheduled_at < late_cutoff:
+                continue  # never burn CPU/TTS rendering a slot whose 3h dispatch window already closed
             if max_new is not None and newly_created >= max_new:
                 break
 
@@ -588,7 +594,6 @@ class CmoDailyRoutine:
             idea_id = shorts_renderer.next_unposted_idea_id(exclude_ids=used_ideas, recent_ids=recent_today)
             used_ideas.add(idea_id)
             script = shorts_renderer.build_script_from_idea(idea_id)
-            scheduled_at = f"{d_str}T{slot_hhmm}:00Z"
 
             video_path = str(shorts_renderer.STATE_SHORTS / script["id"] / "short.mp4")
             cover_path = str(shorts_renderer.STATE_SHORTS / script["id"] / "cover.jpg")
@@ -647,8 +652,20 @@ class CmoDailyRoutine:
             return None
         d_str = self.target_date.isoformat()
         entry_id = f"{d_str}-tg-video-1"
+        slot_hhmm = str(tg_vid_cfg.get("slot_utc") or "20:30")
+        scheduled_at = f"{d_str}T{slot_hhmm}:00Z"
+        now_utc = queue.utcnow()
         if queue.path_for(entry_id, d_str).exists():
-            return queue.load(entry_id)
+            existing = queue.load(entry_id)
+            if (
+                existing.get("status") not in ("published", "publishing", "failed")
+                and not hygiene.in_current_plan(existing)
+            ):
+                hygiene.archive(existing, "telegram_video slot time changed; rebuilt for current plan")
+            else:
+                return existing
+        if self.target_date == now_utc.date() and scheduled_at < queue.iso(now_utc - gate.WINDOW):
+            return None  # slot already missed its 3h window today; skip rendering a dead video
 
         from pipeline import idea_bank
         cutoff_45d = (self.target_date - timedelta(days=45)).isoformat()

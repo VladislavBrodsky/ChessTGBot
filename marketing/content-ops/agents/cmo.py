@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List
 
-from pipeline import brand, gate, hygiene, qa, queue, renderer
+from pipeline import brand, gate, hygiene, qa, queue, rag_memory, renderer
 
 REPEAT_DAYS = 45  # small audience: the same followers see every post, so a hook or body that ran in the last ~6 weeks is a repeat
 # (2026-11-12 audit: on a 7-day window one Telegram post shipped 5 times and two others 4 times within a month)
@@ -76,10 +76,57 @@ class StrategicDirective:
 
 
 class CmoAgent:
-    """The CMO Agent governs marketing strategy, brand authority, and campaign validation."""
+    """The CMO Agent governs marketing strategy, brand authority, RAG keyword memory, and campaign validation."""
 
     def __init__(self, directive: StrategicDirective | None = None):
         self.directive = directive or StrategicDirective()
+        self._rag: rag_memory.KnowledgeBaseRAG | None = None
+
+    @property
+    def rag(self) -> rag_memory.KnowledgeBaseRAG:
+        if self._rag is None:
+            self._rag = rag_memory.get_rag_memory()
+        return self._rag
+
+    def get_rag_article_brief(
+        self,
+        topic: str,
+        category: str = "Chess News",
+        language: str = "en",
+    ) -> Dict[str, Any]:
+        """Retrieves organic keywords (EN/RU/ES), project canon, and chess industry intelligence from RAG memory."""
+        return self.rag.build_cmo_article_brief(topic, category=category, language=language)
+
+    def audit_keyword_coverage(self, language: str | None = None) -> Dict[str, Any]:
+        """Audits the 150 organic keywords in RAG memory across EN, RU, and ES."""
+        import keyword_strategy
+        rows = keyword_strategy.article_candidates(keyword_strategy.prioritize())
+        if language:
+            rows = [r for r in rows if r.get("language") == language]
+        covered = [r for r in rows if r.get("editorial_status") == "review_existing_page"]
+        gaps = [r for r in rows if r.get("editorial_status") == "research_gap"]
+        return {
+            "total_keywords": len(rows),
+            "by_language": {
+                lang: sum(1 for r in rows if r.get("language") == lang)
+                for lang in ("en", "ru", "es")
+                if not language or language == lang
+            },
+            "existing_page_matches": len(covered),
+            "editorial_gaps": len(gaps),
+            "top_gap_opportunities": [
+                {
+                    "query": r["query"],
+                    "language": r.get("language", "en"),
+                    "cluster": r["cluster"],
+                    "destination": r["destination"],
+                    "article_topic": r.get("article_topic", ""),
+                    "viral_hook_angle": r.get("viral_hook_angle", ""),
+                }
+                for r in gaps[:15]
+            ],
+            "rag_stats": self.rag.stats(),
+        }
 
     def get_strategy_brief(self) -> Dict[str, Any]:
         """Provides high-level direction for all downstream agents."""

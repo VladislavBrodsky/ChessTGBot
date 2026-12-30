@@ -94,18 +94,23 @@ def cleanup_post_media(
                     deleted.append(str(p))
 
     if not dry_run:
-        # Clear local image references to keep entry lightweight
-        entry.pop("image", None)
-        if should_delete_reveal and reveal:
+        # Clear local image references and only persist if state actually changed
+        # (prevents rewriting every historical published JSON on every 60s daemon tick).
+        changed = bool(deleted)
+        if "image" in entry:
+            entry.pop("image", None)
+            changed = True
+        if should_delete_reveal and reveal and "image" in reveal:
             reveal.pop("image", None)
-        entry["media_cleaned"] = True
-        try:
-            queue.save(entry)
-        except Exception as e:
-            logger.warning(f"Could not save entry after media cleanup: {e}")
-
-        # Explicit garbage collection to release image buffers from memory
-        gc.collect()
+            changed = True
+        if not entry.get("media_cleaned"):
+            entry["media_cleaned"] = True
+            changed = True
+        if changed:
+            try:
+                queue.save(entry)
+            except Exception as e:
+                logger.warning(f"Could not save entry after media cleanup: {e}")
 
     return deleted
 
@@ -124,6 +129,20 @@ def purge_published_media(dry_run: bool = False) -> Dict[str, Any]:
         if entry.get("status") == "published":
             reveal = entry.get("reveal")
             has_unsent_reveal = bool(reveal and not reveal.get("sent"))
+            if (
+                entry.get("media_cleaned")
+                and not entry.get("image")
+                and (has_unsent_reveal or not (reveal and reveal.get("image")))
+            ):
+                # Fast-path check: only call cleanup if a residual PNG/spec still sits on disk.
+                date_str = entry.get("date", entry.get("id", "")[:10])
+                date_dir = queue.QUEUE / date_str
+                eid = entry.get("id", "")
+                residual = (date_dir / f"{eid}.png").exists() or (
+                    not has_unsent_reveal and (date_dir / f"{eid}.reveal.png").exists()
+                )
+                if not residual:
+                    continue
             # If there's an unsent reveal, keep the reveal image but delete the main image
             deleted = cleanup_post_media(
                 entry,

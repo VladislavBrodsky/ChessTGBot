@@ -393,7 +393,10 @@ class TestPuzzleQualityGatesAndAntiTrivial(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             qdir = Path(td)
             with mock.patch.object(queue, "QUEUE", qdir):
-                with mock.patch.dict(queue.CONFIG["telegram"], {"slots_utc": ["09:30"], "formats": ["tactics"]}):
+                with mock.patch.dict(
+                    queue.CONFIG["telegram"],
+                    {"slots_utc": ["09:30"], "formats": ["tactics"], "weekly_formats": {}, "format_overrides": {}},
+                ):
                     for offset in range(20):
                         d = start + timedelta(days=offset)
                         d_str = d.isoformat()
@@ -404,16 +407,24 @@ class TestPuzzleQualityGatesAndAntiTrivial(unittest.TestCase):
                         self.assertGreaterEqual(len(ch["solution"]), 3, d_str)
                         res = qa.check_telegram(p)
                         self.assertTrue(res["passed"], f"{d_str}: {res['issues']}")
-                        # Confirm reaction distractors are not silly Kf1/Kh1
-                        choice_lines = [ln for ln in p["text"].splitlines() if "❤" in ln]
-                        self.assertTrue(choice_lines, d_str)
-                        self.assertNotIn("Kf1", choice_lines[0], d_str)
-                        self.assertNotIn("Kh1", choice_lines[0], d_str)
+                        # Confirm interactive choices (native Telegram Quiz or legacy reaction distractors) are valid and not dummy Kf1/Kh1
+                        if p.get("quiz"):
+                            opts = list(p["quiz"].get("options") or [])
+                            self.assertEqual(len(opts), 3, d_str)
+                            self.assertEqual(len(set(opts)), 3, d_str)
+                            sol0 = ch["solution"][0].rstrip("+#")
+                            self.assertEqual(opts[p["quiz"]["correct"]], sol0, d_str)
+                            self.assertNotEqual(set(opts) - {sol0}, {"Kf1", "Kh1"}, d_str)
+                        else:
+                            choice_lines = [ln for ln in p["text"].splitlines() if "❤" in ln]
+                            self.assertTrue(choice_lines, d_str)
+                            self.assertNotIn("Kf1", choice_lines[0], d_str)
+                            self.assertNotIn("Kh1", choice_lines[0], d_str)
                         # Confirm reveal text is populated and clean
                         rev = (p.get("reveal") or {}).get("text", "")
                         self.assertIn("Solution:", rev, d_str)
                         self.assertNotIn("Calculation complete.", rev, d_str)
-                        # Mark as published so next day forces fresh rotation through idea_bank
+                        # Mark as published so next day forces fresh rotation through the puzzle bank
                         p["status"] = "published"
                         queue.save(p)
 
@@ -435,27 +446,34 @@ class TestGrowthFunnelAttributionAndWeeklyMix(unittest.TestCase):
     def test_telegram_7_day_weekly_mix_covers_play_and_academy_pillars(self):
         from datetime import date, timedelta
         from agents.orchestrator import ContentEngineOrchestrator
+        from pipeline import videos
 
         orch = ContentEngineOrchestrator()
         # 2027-03-01 is a Monday -> spans Mon..Sun
         monday = date(2027, 3, 1)
         ctas_seen = set()
         categories_seen = set()
+        formats_seen = set()
+        expected_slots = len(queue.CONFIG["telegram"]["slots_utc"])
+        ok_oembed = lambda url: {"ok": True, "title": f"Chess clip {videos.video_id(url)}", "channel": "Chess.com", "checked_at": "2027-03-01T00:00:00Z"}
         with tempfile.TemporaryDirectory() as td:
-            with mock.patch.object(queue, "QUEUE", Path(td)):
+            with mock.patch.object(queue, "QUEUE", Path(td)), \
+                    mock.patch.object(videos, "verify", side_effect=ok_oembed):
                 for offset in range(7):
                     d = monday + timedelta(days=offset)
                     res = orch.generate_telegram_daily_batch(target_date=d, render_images=False)
-                    self.assertEqual(res["posts_created"], 2, d.isoformat())
-                    for slot in (1, 2):
+                    self.assertEqual(res["posts_created"], expected_slots, d.isoformat())
+                    for slot in range(1, expected_slots + 1):
                         post = queue.load(f"{d.isoformat()}-tg-{slot}")
                         qa_res = qa.check_telegram(post)
                         self.assertTrue(qa_res["passed"], f"{post['id']}: {qa_res['issues']}")
                         self.assertNotIn("@Web3ChessBot", post["text"])
                         ctas_seen.add(post["cta"])
                         categories_seen.add(post["category"])
+                        formats_seen.add(post.get("format"))
         self.assertTrue({"academy_app", "practice", "play", "duel_friend", "rules"}.issubset(ctas_seen), ctas_seen)
-        self.assertTrue({"Tactics", "Academy", "Openings", "Product", "Match Rules"}.issubset(categories_seen), categories_seen)
+        self.assertTrue({"Tactics", "Academy", "Openings", "Product", "Match Rules", "Chess News"}.issubset(categories_seen), categories_seen)
+        self.assertIn("video", formats_seen)
 
     def test_shorts_end_cards_split_by_intent_and_name_chess_matbot(self):
         acad_script = shorts_renderer.build_script_from_idea("morphy-opera-finish")

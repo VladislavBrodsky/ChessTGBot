@@ -6,9 +6,12 @@ and Publisher agents into a high-performance content engine for Web3Chess (web3c
 from __future__ import annotations
 
 import json
+import logging
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+logger = logging.getLogger(__name__)
 
 from .cmo import CmoAgent, StrategicDirective, DATE_BADGE
 from .scraper import ScraperAgent
@@ -76,23 +79,51 @@ def _render_and_gate(post: Dict[str, Any]) -> bool:
 # Statuses that record a send (or one a person must reconcile): never archived or rebuilt when the plan changes.
 SENT_OR_SENDING = ("published", "publishing", "failed")
 LEGACY_TG_FORMATS = ("tactics", "opening_trap", "mystery_drop", "academy_lesson", "friend_duel", "match_setup")
-ALL_TG_FORMATS = LEGACY_TG_FORMATS + ("academy_progression", "free_coach", "weekly_tournament")
+ALL_TG_FORMATS = LEGACY_TG_FORMATS + (
+    "academy_progression", "free_coach", "weekly_tournament", "youtube_event", "brand_spotlight",
+)
 
 
-def telegram_formats(known=None, target_date: Optional[date] = None) -> List[str]:
-    """The post format for each configured Telegram slot. Supports optional per-weekday
-    `telegram.weekly_formats` when its slot count matches `telegram.slots_utc`."""
+def telegram_formats(known=None, target_date: Optional[date] = None, day: Optional[date] = None) -> List[str]:
+    """The post format for each configured Telegram slot.
+
+    Supports per-weekday `telegram.weekly_formats` (when its length matches `slots_utc`) and
+    `telegram.format_overrides` (`{"sun": {"3": "brand_spotlight"}}`). Validates all configured
+    formats against `known` and warns on out-of-range slot overrides.
+    """
     cfg = queue.CONFIG["telegram"]
     slots = cfg["slots_utc"]
+    ref_day = day if day is not None else target_date
     weekly = cfg.get("weekly_formats") or {}
-    weekday_key = queue.WEEKDAYS[target_date.weekday()] if target_date is not None else None
+    weekday_key = queue.WEEKDAYS[ref_day.weekday()] if ref_day is not None else None
     if weekday_key and isinstance(weekly.get(weekday_key), list) and len(weekly[weekday_key]) == len(slots):
         formats = list(weekly[weekday_key])
     else:
         formats = list(cfg.get("formats") or LEGACY_TG_FORMATS[:len(slots)])
     if len(formats) != len(slots):
         raise ValueError(f"telegram.formats has {len(formats)} entries but telegram.slots_utc has {len(slots)}")
-    unknown = sorted(set(formats) - set(known or ALL_TG_FORMATS))
+
+    valid_known = set(known or ALL_TG_FORMATS)
+    overrides: Dict[str, Dict[str, str]] = {}
+    for wd, slot_map in (cfg.get("format_overrides") or {}).items():
+        if wd not in queue.WEEKDAYS or not isinstance(slot_map, dict):
+            continue
+        for slot_k, fmt in slot_map.items():
+            if fmt not in valid_known:
+                raise ValueError(f"unknown telegram.format_overrides format: {fmt}")
+            if str(slot_k).isdigit() and 1 <= int(slot_k) <= len(slots):
+                overrides.setdefault(wd, {})[str(slot_k)] = fmt
+            else:
+                logger.warning(
+                    "telegram.format_overrides.%s names slot %s, outside 1..%d; ignored",
+                    wd, slot_k, len(slots),
+                )
+
+    if weekday_key and weekday_key in overrides:
+        for slot_k, fmt in overrides[weekday_key].items():
+            formats[int(slot_k) - 1] = fmt
+
+    unknown = sorted(set(formats) - valid_known)
     if unknown:
         raise ValueError(f"unknown telegram.formats: {', '.join(unknown)}")
     return formats
@@ -1297,7 +1328,27 @@ class ContentEngineOrchestrator:
             return None
 
         # One builder per post format; `telegram.formats` in pipeline/config.json picks the format for each slot.
+        from pipeline import library
+        history = library.history("telegram")
+
         def _tactics(slot_id: str) -> Dict[str, Any]:
+            bank_spec = library.pick_puzzle(d, slot_id, history)
+            if bank_spec:
+                post = self.copywriter.draft_interactive_academy_drill(
+                    slot_id=slot_id,
+                    fen=bank_spec["fen"],
+                    solution=bank_spec["solution"],
+                    tactic_name=bank_spec["tactic_name"],
+                    claim=bank_spec["claim"],
+                    hook=bank_spec["hook"],
+                    body=bank_spec["body"],
+                    reveal_text=bank_spec.get("reveal_text"),
+                    quiz=bank_spec.get("quiz"),
+                )
+                post["chess"]["bank_id"] = bank_spec["bank_id"]
+                post["creative"].update(bank_spec["creative"])
+                history.append(post)
+                return post
             start_idx = d.toordinal() % len(tg_tactics_pool)
             spec = None
             for i in range(len(tg_tactics_pool)):
@@ -1309,7 +1360,7 @@ class ContentEngineOrchestrator:
                 spec = _idea_bank_puzzle_spec(0)
             if spec is None:
                 spec = _pick_tg_unique(tg_tactics_pool, 0)
-            return self.copywriter.draft_interactive_academy_drill(
+            post = self.copywriter.draft_interactive_academy_drill(
                 slot_id=slot_id,
                 fen=spec["fen"],
                 solution=spec["solution"],
@@ -1319,6 +1370,8 @@ class ContentEngineOrchestrator:
                 body=spec["body"],
                 reveal_text=spec.get("reveal_text"),
             )
+            history.append(post)
+            return post
 
         def _idea_bank_trap_spec(seed_offset: int = 1) -> Optional[Dict[str, Any]]:
             """Pulls a verified, unused opening trap from idea_bank.IDEAS with 3-move punishing sequence."""
@@ -1476,6 +1529,17 @@ class ContentEngineOrchestrator:
         ]
 
         def _academy_lesson(slot_id: str) -> Dict[str, Any]:
+            lesson = library.pick_lesson(d, slot_id, history)
+            if lesson:
+                post = self.copywriter.draft_academy_lesson_telegram_post(
+                    slot_id=slot_id,
+                    topic=lesson["topic"],
+                    hook=lesson["hook"],
+                    body=lesson["body"],
+                )
+                post["creative"].update(subhead=lesson["subhead"], steps=lesson["steps"])
+                history.append(post)
+                return post
             start_idx = d.toordinal() % len(academy_topics)
             chosen = academy_topics[start_idx]
             for offset in range(len(academy_topics)):
@@ -1484,7 +1548,9 @@ class ContentEngineOrchestrator:
                     chosen = candidate
                     break
             topic, hook, body = chosen
-            return self.copywriter.draft_academy_lesson_telegram_post(slot_id=slot_id, topic=topic, hook=hook, body=body)
+            post = self.copywriter.draft_academy_lesson_telegram_post(slot_id=slot_id, topic=topic, hook=hook, body=body)
+            history.append(post)
+            return post
 
         friend_duel_pool = [
             (
@@ -1724,6 +1790,26 @@ class ContentEngineOrchestrator:
             hook, body = chosen
             return self.copywriter.draft_weekly_tournament_post(slot_id=slot_id, hook=hook, body=body)
 
+        def _youtube_event(slot_id: str) -> Dict[str, Any]:
+            # Real, currently viral chess videos from discovery + verified vault, with Telegram's inline YouTube player.
+            from pipeline import videos
+            post = videos.draft(d, slot_id, history)
+            if post:
+                history.append(post)  # so the day's second video slot never picks the same video or game
+                return post
+            # Fallback to an Academy lesson if YouTube is unreachable or every candidate was already posted.
+            return _academy_lesson(slot_id)
+
+        def _brand_spotlight(slot_id: str) -> Dict[str, Any]:
+            # One true product fact a week (pipeline/spotlight.py), drawn with the Studio's stat or spotlight layout.
+            from pipeline import spotlight
+            fact = spotlight.pick(d, slot_id, history)
+            if not fact:
+                return _academy_lesson(slot_id)
+            post = spotlight.build_post(slot_id, fact)
+            history.append(post)
+            return post
+
         builders = {
             "tactics": _tactics,
             "opening_trap": _opening_trap,
@@ -1734,33 +1820,55 @@ class ContentEngineOrchestrator:
             "academy_progression": _academy_progression,
             "free_coach": _free_coach,
             "weekly_tournament": _weekly_tournament,
+            "youtube_event": _youtube_event,
+            "brand_spotlight": _brand_spotlight,
         }
         formats = telegram_formats(builders, target_date=d)
-        posts = []
+
+        from pipeline import ai_refill, hygiene  # local: keeps the module's import block untouched
+
         for idx, (hhmm, fmt) in enumerate(zip(slots_utc, formats), start=1):
-            post = builders[fmt](f"{d_str}-tg-{idx}")
-            post["scheduled_at"] = f"{d_str}T{hhmm}:00Z"
-            posts.append(post)
-
-        from pipeline import hygiene  # local: keeps the module's import block untouched
-
-        for p in posts:
-            existing = queue.load(p["id"]) if queue.path_for(p["id"]).exists() else None
-            if (existing and existing.get("status") not in SENT_OR_SENDING and existing.get("status") != "planned"
-                    and not hygiene.in_current_plan(existing)):
+            slot_id = f"{d_str}-tg-{idx}"
+            scheduled_at = f"{d_str}T{hhmm}:00Z"
+            existing = queue.load(slot_id) if queue.path_for(slot_id).exists() else None
+            if (
+                existing
+                and existing.get("status") not in SENT_OR_SENDING
+                and existing.get("status") != "planned"
+                and not hygiene.in_current_plan(existing)
+            ):
                 # The slot plan changed (time or format) since this draft was made: archive it and build the slot afresh.
                 hygiene.archive(existing, "slot plan changed; rebuilt for the current plan")
                 existing = None
+            elif (
+                existing
+                and existing.get("status") == "draft"
+                and ai_refill.repeat_refusal(existing)
+                and existing.get("format") in {"puzzle", "news", "trap", "video"}
+                and existing.get("category") in {"Tactics", "Academy", "Chess News", "Openings", "Chess Culture"}
+                and existing.get("scheduled_at", "") > queue.iso(queue.utcnow())
+            ):
+                hygiene.archive(existing, "CMO refused as repeat; rebuilt from content library")
+                history.append({**existing, "archived": {"reason": "repeat"}})
+                existing = None
+
             if existing and existing.get("status") != "planned":
                 if render_images and existing.get("creative") and not (existing.get("render") or {}).get("ok"):
                     _render_and_gate(existing)
                     queue.save(existing)
-                results.append({"id": p["id"], "category": existing.get("category"),
-                                "scheduled_at": existing.get("scheduled_at"),
-                                "qa_passed": (existing.get("qa") or {}).get("passed", False),
-                                "render_ok": (existing.get("render") or {}).get("ok") if render_images else None,
-                                "image": existing.get("image"), "preserved": True})
+                results.append({
+                    "id": slot_id,
+                    "category": existing.get("category"),
+                    "scheduled_at": existing.get("scheduled_at"),
+                    "qa_passed": (existing.get("qa") or {}).get("passed", False),
+                    "render_ok": (existing.get("render") or {}).get("ok") if render_images else None,
+                    "image": existing.get("image"),
+                    "preserved": True,
+                })
                 continue
+
+            p = builders[fmt](slot_id)
+            p["scheduled_at"] = scheduled_at
             qa_res = self.qa.inspect_telegram_post(p)
             if not qa_res["passed"]:
                 raise RuntimeError(f"Post {p['id']} QA failed: {qa_res['issues']}")

@@ -143,6 +143,8 @@ def exchange_code_for_tokens(
     tokens["obtained_at"] = int(time.time())
     if "expires_in" in tokens:
         tokens["expires_at"] = tokens["obtained_at"] + int(tokens["expires_in"])
+    if "refresh_token_expires_in" in tokens:
+        tokens["refresh_token_expires_at"] = tokens["obtained_at"] + int(tokens["refresh_token_expires_in"])
 
     save_tokens(tokens)
     return tokens
@@ -176,6 +178,8 @@ def refresh_access_token(refresh_token: Optional[str] = None) -> Dict[str, Any]:
     data["obtained_at"] = int(time.time())
     if "expires_in" in data:
         data["expires_at"] = data["obtained_at"] + int(data["expires_in"])
+    if "refresh_token_expires_in" in data:
+        data["refresh_token_expires_at"] = data["obtained_at"] + int(data["refresh_token_expires_in"])
 
     save_tokens(data)
     return data
@@ -289,6 +293,48 @@ def get_access_token() -> str:
     # Otherwise refresh
     new_tokens = refresh_access_token()
     return new_tokens["access_token"]
+
+
+def token_health() -> Dict[str, Any]:
+    """Reports local OAuth token metadata and warns before Google's 7-day Testing-mode refresh token expires."""
+    now = int(time.time())
+    cached: Dict[str, Any] = {}
+    if TOKEN_CACHE_FILE.exists():
+        try:
+            cached = json.loads(TOKEN_CACHE_FILE.read_text())
+        except Exception:
+            cached = {}
+    obtained_at = int(cached.get("obtained_at") or 0)
+    expires_at = int(cached.get("expires_at") or 0)
+    refresh_expires_at = cached.get("refresh_token_expires_at")
+    if refresh_expires_at is None and cached.get("refresh_token_expires_in") is not None and obtained_at:
+        refresh_expires_at = obtained_at + int(cached["refresh_token_expires_in"])
+    refresh_remaining_s = (int(refresh_expires_at) - now) if refresh_expires_at is not None else None
+    can_comment = has_scope("https://www.googleapis.com/auth/youtube.force-ssl") or has_scope(
+        "https://www.googleapis.com/auth/youtube"
+    )
+    warning = None
+    if refresh_remaining_s is not None:
+        if refresh_remaining_s <= 0:
+            warning = (
+                "YouTube OAuth refresh token has EXPIRED (Testing app 7-day limit). "
+                "Switch Google Cloud OAuth Consent Screen to 'In Production' and run `daily.py youtube-auth --local`."
+            )
+        elif refresh_remaining_s < 48 * 3600:
+            hrs = round(refresh_remaining_s / 3600, 1)
+            warning = (
+                f"YouTube OAuth refresh token expires in {hrs}h (Google Testing-mode 7-day limit). "
+                "Publish OAuth app to Production in Google Cloud Console and re-auth via `daily.py youtube-auth --local`."
+            )
+    return {
+        "configured": is_configured(),
+        "has_refresh_token": bool(get_refresh_token()),
+        "access_expires_in_s": (expires_at - now) if expires_at else None,
+        "refresh_expires_in_s": refresh_remaining_s,
+        "refresh_expiring_soon": bool(refresh_remaining_s is not None and refresh_remaining_s < 48 * 3600),
+        "can_comment": can_comment,
+        "warning": warning,
+    }
 
 
 def get_auth_headers() -> Dict[str, str]:

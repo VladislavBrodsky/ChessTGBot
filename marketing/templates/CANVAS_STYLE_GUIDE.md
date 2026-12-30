@@ -154,3 +154,20 @@ Inspect the approved golden standard renders in the repository:
 - **Square (1:1 / 1080×1080)**: [`marketing/content-ops/queue/2026-10-14/web3_speed_chess_announcement_canvas.png`](file:///Users/grandmaestro/Developer/ChessTGBot/marketing/content-ops/queue/2026-10-14/web3_speed_chess_announcement_canvas.png)
 - **Portrait (4:5 / 1080×1350)**: [`marketing/content-ops/queue/2026-10-14/web3_speed_chess_announcement_portrait.png`](file:///Users/grandmaestro/Developer/ChessTGBot/marketing/content-ops/queue/2026-10-14/web3_speed_chess_announcement_portrait.png)
 - **Wide (16:9 / 1920×1080)**: [`marketing/content-ops/queue/2026-10-14/web3_speed_chess_announcement_wide.png`](file:///Users/grandmaestro/Developer/ChessTGBot/marketing/content-ops/queue/2026-10-14/web3_speed_chess_announcement_wide.png)
+
+---
+
+## 9. Studio layouts (2026-11-27)
+
+Studio projects carry a `layout` field. Projects saved before it existed open as `classic`, so old JSON keeps rendering exactly as before.
+
+| Layout | Composition | Pipeline trigger |
+|---|---|---|
+| `classic` | Wordmark and tag, headline, three proof rows, 3D art, action bar | Default |
+| `stat` | Label chip top-left, giant true figure, caption, headline, wordmark bottom-left | Any creative with `creative.stat` (max 12 chars) |
+| `spotlight` | Headline with `*accent*` highlight, glass proof cards, Mini App on a phone (`screenArt`), pill action | `Product` and `Engineering` categories |
+
+Rules:
+- Exact chess positions always stay on the board renderer (`marketing/templates/tg`), never Studio art.
+- `creative.studio.urlLabel` MUST name an approved Web3Chess host (`web3chess.online`, `app.web3chess.online`, `t.me`), never a third-party link.
+- `creative.studio.stat` MUST match the reviewed `creative.stat` canon figure.

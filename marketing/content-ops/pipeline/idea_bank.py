@@ -939,3 +939,23 @@ VIRAL_YOUTUBE_VAULT = [
         "hashtags": ["#Chess", "#SpeedChess", "#ChessTactics"],
     },
 ]
+
+
+def _infer_category(item: dict) -> str:
+    """Assigns a deterministic brand category for ideas that omitted an explicit `category` field."""
+    theme = str(item.get("theme") or "").strip().lower()
+    kind = str(item.get("kind") or "").strip().lower()
+    if "historical" in theme:
+        return "History"
+    if kind == "trap" or "opening" in theme:
+        return "Openings"
+    if theme in {"ladder mate", "underpromotion", "promotion mate", "pawn mate"}:
+        return "Endgame"
+    if kind == "guess_elo" or kind == "time_scramble":
+        return "Psychology"
+    return "Tactics"
+
+
+for _idea in IDEAS:
+    if not _idea.get("category"):
+        _idea["category"] = _infer_category(_idea)

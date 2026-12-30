@@ -33,7 +33,7 @@ sys.path.insert(0, str(HERE))
 from agents.cmo import CmoAgent
 from agents.orchestrator import ContentEngineOrchestrator
 from agents.publisher import PublisherAgent
-from pipeline import ai_refill, analytics, cleanup, gate, hygiene, meta_auth, meta_publisher, queue, renderer, reply_sniper, site_publisher, telegram_publisher, youtube_auth, youtube_publisher
+from pipeline import ai_refill, analytics, cleanup, gate, hygiene, meta_auth, meta_publisher, qa, queue, renderer, reply_sniper, site_publisher, telegram_publisher, videos, youtube_auth, youtube_publisher
 
 LOG_DIR = HERE / "state"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
@@ -206,6 +206,46 @@ def ensure_x_queue_replenished(now: datetime, render_images: bool = True, lookah
     return created_total
 
 
+def _refused_repeat_with_fresh_content(entry: dict, now: Optional[datetime] = None) -> bool:
+    """A draft the CMO refused as a repeat, for a slot that is still ahead and whose format the content library can
+    refill. The batch archives it and stages a fresh post; slots the library cannot fill stay with the AI writer
+    (pipeline/ai_refill.py). A slot whose time has passed is left alone: a rebuild could never ship."""
+    now = now or queue.utcnow()
+    return (
+        entry.get("status") == "draft"
+        and ai_refill.repeat_refusal(entry)
+        and entry.get("format") in {"puzzle", "news", "trap", "video"}
+        and entry.get("category") in {"Tactics", "Academy", "Chess News", "Openings", "Chess Culture"}
+        and entry.get("scheduled_at", "") > queue.iso(now)
+    )
+
+
+def ensure_discovery_fresh(now: datetime, max_age_hours: int = 6) -> bool:
+    """Refreshes state/latest-discovery.json (viral YouTube videos, RSS news, keyword priorities) when stale."""
+    disc_file = HERE / "state" / "latest-discovery.json"
+    if disc_file.exists():
+        try:
+            data = json.loads(disc_file.read_text())
+            captured = datetime.fromisoformat(str(data["captured_at"]).replace("Z", "+00:00"))
+            if (now - captured) < timedelta(hours=max_age_hours) and data.get("youtube"):
+                return False
+        except Exception:
+            pass
+    try:
+        import discovery
+        report = discovery.build_report(include_network=True)
+        disc_file.parent.mkdir(parents=True, exist_ok=True)
+        disc_file.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+        logger.info(
+            f"Refreshed discovery report: {len(report.get('youtube', []))} YouTube videos, "
+            f"{len(report.get('news', []))} news items."
+        )
+        return True
+    except Exception as e:
+        logger.warning(f"Discovery refresh warning: {e}")
+        return False
+
+
 def ensure_tg_queue_replenished(now: datetime, render_images: bool = True, lookahead_days: int = 1) -> int:
     """Prepare missing Telegram drafts while preserving reviewed or published entries."""
     created_total = 0
@@ -218,9 +258,13 @@ def ensure_tg_queue_replenished(now: datetime, render_images: bool = True, looka
             e for e in queue.all_entries(day=target_day_str)
             if e.get("kind") == "telegram" and e.get("format") != "video_16x9"
         ]
-        # Drafts left at another plan's slot times do not fill today's plan (the CMO skips them as legacy), so count
-        # only sends and in-plan slots; the batch archives and rebuilds the stale ones.
-        current = [e for e in day_entries if e.get("status") in ("published", "publishing", "failed") or hygiene.in_current_plan(e)]
+        # Drafts left at another plan's slot times or refused as repeats do not fill today's plan;
+        # the batch archives and rebuilds the stale ones from the verified library.
+        current = [
+            e for e in day_entries
+            if e.get("status") in ("published", "publishing", "failed")
+            or (hygiene.in_current_plan(e) and not _refused_repeat_with_fresh_content(e, now))
+        ]
 
         if len(current) < len(queue.CONFIG["telegram"]["slots_utc"]) or any(e.get("status") == "planned" for e in day_entries):
             try:
@@ -264,15 +308,18 @@ def ensure_yt_queue_replenished(
     today = now.date()
     created_total = 0
 
+    late_cutoff = queue.iso(now - gate.WINDOW)
     for offset in range(lookahead_days + 1):
         if created_total >= max_new_per_tick:
             break
         target_day = today + timedelta(days=offset)
         target_day_str = target_day.isoformat()
+        is_today = target_day == today
         missing = [
             idx
-            for idx in range(1, len(slots) + 1)
+            for idx, slot_hhmm in enumerate(slots, start=1)
             if not queue.path_for(f"{target_day_str}-yt-{idx}", target_day_str).exists()
+            and not (is_today and f"{target_day_str}T{slot_hhmm}:00Z" < late_cutoff)
         ]
         if missing:
             budget = max_new_per_tick - created_total
@@ -284,8 +331,9 @@ def ensure_yt_queue_replenished(
             routine.plan_daily_short_and_reel(render=render_videos, max_new=budget)
             still_missing = [
                 idx
-                for idx in range(1, len(slots) + 1)
+                for idx, slot_hhmm in enumerate(slots, start=1)
                 if not queue.path_for(f"{target_day_str}-yt-{idx}", target_day_str).exists()
+                and not (is_today and f"{target_day_str}T{slot_hhmm}:00Z" < late_cutoff)
             ]
             created_total += max(0, len(missing) - len(still_missing))
 
@@ -293,12 +341,17 @@ def ensure_yt_queue_replenished(
 
 
 _AI_IDLE_LOGGED_AT: Optional[datetime] = None  # throttles the "no API key" notice to once an hour
+_DIAG_WARNED_AT: Optional[datetime] = None  # throttles token/IG health notices to once per 12 hours
+
+
+def _default_tg_spacing_minutes() -> int:
+    return max(30, int(round(telegram_publisher.min_gap_hours() * 60)))
 
 
 def run_tick(
     dry_run: bool = True,
     min_spacing_minutes: int = 180,
-    min_tg_spacing_minutes: int = 180,
+    min_tg_spacing_minutes: Optional[int] = None,
     force_next: bool = False,
     force_next_tg: bool = False,
     auto_replenish: Optional[bool] = None,
@@ -309,11 +362,14 @@ def run_tick(
     min_audit_spacing_minutes: int = 180,
     run_cmo_routine: bool = False,
     enable_cmo_routine: Optional[bool] = None,
+    run_hygiene: bool = False,
 ) -> Dict[str, Any]:
     """Executes a single check-and-dispatch pass across all content channels."""
     now = queue.utcnow()
     now_iso = queue.iso(now)
     today_utc = now.date().isoformat()
+    if min_tg_spacing_minutes is None:
+        min_tg_spacing_minutes = _default_tg_spacing_minutes()
     should_replenish = (not dry_run) if auto_replenish is None else auto_replenish
     state = load_state()
     state["ticks"] = state.get("ticks", 0) + 1
@@ -326,6 +382,7 @@ def run_tick(
         "tg_replenished": 0,
         "tg_video_replenished": None,
         "yt_replenished": 0,
+        "videos_refreshed": [],
         "x_dispatched": [],
         "tg_dispatched": [],
         "yt_dispatched": [],
@@ -428,10 +485,32 @@ def run_tick(
     token, channel = telegram_publisher._credentials()
     if token and channel:
         if should_replenish:
+            if not dry_run:
+                ensure_discovery_fresh(now)
             try:
                 results["tg_replenished"] = ensure_tg_queue_replenished(now, render_images=True)
             except Exception as e:
                 logger.error(f"Telegram queue auto-replenish error: {e}", exc_info=True)
+            if not dry_run:
+                try:
+                    swapped = videos.refresh_due(now, qa_check=qa.check_telegram)
+                    results["videos_refreshed"] = swapped
+                    if swapped:
+                        logger.info(f"Refreshed video slot(s) with fresher viral picks: {', '.join(swapped)}")
+                except Exception as e:
+                    logger.warning(f"Video refresh warning: {e}")
+            if (results["tg_replenished"] > 0 or results["videos_refreshed"]) and queue.CONFIG["mode"]["telegram"] == "cmo":
+                try:
+                    new_decisions = CmoAgent().release_day(now, dry_run=dry_run)
+                    results["cmo_review"].extend(new_decisions)
+                    for decision in new_decisions:
+                        if decision["decision"] in ("approved", "refused"):
+                            logger.info(
+                                f"CMO {decision['decision']} {decision['id']}"
+                                + (f": {'; '.join(decision['reasons'])}" if decision["reasons"] else "")
+                            )
+                except Exception as e:
+                    logger.error(f"Post-replenish CMO review error: {e}", exc_info=True)
 
         last_tg = get_last_published_tg_time()
         tg_cap = telegram_publisher.daily_cap()
@@ -475,14 +554,22 @@ def run_tick(
         except Exception as e:
             logger.warning(f"Telegram reveals error: {e}")
 
-    # 3b. Build the 16:9 Telegram video independently of YouTube credentials. The
-    # rendered MP4 is already a Telegram deliverable; coupling it to YouTube
-    # account setup silently prevented the video-canvas flow from running.
+    # 3b. Build the 16:9 Telegram video independently of YouTube credentials across today + tomorrow
+    # so tomorrow's video is pre-rendered before its slot window opens.
     if should_replenish and not dry_run and (queue.CONFIG.get("telegram_video") or {}).get("enabled"):
         try:
             from agents.cmo_routine import CmoDailyRoutine
-            entry = CmoDailyRoutine(target_date=now.date()).plan_daily_telegram_video(render=True)
-            results["tg_video_replenished"] = entry.get("id") if entry else None
+            for offset in (0, 1):
+                tday = now.date() + timedelta(days=offset)
+                entry_id = f"{tday.isoformat()}-tg-video-1"
+                if queue.path_for(entry_id, tday.isoformat()).exists():
+                    existing = queue.load(entry_id)
+                    if existing.get("status") in ("published", "publishing", "failed") or hygiene.in_current_plan(existing):
+                        continue
+                entry = CmoDailyRoutine(target_date=tday).plan_daily_telegram_video(render=True)
+                if entry:
+                    results["tg_video_replenished"] = entry.get("id")
+                    break  # at most 1 heavy 16:9 video render per tick
         except Exception as e:
             logger.error(f"Telegram 16:9 video auto-replenish error: {e}", exc_info=True)
 
@@ -618,7 +705,7 @@ def run_tick(
             logger.error(f"CMO Daily Routine error: {e}", exc_info=True)
             results["cmo_routine_error"] = str(e)
 
-    # 7. Zero-bloat cleanup: continuously purge any published media and stale video artifacts
+    # 7. Zero-bloat cleanup, queue hygiene, and proactive credential diagnostics
     try:
         clean_res = cleanup.purge_published_media(dry_run=dry_run)
         results["media_cleaned"] = clean_res.get("files_deleted", 0)
@@ -634,6 +721,50 @@ def run_tick(
     except Exception as e:
         logger.warning(f"Media cleanup error: {e}")
 
+    if not dry_run:
+        if run_hygiene and not os.environ.get("PYTEST_CURRENT_TEST") and now.year < 2090:
+            last_hygiene = state.get("last_hygiene_at")
+            due_hygiene = not last_hygiene
+            if last_hygiene:
+                try:
+                    lh_dt = datetime.strptime(last_hygiene[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+                    due_hygiene = (now - lh_dt) >= timedelta(hours=6)
+                except Exception:
+                    due_hygiene = True
+            if due_hygiene:
+                try:
+                    rep = hygiene.repair(now, dry_run=False, render=False)
+                    if rep.get("archived") or rep.get("demoted"):
+                        logger.info(
+                            f"Queue hygiene archived {len(rep['archived'])} legacy item(s), "
+                            f"demoted {len(rep['demoted'])} stale approval(s)."
+                        )
+                    state["last_hygiene_at"] = now_iso
+                except Exception as e:
+                    logger.warning(f"Queue hygiene error: {e}")
+
+        global _DIAG_WARNED_AT
+        if _DIAG_WARNED_AT is None or (now - _DIAG_WARNED_AT) >= timedelta(hours=12):
+            _DIAG_WARNED_AT = now
+            try:
+                yt_health = youtube_auth.token_health()
+                if yt_health.get("warning"):
+                    logger.warning(yt_health["warning"])
+            except Exception:
+                pass
+            yt_cfg = queue.CONFIG.get("youtube") or {}
+            meta_cfg = queue.CONFIG.get("meta") or {}
+            if (
+                yt_cfg.get("crosspost_reels")
+                and meta_cfg.get("enabled")
+                and (meta_cfg.get("instagram") or {}).get("enabled")
+                and not meta_auth.is_configured(require_ig=True)
+            ):
+                logger.warning(
+                    "Instagram Reels cross-posting is enabled in config.json but META_IG_USER_ID is unlinked "
+                    "on the Facebook Page; link Instagram Professional account in Meta Business Suite and re-run `daily.py meta-auth`."
+                )
+
     results["blocked"] = blocked
     _report_blocked(state, blocked)
     save_state(state)
@@ -643,7 +774,7 @@ def run_tick(
 def daemon_loop(
     interval_seconds: int = 60,
     min_spacing_minutes: int = 180,
-    min_tg_spacing_minutes: int = 180,
+    min_tg_spacing_minutes: Optional[int] = None,
     min_sniper_spacing_minutes: int = 120,
     min_audit_spacing_minutes: int = 180,
     enable_sniper: bool = False,
@@ -651,6 +782,8 @@ def daemon_loop(
     dry_run: bool = True,
 ) -> None:
     """Runs continuous background polling loop."""
+    if min_tg_spacing_minutes is None:
+        min_tg_spacing_minutes = _default_tg_spacing_minutes()
     logger.info(
         f"Starting Autopilot Daemon (interval={interval_seconds}s, "
         f"min_x_spacing={min_spacing_minutes}m, min_tg_spacing={min_tg_spacing_minutes}m, "
@@ -688,6 +821,7 @@ def daemon_loop(
                 min_sniper_spacing_minutes=min_sniper_spacing_minutes,
                 min_audit_spacing_minutes=min_audit_spacing_minutes,
                 enable_cmo_routine=enable_cmo_routine,
+                run_hygiene=not dry_run,
             )
             dispatched_count = (
                 len(res.get("x_dispatched", []))
@@ -717,7 +851,7 @@ def main():
     parser.add_argument("--daemon", action="store_true", help="Run continuously in background")
     parser.add_argument("--interval-seconds", type=int, default=60, help="Daemon sleep interval (default: 60s)")
     parser.add_argument("--min-spacing", type=int, default=180, help="Min minutes between X posts (default: 180)")
-    parser.add_argument("--min-tg-spacing", type=int, default=180, help="Min minutes between Telegram posts (default: 180)")
+    parser.add_argument("--min-tg-spacing", type=int, default=None, help="Min minutes between Telegram posts (default: from config.json min_gap_hours)")
     parser.add_argument("--min-sniper-spacing", type=int, default=120, help="Min minutes between reply snipes (default: 120)")
     parser.add_argument("--min-audit-spacing", type=int, default=180, help="Min minutes between analytics audits (default: 180)")
     parser.add_argument("--force-next", action="store_true", help="Bypass spacing cooldown to dispatch next due X item")

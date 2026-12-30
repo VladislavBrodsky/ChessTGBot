@@ -241,12 +241,15 @@ class TestAutopilot(unittest.TestCase):
     def test_telegram_video_canvas_replenishes_without_youtube_auth(self):
         """Telegram's rendered 16:9 deliverable must not depend on a YouTube account."""
         planned = {"id": "2099-03-02-tg-video-1"}
-        with patch.object(queue, "utcnow", return_value=datetime(2099, 3, 2, 6, 0, tzinfo=timezone.utc)), \
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.object(queue, "QUEUE", Path(directory)), \
+                patch.object(queue, "utcnow", return_value=datetime(2099, 3, 2, 6, 0, tzinfo=timezone.utc)), \
                 patch.dict(queue.CONFIG["telegram_video"], {"enabled": True}), \
                 patch.object(autopilot.site_publisher, "stage_approved", return_value=[]), \
                 patch("agents.cmo.CmoAgent.release_day", return_value=[]), \
                 patch("pipeline.ai_refill.run", return_value={"written": [], "candidates": [], "configured": False}), \
                 patch.object(autopilot, "ensure_x_queue_replenished", return_value=0), \
+                patch.object(autopilot, "ensure_discovery_fresh", return_value=False), \
                 patch.object(autopilot.telegram_publisher, "_credentials", return_value=(None, None)), \
                 patch.object(autopilot.youtube_auth, "is_configured", return_value=False), \
                 patch("agents.cmo_routine.CmoDailyRoutine.plan_daily_telegram_video", return_value=planned) as plan:

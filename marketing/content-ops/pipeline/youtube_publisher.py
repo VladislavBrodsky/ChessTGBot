@@ -574,7 +574,10 @@ def publish_entry_by_id(entry_id: str, dry_run: bool = False, due: bool = True) 
         if (
             yt_cfg.get("auto_comment", True)
             and privacy == "public"
-            and youtube_auth.has_scope("https://www.googleapis.com/auth/youtube.force-ssl")
+            and (
+                youtube_auth.has_scope("https://www.googleapis.com/auth/youtube.force-ssl")
+                or youtube_auth.has_scope("https://www.googleapis.com/auth/youtube")
+            )
         ):
             try:
                 c_res = post_video_comment(res["video_id"], build_creator_comment(entry))

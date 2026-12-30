@@ -206,6 +206,7 @@ class TestYouTubeAnalytics(unittest.TestCase):
              patch.object(analytics, "fetch_youtube_metrics", return_value=mock_yt_report), \
              patch.object(analytics.queue, "all_entries", return_value=[]), \
              patch.object(analytics, "STATE_DIR", Path(temp_dir)), \
+             patch.object(analytics, "REPORTS_DIR", Path(temp_dir)), \
              patch.object(analytics, "METRICS_FILE", Path(temp_dir) / "metrics.json"):
             report = analytics.audit_performance()
 

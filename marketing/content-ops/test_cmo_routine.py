@@ -146,44 +146,68 @@ class TestCmoRoutine(unittest.TestCase):
                 self.assertIn("Share Web3Chess", p["text"])
 
     def test_generate_executive_report(self):
-        perf = self.routine.audit_previous_day_performance()
-        health = self.routine.audit_logs_and_self_heal()
-        intel = self.routine.scrape_viral_intel_and_competitors()
-        posts = self.routine.plan_five_viral_posts()
+        with tempfile.TemporaryDirectory() as directory:
+            reports_dir = Path(directory) / "reports"
+            reports_dir.mkdir(parents=True, exist_ok=True)
+            def fake_render(post):
+                path = Path(directory) / f"{post['id']}.png"
+                path.write_bytes(b"test image")
+                post["image"] = str(path)
+                post["render"] = {"ok": True}
+            with patch("agents.cmo_routine.REPORTS_DIR", reports_dir), \
+                 patch.object(renderer, "render", side_effect=fake_render), \
+                 patch("agents.cmo_routine.analytics.fetch_x_metrics", return_value={"account": {}, "recent_tweets": [], "available": False}), \
+                 patch("agents.cmo_routine.analytics.fetch_telegram_metrics", return_value={"members": 66, "available": True}), \
+                 patch("agents.cmo_routine.analytics.fetch_youtube_metrics", return_value={"available": False}), \
+                 patch("agents.cmo_routine.analytics.fetch_product_kpis", return_value={"available": False}), \
+                 patch.object(self.routine.scraper, "inspect_telegram_competitors", return_value=[]):
+                perf = self.routine.audit_previous_day_performance()
+                health = self.routine.audit_logs_and_self_heal()
+                intel = self.routine.scrape_viral_intel_and_competitors()
+                posts = self.routine.plan_five_viral_posts()
+                report = self.routine.generate_executive_report(
+                    audit_res=perf,
+                    health_res=health,
+                    viral_intel=intel,
+                    planned_posts=posts,
+                )
 
-        report = self.routine.generate_executive_report(
-            audit_res=perf,
-            health_res=health,
-            viral_intel=intel,
-            planned_posts=posts,
-        )
+            self.assertIn("# Web3Chess CMO Daily Executive Intelligence Briefing", report)
+            self.assertIn("## 1. Previous Day Performance Audit", report)
+            self.assertIn("## 2. System Log Audit & Self-Healing Actions", report)
+            self.assertIn("## 3. Scraped Viral Trends & Competitor Intelligence", report)
+            self.assertIn("## 4. Planned 5 Viral Posts", report)
+            self.assertIn("Never End Hooks With a Period", report)
 
-        self.assertIn("# Web3Chess CMO Daily Executive Intelligence Briefing", report)
-        self.assertIn("## 1. Previous Day Performance Audit", report)
-        self.assertIn("## 2. System Log Audit & Self-Healing Actions", report)
-        self.assertIn("## 3. Scraped Viral Trends & Competitor Intelligence", report)
-        self.assertIn("## 4. Planned 5 Viral Posts", report)
-        self.assertIn("Never End Hooks With a Period", report)
-
-        # File persisted
-        report_path = Path(__file__).resolve().parent / "reports" / "cmo-daily-audit-2099-01-02.md"
-        self.assertTrue(report_path.exists())
-        if report_path.exists():
-            report_path.unlink()
+            report_path = reports_dir / "cmo-daily-audit-2099-01-02.md"
+            self.assertTrue(report_path.exists())
 
     def test_run_full_routine(self):
-        with patch.object(self.routine, "plan_daily_short_and_reel", return_value={"id": "2099-01-02-yt-1", "kind": "youtube", "status": "approved"}):
-            res = self.routine.run_full_routine()
-        self.assertEqual(res["status"], "success")
-        self.assertEqual(res["date"], "2099-01-02")
-        self.assertEqual(len(res["planned_posts"]), 5)
-        self.assertEqual(res["planned_short"]["kind"], "youtube")
-        self.assertIn("report", res)
-
-        # Cleanup test report
-        report_path = Path(__file__).resolve().parent / "reports" / "cmo-daily-audit-2099-01-02.md"
-        if report_path.exists():
-            report_path.unlink()
+        with tempfile.TemporaryDirectory() as directory:
+            reports_dir = Path(directory) / "reports"
+            reports_dir.mkdir(parents=True, exist_ok=True)
+            state_file = Path(directory) / "cmo_routine_state.json"
+            def fake_render(post):
+                path = Path(directory) / f"{post['id']}.png"
+                path.write_bytes(b"test image")
+                post["image"] = str(path)
+                post["render"] = {"ok": True}
+            with patch("agents.cmo_routine.REPORTS_DIR", reports_dir), \
+                 patch("agents.cmo_routine.ROUTINE_STATE_FILE", state_file), \
+                 patch.object(renderer, "render", side_effect=fake_render), \
+                 patch("agents.cmo_routine.analytics.fetch_x_metrics", return_value={"account": {}, "recent_tweets": [], "available": False}), \
+                 patch("agents.cmo_routine.analytics.fetch_telegram_metrics", return_value={"members": 66, "available": True}), \
+                 patch("agents.cmo_routine.analytics.fetch_youtube_metrics", return_value={"available": False}), \
+                 patch("agents.cmo_routine.analytics.fetch_product_kpis", return_value={"available": False}), \
+                 patch.object(self.routine.scraper, "inspect_telegram_competitors", return_value=[]), \
+                 patch.object(self.routine, "plan_daily_short_and_reel", return_value={"id": "2099-01-02-yt-1", "kind": "youtube", "status": "approved"}):
+                res = self.routine.run_full_routine()
+            self.assertEqual(res["status"], "success")
+            self.assertEqual(res["date"], "2099-01-02")
+            self.assertEqual(len(res["planned_posts"]), 5)
+            self.assertEqual(res["planned_short"]["kind"], "youtube")
+            self.assertIn("report", res)
+            self.assertTrue(state_file.exists())
 
 
 if __name__ == "__main__":

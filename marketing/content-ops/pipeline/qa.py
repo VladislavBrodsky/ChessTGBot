@@ -125,13 +125,17 @@ def evidence_claims(post: dict) -> list[str]:
                 issues.append(f"unsupported quantified or time-bound claim: {match.group(0)}")
     return list(dict.fromkeys(issues))
 
+CHESS_BRILLIANCY = re.compile(
+    r"(?:(?:\d+\.{1,3}\s*)?(?:O-O(?:-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)[+#]?)!!"
+)
+
 def tone(text: str, max_emoji: int = 3) -> list[str]:
     issues: list[str] = []
     body = plain(text)
     if len(EMOJI.findall(body)) > max_emoji: issues.append(f"more than {max_emoji} emoji")
     caps = [w for w in re.findall(r"\b[A-Z][A-Z0-9]{3,}\b", body) if w not in ACRONYMS]
     if len(caps) > 2: issues.append("shouting: too many ALL-CAPS words")
-    if re.search(r"!{2,}|\?{3,}", body): issues.append("repeated punctuation")
+    if re.search(r"!{2,}|\?{3,}", CHESS_BRILLIANCY.sub("", body)): issues.append("repeated punctuation")
     if re.search(r"\b(TODO|TBD|lorem|\[[^\]]*\.\.\.[^\]]*\]|XXX)\b", body, re.I): issues.append("placeholder text left in copy")
     return issues
 

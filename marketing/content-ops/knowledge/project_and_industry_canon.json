@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-11-21T17:45:00Z",
+  "objects": [
+    {
+      "object_id": "canon_web3chess_architecture",
+      "entity_type": "project_canon",
+      "title": "Web3Chess Server-Authoritative Architecture & Telegram Mini App",
+      "language": "en",
+      "tags": [
+        "Telegram Mini App",
+        "Bot API 8.0",
+        "FastAPI",
+        "Socket.IO",
+        "fair play",
+        "clock"
+      ],
+      "summary": "Web3Chess runs inside Telegram via Bot API 8.0 fullscreen mode and on web at web3chess.online / app.web3chess.online. The FastAPI + Socket.IO backend maintains the authoritative match state, validates every legal chess move on the server, and keeps monotonic server clocks so browser pauses or reconnects cannot manipulate time controls.",
+      "verifiable_claims": [
+        "Zero app store download required: players launch directly inside Telegram or browser.",
+        "Server-authoritative legal move validation and server-kept clocks.",
+        "Direct 1-tap friend challenge links in Telegram chats and DMs."
+      ],
+      "destination": "/how-it-works"
+    },
+    {
+      "object_id": "canon_web3chess_free_coach_academy",
+      "entity_type": "project_canon",
+      "title": "Web3Chess Free Coach AI Practice, 100-Level Academy & First-Three Mystery Box",
+      "language": "en",
+      "tags": [
+        "Academy",
+        "Free Coach",
+        "tactics",
+        "puzzles",
+        "mystery box",
+        "practice"
+      ],
+      "summary": "Every player can practise free against the Free Coach AI across adjustable difficulty levels and train in the structured Web3Chess Academy (puzzles, opening traps, endgames). Completing the first three qualifying practice games fills the Home challenge meter to open a free Mystery Box (XP, 24h XP boost, or gold profile border) with no deposit or wager required.",
+      "verifiable_claims": [
+        "Free Coach AI practice and Academy tactical drills require no deposit or stake.",
+        "First three qualifying practice games unlock a free in-app Mystery Box reward.",
+        "Every puzzle position is engine-verified with python-chess and chess.js."
+      ],
+      "destination": "/academy"
+    },
+    {
+      "object_id": "canon_web3chess_wager_rules_18plus",
+      "entity_type": "project_canon",
+      "title": "Web3Chess Transparent Adult (18+) USDT Match Rules & Settlement",
+      "language": "en",
+      "tags": [
+        "USDT",
+        "wagers",
+        "18+",
+        "rules",
+        "settlement",
+        "TON",
+        "escrow"
+      ],
+      "summary": "Optional competitive USDT matches are strictly for eligible adults (18+) where permitted. Before entering matching, players review the exact stake, displayed winner payout, and time control. In a decided match, the pot settles transparently: 95% to the winner, 3% platform treasury fee, and 2% referral pool. Every wager mention must include: 'USDT matches are for adults (18+) where permitted. You can lose your stake.'",
+      "verifiable_claims": [
+        "95% of the pot goes to the winner in a decided match (3% platform, 2% referral).",
+        "A 19 USDT receipt on a 10 USDT stake represents a 9 USDT net gain, never guaranteed income.",
+        "Mandatory disclosure: USDT matches are for adults (18+) where permitted. You can lose your stake."
+      ],
+      "destination": "/wagers"
+    },
+    {
+      "object_id": "canon_chess_industry_2026_trends",
+      "entity_type": "industry_canon",
+      "title": "2026 Chess Industry Shift: Speed Chess Formats, FIDE World Events & Skill Gaming",
+      "language": "en",
+      "tags": [
+        "FIDE",
+        "World Chess Championship",
+        "Speed Chess Championship",
+        "Total Chess",
+        "blitz",
+        "industry"
+      ],
+      "summary": "In 2026, audience growth in the chess industry is driven by fast time controls (3+0 and 3+2 blitz, bullet, Armageddon tiebreaks), creator-led event breakdowns (GothamChess, GMHikaru, ChessBase India, Agadmator, Levitov Chess, Rey Enigma), and major FIDE / Total Chess / Speed Chess Championship clashes featuring Magnus Carlsen, Gukesh, Alireza Firouzja, Anish Giri, Fabiano Caruana, Ian Nepomniachtchi, Daniil Dubov, and Javokhir Sindarov.",
+      "verifiable_claims": [
+        "Short-form tactical breakdowns of Grandmaster time scrambles outperform generic news summaries.",
+        "Pairing major tournament drama with a playable FEN diagram converts spectators into active players.",
+        "In Telegram gaming, mindless tap-to-earn clickers have given way to intellectual skill-based PvP like speed chess."
+      ],
+      "destination": "/blog"
+    },
+    {
+      "object_id": "canon_ru_market_positioning",
+      "entity_type": "market_canon",
+      "title": "Russian / CIS Chess Market & Yandex Wordstat Demand Profile (RU)",
+      "language": "ru",
+      "tags": [
+        "шахматы в телеграме",
+        "Яндекс Вордстат",
+        "блиц",
+        "задачи",
+        "дебютные ловушки",
+        "ru"
+      ],
+      "summary": "По данным Яндекс Вордстат и поисковых подсказок Яндекса/Google RU, русскоязычная шахматная аудитория активно ищет быстрые партии в Telegram с друзьями по ссылке ('шахматы в телеграме с другом', 'шахматы онлайн с другом по ссылке'), задачи на мат в 1-2 хода, опровержения дебютных ловушек (гамбит Стаффорда, мат Легаля, атака Фегателло) и разборы партий топ-гроссмейстеров.",
+      "verifiable_claims": [
+        "Высокий органический спрос в РФ и СНГ на игру в шахматы с другом по ссылке без регистрации.",
+        "Образовательный контент по тактике (спертый мат, цвишенцуг, правило квадрата) дает лучший возврат в Академию."
+      ],
+      "destination": "/blog"
+    },
+    {
+      "object_id": "canon_es_market_positioning",
+      "entity_type": "market_canon",
+      "title": "Spanish & LATAM Chess Market Demand Profile (ES)",
+      "language": "es",
+      "tags": [
+        "ajedrez en Telegram",
+        "tácticas de ajedrez",
+        "trampas de apertura",
+        "ajedrez blitz",
+        "es"
+      ],
+      "summary": "En España y Latinoamérica (Google Keyword Planner ES/MX/AR/CO), el crecimiento orgánico del ajedrez se concentra en partidas móviles instantáneas con amigos ('jugar ajedrez en Telegram', 'retar a un amigo a ajedrez por enlace'), problemas tácticos diarios ('mate de la coz', 'mate árabe', 'jugada intermedia') y defensa contra trampas de apertura en blitz ('mate pastor', 'ataque hígado frito', 'gambito Stafford').",
+      "verifiable_claims": [
+        "Alta viralidad en grupos de Telegram en español mediante retos 1v1 y problemas de mate en 2 jugadas.",
+        "Artículos prácticos con diagramas verificados capturan tráfico de cola larga en España y LATAM."
+      ],
+      "destination": "/blog"
+    }
+  ]
+}

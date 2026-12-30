@@ -132,12 +132,12 @@ def collect(args, sources=None, db_path=None, quiet=False):
         cutoff=now-timedelta(days=args.days)
         for (payload,) in db.execute('SELECT payload FROM items'):
             item=json.loads(payload)
-            if not item['published_at']:continue
+            if not item.get('published_at'):continue
             when=datetime.fromisoformat(item['published_at'])
             if not cutoff<=when<=now:continue
-            words=(item['title']+' '+item['summary']).lower();age=(now-when).total_seconds()/86400
+            words=(str(item.get('title') or '')+' '+str(item.get('summary') or '')).lower();age=(now-when).total_seconds()/86400
             fit=sum(word in words for word in ['puzzle','tactic','blitz','opening','learn','chess','olympiad'])
-            item['opportunity_score']=round(max(0,20-age)+min(fit*7,35)+(20 if item['trust']=='primary' else 12),1)
+            item['opportunity_score']=round(max(0,20-age)+min(fit*7,35)+(20 if item.get('trust')=='primary' else 12),1)
             report['candidates'].append(item)
         report['candidates'].sort(key=lambda item:item['opportunity_score'],reverse=True)
         report['candidates']=report['candidates'][:30]

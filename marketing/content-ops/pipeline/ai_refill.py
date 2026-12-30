@@ -39,6 +39,32 @@ def _repeat_refusal(entry: dict) -> bool:
     return review.get("approved") is False and any(marker in issues for marker in REPEAT_MARKERS)
 
 
+repeat_refusal = _repeat_refusal
+
+
+CREDIT_BACKOFF_FILE = HERE / "state" / "ai_credit_backoff.json"
+CREDIT_BACKOFF_HOURS = 12
+
+
+def _credit_backoff_active(now: datetime) -> bool:
+    try:
+        data = json.loads(CREDIT_BACKOFF_FILE.read_text())
+        until = datetime.fromisoformat(str(data["until"]).replace("Z", "+00:00"))
+        return now < until
+    except Exception:
+        return False
+
+
+def _trip_credit_backoff(now: datetime, detail: str) -> None:
+    try:
+        CREDIT_BACKOFF_FILE.parent.mkdir(parents=True, exist_ok=True)
+        CREDIT_BACKOFF_FILE.write_text(
+            json.dumps({"until": queue.iso(now + timedelta(hours=CREDIT_BACKOFF_HOURS)), "reason": detail[:200]}, indent=2) + "\n"
+        )
+    except Exception:
+        pass
+
+
 def needs_refill(entry: dict, now: datetime) -> str | None:
     """Why this slot should be (re)written by the AI writer, or None to leave it alone."""
     channel = KINDS.get(entry.get("kind"))
@@ -138,12 +164,18 @@ def run(now: datetime, dry_run: bool = False) -> dict:
     result["candidates"] = [{"id": e["id"], "reason": r} for e, r in pending]
     if dry_run or not result["configured"] or not pending:
         return result
+    if _credit_backoff_active(now):
+        result["skipped_reason"] = "anthropic_credit_backoff"
+        return result
     budget = min(cfg["max_per_tick"], cfg["max_per_day"] - written_today(now))
     for entry, reason in pending[:max(budget, 0)]:
         try:
             done = rewrite(entry, reason, now)
             result["written"].append({"id": done["id"], "status": done["status"], "issues": (done.get("qa") or {}).get("issues", [])})
         except Exception as exc:
+            err_s = str(exc)
+            if "credit balance is too low" in err_s.lower():
+                _trip_credit_backoff(now, err_s)
             logger.warning(f"AI writer could not fill {entry['id']}: {exc}")
-            result["errors"].append({"id": entry["id"], "error": str(exc)[:300]})
+            result["errors"].append({"id": entry["id"], "error": err_s[:300]})
     return result
