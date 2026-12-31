@@ -106,3 +106,45 @@ async def test_recent_referrals_prioritize_progressing_friends_and_tiers(db_sess
     assert stats.recent_referrals[1].display_name == 'Idle'
     assert stats.recent_referrals[1].qualifying_games == 0
     assert stats.recent_referrals[1].has_deposited is False
+
+
+@pytest.mark.asyncio
+async def test_legacy_activated_referrals_count_as_qualified_without_paid_game_rows(db_session):
+    inviter = User(telegram_id=827780, first_name='EliteVeteran', balance=280, level=61)
+    legacy_friend = User(telegram_id=827781, first_name='LegacyActivated', balance=0, level=4)
+    pending_friend = User(telegram_id=827782, first_name='PendingNew', balance=0, level=1)
+    db_session.add_all([inviter, legacy_friend, pending_friend])
+    await db_session.flush()
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    db_session.add(Referral(
+        referrer_id=inviter.id,
+        referred_user_id=legacy_friend.id,
+        created_at=now - timedelta(days=40),
+        activated_at=now - timedelta(days=39),
+    ))
+    db_session.add(Referral(
+        referrer_id=inviter.id,
+        referred_user_id=pending_friend.id,
+        created_at=now - timedelta(hours=2),
+        activated_at=None,
+    ))
+    db_session.add(Transaction(
+        user_id=inviter.telegram_id,
+        type='referral_commission',
+        amount=20,
+        status='completed',
+        reference_id=f'ref_signup_bonus_{legacy_friend.telegram_id}',
+        created_at=now - timedelta(days=39),
+    ))
+    await db_session.commit()
+
+    stats = await get_referral_stats(db_session, inviter)
+    assert stats.activated_referrals == 1
+    assert stats.milestone_progress.joined == 2
+    assert stats.milestone_progress.qualified == 1
+    assert stats.milestone_progress.pending_activity == 1
+    assert stats.milestone_progress.usdt_credited == 1
+    legacy_item = next(item for item in stats.recent_referrals if item.display_name == 'LegacyActivated')
+    assert legacy_item.qualified is True
+    assert legacy_item.qualifying_games == 3
+    assert legacy_item.usdt_credited is True

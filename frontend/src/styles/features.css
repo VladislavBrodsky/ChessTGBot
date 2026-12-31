@@ -793,3 +793,217 @@
 }
 .reward-day--big:not(.reward-day--current):not(.reward-day--past) .reward-day__amount { color: var(--badge-purple-ink); }
 .reward-day--big .reward-day__icon { width: 1.125rem; height: 1.125rem; }
+
+/* ── Referral Syndicate Quest & Unified Scoreboard ─────────────────────────────────────────────────────────
+   Cohesive two-card architecture: one command surface with ambient top accent, a GPU-scaled connected
+   milestone quest rail, a hairline-divided 2x2/1x4 scoreboard (no 4-colour tile patchwork), and charged
+   daily bonus pips. Fully token-driven across dark, light, nebula, RTL, and reduced-motion modes. */
+.referral-command-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-card);
+  background: linear-gradient(180deg, color-mix(in srgb, #ffffff 3%, var(--bg-surface)), var(--bg-surface) 64%);
+  box-shadow: inset 0 1px 0 var(--border-highlight);
+}
+.referral-command-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(88% 72% at 100% 0%, color-mix(in srgb, var(--action-bg) 14%, transparent), transparent 62%),
+    radial-gradient(70% 55% at 0% 100%, color-mix(in srgb, var(--text-gold) 8%, transparent), transparent 64%);
+}
+
+.referral-quest-bar {
+  position: relative;
+  height: 10px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid var(--border-muted);
+  background: var(--bg-elevated);
+}
+.referral-quest-bar__fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--action-bg) 0%,
+    color-mix(in srgb, var(--action-bg) 52%, var(--text-gold)) 68%,
+    var(--text-gold) 100%
+  );
+  transform: scaleX(var(--progress-scale, 0));
+  transform-origin: left center;
+  transition: transform var(--motion-duration-chart, 700ms) cubic-bezier(0.16, 1, 0.3, 1);
+}
+[dir='rtl'] .referral-quest-bar__fill {
+  background: linear-gradient(
+    270deg,
+    var(--action-bg) 0%,
+    color-mix(in srgb, var(--action-bg) 52%, var(--text-gold)) 68%,
+    var(--text-gold) 100%
+  );
+  transform-origin: right center;
+}
+
+.referral-rail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+.referral-rail::before {
+  content: "";
+  position: absolute;
+  inset-inline: 12.5%;
+  top: 19px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--border-muted);
+  z-index: 0;
+  pointer-events: none;
+}
+.referral-rail__progress {
+  position: absolute;
+  inset-inline-start: 12.5%;
+  width: 75%;
+  top: 19px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--action-bg);
+  transform: scaleX(var(--rail-scale, 0));
+  transform-origin: left center;
+  transition: transform var(--motion-duration-chart, 700ms) cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+[dir='rtl'] .referral-rail__progress {
+  transform-origin: right center;
+}
+
+.referral-node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 44px;
+  min-height: 58px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 6px 2px;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+.referral-node:hover {
+  background: color-mix(in srgb, var(--bg-elevated) 72%, transparent);
+}
+.referral-node:active {
+  transform: scale(0.97);
+}
+.referral-node--selected {
+  border-color: color-mix(in srgb, var(--action-bg) 45%, var(--border-muted));
+  background: var(--bg-elevated);
+}
+.referral-node__orb {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-muted);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+.referral-node--reached .referral-node__orb {
+  border-color: color-mix(in srgb, var(--action-bg) 68%, transparent);
+  background: color-mix(in srgb, var(--action-bg) 18%, var(--bg-surface));
+  color: var(--brand-success);
+}
+.referral-node--target .referral-node__orb {
+  border-color: color-mix(in srgb, var(--text-gold) 74%, transparent);
+  background: color-mix(in srgb, var(--text-gold) 18%, var(--bg-surface));
+  color: var(--badge-amber-ink);
+}
+.referral-node__count {
+  font-size: var(--type-caption-size);
+  line-height: 1.2;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.referral-node__reward {
+  font-size: var(--type-caption-size);
+  line-height: 1.2;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--badge-amber-ink);
+  white-space: nowrap;
+}
+.referral-node--reached .referral-node__reward {
+  color: var(--brand-success);
+}
+
+.referral-scoreboard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-card);
+  background: var(--border-muted);
+}
+@media (min-width: 640px) {
+  .referral-scoreboard {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.referral-scoreboard__cell {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 11px 12px;
+  background: var(--bg-elevated);
+}
+
+.referral-charge-pip {
+  height: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border-muted);
+  background: var(--bg-surface);
+}
+.referral-charge-pip--ready {
+  border-color: color-mix(in srgb, var(--action-bg) 56%, transparent);
+  background: var(--action-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .referral-quest-bar__fill,
+  .referral-rail__progress,
+  .referral-node {
+    transition: none;
+  }
+}
+html[data-reduce-motion='true'] .referral-quest-bar__fill,
+html[data-reduce-motion='true'] .referral-rail__progress,
+html[data-reduce-motion='true'] .referral-node,
+:root.lite-fx .referral-quest-bar__fill,
+:root.lite-fx .referral-rail__progress,
+:root.lite-fx .referral-node {
+  transition: none;
+}

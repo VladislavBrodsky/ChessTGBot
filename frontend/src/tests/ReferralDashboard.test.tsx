@@ -43,7 +43,8 @@ it('shows earnings as a short dollar value with no wrapping unit or dangling sep
   expect(screen.queryByText(/Earnings\s*·/)).not.toBeInTheDocument();
 });
 
-it('lays the qualification rules out as numbered steps instead of a paragraph', () => {
+it('defaults to qualification rules for new players and lays rules out as numbered steps', () => {
+  mockData = { ...stats, total_referrals: 0, active_referrals: 0, activated_referrals: 0 };
   render(<ReferralDashboard />);
   const card = screen.getByRole('heading', { name: 'Earn 1 GRAM per qualified friend' }).closest('div[class*="space-y-3"]') as HTMLElement;
   const steps = within(card).getAllByRole('listitem');
@@ -56,7 +57,7 @@ it('lays the qualification rules out as numbered steps instead of a paragraph', 
   expect(within(card).getByText('Your friend needs to')).toBeVisible();
 });
 
-it('summarises what has been earned and how many friends qualified', () => {
+it('summarises what has been earned and how many friends qualified in the unified scoreboard', () => {
   const { rerender } = render(<ReferralDashboard />);
   expect(screen.getByText('Earned')).toBeVisible();
   expect(screen.getByText('1 GRAM')).toBeVisible();
@@ -66,13 +67,15 @@ it('summarises what has been earned and how many friends qualified', () => {
   expect(screen.getByText('3 friends qualified')).toBeVisible();
 });
 
-it('omits the move hint when the server does not say how many moves qualify', () => {
+it('omits the move hint in the Rules tab when the server does not say how many moves qualify', () => {
   mockData = { ...stats, qualifying_min_moves: undefined };
   render(<ReferralDashboard />);
+  fireEvent.click(screen.getByRole('tab', { name: 'Rules' }));
+  expect(screen.getByRole('heading', { name: 'Earn 1 GRAM per qualified friend' })).toBeVisible();
   expect(screen.queryByText(/individual moves/)).not.toBeInTheDocument();
 });
 
-it('keeps qualified activity distinct from credited money and shows server reward terms', () => {
+it('keeps qualified activity distinct from credited money and shows available daily bonus charges', () => {
   mockData = {
     ...stats,
     reward_terms: {
@@ -90,20 +93,21 @@ it('keeps qualified activity distinct from credited money and shows server rewar
   };
   render(<ReferralDashboard />);
   expect(screen.getByText('Earn 0.20 USDT per qualified friend; daily cap: 7 bonuses')).toBeVisible();
+  expect(screen.getByText('5/7 ready')).toBeVisible();
   expect(screen.getByRole('progressbar', { name: 'Daily bonus slots' })).toHaveAttribute('aria-valuenow', '2');
   expect(screen.getByRole('progressbar', { name: 'Daily bonus slots' })).toHaveAttribute('aria-valuemax', '7');
   const qualified = screen.getByRole('term', { name: '3 qualifying matches completed' }).parentElement!;
   expect(within(qualified).getByText('2')).toBeVisible();
-  const credited = screen.getByText('USDT bonuses credited').parentElement!;
+  const credited = screen.getAllByText('USDT bonuses credited')[0].parentElement!;
   expect(within(credited).getByText('1')).toBeVisible();
   expect(screen.getByText('GRAM rewards are separate from your USDT wager balance')).toBeVisible();
 });
 
-it('renders interactive milestones, commission tier, and live friend progress tabs', () => {
+it('renders connected milestone quest rail in Card 1 and progressive Friends / Royalties / Rules tabs in Card 2', () => {
   mockData = {
     ...stats,
     activated_referrals: 6,
-    milestone_progress: { joined: 12, pending_activity: 10, qualified: 2, usdt_credited: 6, gram_credited: 1 },
+    milestone_progress: { joined: 12, pending_activity: 6, qualified: 6, usdt_credited: 6, gram_credited: 1 },
     commission_tier: {
       name: 'Knight',
       level: 24,
@@ -136,23 +140,29 @@ it('renders interactive milestones, commission tier, and live friend progress ta
 
   render(<ReferralDashboard />);
 
-  // Milestone progress bar points to Network Commander (6 / 10)
+  // Connected milestone quest bar & nodes live directly in Card 1
   const milestoneBar = screen.getByRole('progressbar', { name: 'Milestone progress: 6 of 10 activated friends' });
   expect(milestoneBar).toHaveAttribute('aria-valuenow', '6');
   expect(milestoneBar).toHaveAttribute('aria-valuemax', '10');
   expect(screen.getByText('Next milestone: Network Commander')).toBeVisible();
-  expect(screen.getByText('Knight commission tier')).toBeVisible();
 
-  // Clicking the 25-friend milestone node switches the detail panel to Network Elite
+  // Clicking the 25-friend checkpoint switches the inline preview to Network Elite
   fireEvent.click(screen.getByRole('button', { name: /25/ }));
   expect(screen.getByText('Network Elite')).toBeVisible();
 
-  // Switching to Friends tab reveals live per-friend progress
-  fireEvent.click(screen.getByRole('tab', { name: /Friends/ }));
+  // Active referrers default to Friends tab showing live per-friend progress
   expect(screen.getByText('Elena')).toBeVisible();
   expect(screen.getByText('2/3 matches')).toBeVisible();
   expect(screen.getByText('Deposited')).toBeVisible();
   expect(screen.getByRole('progressbar', { name: '2/3 matches' })).toHaveAttribute('aria-valuenow', '2');
+
+  // Switching to Royalties tab reveals Commission Tier details
+  fireEvent.click(screen.getByRole('tab', { name: 'Royalties' }));
+  expect(screen.getByText('Knight commission tier')).toBeVisible();
+
+  // Switching to Rules tab reveals the 3-step qualification checklist
+  fireEvent.click(screen.getByRole('tab', { name: 'Rules' }));
+  expect(screen.getByRole('heading', { name: 'Earn 1 GRAM per qualified friend' })).toBeVisible();
 });
 
 it('shares referral-specific copy without promising a free human game', () => {
@@ -163,7 +173,7 @@ it('shares referral-specific copy without promising a free human game', () => {
   expect(share.mock.calls.at(-1)[1]).not.toMatch(/accept my request|free chess/);
 });
 
-it('hides the outer section header when embedded inside a titled drawer', () => {
+it('hides the outer section header when embedded inside a titled drawer or tab', () => {
   render(<ReferralDashboard hideHeader />);
   expect(screen.queryByRole('heading', { name: 'Referral Program' })).not.toBeInTheDocument();
 });

@@ -1,7 +1,7 @@
 import logging
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_
+from sqlalchemy import select, func, and_, or_
 from app.core.database import get_db, get_read_db
 from app.crud import user as user_crud
 from pydantic import BaseModel
@@ -282,7 +282,8 @@ async def get_referral_stats(
     ).correlate(User, Referral).scalar_subquery())
     qualified = int((await db.execute(select(func.count(Referral.id)).join(
         User, User.id == Referral.referred_user_id).where(
-            Referral.referrer_id == current_user.id, game_count >= 3))).scalar() or 0)
+            Referral.referrer_id == current_user.id,
+            or_(Referral.activated_at.is_not(None), game_count >= 3)))).scalar() or 0)
     credited = int((await db.execute(select(func.count(func.distinct(Transaction.reference_id))).where(
         Transaction.user_id == current_user.telegram_id,
         Transaction.type == "referral_commission", Transaction.status == "completed",
@@ -361,7 +362,7 @@ async def get_referral_stats(
     # 9. Batched progress for up to 5 recent / progressing referred friends (bounded, no N+1)
     recent_referrals: List[RecentReferralItem] = []
     recent_ref_rows = (await db.execute(
-        select(Referral.referred_user_id, Referral.created_at, User.telegram_id, User.first_name)
+        select(Referral.referred_user_id, Referral.created_at, Referral.activated_at, User.telegram_id, User.first_name)
         .join(User, User.id == Referral.referred_user_id)
         .where(Referral.referrer_id == current_user.id)
         .order_by(Referral.created_at.desc(), Referral.id.desc())
@@ -426,9 +427,11 @@ async def get_referral_stats(
 
         ranked_items = []
         for row in recent_ref_rows:
-            g_count = games_by_uid.get(row.referred_user_id, 0)
+            raw_games = games_by_uid.get(row.referred_user_id, 0)
+            is_activated = row.activated_at is not None
+            g_count = max(raw_games, 3 if is_activated else 0)
             has_dep = row.referred_user_id in deposited_uids
-            is_qual = g_count >= 3
+            is_qual = is_activated or (raw_games >= 3)
             u_cred = f"ref_signup_bonus_{row.telegram_id}" in usdt_credited_refs
             g_cred = f"referral:{row.referred_user_id}" in gram_credited_keys
             clean_name = (row.first_name or "").strip()[:32] or "Player"

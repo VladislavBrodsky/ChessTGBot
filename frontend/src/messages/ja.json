@@ -1172,7 +1172,12 @@
     "friends_sync_hint": "リンクから参加した友達の対局進捗がここに表示されます",
     "conversion_label": "条件達成の進捗",
     "chart_peak": "最高 {amount}",
-    "gram_deposit_hint": "1 GRAM報酬の獲得に必要"
+    "gram_deposit_hint": "1 GRAM報酬の獲得に必要",
+    "tab_royalties": "報酬ティア",
+    "tab_rules": "ルール",
+    "charges_ready": "{remaining}/{cap} 利用可能",
+    "challenges_teaser_sub": "条件達成の友達1人につき +{amount} USDT と +1 GRAM",
+    "open_referral_hub": "紹介ハブを開く"
   },
   "Login": {
     "secure_web_portal": "安全なWebポータル",
@@ -1370,7 +1375,13 @@
     "breakdown": "勝 - 分 - 敗 詳細",
     "wins": "勝利",
     "losses": "敗北",
-    "draws": "引き分け"
+    "draws": "引き分け",
+    "tab_overview": "概要",
+    "tab_referrals": "紹介",
+    "tab_history": "履歴",
+    "views_aria": "プロフィール表示",
+    "earned_summary": "{amount} 獲得",
+    "milestone_summary": "{rank}まで {current}/{target}"
   },
   "LeaderboardPreview": {
     "open": "ランキングの動くプレビューを見る",

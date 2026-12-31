@@ -5,7 +5,6 @@ import { PageHeader, SectionHeader } from '@/components/ui/PageHeader';
 import LayoutWrapper from "@/components/LayoutWrapper";
 import {
   FaTrophy,
-  FaFire,
   FaCheckCircle,
   FaStar,
   FaGamepad,
@@ -19,7 +18,7 @@ import {
   FaUserPlus,
   FaCalendarCheck,
 } from "react-icons/fa";
-import { FiTarget } from "react-icons/fi";
+import { FiChevronRight, FiTarget } from "react-icons/fi";
 import XPProgressBar from "@/components/XPProgressBar";
 import { useState, useMemo } from "react";
 import Link from 'next/link';
@@ -97,6 +96,7 @@ function getTaskIcon(titleKey: string, completed: boolean) {
 export default function ChallengesPage() {
   const t = useTranslations('Gamification');
   const ti = useTranslations('Index');
+  const tr = useTranslations('Referral');
   const inviteText = useTranslations('Invitations');
   const tGram = useTranslations('Gram');
   const locale = useLocale();
@@ -512,27 +512,6 @@ export default function ChallengesPage() {
           <EngagementQuest />
         </div>
 
-        {/* Stats Row */}
-        <section aria-labelledby="stats-heading" className="w-full">
-          <h2 id="stats-heading" className="sr-only">{t('lifetime_stats')}</h2>
-          <div className="w-full grid grid-cols-2 gap-2">
-            <div className="ui-stat flex-row items-center gap-3">
-              <span className="ui-icon-tile ui-icon-tile--gold"><FaFire className="text-base" aria-hidden="true" /></span>
-              <div className="flex min-w-0 flex-col">
-                <span className="ui-stat__value">{stats ? (stats.games_played ?? 0) : '—'}</span>
-                <span className="ui-stat__label truncate">{t('battles')}</span>
-              </div>
-            </div>
-            <div className="ui-stat ui-stat--accent flex-row items-center gap-3">
-              <span className="ui-icon-tile ui-icon-tile--success"><FaTrophy className="text-base" aria-hidden="true" /></span>
-              <div className="flex min-w-0 flex-col">
-                <span className="ui-stat__value">{stats && Number.isFinite(stats.elo) ? stats.elo : '—'}</span>
-                <span className="ui-stat__label truncate">{t('elo_rating')}</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* Category Tabs: Evenly distributed with zero horizontal clipping */}
         <div className="w-full">
           <Tabs
@@ -660,8 +639,33 @@ export default function ChallengesPage() {
           </section>
         )}
 
-        {/* Referral Dashboard */}
-        <ReferralDashboard referralCode={stats?.referral_code} botUsername={stats?.bot_username} />
+        {/* Referral Hub: Full dashboard inside Community tab; compact 1-row launchpad elsewhere */}
+        {activeTab === 'social' ? (
+          <ReferralDashboard referralCode={stats?.referral_code} botUsername={stats?.bot_username} />
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              telegramHaptic('selection');
+              setActiveTab('social');
+            }}
+            aria-label={tr('open_referral_hub')}
+            className="ui-tap-target ui-list-row ui-list-row--interactive w-full cursor-pointer text-start"
+          >
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <span className="ui-icon-tile ui-icon-tile--gold shrink-0" aria-hidden="true">
+                <FaCrown className="text-sm" />
+              </span>
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <span className="t-label block text-brand-primary">{tr('dashboard_title')}</span>
+                <span className="t-caption block text-brand-muted">
+                  {tr('challenges_teaser_sub', { amount: stats?.is_premium ? '0.20' : '0.10' })}
+                </span>
+              </div>
+            </div>
+            <FiChevronRight size={18} className="shrink-0 text-brand-muted rtl:rotate-180" aria-hidden="true" />
+          </button>
+        )}
 
       </main>
     </LayoutWrapper>
