@@ -370,6 +370,8 @@ export function Nav() {
         inert={!stuck}
         aria-hidden={!stuck}
         className={`site-sticky-wrap fixed inset-x-0 z-50 transition-[transform,visibility] duration-200 ${
+          sections.length <= 1 ? "hidden lg:block " : ""
+        }${
           stuck ? "translate-y-0 visible" : "pointer-events-none -translate-y-full invisible"
         }`}
       >
@@ -414,52 +416,28 @@ export function Nav() {
           </div>
         </nav>
 
-        {/* Mobile Compact Header + Full-Width Section Jump Sub-Row */}
-        <div className="lg:hidden">
-          <div className="shell-wide flex min-h-12 items-center justify-between gap-2 py-1">
-            <Link
-              href="/"
-              aria-label={`${BRAND.wordmark} home`}
-              className="inline-flex min-h-11 shrink-0 items-center"
+        {/* Mobile Section-Jump Rail only on long reference/reading routes (avoids duplicating Play + Menu already in bottom dock) */}
+        {sections.length > 1 && (
+          <div className="lg:hidden">
+            <nav
+              ref={jumpRailRef}
+              aria-label="Jump to section"
+              className="mobile-jump-rail"
             >
-              <Logo compact />
-            </Link>
-            <div className="flex shrink-0 items-center gap-1.5">
-              <PlayButton size="sm" label="Play" trackingLocation="nav_sticky" />
-              <button
-                type="button"
-                onClick={() => setOpen(true)}
-                aria-label="Open menu"
-                aria-expanded={open}
-                aria-controls="mobile-menu"
-                className="grid size-11 shrink-0 place-items-center rounded-control border border-line bg-surface text-fg transition-colors hover:bg-inset"
-              >
-                <Icon name="list" size={18} />
-              </button>
-            </div>
+              {sections.map((sec) => (
+                <a
+                  key={sec.id}
+                  href={`#${sec.id}`}
+                  data-jump-id={sec.id}
+                  aria-current={activeSection === sec.id ? "location" : undefined}
+                  className="mobile-jump-pill"
+                >
+                  {sec.label}
+                </a>
+              ))}
+            </nav>
           </div>
-          {sections.length > 1 && (
-            <div className="border-t border-line">
-              <nav
-                ref={jumpRailRef}
-                aria-label="Jump to section"
-                className="mobile-jump-rail"
-              >
-                {sections.map((sec) => (
-                  <a
-                    key={sec.id}
-                    href={`#${sec.id}`}
-                    data-jump-id={sec.id}
-                    aria-current={activeSection === sec.id ? "location" : undefined}
-                    className="mobile-jump-pill"
-                  >
-                    {sec.label}
-                  </a>
-                ))}
-              </nav>
-            </div>
-          )}
-        </div>
+        )}
       </div>
 
       <dialog

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
 import { BlurCrossfade } from "@/components/ui/BlurCrossfade";
@@ -10,39 +9,29 @@ import { PlayButton } from "@/components/PlayButton";
 import { BorderEmblem, BoostEmblem, XpEmblem } from "./RewardBadges";
 import { Icon } from "@/icons";
 
-const steps = [
-  { number: "01", short: "Join", title: "Join the free challenge", body: "Open Web3Chess in Telegram and join before starting a game." },
-  { number: "02", short: "3 Games", title: "Finish three Free Coach games", body: "Each free game needs at least 10 moves per side. Wins, losses and draws count." },
-  { number: "03", short: "Reward", title: "Open your box", body: "Claim one in-app reward. See the exact odds in the app before you play." },
-] as const;
-
 const REWARD_DROPS = [
   {
     id: "xp",
     short: "250 XP",
-    tag: "Instant Profile XP",
     detail: "+250 profile XP credited immediately after game 3.",
     Emblem: XpEmblem,
   },
   {
     id: "boost",
     short: "24h Boost",
-    tag: "2× XP Multiplier",
     detail: "2× XP multiplier for 24h across Arena matches and Academy levels.",
     Emblem: BoostEmblem,
   },
   {
     id: "border",
     short: "Gold Ring",
-    tag: "Avatar Frame",
     detail: "Cosmetic gold profile ring displayed in lobby and live matches.",
     Emblem: BorderEmblem,
   },
 ] as const;
 
-/** Interactive 3-step Mystery Box challenge with clickable reward drop inspector, 3-game unlock track, and rules modal. */
+/** Minimalist Mystery Box starter perk card: clean art + 3-drop selector + single primary CTA. */
 export function FirstThreeChallenge() {
-  const [activeStep, setActiveStep] = useState(0);
   const [selectedReward, setSelectedReward] = useState<(typeof REWARD_DROPS)[number]["id"]>("xp");
   const [rulesOpen, setRulesOpen] = useState(false);
 
@@ -50,91 +39,52 @@ export function FirstThreeChallenge() {
 
   return (
     <Card
-      className="first-three-challenge hue-surface hue-surface--quiet relative overflow-hidden"
-      data-hue="violet"
+      className="border border-line bg-surface p-5 sm:p-6"
       data-interactive-workspace
     >
-      <div className="first-three-top relative z-10 min-w-0">
-        <div className="flex min-w-0 flex-nowrap items-center gap-2">
-          <Badge tone="accent" icon="gift" className="hue-badge">Free Challenge</Badge>
-          <span className="affect-status-chip hue-badge hidden sm:inline-flex items-center gap-1.5">
-            <span className="hue-dot" aria-hidden="true" />
-            <span>3 Games · 0 USDT</span>
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={() => setRulesOpen(true)}
-          className="link-inline inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap text-caption font-semibold text-fg-win cursor-pointer bg-transparent border-0 p-0"
-        >
-          <Icon name="info" size={15} />
-          <span>Rules &amp; odds</span>
-        </button>
-      </div>
-
-      <div className="first-three-head relative z-10">
-        <div className="first-three-main">
-          <div className="first-three-title-row">
-            <span className="first-three-art" aria-hidden="true">
-              <Image
-                src="/illustrations/mystery-box-3d.webp"
-                alt=""
-                width={80}
-                height={80}
-                sizes="80px"
-              />
-            </span>
-            <div className="min-w-0">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-8">
+        {/* Left: Floating 3D Box + Clear Offer */}
+        <div className="min-w-0 space-y-4">
+          <div className="flex items-center gap-4">
+            <Image
+              src="/illustrations/mystery-box-3d.webp"
+              alt=""
+              width={72}
+              height={72}
+              sizes="72px"
+              className="size-16 shrink-0 object-contain sm:size-[4.5rem]"
+            />
+            <div className="min-w-0 space-y-1">
               <h2 className="text-heading-sm font-semibold tracking-tight text-fg">
                 Three games. One mystery box
               </h2>
-              <p className="mt-0.5 text-caption text-fg-muted">
-                0 USDT deposit · 3 Free Coach games (10+ moves) → 1 drop
+              <p className="text-caption sm:text-body-sm text-fg-muted">
+                Finish 3 Free Coach games (10+ moves) to unlock a free drop — 0 USDT deposit.
               </p>
             </div>
           </div>
 
-          <p className="hidden text-body-sm text-fg-muted max-w-[46ch] md:block">
-            Finish three qualifying games against Free Coach (win, lose, or draw) to unlock one guaranteed in-app drop before playing for stakes.
-          </p>
-
-          {/* Compact Mobile 3-Step Micro-Rail (replaces tall nested mobile tab box) */}
-          <ol className="first-three-micro-rail md:hidden" aria-label="Three steps to unlock your box">
-            {steps.map((step) => (
-              <li key={step.number}>
-                <span className="first-three-micro-num">{step.number}</span>
-                <span>{step.short}</span>
-              </li>
-            ))}
-          </ol>
-
-          <div className="hidden flex-wrap items-center gap-3 pt-1 md:flex">
+          <div className="hidden items-center gap-4 lg:flex">
             <PlayButton
               size="md"
               label="Start 3 free games"
               trackingLocation="mystery_box_card"
-              className="w-full sm:w-auto whitespace-nowrap"
             />
-            <span className="text-caption text-fg-muted">
-              1 free box / account
-            </span>
+            <button
+              type="button"
+              onClick={() => setRulesOpen(true)}
+              className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-fg-muted transition-colors hover:text-fg cursor-pointer bg-transparent border-0 p-0"
+            >
+              <span>Rules &amp; odds</span>
+              <Icon name="arrow-right" size={14} />
+            </button>
           </div>
         </div>
 
-        {/* Right Column: Interactive Reward Drop Vault */}
-        <div className="mystery-vault-panel min-w-0">
-          <div className="flex min-w-0 flex-nowrap items-center justify-between gap-2 border-b border-line pb-2.5">
-            <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-overline font-semibold uppercase hue-ink">
-              <span className="hue-dot" aria-hidden="true" />
-              <span className="truncate">Possible drops</span>
-            </span>
-            <span className="shrink-0 font-mono text-overline text-fg-muted">
-              Guaranteed 1 of 3
-            </span>
-          </div>
-
+        {/* Right: Quiet 3-Drop Picker + 1-Line Description */}
+        <div className="min-w-0 space-y-3 border-t border-line pt-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
           <div
-            className="mystery-drop-selector"
+            className="grid grid-cols-3 gap-1 rounded-control border border-line bg-inset p-1"
             role="group"
             aria-label="Inspect Mystery Box possible rewards"
           >
@@ -147,7 +97,11 @@ export function FirstThreeChallenge() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelectedReward(drop.id)}
-                  className="mystery-drop-pill"
+                  className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control px-2 text-caption font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    active
+                      ? "border border-mint-border bg-mint-tint text-fg-win"
+                      : "border border-transparent text-fg-muted hover:text-fg"
+                  }`}
                 >
                   <DropIcon className="size-4 shrink-0" />
                   <span>{drop.short}</span>
@@ -156,76 +110,35 @@ export function FirstThreeChallenge() {
             })}
           </div>
 
-          <div className="mystery-drop-readout" aria-live="polite">
-            <BlurCrossfade contentKey={currentReward.id} className="flex items-center gap-2.5">
-              <span className="hue-chip hidden sm:inline-grid" aria-hidden="true">
-                <currentReward.Emblem className="size-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-nowrap items-center justify-between gap-2">
-                  <strong className="truncate text-caption font-semibold hue-ink">
-                    {currentReward.short} · {currentReward.tag}
-                  </strong>
-                  <span className="shrink-0 font-mono text-overline text-fg-muted">
-                    Free drop
-                  </span>
-                </div>
-                <p className="text-caption leading-snug text-fg-muted">
-                  {currentReward.detail}
-                </p>
-              </div>
+          <div aria-live="polite" className="min-h-10">
+            <BlurCrossfade contentKey={currentReward.id}>
+              <p className="text-caption leading-relaxed text-fg-muted">
+                <strong className="font-semibold text-fg">{currentReward.short}:</strong>{" "}
+                {currentReward.detail}
+              </p>
             </BlurCrossfade>
           </div>
+
+          <div className="flex flex-col gap-2 pt-1 lg:hidden">
+            <PlayButton
+              size="md"
+              label="Start 3 free games"
+              trackingLocation="mystery_box_card"
+              className="w-full"
+            />
+            <div className="flex items-center justify-between gap-2 text-caption text-fg-muted">
+              <span>1 free box / account</span>
+              <button
+                type="button"
+                onClick={() => setRulesOpen(true)}
+                className="inline-flex min-h-11 items-center gap-1 font-semibold text-fg-win cursor-pointer bg-transparent border-0 p-0"
+              >
+                <span>Rules &amp; odds</span>
+                <Icon name="arrow-right" size={14} />
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
-
-      {/* Mobile Single Bottom Action Row (avoids CTA above vault + double vertical stack) */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5 border-t border-line pt-3.5 md:hidden">
-        <PlayButton
-          size="md"
-          label="Start 3 free games"
-          trackingLocation="mystery_box_card"
-          className="w-full whitespace-nowrap"
-        />
-        <span className="text-caption text-fg-muted">
-          1 free box / account · 10+ moves per side
-        </span>
-      </div>
-
-      {/* Desktop 3-Column Stepper */}
-      <div className="first-three-stepper relative z-10 hidden md:grid">
-        <div className="first-three-rail" role="group" aria-label="Mystery Box steps">
-          {steps.map((step, idx) => (
-            <button
-              key={step.number}
-              id={`ftc-tab-${step.number}`}
-              type="button"
-              className="first-three-pill"
-              aria-pressed={activeStep === idx}
-              aria-controls={`ftc-panel-${step.number}`}
-              onClick={() => setActiveStep(idx)}
-            >
-              <span className="first-three-tab-idx">{step.number}</span>
-              <span>{step.short}</span>
-            </button>
-          ))}
-        </div>
-
-        <ol className="first-three-steps" aria-live="polite">
-          {steps.map((step, idx) => (
-            <li
-              key={step.number}
-              id={`ftc-panel-${step.number}`}
-              data-active={activeStep === idx ? "true" : undefined}
-            >
-              <span className="first-three-num">{step.number}</span>
-              <div className="min-w-0">
-                <p className="text-body-sm font-semibold leading-snug text-fg">{step.title}</p>
-                <p className="text-caption text-fg-muted mt-0.5 leading-relaxed">{step.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
       </div>
 
       <Modal

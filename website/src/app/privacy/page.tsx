@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
+import { MobileCta } from "@/components/MobileCta";
 import { SITE, telegramLink, WEBSITE_CAMPAIGNS } from "@/lib/config";
 import { Icon, type IconName } from "@/icons";
 import { Card } from "@/components/ui/Card";
@@ -36,7 +37,7 @@ export default function PrivacyPage() {
       <Nav />
 
       <main id="main" className="shell-wide page-flow">
-        <div className="min-w-0 max-w-4xl space-y-8">
+        <div className="mx-auto w-full min-w-0 max-w-4xl space-y-8">
         {/* Top Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link
@@ -54,10 +55,7 @@ export default function PrivacyPage() {
         {/* Header */}
         <section className="legal-page-heading min-w-0">
           <div className="min-w-0 space-y-4">
-            <div className="flex items-center gap-3">
-              <DuotoneIcon name="shield-check" tone="accent" size="md" />
-              <Eyebrow icon="shield-check">Data Protection</Eyebrow>
-            </div>
+            <Eyebrow icon="shield-check">Data Protection</Eyebrow>
             <h1 className="poster page-title text-fg">Privacy Policy</h1>
             <p className="hero-lead text-body sm:text-lead text-fg-muted">
               Account, game, wallet, and device information used to run Web3Chess — zero third-party ad trackers
@@ -233,6 +231,7 @@ export default function PrivacyPage() {
 
       <Footer />
       <QrDock />
+      <MobileCta />
     </div>
   );
 }

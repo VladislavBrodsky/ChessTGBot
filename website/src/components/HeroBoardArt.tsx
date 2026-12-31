@@ -7,7 +7,13 @@ import { BoardFrame } from "./BoardFrame";
  * unified on the shared Fog/Grandmaster board tokens so every board across
  * Home, Rules, Academy, Fair Play, and Journal shares one visual language.
  */
-export function HeroBoardArt({ variant }: { variant: "rules" | "journal" }) {
+export function HeroBoardArt({
+  variant,
+  guideCount = 41,
+}: {
+  variant: "rules" | "journal";
+  guideCount?: number;
+}) {
   if (variant === "rules") {
     const files = ["a", "b", "c", "d", "e", "f", "g", "h"] as const;
     const ranks = [8, 7, 6, 5, 4, 3, 2, 1] as const;
@@ -108,7 +114,7 @@ export function HeroBoardArt({ variant }: { variant: "rules" | "journal" }) {
         </li>
       </ol>
       <figcaption className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3 text-caption text-fg-muted">
-        <span>39 verified guides</span>
+        <span>{guideCount} verified guides</span>
         <span>EN · ES · RU</span>
       </figcaption>
     </figure>

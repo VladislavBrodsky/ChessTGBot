@@ -122,7 +122,7 @@ export default function HowItWorksPage() {
           <MatchRules />
           <div
             data-hue="emerald"
-            className="hue-surface hue-surface--quiet mt-4 flex flex-wrap items-center justify-between gap-3 rounded-media border border-line px-4 py-3.5"
+            className="hue-surface hue-surface--quiet mt-4 flex flex-col items-start gap-3 rounded-media border border-line px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex min-w-0 items-center gap-3">
               <span className="hue-chip shrink-0" aria-hidden="true">
@@ -133,15 +133,15 @@ export default function HowItWorksPage() {
                 <span className="text-fg-muted"> · Inspect the 95/3/2 calculator and TON deposit rails</span>
               </p>
             </div>
-            <ButtonLink href="/wagers#flow" variant="secondary" size="sm" className="shrink-0">
+            <ButtonLink href="/wagers#flow" variant="secondary" size="sm" className="w-full shrink-0 sm:w-auto">
               Deposit &amp; settlement flow
               <Icon name="arrow-right" size={14} />
             </ButtonLink>
           </div>
         </section>
         <section id="ecosystem" aria-labelledby="ecosystem-heading">
-          <div className="section-head mb-8 flex flex-wrap items-end justify-between gap-5">
-            <div className="space-y-2">
+          <div className="section-head mb-8 flex flex-col items-center text-center gap-4 md:flex-row md:items-end md:justify-between md:text-start">
+            <div className="flex flex-col items-center space-y-2 md:items-start">
               <Eyebrow icon="sword">Platform comparison</Eyebrow>
               <h2 id="ecosystem-heading" className="editorial-title">
                 Why play chess in Telegram
@@ -150,7 +150,7 @@ export default function HowItWorksPage() {
                 Zero app store downloads, free 100-level tactics, and optional matched USDT stakes with a 0% draw fee
               </p>
             </div>
-            <ButtonLink href="/wagers" variant="secondary">
+            <ButtonLink href="/wagers" variant="secondary" className="shrink-0">
               Stakes &amp; payout rules
               <Icon name="arrow-right" size={18} />
             </ButtonLink>

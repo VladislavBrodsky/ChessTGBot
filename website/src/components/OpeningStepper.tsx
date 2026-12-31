@@ -6,7 +6,6 @@ import { Eyebrow } from "@/components/ui/Badge";
 import { BlurCrossfade } from "@/components/ui/BlurCrossfade";
 import { Button } from "@/components/ui/Button";
 import { FogBoard } from "@/components/FogBoard";
-import { playChessAudio } from "@/lib/chess-audio";
 import { Icon } from "@/icons";
 
 const ITALIAN_STEPS = [
@@ -47,11 +46,9 @@ const ITALIAN_STEPS = [
  */
 export function OpeningStepper() {
   const [stepIndex, setStepIndex] = useState(0);
-  const [soundEnabled, setSoundEnabled] = useState(false);
   const current = ITALIAN_STEPS[stepIndex];
 
   const selectStep = (next: number) => {
-    if (next !== stepIndex && soundEnabled) playChessAudio("move");
     setStepIndex(next);
   };
   const squareStyles: Record<string, CSSProperties> = {};
@@ -72,13 +69,15 @@ export function OpeningStepper() {
       className="section-split"
     >
       <div>
-        <span className="eyebrow">A plan you understand</span>
-        <h2 id="opening-heading" className="editorial-title mt-5">
-          Make the first moves make sense
-        </h2>
-        <p className="mt-5 max-w-[42ch] section-lead text-fg-muted">
-          Start with the Italian Game: control the center, develop your pieces, and tap any move below to step through the board
-        </p>
+        <div className="section-head space-y-2">
+          <Eyebrow icon="strategy">A plan you understand</Eyebrow>
+          <h2 id="opening-heading" className="editorial-title">
+            Make the first moves make sense
+          </h2>
+          <p className="max-w-[42ch] section-lead text-fg-muted">
+            Start with the Italian Game: control the center, develop your pieces, and tap any move below to step through the board
+          </p>
+        </div>
 
         <ol className="opening-steps mt-6" aria-label="The ideas behind the Italian Game">
           {ITALIAN_STEPS.map((item, idx) => {
@@ -107,28 +106,9 @@ export function OpeningStepper() {
         <div className="relative z-10">
           <div className="mb-4 flex items-center justify-between gap-2">
             <Eyebrow>Opening principles</Eyebrow>
-            <div className="flex shrink-0 items-center gap-2">
-              <span className="rounded-full border border-mint-border bg-mint-tint px-2.5 py-0.5 font-mono text-caption font-semibold text-fg-win">
-                {current.move}
-              </span>
-              <button
-                type="button"
-                aria-pressed={soundEnabled}
-                onClick={() => {
-                  const next = !soundEnabled;
-                  setSoundEnabled(next);
-                  if (next) playChessAudio("move");
-                }}
-                aria-label={soundEnabled ? "Mute opening board sound" : "Enable opening board sound"}
-                className={`inline-flex min-h-11 items-center justify-center rounded-control border px-2.5 font-mono text-overline uppercase transition-colors cursor-pointer ${
-                  soundEnabled
-                    ? "border-mint-border bg-mint-tint text-fg-win"
-                    : "border-line bg-inset text-fg-muted hover:text-fg"
-                }`}
-              >
-                {soundEnabled ? "SFX on" : "SFX off"}
-              </button>
-            </div>
+            <span className="rounded-full border border-mint-border bg-mint-tint px-2.5 py-0.5 font-mono text-caption font-semibold text-fg-win">
+              {current.move}
+            </span>
           </div>
           <FogBoard
             key={current.move}

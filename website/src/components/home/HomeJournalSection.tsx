@@ -7,8 +7,8 @@ import { firstArticleFen, getPublishedEnglishPosts } from "@/content/blog";
 export function HomeJournalSection() {
   return (
     <section id="blog" className="shell-wide home-section" aria-labelledby="journal-heading">
-      <div className="home-journal-head mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <div className="space-y-2">
+      <div className="home-journal-head mb-6 flex flex-col items-center text-center gap-3 md:flex-row md:items-end md:justify-between md:text-start">
+        <div className="flex flex-col items-center space-y-2 md:items-start">
           <Eyebrow icon="book-open-text">From the journal</Eyebrow>
           <h2 id="journal-heading" className="editorial-title">
             Online chess tactics &amp; opening guides

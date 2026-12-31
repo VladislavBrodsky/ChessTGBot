@@ -52,14 +52,17 @@ export default async function HomePage() {
     Promise.resolve(buildHomeStructuredData()),
     getPublicPlatformStats(),
   ]);
-  const heroBenefits: readonly { icon: IconName; label: string; accent?: boolean }[] = [
-    ...(liveStats
-      ? [{ icon: "users-three" as const, label: `${liveStats.completedGames.toLocaleString("en-US")}+ Matches` }]
-      : []),
-    { icon: "cpu", label: "Free Coach AI" },
-    { icon: "target", label: "100 Puzzles" },
-    { icon: "trophy", label: "95% Winner Pot", accent: true },
-  ];
+  const heroBenefits: readonly { icon: IconName; label: string; accent?: boolean }[] = liveStats
+    ? [
+        { icon: "users-three", label: `${liveStats.completedGames.toLocaleString("en-US")}+ Matches` },
+        { icon: "cpu", label: "Free Coach" },
+        { icon: "trophy", label: "95% Winner Pot", accent: true },
+      ]
+    : [
+        { icon: "cpu", label: "Free Coach" },
+        { icon: "target", label: "100 Puzzles" },
+        { icon: "trophy", label: "95% Winner Pot", accent: true },
+      ];
 
   return (
     <div id="top">

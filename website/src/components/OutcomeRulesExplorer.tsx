@@ -106,10 +106,7 @@ export function OutcomeRulesExplorer() {
             <Badge tone={current.accentType === "win" ? "accent" : "neutral"} icon="scales" className="hue-badge">
               {current.badge}
             </Badge>
-            <span className="affect-status-chip hue-badge inline-flex items-center gap-1.5">
-              <span className="hue-dot" aria-hidden="true" />
-              <span>{current.payoutLabel}</span>
-            </span>
+            <span className="affect-status-chip hue-badge">{current.payoutLabel}</span>
           </div>
 
           <SegmentedControl

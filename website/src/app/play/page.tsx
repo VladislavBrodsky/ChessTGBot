@@ -3,6 +3,7 @@ import { Nav } from "@/components/Nav";
 import { PlayButton } from "@/components/PlayButton";
 import { BrowserPlayLink } from "@/components/BrowserPlayLink";
 import { Footer } from "@/components/Footer";
+import { MobileCta } from "@/components/MobileCta";
 import { PlayCardsGrid } from "@/components/PlayCardsGrid";
 import { Card } from "@/components/ui/Card";
 import { Badge, Eyebrow } from "@/components/ui/Badge";
@@ -67,7 +68,7 @@ export default async function PlayPage() {
               </li>
               <li className="hero-proof-chip">
                 <Icon name="cpu" size={14} className="hero-proof-icon" />
-                <span>Free Coach AI</span>
+                <span>Free Coach</span>
               </li>
               <li className="hero-proof-chip" data-accent="true">
                 <Icon name="trophy" size={14} className="hero-proof-icon" />
@@ -81,19 +82,14 @@ export default async function PlayPage() {
               <Card
                 variant="elevated"
                 data-hue="sapphire"
-                className="hue-surface hue-surface--quiet relative flex flex-col justify-between overflow-hidden border-mint-border"
+                className="hue-surface hue-surface--quiet relative flex flex-col justify-between overflow-hidden"
               >
                 <div className="relative z-10 flex w-full flex-1 flex-col items-start">
                   <div className="flex w-full items-center justify-between gap-3">
                     <span className="hue-chip" aria-hidden="true">
                       <Icon name="telegram-logo" size={18} />
                     </span>
-                    <Badge tone="accent" className="hue-badge">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="hue-dot" aria-hidden="true" />
-                        <span>Recommended</span>
-                      </span>
-                    </Badge>
+                    <Badge tone="accent" className="hue-badge">Recommended</Badge>
                   </div>
                   <h2 className="mt-5 text-heading-sm font-semibold tracking-tight text-fg">Telegram Chess Bot &amp; Mini App</h2>
                   <p className="mt-2 text-body-sm text-fg-muted">
@@ -212,15 +208,18 @@ export default async function PlayPage() {
             </Card>
           </section>
 
-          <p className="max-w-[65ch] text-caption text-fg-muted">
-            Free Coach practice and tactics puzzles are 100% free with unlimited games. Real-money matches use optional USDT stakes. Wager matches are 18+ where available; play responsibly.
-          </p>
+          <div className="border-y border-line py-4 text-center md:text-start">
+            <p className="mx-auto max-w-[65ch] text-caption text-fg-muted md:mx-0">
+              Free Coach practice and tactics puzzles are 100% free with unlimited games. Real-money matches use optional USDT stakes. Wager matches are 18+ where available; play responsibly.
+            </p>
+          </div>
           <RelatedGuides
             heading="New to chess in Telegram?"
             slugs={["why-telegram-mini-apps-for-chess", "the-future-of-chess-in-the-telegram-ecosystem", "free-ai-chess-practice-three-game-threat-drill"]}
           />
       </main>
       <Footer />
+      <MobileCta />
     </div>
   );
 }

@@ -28,8 +28,8 @@ export function RelatedGuides({
 
   return (
     <section aria-labelledby={`${id}-heading`} className={className}>
-      <div className="related-guides-head mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-2">
+      <div className="related-guides-head mb-6 flex flex-col items-center text-center gap-3 md:flex-row md:items-end md:justify-between md:text-start">
+        <div className="flex flex-col items-center space-y-2 md:items-start">
           <Eyebrow icon="book-open-text">From the blog</Eyebrow>
           <h2 id={`${id}-heading`} className="editorial-title">
             {heading}

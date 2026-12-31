@@ -2,31 +2,25 @@
 
 import { useState } from "react";
 import { MagicCard } from "@/components/magicui/magic-card";
-import { BorderBeam } from "@/components/magicui/border-beam";
-import { Dock, DockItem } from "@/components/magicui/dock";
-import { Badge } from "@/components/ui/Badge";
 import { BlurCrossfade } from "@/components/ui/BlurCrossfade";
 import { Icon } from "@/icons";
 import {
-  BOT_USERNAME,
   SETTLEMENT,
   WEBSITE_CAMPAIGNS,
   telegramLink,
   winnerReceives,
 } from "@/lib/config";
-import { useShowcaseActivity } from "./useShowcaseActivity";
 
 interface DuelStakeOption {
   id: "free" | "5" | "25";
   label: string;
   stake: number;
-  chip: string;
 }
 
 const DUEL_STAKES: readonly DuelStakeOption[] = [
-  { id: "free", label: "Free Practice", stake: 0, chip: "0 USDT · Free" },
-  { id: "5", label: "$5 Duel", stake: 5, chip: `$${winnerReceives(5).toFixed(2)} Pot` },
-  { id: "25", label: "$25 Duel", stake: 25, chip: `$${winnerReceives(25).toFixed(2)} Pot` },
+  { id: "free", label: "Free", stake: 0 },
+  { id: "5", label: "$5", stake: 5 },
+  { id: "25", label: "$25", stake: 25 },
 ];
 
 interface DuelPaceOption {
@@ -41,15 +35,11 @@ const DUEL_PACES: readonly DuelPaceOption[] = [
   { id: "10+0", clock: "10+0", name: "Rapid" },
 ];
 
-/**
- * Interactive 1-Tap Telegram Duel & Referral Share Studio.
- * Uses native `https://t.me/share/url` + clipboard invite copy to drive peer-to-peer chat virality.
- */
+/** Minimalist 1-tap Telegram Duel invite composer: two quiet segmented rails, one clear math line, one action row. */
 export function InstantDuelInvite() {
   const [stakeId, setStakeId] = useState<DuelStakeOption["id"]>("5");
   const [paceId, setPaceId] = useState<DuelPaceOption["id"]>("3+0");
   const [copied, setCopied] = useState(false);
-  const { ref, active } = useShowcaseActivity();
 
   const stakeOpt = DUEL_STAKES.find((s) => s.id === stakeId) ?? DUEL_STAKES[1];
   const paceOpt = DUEL_PACES.find((p) => p.id === paceId) ?? DUEL_PACES[1];
@@ -76,167 +66,131 @@ export function InstantDuelInvite() {
 
   return (
     <MagicCard
-      className="duel-invite-shell hue-surface hue-surface--quiet relative mt-4 overflow-hidden border border-line bg-surface"
-      data-hue="sapphire"
+      className="mt-4 border border-line bg-surface p-5 sm:p-6"
       data-interactive-workspace
     >
-      <BorderBeam
-        size={240}
-        duration={16}
-        colorFrom="#0098EA"
-        colorTo="var(--color-win-fill)"
-        paused={!active}
-      />
-
-      <div ref={ref} className="duel-invite-grid relative z-10">
-        {/* Left: Configurator + Viral Referral Hook */}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:items-center lg:gap-8">
+        {/* Left: Calm Title + Two Clean Flat Segmented Pickers */}
         <div className="min-w-0 space-y-4">
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <Badge tone="accent" icon="paper-plane-tilt" className="hue-badge">
-              Challenge a Friend
-            </Badge>
-            <span className="affect-status-chip hue-badge shrink-0 inline-flex items-center gap-1.5">
-              <span className="hue-dot" aria-hidden="true" />
-              <span>
-                {SETTLEMENT.referralFeePercent}%<span className="hidden sm:inline"> · 6-Tier</span> Pool
-              </span>
-            </span>
-          </div>
-
           <div className="space-y-1">
-            <h3 className="text-heading-sm font-semibold tracking-tight text-fg">
-              Send a 1-tap chess duel
-            </h3>
-            <p className="max-w-[44ch] text-caption sm:text-body-sm text-fg-muted">
-              Pick stake &amp; clock to drop into any Telegram chat —{" "}
-              <strong className="font-semibold text-fg">
-                {SETTLEMENT.referralFeePercent}% of decided pots
-              </strong>{" "}
-              funds 6 referral tiers.
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-title font-semibold tracking-tight text-fg">
+                Challenge a friend in Telegram
+              </h3>
+              <span className="font-mono text-overline uppercase text-fg-muted">
+                {SETTLEMENT.referralFeePercent}% referral pool
+              </span>
+            </div>
+            <p className="text-caption text-fg-muted">
+              Pick a stake and clock to drop a match link into any chat.
             </p>
           </div>
 
           <div className="grid gap-2.5 sm:grid-cols-2">
-            <div className="min-w-0 space-y-1">
-              <span className="block font-mono text-overline font-semibold uppercase text-fg-muted">
-                Match mode
-              </span>
-              <Dock
-                role="group"
-                aria-label="Choose duel stake mode"
-                disableMagnification
-                className="duel-dock-3"
-              >
-                {DUEL_STAKES.map((item) => (
-                  <DockItem
+            <div
+              role="group"
+              aria-label="Choose duel stake mode"
+              className="grid grid-cols-3 gap-1 rounded-control border border-line bg-inset p-1"
+            >
+              {DUEL_STAKES.map((item) => {
+                const active = stakeId === item.id;
+                return (
+                  <button
                     key={item.id}
-                    active={stakeId === item.id}
+                    type="button"
+                    aria-pressed={active}
                     onClick={() => setStakeId(item.id)}
+                    className={`min-h-11 rounded-control font-mono text-caption font-semibold tabular-nums transition-colors cursor-pointer ${
+                      active
+                        ? "bg-mint-tint text-fg-win border border-mint-border"
+                        : "border border-transparent text-fg-muted hover:text-fg"
+                    }`}
                   >
-                    <span className="truncate">{item.id === "free" ? "Free" : `$${item.stake}`}</span>
-                    <span className="magic-dock-pip" aria-hidden="true" />
-                  </DockItem>
-                ))}
-              </Dock>
+                    {item.label}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="min-w-0 space-y-1">
-              <span className="block font-mono text-overline font-semibold uppercase text-fg-muted">
-                Clock pace
-              </span>
-              <Dock
-                role="group"
-                aria-label="Choose duel time control"
-                disableMagnification
-                className="duel-dock-3"
-              >
-                {DUEL_PACES.map((item) => (
-                  <DockItem
+            <div
+              role="group"
+              aria-label="Choose duel time control"
+              className="grid grid-cols-3 gap-1 rounded-control border border-line bg-inset p-1"
+            >
+              {DUEL_PACES.map((item) => {
+                const active = paceId === item.id;
+                return (
+                  <button
                     key={item.id}
-                    active={paceId === item.id}
+                    type="button"
+                    aria-pressed={active}
                     onClick={() => setPaceId(item.id)}
+                    className={`min-h-11 rounded-control font-mono text-caption font-semibold tabular-nums transition-colors cursor-pointer ${
+                      active
+                        ? "bg-mint-tint text-fg-win border border-mint-border"
+                        : "border border-transparent text-fg-muted hover:text-fg"
+                    }`}
                   >
-                    <span>{item.clock}</span>
-                    <span className="magic-dock-pip" aria-hidden="true" />
-                  </DockItem>
-                ))}
-              </Dock>
+                    {item.clock}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
 
-        {/* Right: Live Telegram Message Preview Bubble + Share Actions */}
-        <div className="duel-preview-card min-w-0">
-          <div className="flex min-w-0 flex-nowrap items-center justify-between gap-2 border-b border-line pb-2.5">
-            <span className="inline-flex min-w-0 items-center gap-1.5 truncate font-mono text-overline font-semibold uppercase hue-ink">
-              <Icon name="telegram-logo" size={14} className="shrink-0" />
-              <span className="truncate">@{BOT_USERNAME}</span>
-            </span>
-            <span className="showcase-timer-pill shrink-0">{stakeOpt.chip}</span>
-          </div>
-
-          <div aria-live="polite" className="py-2.5">
-            <BlurCrossfade contentKey={`${stakeId}-${paceId}`} className="space-y-2">
-              <div className="flex min-w-0 flex-nowrap items-center justify-between gap-2">
-                <strong className="truncate text-body-sm sm:text-body font-semibold text-fg">
-                  {paceOpt.clock} {paceOpt.name} · {stakeOpt.label}
+        {/* Right: Single Clear Live Equation + Split Action Row (zero nested preview boxes) */}
+        <div className="min-w-0 space-y-4 border-t border-line pt-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+          <div aria-live="polite">
+            <BlurCrossfade contentKey={`${stakeId}-${paceId}`} className="space-y-1">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <strong className="text-heading-sm font-semibold tabular-nums text-fg">
+                  {winPayout ? `$${winPayout} winner pot` : "Free Coach practice"}
                 </strong>
-                <span className="shrink-0 font-mono text-overline font-semibold text-fg-muted">
-                  0s inc
+                <span className="font-mono text-caption font-semibold text-fg-win">
+                  {paceOpt.clock} {paceOpt.name}
                 </span>
               </div>
-              <p className="text-caption leading-snug text-fg-muted">
+              <p className="text-caption text-fg-muted">
                 {winPayout
-                  ? `${stakeOpt.stake} USDT vs ${stakeOpt.stake} USDT → $${winPayout} winner pot (${SETTLEMENT.winnerPercent}%) · 0% draw fee`
-                  : "0 USDT practice match · 100 free tactics levels & Free Coach AI"}
+                  ? `${stakeOpt.stake} vs ${stakeOpt.stake} USDT · ${SETTLEMENT.winnerPercent}% to winner · 0% draw fee`
+                  : "0 USDT stake · 100 free tactics levels & Free Coach AI"}
               </p>
-              <div className="showcase-chip-row hidden sm:flex">
-                <span className="showcase-mini-chip">
-                  <Icon name="trophy" size={12} className="text-fg-win" />
-                  <span>{winPayout ? `$${winPayout} pot` : "Free Coach"}</span>
-                </span>
-                <span className="showcase-mini-chip">
-                  <Icon name="scales" size={12} className="text-fg-win" />
-                  <span>0% draw fee</span>
-                </span>
-                <span className="showcase-mini-chip">
-                  <Icon name="users-three" size={12} className="text-fg-win" />
-                  <span>6-tier ref</span>
-                </span>
-              </div>
             </BlurCrossfade>
           </div>
 
-          <div className="flex flex-row gap-2 border-t border-line pt-3">
-            <a
-              href={telegramShareHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-analytics-category="viral_share"
-              data-analytics-label="telegram_duel_share"
-              className="site-button site-button-primary inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-pill px-4 text-caption font-semibold"
-            >
-              <Icon name="telegram-logo" size={16} />
-              <span>Send in Telegram</span>
-            </a>
-            <button
-              type="button"
-              onClick={handleCopy}
-              data-analytics-category="viral_share"
-              data-analytics-label="telegram_duel_copy"
-              className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-pill border px-3.5 sm:px-4 text-caption font-semibold transition-colors cursor-pointer ${
-                copied
-                  ? "border-mint-border bg-mint-tint text-fg-win"
-                  : "border-line bg-surface text-fg hover:border-mint-border hover:text-fg-win"
-              }`}
-            >
-              <Icon name={copied ? "check" : "copy"} size={15} />
-              <span>{copied ? "Copied" : "Copy"}</span>
-            </button>
+          <div className="space-y-2">
+            <div className="flex gap-2">
+              <a
+                href={telegramShareHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-analytics-category="viral_share"
+                data-analytics-label="telegram_duel_share"
+                className="site-button site-button-primary inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-pill px-4 text-caption font-semibold"
+              >
+                <Icon name="telegram-logo" size={16} />
+                <span>Send in Telegram</span>
+              </a>
+              <button
+                type="button"
+                onClick={handleCopy}
+                data-analytics-category="viral_share"
+                data-analytics-label="telegram_duel_copy"
+                className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-pill border px-4 text-caption font-semibold transition-colors cursor-pointer ${
+                  copied
+                    ? "border-mint-border bg-mint-tint text-fg-win"
+                    : "border-line bg-inset text-fg hover:border-line-strong"
+                }`}
+              >
+                <Icon name={copied ? "check" : "copy"} size={15} />
+                <span>{copied ? "Copied" : "Copy"}</span>
+              </button>
+            </div>
+            <p className="text-caption text-fg-muted">
+              18+ staked duels · Free mode opens Free Coach.
+            </p>
           </div>
-          <p className="mt-2 text-caption text-fg-muted">
-            18+ staked duels · Free opens Free Coach.
-          </p>
         </div>
       </div>
     </MagicCard>

@@ -72,10 +72,7 @@ export function AffiliateNetworkCard() {
         <div className="flex flex-wrap items-center justify-between gap-2 text-caption">
           <span className="inline-flex items-center gap-2 font-semibold hue-ink">
             <Badge className="hue-badge">{SETTLEMENT.referralFeePercent}% referral pool</Badge>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="hue-dot" aria-hidden="true" />
-              <span>6-Tier Network</span>
-            </span>
+            <span>6-Tier Network</span>
           </span>
 
           <div
@@ -91,7 +88,7 @@ export function AffiliateNetworkCard() {
                 onClick={() => setSamplePot(pot)}
                 className="affiliate-pot-pill"
               >
-                ${pot >= 1000 ? `${(pot / 1000).toFixed(1)}K` : pot}
+                {`$${pot >= 1000 ? `${(pot / 1000).toFixed(1)}K` : pot}`}
               </button>
             ))}
           </div>

@@ -200,7 +200,7 @@ export function MatchRules() {
           return (
             <div
               key={rule.label}
-              className={`match-rule ${hiddenOnMobile ? "hidden sm:block" : ""}`}
+              className={`match-rule ${hiddenOnMobile ? "hidden sm:flex" : ""}`}
               data-featured={rule.featured ? "" : undefined}
             >
             <dt className="relative z-10">

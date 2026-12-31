@@ -42,23 +42,23 @@ export function WagerDemo() {
         <div
           aria-live="polite"
           aria-atomic="true"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-media border border-mint-border bg-mint-tint px-3.5 py-2.5 sm:hidden"
+          className="flex flex-nowrap items-center justify-between gap-2 rounded-media border border-mint-border bg-mint-tint px-3.5 py-2.5 sm:hidden"
         >
           <div className="min-w-0">
             <span className="block font-mono text-overline font-semibold uppercase text-fg-muted">
-              Winner credit ({SETTLEMENT.winnerPercent}% pot)
+              Winner ({SETTLEMENT.winnerPercent}% pot)
             </span>
-            <strong className="poster text-heading-lg text-fg-win tabular-nums">
+            <strong className="poster text-heading-lg text-fg-win tabular-nums whitespace-nowrap">
               <RollingNumber value={example.payoutCents / 100} />{" "}
               <span className="font-sans text-caption font-semibold">USDT</span>
             </strong>
           </div>
-          <div className="text-right font-mono text-caption tabular-nums">
+          <div className="shrink-0 text-right font-mono text-caption tabular-nums whitespace-nowrap">
             <span className="block font-semibold text-fg-win">
               +<RollingNumber value={example.netCents / 100} suffix=" net" />
             </span>
             <span className="block text-fg-muted">
-              Draw: <RollingNumber value={example.stakeCents / 100} suffix=" refund" />
+              Draw: <RollingNumber value={example.stakeCents / 100} />
             </span>
           </div>
         </div>
@@ -83,7 +83,7 @@ export function WagerDemo() {
                     onClick={() => setCustomInput(String(preset))}
                     className="wager-preset-btn"
                   >
-                    ${preset.toLocaleString("en-US")}
+                    {`$${preset.toLocaleString("en-US")}`}
                   </button>
                 );
               })}
@@ -99,12 +99,12 @@ export function WagerDemo() {
                 value={customInput}
                 onChange={(event) => handleInputChange(event.target.value)}
                 aria-invalid={!example}
-                aria-describedby="example-stake-help"
+                aria-describedby={!example ? "example-stake-help" : undefined}
                 className="tabular-nums"
               />
             </div>
             {!example && (
-              <p id="example-stake-help" className="text-caption text-fg-muted">
+              <p id="example-stake-help" role="alert" className="text-caption text-fg-loss">
                 Enter {MATCH_RULES.minStakeUsdt}–{MAX_EXAMPLE_STAKE_USDT.toLocaleString("en-US")} USDT (up to 2 decimals).
               </p>
             )}
@@ -145,8 +145,8 @@ export function WagerDemo() {
                   </dt>
                   <dd className="hue-ink"><RollingNumber value={example.referralCents / 100} suffix=" USDT" /></dd>
                 </div>
-                <div className="wager-ledger-winner">
-                  <dt><strong>Winner balance credit (about {SETTLEMENT.winnerPercent}%)</strong></dt>
+                <div className="wager-ledger-winner hidden! sm:flex!">
+                  <dt><strong>Winner balance credit ({SETTLEMENT.winnerPercent}%)</strong></dt>
                   <dd className="poster">
                     <RollingNumber value={example.payoutCents / 100} />
                     <span className="font-sans text-caption font-semibold">USDT</span>

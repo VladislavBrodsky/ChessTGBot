@@ -25,7 +25,7 @@ export function PageHero({
       data-hero-variant={variant}
       aria-labelledby="page-title"
     >
-      <div className="page-hero-copy min-w-0 flex-col items-start gap-5">
+      <div className="page-hero-copy min-w-0 flex flex-col items-center text-center gap-4 md:items-start md:text-start md:gap-5">
         <HeroContext tone="accent" icon={icon}>{eyebrow}</HeroContext>
         <div className="hero-intro">
           <h1 id="page-title" className="poster page-title text-fg">{title}</h1>

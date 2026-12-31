@@ -107,7 +107,7 @@ export function AcademyRoadmap() {
       <div className="roadmap-stepper" data-interactive-workspace>
         <div className="roadmap-stepper-head">
           <strong className="shrink-0">100-Level Roadmap</strong>
-          <span className="truncate text-caption text-fg-muted">4 Milestones · Free Coach</span>
+          <span className="shrink-0 text-caption text-fg-muted">4 Milestones · Free</span>
         </div>
         <div className="roadmap-steps" role="group" aria-label="Academy milestones">
           {ROADMAP_TRACKS.map((track) => (
@@ -138,17 +138,15 @@ export function AcademyRoadmap() {
             <article
               key={track.id}
               id={`roadmap-${track.id}`}
-              className={`roadmap-card relative overflow-hidden ${isSelected ? "hue-surface hue-surface--quiet" : "hidden cursor-pointer md:flex"}`}
+              className={`roadmap-card relative overflow-hidden ${isSelected ? "hue-surface hue-surface--quiet" : "hidden md:flex"}`}
               data-selected={isSelected || undefined}
               aria-labelledby={`roadmap-${track.id}-title`}
-              onClick={() => setSelectedTrack(track.id)}
             >
               <div className="roadmap-card-meta relative z-10">
                 <span className="roadmap-step-number">{track.step}</span>
                 <span>{track.levels}</span>
-                <span className={`affect-status-chip ms-auto inline-flex items-center gap-1.5 ${isSelected ? "hue-badge" : ""}`}>
-                  {isSelected && <span className="hue-dot" aria-hidden="true" />}
-                  <span>{track.status}</span>
+                <span className={`affect-status-chip ms-auto ${isSelected ? "hue-badge" : ""}`}>
+                  {track.status}
                 </span>
               </div>
               <div className="roadmap-card-title relative z-10">

@@ -21,8 +21,8 @@ export function ViralBentoShowcase() {
       className="shell-wide home-section"
       aria-labelledby="viral-bento-heading"
     >
-      <div className="section-head mb-7 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-2">
+      <div className="section-head mb-7 flex flex-col items-center text-center gap-3 lg:flex-row lg:items-end lg:justify-between lg:text-start">
+        <div className="flex flex-col items-center space-y-2 lg:items-start">
           <Eyebrow icon="coins">Arena economics</Eyebrow>
           <h2 id="viral-bento-heading" className="editorial-title max-w-[24ch] text-fg">
             Equal stakes, {SETTLEMENT.winnerPercent}% winner pot, and transparent rules
@@ -45,7 +45,7 @@ export function ViralBentoShowcase() {
       {/* High-visibility referral program strip linking to dedicated /referrals page */}
       <div
         data-hue="sapphire"
-        className="hue-surface hue-surface--quiet mt-4 flex flex-wrap items-center justify-between gap-3 rounded-media border border-line px-4 py-3.5"
+        className="hue-surface hue-surface--quiet mt-4 flex flex-col items-start gap-2.5 rounded-media border border-line px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
       >
         <div className="flex min-w-0 items-center gap-3">
           <span className="hue-chip shrink-0" aria-hidden="true">

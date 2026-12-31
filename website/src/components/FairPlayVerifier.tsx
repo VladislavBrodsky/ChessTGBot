@@ -7,7 +7,6 @@ import { Badge } from "./ui/Badge";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { BlurCrossfade } from "./ui/BlurCrossfade";
 import { FogBoard } from "./FogBoard";
-import { playChessAudio } from "@/lib/chess-audio";
 import { Icon, type IconName } from "@/icons";
 import sample from "@/content/fair-play-example.json";
 
@@ -21,11 +20,10 @@ const FAIR_PLAY_LAYERS = [
 type Layer = (typeof FAIR_PLAY_LAYERS)[number]["id"];
 type Example = keyof typeof sample.moves;
 
-function MoveExample({ soundEnabled }: { soundEnabled: boolean }) {
+function MoveExample() {
   const [moveId, setMoveId] = useState<Example>("legal");
   const handleMoveChange = (next: Example) => {
     setMoveId(next);
-    if (soundEnabled) playChessAudio(next === "legal" ? "move" : "error");
   };
   const move = sample.moves[moveId];
   const board = new Chess(sample.fen);
@@ -122,37 +120,20 @@ const EXAMPLE_ROWS: Record<Exclude<Layer, "validation">, readonly [string, strin
 
 export function FairPlayVerifier() {
   const [activeId, setActiveId] = useState<Layer>("validation");
-  const [soundEnabled, setSoundEnabled] = useState(false);
   const active = FAIR_PLAY_LAYERS.find((layer) => layer.id === activeId) ?? FAIR_PLAY_LAYERS[0];
 
   return (
     <Card className="border border-line bg-surface" data-interactive-workspace data-fair-play-example>
-      <div className="grid gap-5 lg:grid-cols-[0.72fr_1.28fr] lg:items-start">
+      <div className="grid gap-4 lg:grid-cols-[0.72fr_1.28fr] lg:items-start lg:gap-5">
         <div className="space-y-3 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Badge icon="shield-check">Fair play guide</Badge>
-            <button
-              type="button"
-              aria-pressed={soundEnabled}
-              onClick={() => {
-                const next = !soundEnabled;
-                setSoundEnabled(next);
-                if (next) playChessAudio("move");
-              }}
-              aria-label={soundEnabled ? "Mute fair play board sound" : "Enable fair play board sound"}
-              className={`inline-flex min-h-11 items-center justify-center rounded-control border px-2.5 font-mono text-overline uppercase transition-colors cursor-pointer ${
-                soundEnabled
-                  ? "border-mint-border bg-mint-tint text-fg-win"
-                  : "border-line bg-inset text-fg-muted hover:text-fg"
-              }`}
-            >
-              {soundEnabled ? "SFX on" : "SFX off"}
-            </button>
+            <span className="font-mono text-overline text-fg-muted">4 rules</span>
           </div>
           <div
             role="group"
             aria-label="Choose a fair play topic"
-            className="fair-play-topic-rail border-y border-line py-1.5"
+            className="fair-play-topic-rail border-y border-line py-2"
           >
             {FAIR_PLAY_LAYERS.map((layer) => {
               const isSelected = layer.id === activeId;
@@ -169,7 +150,7 @@ export function FairPlayVerifier() {
                   }`}
                 >
                   <Icon name={layer.icon} size={15} className="shrink-0 text-fg-win" />
-                  <span className="whitespace-nowrap font-semibold text-caption lg:flex-1 lg:text-body-sm">
+                  <span className="truncate font-semibold text-caption lg:flex-1 lg:text-body-sm">
                     {layer.title}
                   </span>
                   <Icon
@@ -185,16 +166,16 @@ export function FairPlayVerifier() {
           </div>
           <p className="text-caption text-fg-muted">Illustrative guide, not a live integrity check</p>
         </div>
-        <div className="min-w-0 flex flex-col gap-4 rounded-media bg-inset p-4 sm:p-5">
+        <div className="fair-play-stage-panel min-w-0 flex flex-col gap-4 rounded-media bg-inset p-4 sm:p-5">
           <div aria-live="polite" aria-atomic="true">
             <BlurCrossfade contentKey={active.id}>
               <div className="space-y-4">
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <h3 className="text-heading-sm font-semibold text-fg">{active.tag}</h3>
                   <p className="text-body-sm text-fg-muted">{active.summary}</p>
                 </div>
                 {active.id === "validation" ? (
-                  <MoveExample soundEnabled={soundEnabled} />
+                  <MoveExample />
                 ) : (
                   <dl className="divide-y divide-line rounded-control border border-line bg-surface px-3.5">
                     {EXAMPLE_ROWS[active.id].map(([label, value]) => (

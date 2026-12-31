@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState, type ReactNode } from "react";
 import { Icon } from "@/icons";
+import { Eyebrow } from "@/components/ui/Badge";
 
 const ArenaMatchPreview = dynamic(
   () => import("@/components/home/ArenaMatchPreview").then((m) => m.ArenaMatchPreview),
@@ -112,15 +113,15 @@ export function AcademyPracticeTabs({
         className={showReplay ? "block" : "hidden"}
       >
         <div className="section-split items-start">
-          <div>
-            <span className="eyebrow">Grandmaster finishes</span>
-            <h2 id="gm-replay-heading" className="editorial-title mt-5">
+          <div className="section-head space-y-2">
+            <Eyebrow icon="trophy">Grandmaster finishes</Eyebrow>
+            <h2 id="gm-replay-heading" className="editorial-title">
               Grandmaster tactical replays
             </h2>
-            <p className="mt-5 max-w-[44ch] section-lead text-fg-muted">
+            <p className="max-w-[44ch] section-lead text-fg-muted">
               Step through three classic four-ply finishes — Fried Liver Attack, Morphy&apos;s Opera House Mate, and Philidor&apos;s Smothered Mate — with a live evaluation bar, tactical arrows, and optional wooden piece audio
             </p>
-            <p className="mt-3 text-caption text-fg-muted">
+            <p className="pt-1 text-caption text-fg-muted">
               Use the move buttons or your Left and Right arrow keys to scrub each position.
             </p>
           </div>

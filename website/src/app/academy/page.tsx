@@ -82,19 +82,20 @@ export default async function AcademyPage() {
             </ButtonLink>
           </div>
           <ul className="hero-proof" aria-label="Academy highlights">
-            {showSolvedStat && (
+            {showSolvedStat ? (
               <li className="hero-proof-chip">
                 <Icon name="check-circle" size={14} className="hero-proof-icon" />
-                <span>{puzzlesSolved.toLocaleString("en-US")}+ Puzzles Solved</span>
+                <span>{puzzlesSolved.toLocaleString("en-US")}+ Solved</span>
+              </li>
+            ) : (
+              <li className="hero-proof-chip">
+                <Icon name="cpu" size={14} className="hero-proof-icon" />
+                <span>Free Coach AI</span>
               </li>
             )}
             <li className="hero-proof-chip" data-accent="true">
               <Icon name="target" size={14} className="hero-proof-icon" />
               <span>100 Free Levels</span>
-            </li>
-            <li className="hero-proof-chip">
-              <Icon name="cpu" size={14} className="hero-proof-icon" />
-              <span>Free Coach AI</span>
             </li>
             <li className="hero-proof-chip">
               <Icon name="gift" size={14} className="hero-proof-icon" />

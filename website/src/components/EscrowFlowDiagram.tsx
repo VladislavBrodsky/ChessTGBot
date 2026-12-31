@@ -59,10 +59,7 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
           <li className="settlement-example-pot" data-hue="sapphire">
             <div className="affect-trace-stage-head">
               <h4 className="text-body-sm font-semibold tabular-nums">02 · Combined pot</h4>
-              <span className="affect-status-chip hue-badge inline-flex items-center gap-1.5">
-                <span className="hue-dot" aria-hidden="true" />
-                <span>Locked</span>
-              </span>
+              <span className="affect-status-chip hue-badge">Locked</span>
             </div>
             <strong className="text-heading-sm tabular-nums">
               <RollingNumber value={example.potCents / 100} suffix=" USDT" />

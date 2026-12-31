@@ -69,23 +69,22 @@ export function WalletRailsWalkthrough() {
             <span className="hue-chip" aria-hidden="true">
               <Icon name={item.icon} size={17} />
             </span>
-            <span className="hue-badge inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-0.5 font-mono text-overline font-semibold">
-              <span className="hue-dot" aria-hidden="true" />
-              <span>{item.step}</span>
+            <span className="hue-badge inline-flex items-center rounded-pill border px-2.5 py-0.5 font-mono text-overline font-semibold">
+              {item.step}
             </span>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <h3 className="text-body font-semibold text-fg">{item.title}</h3>
             <p className="text-caption leading-relaxed text-fg-muted">{item.summary}</p>
           </div>
 
-          <div className="mt-auto space-y-2 border-t border-line pt-3">
+          <div className="mt-auto space-y-1.5 border-t border-line pt-2.5">
             <span className="inline-flex items-center gap-1.5 font-mono text-overline font-semibold hue-ink">
               <Icon name="check-circle" size={14} className="shrink-0" />
               <span>{item.chip}</span>
             </span>
-            <p className="text-caption leading-snug text-fg-muted">{item.note}</p>
+            <p className="hidden text-caption leading-snug text-fg-muted sm:block">{item.note}</p>
           </div>
         </Card>
       ))}

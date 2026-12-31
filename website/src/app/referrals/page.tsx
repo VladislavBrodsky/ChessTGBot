@@ -100,15 +100,15 @@ export default function ReferralsPage() {
           <ul className="hero-proof" aria-label="Referral program highlights">
             <li className="hero-proof-chip">
               <Icon name="share-network" size={14} className="hero-proof-icon" />
-              <span>6 Tiers Deep</span>
+              <span>6 Tiers</span>
             </li>
             <li className="hero-proof-chip" data-accent="true">
               <Icon name="coins" size={14} className="hero-proof-icon" />
-              <span>{SETTLEMENT.referralFeePercent}% Referral Pool</span>
+              <span>{SETTLEMENT.referralFeePercent}% Pool</span>
             </li>
             <li className="hero-proof-chip">
               <Icon name="shield-check" size={14} className="hero-proof-icon" />
-              <span>Anti-Collusion Rules</span>
+              <span>Anti-Collusion</span>
             </li>
           </ul>
           <p className="text-caption text-fg-muted">

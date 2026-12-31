@@ -84,7 +84,7 @@ export default function BlogHubPage() {
           icon="book-open-text"
           title="Moves worth reading"
           lead="Opening ideas, tactical patterns, and a closer look at the game we’re building"
-          visual={<HeroBoardArt variant="journal" />}
+          visual={<HeroBoardArt variant="journal" guideCount={BLOG_POSTS.length} />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
             <PlayButton size="lg" trackingLocation="blog_hero" />
@@ -96,7 +96,7 @@ export default function BlogHubPage() {
           <ul className="hero-proof" aria-label="Journal highlights">
             <li className="hero-proof-chip" data-accent="true">
               <Icon name="book-open-text" size={14} className="hero-proof-icon" />
-              <span>39+ Guides</span>
+              <span>{BLOG_POSTS.length} Guides</span>
             </li>
             <li className="hero-proof-chip">
               <Icon name="strategy" size={14} className="hero-proof-icon" />

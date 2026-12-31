@@ -129,54 +129,44 @@ export default function FairPlayPage() {
             </Card>
           </div>
         </section>
-        <section className="grid gap-5 border-t border-line pt-8 md:grid-cols-2">
-          <Card className="hue-surface hue-surface--quiet flex flex-col items-start gap-3 border border-line" data-hue="coral">
-            <div className="flex w-full items-center justify-between gap-2">
-              <span className="hue-chip" aria-hidden="true">
-                <Icon name="scales" size={16} />
-              </span>
-              <span className="affect-status-chip hue-badge inline-flex items-center gap-1.5">
-                <span className="hue-dot" aria-hidden="true" />
-                <span>Match results</span>
-              </span>
+        <section aria-label="Next steps" className="border-t border-line pt-6">
+          <Card className="grid divide-y divide-line border border-line p-0 overflow-hidden md:grid-cols-2 md:divide-x md:divide-y-0">
+            <div className="flex flex-col items-start gap-3 p-5" data-hue="coral">
+              <div className="flex w-full items-center justify-between gap-2">
+                <span className="hue-chip" aria-hidden="true">
+                  <Icon name="scales" size={16} />
+                </span>
+                <span className="affect-status-chip hue-badge">Match results · 18+</span>
+              </div>
+              <h2 className="text-title font-semibold tracking-tight text-fg">
+                Understand the outcome
+              </h2>
+              <p className="text-caption leading-relaxed text-fg-muted">
+                Checkmate, timeout, and draw rules settle to your app balance; wallet withdrawals are separate. You can lose your stake.
+              </p>
+              <ButtonLink href="/wagers" variant="secondary" size="sm" className="mt-auto">
+                Settlement &amp; withdrawals
+                <Icon name="arrow-right" size={14} />
+              </ButtonLink>
             </div>
-            <h2 className="text-heading-sm font-medium tracking-tight text-fg">
-              Understand the outcome
-            </h2>
-            <p className="text-body-sm text-fg-muted leading-relaxed">
-              Checkmate, resignation, timeout, and draw rules determine the result. Wager settlement records in your platform balance; wallet withdrawals are separate.
-            </p>
-            <ButtonLink href="/wagers" variant="secondary" size="sm" className="mt-auto">
-              Read settlement &amp; withdrawals
-              <Icon name="arrow-right" size={14} />
-            </ButtonLink>
-            <p className="text-caption hue-ink font-medium">
-              Wager matches involve real money. You can lose your stake. 18+.
-            </p>
-          </Card>
-          <Card className="hue-surface hue-surface--quiet flex flex-col items-start gap-3 border border-line" data-hue="violet">
-            <div className="flex w-full items-center justify-between gap-2">
-              <span className="hue-chip" aria-hidden="true">
-                <Icon name="graduation-cap" size={16} />
-              </span>
-              <span className="affect-status-chip hue-badge inline-flex items-center gap-1.5">
-                <span className="hue-dot" aria-hidden="true" />
-                <span>Your next game</span>
-              </span>
+            <div className="flex flex-col items-start gap-3 p-5" data-hue="violet">
+              <div className="flex w-full items-center justify-between gap-2">
+                <span className="hue-chip" aria-hidden="true">
+                  <Icon name="graduation-cap" size={16} />
+                </span>
+                <span className="affect-status-chip hue-badge">0 USDT practice</span>
+              </div>
+              <h2 className="text-title font-semibold tracking-tight text-fg">
+                Play with a clear head
+              </h2>
+              <p className="text-caption leading-relaxed text-fg-muted">
+                Set limits before wagering, or warm up anytime with Free Coach and 100 free Academy puzzles.
+              </p>
+              <ButtonLink href="/academy" variant="secondary" size="sm" className="mt-auto">
+                Practise in Academy
+                <Icon name="arrow-right" size={14} />
+              </ButtonLink>
             </div>
-            <h2 className="text-heading-sm font-medium tracking-tight text-fg">
-              Play with a clear head
-            </h2>
-            <p className="text-body-sm text-fg-muted leading-relaxed">
-              Set your limits before you join a wager match. If you want to experiment or warm up without a stake, choose Free Coach practice or the Academy.
-            </p>
-            <ButtonLink href="/academy" variant="secondary" size="sm" className="mt-auto">
-              Practise free in the Academy
-              <Icon name="arrow-right" size={14} />
-            </ButtonLink>
-            <p className="text-caption text-fg-muted">
-              No stake for Free Coach practice. Choose it inside the Mini App.
-            </p>
           </Card>
         </section>
         <RelatedGuides

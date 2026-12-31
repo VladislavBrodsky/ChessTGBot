@@ -71,9 +71,9 @@ export function FairPlaySafeguards() {
             <p className="text-caption leading-relaxed text-fg-muted">{item.detail}</p>
           </div>
 
-          <div className="mt-auto border-t border-line pt-3">
+          <div className="mt-auto border-t border-line pt-2.5">
             <span className="inline-flex items-center gap-1.5 font-mono text-overline font-semibold hue-ink">
-              <span className="hue-dot" aria-hidden="true" />
+              <Icon name="check-circle" size={14} className="shrink-0" />
               <span>{item.chip}</span>
             </span>
           </div>

@@ -24,13 +24,13 @@ export function PageFinalCta({
   return (
     <section aria-label="Start playing" className={className || undefined}>
       <div data-surface="ink" className="statement-panel closing-panel">
-        <div className="grid justify-items-start gap-4">
-          <Badge tone="accent" icon="trophy">{badgeText}</Badge>
+        <div className="grid justify-items-center text-center gap-4 lg:justify-items-start lg:text-start">
+          <Badge tone="accent" icon="trophy" className="self-center lg:self-start">{badgeText}</Badge>
           <h2 className="editorial-title max-w-[24ch]">{title}</h2>
         </div>
-        <div className="grid gap-5">
+        <div className="grid justify-items-center text-center gap-5 lg:justify-items-start lg:text-start">
           <p className="max-w-[46ch] text-body text-fg-muted">{body}</p>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
             <PlayButton size="lg" trackingLocation={location} />
             <ButtonLink href={secondaryHref} variant="ghost">
               {secondaryLabel}

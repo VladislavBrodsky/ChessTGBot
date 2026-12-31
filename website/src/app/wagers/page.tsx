@@ -62,7 +62,7 @@ export default function WagersPage() {
           }}
         />
         <PageHero
-          eyebrow="Real-Money Chess · 18+"
+          eyebrow="18+ Real-Money Chess"
           icon="coins"
           title="Play chess for money with USDT stakes"
           lead={`Equal stakes and clear fees — in a decided match, the winner receives ${SETTLEMENT.winnerPercent}% of the combined pot in their app balance`}
@@ -86,7 +86,7 @@ export default function WagersPage() {
             </li>
             <li className="hero-proof-chip">
               <Icon name="shield-check" size={14} className="hero-proof-icon" />
-              <span>18+ Equal Stakes</span>
+              <span>Equal Stakes</span>
             </li>
           </ul>
           <p className="text-caption text-fg-muted">
@@ -95,8 +95,8 @@ export default function WagersPage() {
           </p>
         </PageHero>
         <section id="calculator" aria-labelledby="example-heading">
-          <div className="section-head flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 mb-6">
-            <div className="space-y-1.5">
+          <div className="section-head mb-6 flex flex-col items-center text-center gap-3 lg:flex-row lg:items-end lg:justify-between lg:text-start">
+            <div className="flex flex-col items-center space-y-1.5 lg:items-start">
               <Eyebrow icon="coins">Interactive estimator</Eyebrow>
               <h2 id="example-heading" className="editorial-title">
                 Calculate a match payout
@@ -114,14 +114,14 @@ export default function WagersPage() {
           <WagerDemo />
         </section>
         <section id="flow" aria-labelledby="balance-heading" className="space-y-5">
-          <div className="section-head flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div className="space-y-1.5">
+          <div className="section-head flex flex-col items-center text-center gap-3 md:flex-row md:items-end md:justify-between md:text-start">
+            <div className="flex flex-col items-center space-y-1.5 md:items-start">
               <Eyebrow icon="wallet">TON deposit &amp; withdrawal rails</Eyebrow>
               <h2 id="balance-heading" className="editorial-title">
                 From deposit to your own wallet
               </h2>
             </div>
-            <ButtonLink href="/referrals" variant="secondary" size="sm" className="shrink-0 self-center sm:self-auto">
+            <ButtonLink href="/referrals" variant="secondary" size="sm" className="shrink-0">
               <Icon name="share-network" size={14} />
               <span>2% referral pool</span>
             </ButtonLink>
