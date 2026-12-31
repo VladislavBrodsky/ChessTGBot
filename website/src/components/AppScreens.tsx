@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Badge } from "@/components/ui/Badge";
 import { BlurCrossfade } from "@/components/ui/BlurCrossfade";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -92,51 +91,48 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
     <>
       <Card data-interactive-workspace className={`app-screens ${className}`}>
         <div className="app-screens-head">
-          <Badge tone="accent" icon="device-mobile">Inside the Mini App</Badge>
-          <p className="app-screens-label truncate text-fg-muted">Tap to inspect</p>
-        </div>
-        <div
-          className="app-screens-tabs"
-          role="group"
-          aria-label="Inspect a Mini App screen"
-        >
-          {screens.map((key, index) => {
-            const screen = APP_SCREENS[key];
-            const isHighlighted = highlightedIndex === index;
-            return (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={isHighlighted}
-                onMouseEnter={() => {
-                  if (!railScrollable) setHighlightedIndex(index);
-                }}
-                onFocus={() => {
-                  if (!railScrollable) setHighlightedIndex(index);
-                }}
-                onClick={() => {
-                  if (railScrollable && highlightedIndex !== index) {
+          <div
+            className="app-screens-tabs"
+            role="group"
+            aria-label="Inspect a Mini App screen"
+          >
+            {screens.map((key, index) => {
+              const screen = APP_SCREENS[key];
+              const isHighlighted = highlightedIndex === index;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={isHighlighted}
+                  onMouseEnter={() => {
+                    if (!railScrollable) setHighlightedIndex(index);
+                  }}
+                  onFocus={() => {
+                    if (!railScrollable) setHighlightedIndex(index);
+                  }}
+                  onClick={() => {
+                    if (railScrollable && highlightedIndex !== index) {
+                      setHighlightedIndex(index);
+                      setRequestedSlide({ index, nonce: Date.now() });
+                      return;
+                    }
                     setHighlightedIndex(index);
-                    setRequestedSlide({ index, nonce: Date.now() });
-                    return;
-                  }
-                  setHighlightedIndex(index);
-                  setActiveIndex(index);
-                }}
-                className={`app-screens-tab inline-flex min-h-11 items-center justify-center gap-1 sm:gap-1.5 rounded-pill border px-1.5 sm:px-3 font-medium transition-colors cursor-pointer ${
-                  isHighlighted
-                    ? "border-mint-border bg-mint-tint text-fg-win font-semibold"
-                    : "border-line bg-inset text-fg-muted hover:border-mint-border hover:bg-mint-tint hover:text-fg-win"
-                }`}
-              >
-                <span className="font-mono text-overline font-semibold text-fg-win">
-                  0{index + 1}
-                </span>
-                <span>{screen.short}</span>
-              </button>
-            );
-          })}
+                    setActiveIndex(index);
+                  }}
+                  className={`app-screens-tab inline-flex min-h-11 items-center justify-center rounded-sm border px-3 font-medium transition-colors cursor-pointer ${
+                    isHighlighted
+                      ? "border-mint-border bg-surface text-fg-win font-semibold"
+                      : "border-transparent bg-transparent text-fg-muted hover:text-fg"
+                  }`}
+                >
+                  <span>{screen.short}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="hidden text-caption text-fg-muted sm:block">Tap any screen to zoom</p>
         </div>
+
         {/* Below 1024px the row scrolls sideways, so it is focusable for keyboard scrolling. */}
         <SnapRail
           as="ol"
@@ -181,7 +177,9 @@ export function AppScreens({ screens, className = "" }: { screens: readonly AppS
                   </button>
                   <figcaption className="app-screens-caption">
                     <div className="app-screens-caption-head">
-                      <span className="app-screens-step" aria-hidden="true">0{index + 1}</span>
+                      <span className="font-mono text-caption font-semibold tabular-nums text-fg-win" aria-hidden="true">
+                        0{index + 1}
+                      </span>
                       <strong>{screen.title}</strong>
                     </div>
                     <span>{screen.note}</span>

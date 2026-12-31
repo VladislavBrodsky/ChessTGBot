@@ -6,7 +6,6 @@ import { SETTLEMENT } from "@/lib/config";
 import { KnightIcon, RookIcon, PawnIcon } from "@/components/ChessPieceIcon";
 import { MagicCard } from "@/components/magicui/magic-card";
 import { useShowcaseActivity } from "./useShowcaseActivity";
-import { Badge } from "@/components/ui/Badge";
 import { ShowcaseMotionControl } from "@/components/ui/ShowcaseMotionControl";
 
 const REFERRAL_LEVELS = [
@@ -69,10 +68,10 @@ export function AffiliateNetworkCard() {
       data-interactive-workspace
     >
       <div ref={stageRef} className="relative z-10 flex h-full flex-col justify-between gap-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-caption">
-          <span className="inline-flex items-center gap-2 font-semibold hue-ink">
-            <Badge className="hue-badge">{SETTLEMENT.referralFeePercent}% referral pool</Badge>
-            <span>6-Tier Network</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 text-caption">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-fg">
+            <span>{SETTLEMENT.referralFeePercent}% referral pool</span>
+            <span className="font-normal text-fg-muted">· 6 tiers</span>
           </span>
 
           <div

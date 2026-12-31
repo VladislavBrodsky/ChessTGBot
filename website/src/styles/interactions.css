@@ -1,0 +1,411 @@
+/* Affect UI motion primitives, gliding indicators, evaluation bar, and command palette */
+@layer components {
+
+  /* ── Affect UI motion & micro-interaction primitives ── */
+  .blur-crossfade-shell {
+    overflow: hidden;
+    transition: height var(--dur-standard) var(--ease-settle);
+  }
+  .blur-crossfade-inner {
+    min-width: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .blur-crossfade-enter {
+      animation: blur-crossfade-in 210ms var(--ease-settle) both;
+    }
+    @keyframes blur-crossfade-in {
+      from {
+        opacity: 0;
+        filter: blur(3px);
+        transform: translateY(3px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0) scale(1);
+      }
+    }
+  }
+
+  /* Right-anchored rolling digit odometer (Affect UI Number Ticker) */
+  .rolling-number {
+    display: inline-flex;
+    align-items: baseline;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .rolling-digit-slot {
+    position: relative;
+    display: inline-block;
+    height: 1.05em;
+    line-height: 1.05;
+    overflow: hidden;
+    vertical-align: -0.06em;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  }
+  .rolling-digit-strip {
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+  }
+  .rolling-digit-cell {
+    display: block;
+    height: 1.05em;
+    line-height: 1.05;
+    text-align: center;
+  }
+
+  /* Animated SVG checkmark stroke draw (Affect UI confirmation pattern) */
+  .check-draw-svg {
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .check-draw-path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: check-draw 280ms var(--ease-settle) 30ms both;
+    }
+    @keyframes check-draw {
+      to { stroke-dashoffset: 0; }
+    }
+  }
+
+  /* Affect UI damped error shake for invalid inputs / moves */
+  @media (prefers-reduced-motion: no-preference) {
+    .input-error-shake {
+      animation: aui-error-shake 360ms var(--ease-settle) both;
+    }
+    @keyframes aui-error-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(2px); }
+    }
+  }
+
+  /* Smooth staggered rise for filtered Journal cards */
+  @media (prefers-reduced-motion: no-preference) {
+    .blog-card-rise {
+      animation: aui-rise 280ms var(--ease-settle) var(--rise-delay, 0ms) both;
+    }
+    @keyframes aui-rise {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  }
+
+  /* Smooth FAQ & native <details> disclosure transitions */
+  .faq-plus-icon {
+    transition: transform var(--dur-standard) var(--ease-pop-spring), border-color var(--dur-quick) var(--ease-settle), background-color var(--dur-quick) var(--ease-settle), color var(--dur-quick) var(--ease-settle);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-disclosure[open] .faq-answer,
+    .home-extra-details[open] > :not(summary) {
+      animation: showcase-selection-feedback 200ms var(--ease-settle) both;
+    }
+  }
+
+  /* Mobile menu <dialog> native bottom-sheet entrance animation */
+  .site-mobile-menu {
+    opacity: 0;
+    transition: opacity 180ms ease, display 180ms allow-discrete, overlay 180ms allow-discrete;
+  }
+  .site-mobile-menu[open] {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100vw;
+    height: 100dvh;
+    max-width: 100vw;
+    max-height: 100dvh;
+    opacity: 1;
+  }
+  .site-mobile-menu-panel {
+    max-width: 32rem;
+    max-height: 86dvh;
+    border-radius: 1.5rem 1.5rem 0 0;
+    transform: translateY(28px);
+    transition: transform var(--dur-standard) var(--ease-settle), opacity var(--dur-quick) ease;
+  }
+  .site-mobile-sheet-handle {
+    display: block;
+    width: 2.25rem;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line-strong);
+  }
+  .site-mobile-menu[open] .site-mobile-menu-panel {
+    transform: translateY(0);
+  }
+  @starting-style {
+    .site-mobile-menu[open] {
+      opacity: 0;
+    }
+    .site-mobile-menu[open] .site-mobile-menu-panel {
+      transform: translateY(28px);
+    }
+  }
+
+  /* Gliding indicator for multi-option strips (tempo, rails, puzzle picker, journey steps, vertical lists) */
+  .glide-container {
+    position: relative;
+  }
+  .glide-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--color-mint-border);
+    background: var(--color-mint-tint);
+    transform: translate3d(var(--g-x, 0px), var(--g-y, 0px), 0);
+    width: var(--g-w, 0px);
+    height: var(--g-h, 0px);
+    opacity: 0;
+    will-change: transform, width, height;
+  }
+  .glide-container[data-glide-active='true'] .glide-pill { opacity: 1; }
+  .glide-container[data-glide-ready='true'] .glide-pill {
+    transition: transform 200ms var(--ease-settle), width 200ms var(--ease-settle), height 200ms var(--ease-settle), opacity 140ms var(--ease-settle);
+  }
+  .glide-pill--wash {
+    border-color: transparent;
+    background: var(--surface-inset);
+  }
+  .glide-pill--strip {
+    border: 0;
+    border-radius: 0;
+    background: var(--color-mint-tint);
+  }
+
+  /* Connected Progress Tracker bar for PlayerJourneyStepper */
+  .journey-progress-track {
+    position: relative;
+    height: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--line-hairline);
+    overflow: hidden;
+  }
+  .journey-progress-fill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--color-win-fill);
+    transform-origin: left center;
+    transition: transform 260ms var(--ease-settle);
+  }
+  html[data-theme='dark'] .journey-progress-fill {
+    background: var(--color-mint);
+  }
+
+  /* Desktop Nav gliding hover wash */
+  .site-nav-rail {
+    position: relative;
+  }
+  .site-nav-wash {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: var(--radius-control);
+    background: var(--surface-inset);
+    transform: translate3d(var(--nw-x, 0px), var(--nw-y, 0px), 0);
+    width: var(--nw-w, 0px);
+    height: var(--nw-h, 0px);
+    opacity: 0;
+    transition: transform 180ms var(--ease-settle), width 180ms var(--ease-settle), height 180ms var(--ease-settle), opacity 110ms ease;
+  }
+  .site-nav-rail[data-wash-visible='true'] .site-nav-wash {
+    opacity: 1;
+  }
+  .site-nav-rail > .site-nav-link {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* MatchLifecycleTrace step connector + animated caret */
+  .trace-step-list {
+    position: relative;
+  }
+  .trace-caret {
+    transition: transform var(--dur-quick) var(--ease-settle), color var(--dur-quick) var(--ease-settle);
+  }
+  .trace-step-btn:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* ────────────────────────────────────────────────────────────────────────
+   * Grandmaster Broadcast & Interactive Delight (Arrows, Eval Bar, Mastery, ⌘K)
+   * ──────────────────────────────────────────────────────────────────────── */
+  .board-arrow-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+  }
+  @keyframes board-arrow-enter {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes board-piece-settle {
+    0% { transform: scale(0.86); }
+    65% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .board-tactical-arrow {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: board-arrow-enter 280ms var(--ease-settle) both;
+    }
+    .static-board-square[data-arrived='true'] > svg {
+      animation: board-piece-settle 240ms var(--ease-settle) both;
+    }
+  }
+
+  /* Broadcast Evaluation Bar paired beside the replay board */
+  .arena-board-stage {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: stretch;
+  }
+  .eval-bar {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-width: 0;
+    border-radius: var(--radius-board);
+    border: 1px solid var(--line-strong);
+    background: var(--surface-elevated);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .eval-bar-fill {
+    width: 100%;
+    background: var(--ds-color-ivory, #f6f4ef);
+    transition: height 560ms var(--ease-settle), background-color 280ms var(--ease-settle);
+  }
+  .eval-bar-fill[data-mate='true'] {
+    background: linear-gradient(180deg, var(--color-win-soft) 0%, var(--color-win-fill) 100%);
+  }
+  .eval-bar-label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.35rem;
+    z-index: 2;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    color: #0b0c0e;
+    pointer-events: none;
+  }
+  .eval-bar-label[data-mate='true'] {
+    color: #04120a;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .eval-bar-fill {
+      transition: none;
+    }
+  }
+
+  /* 3/3 Mate-in-1 Mastery Banner */
+  .challenge-mastery-banner {
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-control);
+    border: 1px solid color-mix(in srgb, var(--color-brass) 58%, var(--line-hairline));
+    background: color-mix(in srgb, var(--color-brass) 12%, var(--surface-card));
+  }
+  html[data-theme='light'] .challenge-mastery-banner {
+    border-color: color-mix(in srgb, var(--color-premium) 45%, var(--line-hairline));
+    background: color-mix(in srgb, var(--color-brass) 16%, var(--surface-card));
+  }
+
+  /* Keyboard-first Command Palette (⌘K) */
+  .command-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    margin: auto;
+    width: min(calc(100% - 2rem), 38rem);
+    max-width: 100%;
+    max-height: min(82svh, 36rem);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-card);
+    background: transparent;
+    color: var(--fg-default);
+    overflow: visible;
+  }
+  .command-dialog::backdrop {
+    background: rgba(6, 6, 8, 0.72);
+    backdrop-filter: blur(8px);
+  }
+  .command-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: min(82svh, 36rem);
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--line-strong);
+    background: var(--surface-card);
+    box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.58);
+    transition: opacity 180ms var(--ease-settle), transform 220ms var(--ease-settle);
+  }
+  @starting-style {
+    .command-dialog[open] .command-panel {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.98);
+    }
+  }
+  .command-input::placeholder {
+    color: var(--fg-muted);
+  }
+  .command-results {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    max-height: 24rem;
+  }
+  .command-item {
+    border-left: 2px solid transparent;
+    transition: background-color var(--dur-fast), border-color var(--dur-fast);
+  }
+  .command-item[data-active='true'] {
+    border-left-color: var(--color-win-fill);
+    background: var(--color-mint-tint);
+  }
+  .command-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    padding: 0.125rem 0.375rem;
+    border-radius: 6px;
+    border: 1px solid var(--line-hairline);
+    background: var(--surface-inset);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--fg-muted);
+  }
+}

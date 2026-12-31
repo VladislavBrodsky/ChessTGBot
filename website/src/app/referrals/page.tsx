@@ -88,7 +88,7 @@ export default function ReferralsPage() {
           icon="share-network"
           title="Invite friends and earn from every match"
           lead={`Share your Telegram invite link and participate in the ${SETTLEMENT.referralFeePercent}% referral pool funded by decided USDT wager pots across 6 levels deep`}
-          visual={<ChessSculpture variant="wagers" />}
+          visual={<ChessSculpture variant="referrals" />}
         >
           <div className="page-hero-actions flex flex-wrap gap-3">
             <PlayButton size="lg" label="Get invite link in Telegram" trackingLocation="referrals_hero" />

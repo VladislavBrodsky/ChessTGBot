@@ -1,0 +1,161 @@
+/* Final cascade-safe mobile overrides — MUST remain the last stylesheet imported in globals.css */
+@layer components {
+
+  /* ── Wave 10 Final Cascade-Safe Mobile Overrides (placed AFTER hues.css & all base rules) ── */
+  @media (max-width: 1023px) {
+    /* 2x2 grid for FairPlayVerifier topics: zero mid-word right-edge clipping */
+    .fair-play-topic-rail {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.375rem;
+      overflow: visible;
+      padding-inline-end: 0;
+      mask-image: none;
+      -webkit-mask-image: none;
+    }
+    .fair-play-topic-btn {
+      width: 100%;
+      justify-content: flex-start;
+      border-radius: var(--radius-control);
+      padding: 0.375rem 0.625rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .duel-invite-shell,
+    .showcase-hub-shell {
+      padding: 1rem;
+    }
+    /* Flatten nested inner boxes in BOTH Light & Dark mode */
+    .duel-preview-card,
+    html[data-theme='dark'] .duel-preview-card,
+    .mystery-vault-panel,
+    html[data-theme='dark'] .mystery-vault-panel,
+    .showcase-console-panel,
+    html[data-theme='dark'] .showcase-console-panel {
+      padding: 0.75rem 0 0;
+      border: 0;
+      border-top: 1px solid var(--line-hairline);
+      border-radius: 0;
+      background: transparent;
+      background-image: none;
+      box-shadow: none;
+    }
+    .mystery-drop-readout,
+    html[data-theme='dark'] .mystery-drop-readout,
+    .showcase-telemetry-stage,
+    html[data-theme='dark'] .showcase-telemetry-stage,
+    .fair-play-stage-panel,
+    html[data-theme='dark'] .fair-play-stage-panel {
+      padding: 0.5rem 0 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      background-image: none;
+      box-shadow: none;
+    }
+    .showcase-kpi-grid {
+      gap: 0;
+      padding-block: 0.5rem;
+      border-block: 1px solid var(--line-hairline);
+    }
+    .showcase-kpi-tile,
+    html[data-theme='dark'] .showcase-kpi-tile,
+    .showcase-kpi-tile[data-accent='true'] {
+      padding: 0.125rem 0.5rem;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+    .showcase-kpi-tile:first-child {
+      padding-inline-start: 0;
+    }
+    .showcase-kpi-tile + .showcase-kpi-tile {
+      border-inline-start: 1px solid var(--line-hairline);
+    }
+    .showcase-kpi-tile dd {
+      font-size: 1.25rem;
+    }
+    .academy-bento-grid {
+      gap: 0;
+      border-top: 1px solid var(--line-hairline);
+    }
+    .academy-bento-tile,
+    html[data-theme='dark'] .academy-bento-tile {
+      padding: 0.75rem 0.625rem;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      border-bottom: 1px solid var(--line-hairline);
+    }
+    .academy-bento-grid > li:nth-child(even) .academy-bento-tile {
+      border-inline-start: 1px solid var(--line-hairline);
+    }
+    .academy-preview .academy-preview-foot {
+      margin-block-start: 0;
+      padding-block-start: 0.75rem;
+      border-block-start: 0;
+    }
+    .academy-challenge-dock,
+    html[data-theme='dark'] .academy-challenge-dock {
+      padding: 0.25rem 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+    /* 3x3 mobile stake grid in WagerDemo (zero clipped $500/$1,000) */
+    .wager-preset-rail {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.375rem;
+      overflow: visible;
+      padding-inline-end: 0;
+      mask-image: none;
+      -webkit-mask-image: none;
+    }
+    .wager-preset-btn {
+      min-width: 0;
+      min-height: 2.75rem;
+      border-radius: var(--radius-control);
+    }
+  }
+
+  @media (max-width: 639px) {
+    /* 2x4 grid for PieceMovementExplorer on /rules (zero right-edge clipping) */
+    .piece-demo-rail {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.375rem;
+      overflow: visible;
+      padding-inline-end: 0;
+      mask-image: none;
+      -webkit-mask-image: none;
+    }
+    /* Unify 4 stacked WalletRails & FairPlaySafeguards cards into 1 crisp hairline-divided card (overrides hues.css & globals.css) */
+    .wallet-rails-grid,
+    .safeguard-grid {
+      gap: 0;
+      border: 1px solid var(--line-hairline);
+      border-radius: var(--radius-card-compact);
+      background: var(--surface-card);
+      box-shadow: var(--hairline-card);
+      overflow: hidden;
+    }
+    .wallet-rails-grid > .rail-step-card,
+    .wallet-rails-grid > .rail-step-card.hue-surface,
+    .safeguard-grid > .rail-step-card,
+    .safeguard-grid > .rail-step-card.hue-surface {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      background-image: none;
+      box-shadow: none;
+      padding: 0.875rem 1rem;
+      gap: 0.5rem;
+    }
+    .wallet-rails-grid > .rail-step-card + .rail-step-card,
+    .safeguard-grid > .rail-step-card + .rail-step-card {
+      border-top: 1px solid var(--line-hairline);
+    }
+  }
+}

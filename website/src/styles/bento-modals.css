@@ -1396,14 +1396,11 @@
     opacity: 1;
   }
   .affiliate-payout-dock {
-    padding: 0.6875rem 0.8125rem;
-    border: 1px solid var(--line-hairline);
-    border-radius: var(--radius-control);
-    background: var(--surface-inset);
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line-hairline);
   }
   html[data-theme='dark'] .affiliate-payout-dock {
-    background: var(--surface-inset);
-    border-color: rgba(255, 255, 255, 0.08);
+    border-top-color: rgba(255, 255, 255, 0.08);
   }
 
   .telegram-console-stage {
@@ -1752,393 +1749,41 @@
     pointer-events: none;
   }
 
-  /* 19. Magic UI Stake Dock & Unified Showcase Command Console */
-  .wager-usdt-jewel {
-    display: inline-grid;
-    place-items: center;
-    width: 1.625rem;
-    height: 1.625rem;
-    border-radius: 999px;
-    background: linear-gradient(145deg, #34d399 0%, #26a17b 58%, #0f766e 100%);
-    color: #ffffff;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.38),
-      0 4px 12px -3px rgba(38, 161, 123, 0.55);
-  }
-  .wager-tier-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.25rem 0.625rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid color-mix(in srgb, var(--color-cobalt) 28%, var(--line-hairline));
-    background: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-mint-tint) 65%, var(--surface-inset)) 0%,
-      color-mix(in srgb, #e0f2fe 55%, var(--surface-inset)) 100%
-    );
-    color: var(--fg-default);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  html[data-theme='dark'] .wager-tier-badge {
-    border-color: rgba(56, 189, 248, 0.28);
-    background: linear-gradient(
-      135deg,
-      rgba(16, 185, 129, 0.16) 0%,
-      rgba(14, 165, 233, 0.16) 100%
-    );
-    color: #e2e8f0;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  }
-  .wager-tier-dot {
-    width: 0.4375rem;
-    height: 0.4375rem;
-    flex-shrink: 0;
-    border-radius: 999px;
-    background: #10b981;
-    box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
-  }
-
-  .wager-sim-amphitheater {
-    position: relative;
-    overflow: hidden;
-    display: grid;
-    gap: 0.9375rem;
-    padding: 1rem;
-    border-radius: calc(var(--radius-media) + 2px);
-    border: 1px solid color-mix(in srgb, var(--color-mint-border) 65%, var(--line-hairline));
-    background:
-      radial-gradient(120% 95% at 0% 0%, rgba(16, 185, 129, 0.12) 0%, transparent 58%),
-      radial-gradient(110% 90% at 100% 0%, rgba(0, 152, 234, 0.1) 0%, transparent 56%),
-      linear-gradient(180deg, var(--surface-card) 0%, var(--surface-inset) 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  }
-  html[data-theme='dark'] .wager-sim-amphitheater {
-    border-color: rgba(52, 211, 153, 0.24);
-    background:
-      radial-gradient(125% 95% at 0% 0%, rgba(16, 185, 129, 0.2) 0%, transparent 56%),
-      radial-gradient(115% 90% at 100% 0%, rgba(0, 152, 234, 0.18) 0%, transparent 55%),
-      linear-gradient(180deg, rgba(24, 28, 32, 0.92) 0%, rgba(10, 12, 13, 0.96) 100%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      0 14px 30px -18px rgba(0, 0, 0, 0.75);
-  }
-  .wager-sim-watermark {
-    position: absolute;
-    right: -0.75rem;
-    top: 1.5rem;
-    width: 6.75rem;
-    height: 6.75rem;
-    color: var(--fg-win);
-    opacity: 0.06;
-    pointer-events: none;
-  }
-  html[data-theme='dark'] .wager-sim-watermark {
-    color: #38bdf8;
-    opacity: 0.08;
-  }
-
-  .wager-duel-bar {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.375rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid color-mix(in srgb, var(--line-hairline) 85%, transparent);
-    min-width: 0;
-  }
-  html[data-theme='dark'] .wager-duel-bar {
-    border-bottom-color: rgba(255, 255, 255, 0.09);
-  }
-  .wager-duel-side {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3125rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: var(--fg-default);
-    white-space: nowrap;
-  }
-  .wager-duel-side > i {
-    width: 0.4375rem;
-    height: 0.4375rem;
-    border-radius: 999px;
-    flex-shrink: 0;
-  }
-  .wager-duel-side[data-side='you'] > i {
-    background: #10b981;
-    box-shadow: 0 0 6px rgba(16, 185, 129, 0.65);
-  }
-  .wager-duel-side[data-side='rival'] > i {
-    background: #0098ea;
-    box-shadow: 0 0 6px rgba(0, 152, 234, 0.65);
-  }
-  .wager-duel-vs {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.0625rem 0.35rem;
-    border-radius: var(--radius-pill);
-    background: rgba(148, 163, 184, 0.16);
-    color: var(--fg-muted);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 700;
-    line-height: 1.25;
-  }
-  .wager-duel-pot {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.15rem 0.5rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid rgba(0, 152, 234, 0.28);
-    background: rgba(0, 152, 234, 0.1);
-    color: #0369a1;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  html[data-theme='dark'] .wager-duel-pot {
-    border-color: rgba(56, 189, 248, 0.32);
-    background: rgba(14, 165, 233, 0.15);
-    color: #7dd3fc;
-  }
-
-  .wager-hero-main {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    min-width: 0;
-  }
+  /* 19. Wave 12 Minimalist Wager Payout Ledger */
   .wager-sim-hero-figure {
     font-family: var(--font-condensed);
     font-size: clamp(2.5rem, 2.05rem + 1.8vw, 3.25rem);
     font-weight: 700;
-    line-height: 0.94;
+    line-height: 0.96;
     letter-spacing: -0.025em;
-    font-variant-numeric: tabular-nums;
-    color: #0f172a;
-    white-space: nowrap;
-  }
-  html[data-theme='dark'] .wager-sim-hero-figure {
-    color: #f8fafc;
-    text-shadow: 0 2px 22px rgba(52, 211, 153, 0.28);
-  }
-  .wager-usdt-unit {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.125rem 0.4375rem;
-    border-radius: 0.375rem;
-    background: rgba(38, 161, 123, 0.14);
-    border: 1px solid rgba(38, 161, 123, 0.32);
-    color: #065f46;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-  }
-  html[data-theme='dark'] .wager-usdt-unit {
-    background: rgba(38, 161, 123, 0.22);
-    border-color: rgba(52, 211, 153, 0.38);
-    color: #6ee7b7;
-  }
-  .wager-profit-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.25rem 0.625rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid #059669;
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    color: #ffffff;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    box-shadow: 0 6px 16px -6px rgba(16, 185, 129, 0.55);
-  }
-  html[data-theme='dark'] .wager-profit-pill {
-    border-color: rgba(110, 231, 183, 0.55);
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.34) 0%, rgba(5, 150, 105, 0.22) 100%);
-    color: #6ee7b7;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.16),
-      0 6px 18px -6px rgba(16, 185, 129, 0.5);
-  }
-  .wager-mult-tag {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--fg-muted);
-    white-space: nowrap;
-  }
-  html[data-theme='dark'] .wager-mult-tag {
-    color: #94a3b8;
-  }
-
-  .wager-alloc-section {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    gap: 0.6875rem;
-  }
-  .wager-chromatic-bar {
-    display: flex;
-    gap: 3px;
-    height: 0.5rem;
-    padding: 1px;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.08);
-    overflow: hidden;
-  }
-  html[data-theme='dark'] .wager-chromatic-bar {
-    background: rgba(255, 255, 255, 0.06);
-  }
-  .wager-bar-win {
-    flex: 95 1 0;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #059669 0%, #10b981 55%, #34d399 100%);
-    box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
-  }
-  .wager-bar-fee {
-    flex: 3 1 0;
-    min-width: 10px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #64748b 0%, #94a3b8 100%);
-  }
-  .wager-bar-ref {
-    flex: 2 1 0;
-    min-width: 9px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #0098ea 0%, #38bdf8 100%);
-    box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
-  }
-
-  .wager-legend-strip {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding-top: 0.625rem;
-    border-top: 1px solid color-mix(in srgb, var(--line-hairline) 85%, transparent);
-  }
-  html[data-theme='dark'] .wager-legend-strip {
-    border-top-color: rgba(255, 255, 255, 0.09);
-  }
-  .wager-legend-col {
-    display: grid;
-    gap: 0.125rem;
-    min-width: 0;
-    padding-inline: 0.5rem;
-    border-inline-start: 1px solid color-mix(in srgb, var(--line-hairline) 85%, transparent);
-  }
-  html[data-theme='dark'] .wager-legend-col {
-    border-inline-start-color: rgba(255, 255, 255, 0.09);
-  }
-  .wager-legend-col:first-child {
-    padding-inline-start: 0;
-    border-inline-start: 0;
-  }
-  .wager-legend-col:last-child {
-    padding-inline-end: 0;
-  }
-  .wager-legend-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3125rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--fg-muted);
-    white-space: nowrap;
-  }
-  .wager-dot {
-    width: 0.4375rem;
-    height: 0.4375rem;
-    border-radius: 999px;
-    flex-shrink: 0;
-  }
-  .wager-dot--win { background: #10b981; }
-  .wager-dot--fee { background: #94a3b8; }
-  .wager-dot--ref { background: #0098ea; }
-  .wager-legend-val {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: var(--fg-default);
     white-space: nowrap;
   }
-  .wager-legend-val--win {
-    color: var(--fg-win);
+  .wager-alloc-hairline {
+    display: flex;
+    gap: 2px;
+    height: 3px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--line-hairline);
   }
-  html[data-theme='dark'] .wager-legend-val--win {
-    color: #34d399;
+  .wager-alloc-win {
+    flex: 95 1 0;
+    border-radius: 999px;
+    background: var(--color-win-fill);
   }
-  .wager-legend-val--ref {
-    color: #0369a1;
+  .wager-alloc-fee {
+    flex: 3 1 0;
+    min-width: 8px;
+    border-radius: 999px;
+    background: var(--line-strong);
   }
-  html[data-theme='dark'] .wager-legend-val--ref {
-    color: #7dd3fc;
-  }
-
-  .wager-ton-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3125rem;
-    padding: 0.15rem 0.5rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid rgba(0, 152, 234, 0.28);
-    background: rgba(0, 152, 234, 0.08);
-    color: #0369a1;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    white-space: nowrap;
-  }
-  html[data-theme='dark'] .wager-ton-pill {
-    border-color: rgba(56, 189, 248, 0.3);
-    background: rgba(14, 165, 233, 0.13);
-    color: #38bdf8;
-  }
-
-  .wager-keycap-dock.magic-dock {
-    background: linear-gradient(180deg, var(--surface-inset) 0%, color-mix(in srgb, var(--surface-inset) 70%, var(--surface-card)) 100%);
-  }
-  html[data-theme='dark'] .wager-keycap-dock.magic-dock {
-    border-color: rgba(255, 255, 255, 0.12);
-    background: linear-gradient(180deg, rgba(15, 19, 22, 0.95) 0%, rgba(8, 10, 11, 0.98) 100%);
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
-  }
-  html[data-theme='dark'] .wager-keycap-dock .magic-dock-item {
-    border-color: rgba(255, 255, 255, 0.09);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.025) 100%);
-    color: #cbd5e1;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  }
-  html[data-theme='dark'] .wager-keycap-dock .magic-dock-item[data-active='true'] {
-    border-color: #34d399;
-    background: linear-gradient(180deg, rgba(52, 211, 153, 0.34) 0%, rgba(16, 185, 129, 0.15) 100%);
-    color: #ffffff;
-    box-shadow:
-      inset 0 1px 0 rgba(209, 250, 229, 0.45),
-      0 8px 20px -6px rgba(16, 185, 129, 0.6);
+  .wager-alloc-ref {
+    flex: 2 1 0;
+    min-width: 6px;
+    border-radius: 999px;
+    background: var(--color-cobalt);
   }
 
   .magic-dock {

@@ -54,6 +54,15 @@ export const chessArt = {
     caption: "Your moves must be your own.",
     icon: "shield-check",
   },
+  referrals: {
+    file: "chess-referrals",
+    alt: "An ivory knight linked by translucent mint arcs to ivory, charcoal, and mint pawns on a sculpted chessboard",
+    label: "Grow your club",
+    notation: "01 / 6-tier network",
+    title: "Invite friends. Share the pool",
+    caption: "Six levels deep from decided wager pots.",
+    icon: "share-network",
+  },
   journal: {
     file: "chess-academy",
     alt: "A sculpted open chess book supporting a mint pawn and an ivory knight",
