@@ -215,3 +215,25 @@ async def test_player_metrics_endpoint_accepts_readonly_metrics_token_only(clien
         headers={'X-Metrics-Token': valid_token, 'Authorization': f'Bearer {valid_token}'},
     )
     assert write_attempt.status_code == 401
+
+
+async def test_send_notification_forwards_reply_markup_for_scheduler_and_invites(monkeypatch):
+    import asyncio
+    from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+    from app.services import telegram_bot
+    from app.services.telegram_bot import TelegramService
+
+    monkeypatch.setattr(telegram_bot.settings, 'TELEGRAM_BOT_TOKEN', 'test-bot-token')
+    mock_bot = SimpleNamespace(send_message=AsyncMock())
+    monkeypatch.setattr(TelegramService, 'application', SimpleNamespace(bot=mock_bot))
+    markup = InlineKeyboardMarkup([[InlineKeyboardButton('Play', url='https://t.me/chess_matbot')]])
+
+    await TelegramService.send_notification(540099, '<b>Hello</b>', reply_markup=markup)
+    await asyncio.sleep(0)
+
+    mock_bot.send_message.assert_awaited_once_with(
+        chat_id=540099,
+        text='<b>Hello</b>',
+        parse_mode='HTML',
+        reply_markup=markup,
+    )

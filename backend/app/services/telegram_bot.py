@@ -1298,7 +1298,7 @@ class TelegramService:
             logger.warning(f"Could not edit weekly tournament message {tournament_id}: {edit_err}")
 
     @classmethod
-    async def send_notification(cls, telegram_id: int, text: str):
+    async def send_notification(cls, telegram_id: int, text: str, reply_markup=None):
         """
         Send direct push notifications to a user via the Telegram Bot API.
         Non-blocking: dispatches the request to a background task so it returns instantly.
@@ -1316,8 +1316,12 @@ class TelegramService:
                 from telegram import Bot
                 bot = Bot(token=settings.TELEGRAM_BOT_TOKEN)
 
+            send_kwargs = {"chat_id": telegram_id, "text": text, "parse_mode": "HTML"}
+            if reply_markup is not None:
+                send_kwargs["reply_markup"] = reply_markup
+
             try:
-                await bot.send_message(chat_id=telegram_id, text=text, parse_mode="HTML")
+                await bot.send_message(**send_kwargs)
                 logger.info(f"✉️ Telegram Notification successfully pushed to user {telegram_id}")
             except Forbidden:
                 # Routine churn, not a bug: the user blocked the bot but the
@@ -1338,7 +1342,10 @@ class TelegramService:
                 if "can't parse entities" in msg:
                     try:
                         # Fallback: deliver as plain text so critical notifications are not lost
-                        await bot.send_message(chat_id=telegram_id, text=text, parse_mode=None)
+                        fallback_kwargs = {"chat_id": telegram_id, "text": text, "parse_mode": None}
+                        if reply_markup is not None:
+                            fallback_kwargs["reply_markup"] = reply_markup
+                        await bot.send_message(**fallback_kwargs)
                         logger.info(f"✉️ Telegram Notification delivered via plain-text fallback to user {telegram_id}")
                         return
                     except Exception as fallback_err:
@@ -1367,7 +1374,7 @@ class TelegramService:
                     )
                     try:
                         await asyncio.sleep(NOTIFICATION_RETRY_DELAY_SECONDS)
-                        await bot.send_message(chat_id=telegram_id, text=text, parse_mode="HTML")
+                        await bot.send_message(**send_kwargs)
                         logger.info(f"✉️ Telegram Notification pushed to user {telegram_id} on retry")
                     except Exception as retry_err:
                         if is_transient_telegram_error(retry_err):

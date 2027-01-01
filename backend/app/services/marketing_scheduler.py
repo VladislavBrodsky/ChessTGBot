@@ -55,6 +55,8 @@ async def broadcast_marketing_messages():
     variation_index = random.randint(0, 2)
     
     sent_count = 0
+    skipped_count = 0
+    failed_count = 0
     chunk_size = 500
     offset = 0
     
@@ -94,6 +96,7 @@ async def broadcast_marketing_messages():
                 from app.services.player_tracking import reserve_delivery
                 async with AsyncSessionLocal() as receipt_db:
                     if not await reserve_delivery(receipt_db, f"marketing:{datetime.now(timezone.utc).date().isoformat()}", tid):
+                        skipped_count += 1
                         continue
                 await TelegramService.send_notification(
                     telegram_id=tid,
@@ -102,13 +105,17 @@ async def broadcast_marketing_messages():
                 )
                 sent_count += 1
                 await asyncio.sleep(0.05) # Rate limit protection (20 msgs/sec max)
-            except Exception:
-                # Silent catch for users who blocked the bot or deleted accounts
-                pass
+            except Exception as exc:
+                failed_count += 1
+                if failed_count <= 5:
+                    logger.warning(f"Marketing broadcast failed for {tid}: {type(exc).__name__}: {exc}")
                 
         offset += chunk_size
 
-    logger.info(f"Marketing broadcast sent to {sent_count} users (variation {variation_index}).")
+    logger.info(
+        f"Marketing broadcast complete: queued={sent_count}, skipped={skipped_count}, "
+        f"failed={failed_count} (variation {variation_index})."
+    )
 
 async def start_marketing_loop():
     global _last_sent_date
