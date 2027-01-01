@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import { MagicCard } from "./magicui/magic-card";
-import { Badge } from "./ui/Badge";
 import { BlurCrossfade } from "./ui/BlurCrossfade";
 import { useGlideIndicator } from "./ui/useGlideIndicator";
 import { Icon } from "@/icons";
@@ -57,9 +56,12 @@ export function TimeControlsCard() {
   return (
     <div data-interactive-workspace className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
       <MagicCard className="border border-line space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-          <Badge tone="accent" icon="clock">{current.category} Tempo</Badge>
-          <span className="affect-status-chip">0s increment</span>
+        <div className="flex flex-nowrap items-center justify-between gap-2 border-b border-line pb-3 text-caption">
+          <span className="inline-flex items-center gap-2 font-semibold text-fg">
+            <Icon name="clock" size={16} className="text-fg-win" />
+            <span>{current.category} tempo</span>
+          </span>
+          <span className="font-mono text-caption text-fg-muted">0s increment</span>
         </div>
 
         <div
@@ -106,9 +108,12 @@ export function TimeControlsCard() {
 
       <MagicCard className="border border-line flex flex-col justify-between space-y-4">
         <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2 border-b border-line pb-3">
-            <Badge tone="neutral" icon="lightning">Timeout Rules</Badge>
-            <span className="affect-status-chip affect-status-chip--active">0:00 Flagfall</span>
+          <div className="flex flex-nowrap items-center justify-between gap-2 border-b border-line pb-3 text-caption">
+            <span className="inline-flex items-center gap-2 font-semibold text-fg">
+              <Icon name="lightning" size={16} className="text-fg-muted" />
+              <span>Timeout rules</span>
+            </span>
+            <span className="font-mono text-caption text-fg-win">0:00 flagfall</span>
           </div>
           <h3 className="text-heading-sm font-semibold text-fg">
             What happens when a clock hits 0:00

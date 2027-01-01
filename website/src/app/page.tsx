@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import dynamic from "next/dynamic";
-import { Badge, Eyebrow, HeroContext } from "@/components/ui/Badge";
+import { Eyebrow, HeroContext } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Nav } from "@/components/Nav";
@@ -166,8 +166,10 @@ export default async function HomePage() {
                 <Faq />
               </Suspense>
             </Card>
-            <div className="faq-compliance border-t border-line pt-4 space-y-2">
-              <Badge tone="neutral" icon="scales">Responsible Play · 18+</Badge>
+            <div className="faq-compliance space-y-2 p-4 sm:p-5">
+              <p className="font-mono text-overline font-semibold uppercase tracking-wide text-fg-muted">
+                Responsible Play · 18+
+              </p>
               <p className="text-caption text-fg-muted">
                 Set limits before you play and never chase losses. Free Coach practice is always available without a stake.
               </p>

@@ -103,6 +103,7 @@ export function AffiliateNetworkCard() {
               width={76}
               height={76}
               sizes="76px"
+              loading="eager"
               className="affiliate-crown-art"
             />
           </div>

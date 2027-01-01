@@ -3,7 +3,6 @@
 import { useState, type CSSProperties } from "react";
 import { Chess } from "chess.js";
 import { Card } from "./ui/Card";
-import { Badge } from "./ui/Badge";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { BlurCrossfade } from "./ui/BlurCrossfade";
 import { FogBoard } from "./FogBoard";
@@ -126,8 +125,11 @@ export function FairPlayVerifier() {
     <Card className="border border-line bg-surface" data-interactive-workspace data-fair-play-example>
       <div className="grid gap-4 lg:grid-cols-[0.72fr_1.28fr] lg:items-start lg:gap-5">
         <div className="space-y-3 min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Badge icon="shield-check">Fair play guide</Badge>
+          <div className="flex flex-nowrap items-center justify-between gap-2 text-caption">
+            <span className="inline-flex items-center gap-2 font-semibold text-fg">
+              <Icon name="shield-check" size={16} className="text-fg-win" />
+              <span>Fair play guide</span>
+            </span>
             <span className="font-mono text-overline text-fg-muted">4 rules</span>
           </div>
           <div

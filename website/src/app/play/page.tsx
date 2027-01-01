@@ -85,11 +85,12 @@ export default async function PlayPage() {
                 className="hue-surface hue-surface--quiet relative flex flex-col justify-between overflow-hidden"
               >
                 <div className="relative z-10 flex w-full flex-1 flex-col items-start">
-                  <div className="flex w-full items-center justify-between gap-3">
-                    <span className="hue-chip" aria-hidden="true">
-                      <Icon name="telegram-logo" size={18} />
+                  <div className="flex w-full items-center justify-between gap-3 border-b border-line pb-3 text-caption">
+                    <span className="inline-flex items-center gap-2 font-semibold text-fg">
+                      <Icon name="telegram-logo" size={16} className="text-fg-win" />
+                      <span>Telegram</span>
                     </span>
-                    <Badge tone="accent" className="hue-badge">Recommended</Badge>
+                    <span className="font-mono text-overline font-semibold uppercase text-fg-win">Recommended</span>
                   </div>
                   <h2 className="mt-5 text-heading-sm font-semibold tracking-tight text-fg">Telegram Chess Bot &amp; Mini App</h2>
                   <p className="mt-2 text-body-sm text-fg-muted">
@@ -116,11 +117,12 @@ export default async function PlayPage() {
                 className="hue-surface hue-surface--quiet relative flex flex-col justify-between overflow-hidden"
               >
                 <div className="relative z-10 flex w-full flex-1 flex-col items-start">
-                  <div className="flex w-full items-center justify-between gap-3">
-                    <span className="hue-chip" aria-hidden="true">
-                      <Icon name="globe" size={18} />
+                  <div className="flex w-full items-center justify-between gap-3 border-b border-line pb-3 text-caption">
+                    <span className="inline-flex items-center gap-2 font-semibold text-fg">
+                      <Icon name="globe" size={16} className="text-fg-muted" />
+                      <span>Browser</span>
                     </span>
-                    <Badge tone="outline" className="hue-badge">Desktop Web</Badge>
+                    <span className="font-mono text-overline uppercase text-fg-muted">Desktop web</span>
                   </div>
                   <h2 className="mt-5 text-heading-sm font-semibold tracking-tight text-fg">In your browser</h2>
                   <p className="mt-2 text-body-sm text-fg-muted">

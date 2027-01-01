@@ -131,6 +131,7 @@ export function TelegramNativeConsole() {
                 width={108}
                 height={108}
                 sizes="108px"
+                loading="eager"
                 className="telegram-portal-art"
               />
             </div>
