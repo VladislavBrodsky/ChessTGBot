@@ -74,10 +74,8 @@ export function ComparisonMatrix() {
       <ul className="comparison-list divide-y divide-line">
         {DIMENSIONS.map((row) => (
           <li key={row.feature} className="comparison-row" data-hue={row.hue}>
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="hue-chip" aria-hidden="true">
-                <Icon name={row.icon} size={16} />
-              </span>
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Icon name={row.icon} size={16} className="shrink-0 hue-ink" />
               <strong className="text-body-sm font-semibold text-fg">{row.feature}</strong>
             </div>
 

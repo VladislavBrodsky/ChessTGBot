@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import { Card } from "./ui/Card";
 import { DuotoneIcon } from "./ui/DuotoneIcon";
-import { Badge } from "./ui/Badge";
 import { MetaLine } from "./ui/MetaLine";
 import { Button } from "./ui/Button";
 import { BlurCrossfade } from "./ui/BlurCrossfade";
@@ -111,11 +110,9 @@ export function PlayerJourneyStepper() {
             <div className="grid gap-4 pt-2 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start">
               <DuotoneIcon name={current.icon} tone="accent" size="lg" />
               <div className="min-w-0 space-y-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge>Step {current.step} of {JOURNEY_STEPS.length}</Badge>
-                  <span className="affect-status-chip affect-status-chip--active">
-                    {current.shortTitle}
-                  </span>
+                <div className="flex flex-wrap items-center gap-2 font-mono text-caption">
+                  <span className="font-semibold text-fg-win">Step {current.step} of {JOURNEY_STEPS.length}</span>
+                  <span className="text-fg-muted">· {current.shortTitle}</span>
                 </div>
                 <h3 className="text-heading-sm font-medium tracking-tight text-fg">{current.title}</h3>
                 <p className="max-w-[58ch] text-body-sm leading-relaxed text-fg-muted">{current.body}</p>

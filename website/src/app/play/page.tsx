@@ -156,9 +156,7 @@ export default async function PlayPage() {
                 { hue: "emerald" as const, icon: "shield-check" as const, title: "Server Rules", note: "Authoritative FIDE clocks" },
               ].map((item) => (
                 <li key={item.title} className="flex items-start gap-2.5" data-hue={item.hue}>
-                  <span className="hue-chip shrink-0" aria-hidden="true">
-                    <Icon name={item.icon} size={15} />
-                  </span>
+                  <Icon name={item.icon} size={16} className="mt-0.5 shrink-0 hue-ink" />
                   <div className="min-w-0">
                     <strong className="block text-caption sm:text-body-sm font-semibold text-fg">{item.title}</strong>
                     <span className="block text-caption text-fg-muted">{item.note}</span>
@@ -178,9 +176,9 @@ export default async function PlayPage() {
                 <div className="size-24 [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: svg }} role="img" aria-label="QR code that opens Web3Chess in Telegram" />
               </div>
               <div>
-                <div className="mb-1 flex flex-wrap items-center gap-2">
+                <div className="mb-1 flex flex-wrap items-baseline gap-2.5">
                   <h2 className="text-title text-fg">Take the board with you</h2>
-                  <Badge tone="accent" className="hue-badge">Instant mobile handoff</Badge>
+                  <span className="font-mono text-overline font-semibold uppercase text-fg-win">Instant handoff</span>
                 </div>
                 <p className="max-w-[44ch] text-body-sm text-fg-muted">
                   Scan with your phone camera to launch Web3Chess in Telegram. No login required.

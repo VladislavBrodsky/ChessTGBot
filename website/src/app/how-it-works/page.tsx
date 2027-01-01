@@ -120,14 +120,9 @@ export default function HowItWorksPage() {
             </p>
           </div>
           <MatchRules />
-          <div
-            data-hue="emerald"
-            className="hue-surface hue-surface--quiet mt-4 flex flex-col items-start gap-3 rounded-media border border-line px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="hue-chip shrink-0" aria-hidden="true">
-                <Icon name="wallet" size={16} />
-              </span>
+          <div className="mt-4 flex flex-col items-start gap-3 rounded-card border border-line bg-surface px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Icon name="wallet" size={16} className="shrink-0 text-fg-win" />
               <p className="text-body-sm text-fg">
                 <strong className="font-semibold">Want to model exact payouts?</strong>
                 <span className="text-fg-muted"> · Inspect the 95/3/2 calculator and TON deposit rails</span>

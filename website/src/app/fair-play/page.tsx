@@ -132,11 +132,9 @@ export default function FairPlayPage() {
         <section aria-label="Next steps" className="border-t border-line pt-6">
           <Card className="grid divide-y divide-line border border-line p-0 overflow-hidden md:grid-cols-2 md:divide-x md:divide-y-0">
             <div className="flex flex-col items-start gap-3 p-5" data-hue="coral">
-              <div className="flex w-full items-center justify-between gap-2">
-                <span className="hue-chip" aria-hidden="true">
-                  <Icon name="scales" size={16} />
-                </span>
-                <span className="affect-status-chip hue-badge">Match results · 18+</span>
+              <div className="flex w-full items-center justify-between gap-2 border-b border-line pb-2.5 text-caption">
+                <Icon name="scales" size={16} className="shrink-0 hue-ink" />
+                <span className="font-mono text-overline font-semibold uppercase hue-ink">Match results · 18+</span>
               </div>
               <h2 className="text-title font-semibold tracking-tight text-fg">
                 Understand the outcome
@@ -150,11 +148,9 @@ export default function FairPlayPage() {
               </ButtonLink>
             </div>
             <div className="flex flex-col items-start gap-3 p-5" data-hue="violet">
-              <div className="flex w-full items-center justify-between gap-2">
-                <span className="hue-chip" aria-hidden="true">
-                  <Icon name="graduation-cap" size={16} />
-                </span>
-                <span className="affect-status-chip hue-badge">0 USDT practice</span>
+              <div className="flex w-full items-center justify-between gap-2 border-b border-line pb-2.5 text-caption">
+                <Icon name="graduation-cap" size={16} className="shrink-0 hue-ink" />
+                <span className="font-mono text-overline font-semibold uppercase hue-ink">0 USDT practice</span>
               </div>
               <h2 className="text-title font-semibold tracking-tight text-fg">
                 Play with a clear head

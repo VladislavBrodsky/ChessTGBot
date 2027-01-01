@@ -26,8 +26,8 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
             An illustrative app-balance example. Change the stake or result to see what happens to the combined pot.
           </p>
         </div>
-        <span className="affect-status-chip affect-status-chip--active">
-          {isDraw ? "0% Draw Fee" : `${SETTLEMENT.winnerPercent}% Winner Pot`}
+        <span className="font-mono text-caption font-semibold text-fg-win">
+          {isDraw ? "0% draw fee" : `${SETTLEMENT.winnerPercent}% winner pot`}
         </span>
       </div>
 
@@ -49,7 +49,7 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
           <li>
             <div className="affect-trace-stage-head">
               <h4 className="text-body-sm font-semibold tabular-nums">01 · Players commit</h4>
-              <span className="affect-status-chip">Committed</span>
+              <span className="font-mono text-overline uppercase text-fg-muted">Committed</span>
             </div>
             <dl className="settlement-example-rows">
               <div><dt>Player A</dt><dd><RollingNumber value={example.stakeCents / 100} suffix=" USDT" /></dd></div>
@@ -59,7 +59,7 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
           <li className="settlement-example-pot" data-hue="sapphire">
             <div className="affect-trace-stage-head">
               <h4 className="text-body-sm font-semibold tabular-nums">02 · Combined pot</h4>
-              <span className="affect-status-chip hue-badge">Locked</span>
+              <span className="font-mono text-overline uppercase hue-ink">Locked</span>
             </div>
             <strong className="text-heading-sm tabular-nums">
               <RollingNumber value={example.potCents / 100} suffix=" USDT" />
@@ -69,7 +69,7 @@ export function EscrowFlowDiagram({ className = "" }: { className?: string }) {
           <li>
             <div className="affect-trace-stage-head">
               <h4 className="text-body-sm font-semibold tabular-nums">03 · Balance allocation</h4>
-              <span className="affect-status-chip affect-status-chip--active">
+              <span className="font-mono text-overline font-semibold uppercase text-fg-win">
                 {isDraw ? "Refunded" : "Settled"}
               </span>
             </div>
