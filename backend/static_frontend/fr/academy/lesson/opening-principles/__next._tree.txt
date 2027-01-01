@@ -1,8 +1,8 @@
 :HL["/_next/static/css/4373ddba3d9abc4d.css","style"]
-:HL["/_next/static/css/bbea64a55f3e4f6e.css","style"]
+:HL["/_next/static/css/feec3db4d59149b0.css","style"]
 5:[["children",{"s":"__PAGE__","h":160}]]
 4:[["children",{"s":{"n":"lessonId","t":"d","k":"opening-principles","s":[]},"h":96,"c":"$Q5"}]]
 3:[["children",{"s":"lesson","h":96,"c":"$Q4"}]]
 2:[["children",{"s":"academy","h":64,"c":"$Q3"}]]
 1:[["children",{"s":{"n":"locale","t":"d","k":"fr","s":["_not-found","_global-error"]},"h":32,"c":"$Q2"}]]
-0:{"b":"toUBo9khrNCU0WsEOSamw","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"qKf8P5Jv4C8mJj9yb5ZkT","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

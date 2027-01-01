@@ -190,7 +190,7 @@ export function ManualDepositSection({
             {showQr && (
               <div className="mt-3 p-4 rounded-xl bg-white border border-brand-border flex flex-col items-center justify-center space-y-2">
                 <QrCode value={tonTransferUri} size={180} fgColor="currentColor" bgColor="transparent" className="text-black" alt="TON Transfer QR Code" />
-                <p className="text-caption text-brand-secondary font-mono text-center max-w-[200px] truncate" dir="ltr">
+                <p className="text-caption text-brand-muted font-mono text-center max-w-[200px] truncate" dir="ltr">
                   {memoComment}
                 </p>
               </div>

@@ -137,6 +137,7 @@
   --gradient-color-3: #2E2E2E;
 
   --shadow-neon: 0 0 20px rgba(255, 255, 255, 0.05), 0 0 40px rgba(255, 255, 255, 0.02);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
   --shadow-premium: 0 24px 48px -24px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.03);
   --shadow-inner-glow: inset 0 0 15px rgba(255, 255, 255, 0.05);
   --shadow-nav: 0 18px 40px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.07);
@@ -197,7 +198,6 @@
   --bg-dot-color: rgba(15, 23, 42, 0.035);
   --bg-noise-opacity: 0.02;
   --progress-track-bg: var(--bg-elevated);
-  --progress-secured-fill: linear-gradient(90deg, var(--text-muted), var(--text-primary));
 
   --accent-silver: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
   --gradient-arena-action: linear-gradient(var(--action-bg), var(--action-bg));
@@ -247,6 +247,7 @@
   --gradient-color-3: #4338CA;
 
   --shadow-neon: 0 0 20px rgba(99, 102, 241, 0.08), 0 0 40px rgba(99, 102, 241, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
   --shadow-premium: 0 20px 40px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03);
   --shadow-inner-glow: inset 0 0 10px rgba(15, 23, 42, 0.04);
   --shadow-nav: 0 18px 42px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.98);
@@ -258,6 +259,9 @@
 }
 
 [data-theme='nebula'] {
+  --bg-raised: #1F004A;
+  --border-highlight: rgba(160, 136, 255, 0.16);
+  --brand-success: #6EE7B7;
   --action-bg: #6EE7B7;
   --action-ink: #052E22;
   --danger-ink: #FDA4AF;
@@ -276,6 +280,16 @@
   --color-brand-elevated: #150035;
   --color-brand-border: #2D0066;
   --color-brand-text-gray: #A088FF;
+  --color-brand-overlay: rgba(5, 0, 20, 0.82);
+  --ring-track: rgba(160, 136, 255, 0.18);
+  --ring-emerald: #6EE7B7;
+  --ring-gold: #FBBF24;
+  --ring-purple: #C084FC;
+  --ring-cyan: #22D3EE;
+  --grad-action: linear-gradient(180deg, #A7F3D0 0%, #6EE7B7 45%, #34D399 100%);
+  --grad-premium: linear-gradient(180deg, #A855F7 0%, #7B2CBF 55%, #5B21B6 100%);
+  --glow-action: 0 10px 30px -8px rgba(110, 231, 183, 0.45);
+  --glow-premium: 0 10px 30px -8px rgba(123, 44, 191, 0.55);
   --color-nav-surface: var(--bg-surface);
   --color-nav-active: transparent;
   --color-nav-border: rgba(160, 136, 255, 0.24);
@@ -343,6 +357,7 @@
   --gradient-color-3: #00F0FF;
 
   --shadow-neon: 0 0 20px rgba(123, 44, 191, 0.3), 0 0 40px rgba(0, 240, 255, 0.2);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.55);
   --shadow-premium: 0 20px 60px rgba(0, 0, 0, 0.9), 0 0 1px rgba(123, 44, 191, 0.4);
   --shadow-inner-glow: inset 0 0 15px rgba(123, 44, 191, 0.2);
   --shadow-nav: 0 12px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(160, 136, 255, 0.12);

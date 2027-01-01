@@ -68,7 +68,7 @@ export function GameActionBar({
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
         onClick={onOfferDraw}
-        className="ui-tap-target flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl border border-brand-border-opacity-10 bg-brand-surface hover:bg-brand-bg-opacity-5 hover:border-brand-border-opacity-25 text-brand-primary transition-all cursor-pointer text-sm font-semibold normal-case tracking-normal shadow-sm"
+        className="ui-tap-target flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl border border-brand-border-opacity-10 bg-brand-surface hover:bg-brand-bg-opacity-5 hover:border-brand-border-opacity-30 text-brand-primary transition-all cursor-pointer text-sm font-semibold normal-case tracking-normal shadow-sm"
       >
         <FaHandshake size={14} />
         <span>{tOfferDraw}</span>

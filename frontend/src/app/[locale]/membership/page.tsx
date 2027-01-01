@@ -322,7 +322,7 @@ export default function MembershipPage() {
           <button type="button"
             onClick={() => { telegramHaptic('selection'); setBillingPeriod('monthly'); }}
             aria-pressed={billingPeriod === 'monthly'}
-            className={`ui-tap-target p-4 rounded-2xl text-start transition-all flex flex-col justify-between gap-3 min-h-32 border ${
+            className={`ui-tap-target p-4 rounded-2xl text-start transition-all flex flex-col justify-start gap-3 min-h-32 border ${
               billingPeriod === 'monthly'
                 ? "bg-brand-elevated border-brand-primary/50 text-brand-primary shadow-sm"
                 : "bg-brand-surface border-brand-border text-brand-muted hover:border-brand-border-opacity-30"
@@ -342,7 +342,7 @@ export default function MembershipPage() {
           <button type="button"
             onClick={() => { telegramHaptic('selection'); setBillingPeriod('annual'); }}
             aria-pressed={billingPeriod === 'annual'}
-            className={`ui-tap-target p-4 rounded-2xl text-start transition-all flex flex-col justify-between gap-3 min-h-32 border ${
+            className={`ui-tap-target p-4 rounded-2xl text-start transition-all flex flex-col justify-start gap-3 min-h-32 border ${
               billingPeriod === 'annual'
                 ? "bg-brand-elevated border-brand-primary/50 text-brand-primary shadow-sm"
                 : "bg-brand-surface border-brand-border text-brand-muted hover:border-brand-border-opacity-30"

@@ -323,7 +323,7 @@ html[data-desktop-nav='true'] .app-content--mobile { padding-inline-start: var(-
 @keyframes fx-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 .fx-breathe { animation: fx-breathe 2.4s ease-in-out infinite; transform-origin: center; }
 @keyframes fx-pop { 0% { transform: scale(0.86); opacity: 0; } 60% { transform: scale(1.05); opacity: 1; } 100% { transform: scale(1); } }
-.fx-pop { animation: fx-pop var(--duration-base, 240ms) var(--ease-emphasized, cubic-bezier(0.16, 1, 0.3, 1)) both; }
+.fx-pop { animation: fx-pop var(--motion-duration-base, 240ms) var(--motion-ease-emphasized, cubic-bezier(0.16, 1, 0.3, 1)) both; }
 @keyframes fx-ring-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--action-bg) 55%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
 .fx-ring-pulse { animation: fx-ring-pulse 1.8s ease-out infinite; }
 @keyframes fx-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
@@ -425,6 +425,21 @@ html[data-desktop-nav='true'] .app-content--mobile { padding-inline-start: var(-
    desktop (classic scrollbars), so body content stopped short of the header and footer edges. A
    thin scrollbar appears only when the body actually overflows. */
 .ui-dialog-body { -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+/* Thin scrollbar for short, independently scrolling lists (e.g. game review move list). */
+.custom-scrollbar { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; }
+
+/* Rich-text lesson content (LessonViewer) without @tailwindcss/typography. */
+.prose-brand { color: var(--text-primary); line-height: 1.55; }
+.prose-brand > * + * { margin-block-start: var(--space-3); }
+.prose-brand :is(h1, h2, h3, h4) { font-weight: 700; color: var(--text-primary); line-height: 1.25; }
+.prose-brand h2 { font-size: var(--type-title-2-size); }
+.prose-brand h3 { font-size: var(--type-title-3-size); }
+.prose-brand :is(ul, ol) { padding-inline-start: 1.25rem; display: flex; flex-direction: column; gap: var(--space-1); }
+.prose-brand ul { list-style: disc; }
+.prose-brand ol { list-style: decimal; }
+.prose-brand strong { font-weight: 650; color: var(--text-primary); }
+.prose-brand code { font-family: var(--font-mono); font-size: 0.9em; padding: 0.1em 0.35em; border-radius: var(--radius-xs); background: var(--bg-elevated); }
+.prose-brand blockquote { padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--action-bg); color: var(--text-muted); }
 /* The dialog panel receives initial focus (see useDialog); it is a container, not a control. */
 .ui-dialog:focus, .ui-drawer:focus { outline: none; }
 .ui-drawer-viewport { padding-block-start: calc(16px + var(--app-safe-top)); }

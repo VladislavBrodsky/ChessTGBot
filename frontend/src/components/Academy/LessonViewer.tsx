@@ -95,7 +95,7 @@ export default function LessonViewer({ steps, onComplete, submitting = false }: 
                 <div className="flex-1 p-5 md:p-8 rounded-[24px] border border-brand-border-opacity-10 bg-brand-surface shadow-premium flex flex-col justify-center min-h-64 relative overflow-hidden group">
                   <div className="absolute inset-0 bg-brand-void/10 pointer-events-none" />
                   
-                  <div className="relative z-10 prose prose-brand max-w-none text-brand-primary leading-relaxed t-body">
+                  <div className="relative z-10 prose-brand max-w-none text-brand-primary leading-relaxed t-body">
                     <div dangerouslySetInnerHTML={{ __html: safeStepContent }} />
                   </div>
                 </div>

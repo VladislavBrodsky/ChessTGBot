@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { twMerge } from 'tailwind-merge';
+import { twMerge } from '@/lib/twMerge';
 import { telegramHaptic } from '@/lib/telegram';
 
 export type CardVariant = 'glass' | 'solid' | 'premium' | 'cyber' | 'x-panel';

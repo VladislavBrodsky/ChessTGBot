@@ -1,7 +1,7 @@
 'use client';
 
 import React, { ButtonHTMLAttributes } from 'react';
-import { twMerge } from 'tailwind-merge';
+import { twMerge } from '@/lib/twMerge';
 import { telegramHaptic } from '@/lib/telegram';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'glass' | 'action' | 'premium' | 'outline' | 'solid' | 'cyber' | 'destructive' | 'ghost';

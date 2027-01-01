@@ -4,12 +4,12 @@
 c:I[61304,[],"ClientPageRoot"]
 d:"static/chunks/8e1d74a4-f9677a80cece1348.js"
 e:"static/chunks/ee560e2c-e153a8f5383de96b.js"
-f:"static/chunks/7012-dd74fb28e9a0c089.js"
+f:"static/chunks/7012-3dfaf9afd8723881.js"
 10:"static/chunks/8500-63a4afbeacab3b52.js"
 11:"static/chunks/9840-0246549b391f434f.js"
-12:"static/chunks/6922-d4c8488319fcee2d.js"
+12:"static/chunks/6922-99e30efa14813b0e.js"
 13:"static/chunks/3893-989310a6b53af16b.js"
-14:"static/chunks/app/%5Blocale%5D/academy/achievements/page-3015c4fdc5ea265b.js"
+14:"static/chunks/app/%5Blocale%5D/academy/achievements/page-cd6b99a38733bab1.js"
 15:I[42984,["6711","$d","844","$e","7012","$f","8500","$10","9840","$11","6922","$12","3893","$13","1269","$14"],"default"]
 18:I[90484,[],"OutletBoundary"]
 19:"$Sreact.suspense"
@@ -24,7 +24,7 @@ b:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$3","c",{"children":[["$",
 9:[["children",{"s":"achievements","h":96,"d":{"r":["$","$3","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}]}]]}],"p":"$@a","v":"$7","s":"$8"},"c":"$Qb"}]]
 2:[["children",{"s":"academy","h":64,"d":{"r":["$","$3","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}]}]]}],"p":"$@6","v":"$7","s":"$8"},"c":"$Q9"}]]
 1:[["children",{"s":{"n":"locale","t":"d","k":"de","s":["_not-found","_global-error"]},"h":32,"c":"$Q2"}]]
-0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$3","h",{"children":[null,["$","$L1d",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}]]}],["$","$L1f",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$19",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Web3Chess"}],["$","meta","1",{"name":"description","content":"Chess in Telegram: play real-time games, train with puzzles and follow your daily goals."}],["$","meta","2",{"name":"robots","content":"noindex, follow"}]]}]}],null]}],null]}],"p":"$@20","v":null,"s":"$8"}},"a":"$@21","u":"$@22","b":"toUBo9khrNCU0WsEOSamw"}
+0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$3","h",{"children":[null,["$","$L1d",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}]]}],["$","$L1f",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$19",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Web3Chess"}],["$","meta","1",{"name":"description","content":"Chess in Telegram: play real-time games, train with puzzles and follow your daily goals."}],["$","meta","2",{"name":"robots","content":"noindex, follow"}]]}]}],null]}],null]}],"p":"$@20","v":null,"s":"$8"}},"a":"$@21","u":"$@22","b":"qKf8P5Jv4C8mJj9yb5ZkT"}
 16:{}
 17:"$b:0:1:d:r:props:children:0:props:serverProvidedParams:params"
 1a:null

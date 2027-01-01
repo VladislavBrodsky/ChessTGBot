@@ -172,14 +172,14 @@ export default function QuickMatchModal({ isOpen, onClose, initialWagerCents = 5
       {step === 'config' ? <>
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span className="text-brand-muted">{tg('balance')}</span>
-          {loadingBalance ? <Skeleton width={72} height={20} /> : <span className="numeric-body font-semibold"><bdi>{balanceError ? '—' : new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(walletBalance / 100)}</bdi> <span className="text-caption text-brand-muted">USDT</span></span>}
+          {loadingBalance ? <Skeleton width={72} height={20} /> : <span className="t-numeric-sm"><bdi>{balanceError ? '—' : new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(walletBalance / 100)}</bdi> <span className="text-caption text-brand-muted">USDT</span></span>}
         </div>
         <fieldset className="space-y-2">
           <legend className="text-sm font-semibold mb-2">{tg('select_wager')}</legend>
           <div className="grid grid-cols-3 gap-2">
             {WAGERS.map(cents => <Button key={cents} variant="secondary" aria-pressed={cents === wagerCents} aria-label={t('wager_option', { amount: money(cents) })}
               onClick={() => setWagerCents(cents)} className={`min-w-0 flex-col gap-1 px-2 py-3 ${cents === wagerCents ? 'border-brand-success bg-brand-success/10' : ''}`}>
-              <bdi className="numeric-body font-semibold">{money(cents).replace(/\.00$/, '')}</bdi>
+              <bdi className="t-numeric-sm">{money(cents).replace(/\.00$/, '')}</bdi>
               {cents === 1000 && <Badge variant="emerald" size="counter">{t('popular')}</Badge>}
             </Button>)}
           </div>
@@ -194,8 +194,8 @@ export default function QuickMatchModal({ isOpen, onClose, initialWagerCents = 5
           </div>
         </fieldset>
         <Card variant="solid" className="p-3 space-y-2">
-          <div className="flex flex-wrap justify-between gap-2 text-sm"><span className="text-brand-muted">{tg('stake')}</span><bdi className="numeric-body font-semibold">{money(wagerCents)}</bdi></div>
-          <div className="flex flex-wrap justify-between gap-2 text-sm"><span>{t('payout')}</span><bdi className="numeric-body font-semibold text-brand-success">{money(winnerCents(wagerCents))}</bdi></div>
+          <div className="flex flex-wrap justify-between gap-2 text-sm"><span className="text-brand-muted">{tg('stake')}</span><bdi className="t-numeric-sm">{money(wagerCents)}</bdi></div>
+          <div className="flex flex-wrap justify-between gap-2 text-sm"><span>{t('payout')}</span><bdi className="t-numeric-sm text-brand-success">{money(winnerCents(wagerCents))}</bdi></div>
           <MetaLine className="text-caption text-brand-muted"><span>{tg('includes_stake')}</span><span>{tg('lobby_payout_note')}</span></MetaLine>
         </Card>
         {insufficient && (
