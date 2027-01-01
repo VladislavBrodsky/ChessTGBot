@@ -53,7 +53,6 @@ const RAIL_STEPS: readonly RailCard[] = [
 
 /**
  * Always-visible 4-step visual guide for the USDT-on-TON deposit and withdrawal rail.
- * Replaces burying the money flow behind a collapsed accordion on /wagers.
  */
 export function WalletRailsWalkthrough() {
   return (
@@ -63,15 +62,14 @@ export function WalletRailsWalkthrough() {
           key={item.step}
           role="listitem"
           data-hue={item.hue}
-          className="hue-surface hue-surface--quiet rail-step-card border border-line"
+          className="rail-step-card border border-line bg-surface"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="hue-chip" aria-hidden="true">
-              <Icon name={item.icon} size={17} />
+          <div className="flex items-center justify-between gap-2 text-caption">
+            <span className="inline-flex items-center gap-2 font-mono font-semibold text-fg-muted">
+              <Icon name={item.icon} size={16} className="shrink-0 hue-ink" />
+              <span>{item.step}</span>
             </span>
-            <span className="hue-badge inline-flex items-center rounded-pill border px-2.5 py-0.5 font-mono text-overline font-semibold">
-              {item.step}
-            </span>
+            <span className="font-mono text-overline font-semibold hue-ink">{item.chip}</span>
           </div>
 
           <div className="space-y-1">
@@ -79,13 +77,9 @@ export function WalletRailsWalkthrough() {
             <p className="text-caption leading-relaxed text-fg-muted">{item.summary}</p>
           </div>
 
-          <div className="mt-auto space-y-1.5 border-t border-line pt-2.5">
-            <span className="inline-flex items-center gap-1.5 font-mono text-overline font-semibold hue-ink">
-              <Icon name="check-circle" size={14} className="shrink-0" />
-              <span>{item.chip}</span>
-            </span>
-            <p className="hidden text-caption leading-snug text-fg-muted sm:block">{item.note}</p>
-          </div>
+          <p className="mt-auto hidden border-t border-line pt-2.5 text-caption leading-snug text-fg-muted sm:block">
+            {item.note}
+          </p>
         </Card>
       ))}
     </div>

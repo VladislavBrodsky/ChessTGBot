@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/Badge";
 import Image from "next/image";
 import Link from "next/link";
 import type { BlogPost } from "@/content/blog";
@@ -19,6 +18,7 @@ export type BlogSummary = Pick<
   | "publishedAt"
   | "lang"
 > & { previewFen?: string };
+
 const categoryIcons: Record<BlogPost["category"], IconName> = {
   Tactics: "target",
   Openings: "strategy",
@@ -28,6 +28,7 @@ const categoryIcons: Record<BlogPost["category"], IconName> = {
   "Chess Culture": "chats-circle",
   "Match Rules": "scales",
 };
+
 const categoryHues: Record<BlogPost["category"], "violet" | "sapphire" | "emerald"> = {
   Tactics: "violet",
   Openings: "violet",
@@ -37,6 +38,7 @@ const categoryHues: Record<BlogPost["category"], "violet" | "sapphire" | "emeral
   "Chess Culture": "sapphire",
   "Match Rules": "emerald",
 };
+
 const SHORT_DATE = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
@@ -63,55 +65,51 @@ export function BlogCard({
     <article
       lang={foreign?.tag}
       data-hue={hue}
-      className={`site-card journal-card hue-surface hue-surface--quiet group min-w-0 border border-line bg-surface relative overflow-hidden ${featured ? "journal-featured" : ""}`}
+      className={`site-card journal-card group min-w-0 border border-line bg-surface relative overflow-hidden ${featured ? "journal-featured" : ""}`}
     >
       <div className={`flex flex-col ${featured ? "" : "h-full"}`}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex min-w-0 items-center gap-2">
-            <span className="hue-chip" aria-hidden="true">
-              <Icon name={categoryIcons[post.category]} size={16} />
-            </span>
-            <Badge className="hue-badge">{post.category}</Badge>
+        {/* Single clean metadata line: bare category icon + label on left, read time on right */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-caption">
+          <span className="inline-flex min-w-0 items-center gap-1.5 font-medium hue-ink">
+            <Icon name={categoryIcons[post.category]} size={14} className="shrink-0" />
+            <span>{post.category}</span>
           </span>
-          <span className="flex items-center gap-1 text-caption text-fg-muted">
-            <Icon name="clock" size={16} />
+          <span className="font-mono text-caption text-fg-muted">
             {post.readingTime}
             {foreign && <span className="font-semibold text-fg"> · {foreign.name}</span>}
           </span>
         </div>
+
         {featured ? (
-          <h2 className="journal-title mt-4 font-medium">
+          <h2 className="journal-title mt-3 font-medium">
             <Link href={`/blog/${post.slug}`} className="journal-link inline-flex min-h-11 items-center">
               {post.title}
             </Link>
           </h2>
         ) : (
-          <h3 className="journal-title mt-4 font-medium">
+          <h3 className="journal-title mt-3 font-medium">
             <Link href={`/blog/${post.slug}`} className="journal-link inline-flex min-h-11 items-center">
               {post.title}
             </Link>
           </h3>
         )}
-        <p className="journal-excerpt mt-3 text-body-sm text-fg-muted">{post.excerpt}</p>
+
+        <p className="journal-excerpt mt-2 line-clamp-2 text-body-sm text-fg-muted">{post.excerpt}</p>
+
         {!featured && post.previewFen && (
           <div
-            className="mt-4 flex items-center gap-3.5 rounded-control border border-line bg-inset p-2.5"
+            className="mt-3.5 flex items-center gap-3 border-t border-line pt-3"
             aria-hidden="true"
           >
-            <div className="w-20 shrink-0">
+            <div className="w-14 shrink-0">
               <StaticChessBoard fen={post.previewFen} compact />
             </div>
-            <div className="min-w-0 flex-1">
-              <span className="inline-flex items-center gap-1.5 font-mono text-overline font-semibold uppercase tracking-wider text-fg-win">
-                <Icon name="strategy" size={13} className="shrink-0" />
-                Verified diagram
-              </span>
-              <p className="mt-1 text-caption text-fg-muted">
-                FEN position &amp; move breakdown inside guide
-              </p>
-            </div>
+            <span className="min-w-0 text-caption text-fg-muted">
+              Includes verified FEN board &amp; move breakdown
+            </span>
           </div>
         )}
+
         <div className="journal-foot">
           <time dateTime={post.publishedAt} className="text-caption text-fg-muted">
             {formatCardDate(post.publishedAt)}
@@ -121,10 +119,11 @@ export function BlogCard({
             className="journal-read inline-flex min-h-11 items-center gap-1.5 text-caption font-semibold text-fg-win"
           >
             Read guide
-            <Icon name="arrow-up-right" size={16} />
+            <Icon name="arrow-up-right" size={15} />
           </span>
         </div>
       </div>
+
       {featured && (
         <div className="journal-art">
           <Image

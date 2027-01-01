@@ -1,8 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
-import type { IconName } from "@/icons";
-import { Badge } from "./Badge";
+import { Icon, type IconName } from "@/icons";
 import { Card } from "./Card";
-import { DuotoneIcon } from "./DuotoneIcon";
 import { MetaLine } from "./MetaLine";
 
 type DetailCardProps = Omit<ComponentProps<"div">, "title"> & {
@@ -44,18 +42,22 @@ export function DetailCard({
       data-tone={tone}
       {...props}
     >
-      <div className="detail-card-top relative z-10">
-        <div className="detail-card-identity">
+      <div className="relative z-10 flex items-center justify-between gap-2 border-b border-line pb-3 text-caption">
+        <span className="inline-flex min-w-0 items-center gap-2 font-medium">
           {aside ? (
             aside
           ) : icon ? (
-            <DuotoneIcon name={icon} tone={tone} size="md" />
+            <Icon
+              name={icon}
+              size={16}
+              className={tone === "accent" ? "shrink-0 text-fg-win" : "shrink-0 text-fg-muted"}
+            />
           ) : null}
-          <div className="detail-card-badges">
-            <Badge tone={tone}>{badge}</Badge>
-            {status && <span className="detail-card-status">{status}</span>}
-          </div>
-        </div>
+          <span className={tone === "accent" ? "font-semibold text-fg-win" : "text-fg-muted"}>
+            {badge}
+          </span>
+        </span>
+        {status && <span className="shrink-0 font-mono text-overline text-fg-muted">{status}</span>}
       </div>
 
       <h3 className="detail-card-title relative z-10">{title}</h3>

@@ -47,7 +47,6 @@ const SAFEGUARDS: readonly SafeguardItem[] = [
 
 /**
  * Concise 4-card overview of Web3Chess match protections on /fair-play.
- * Avoids claiming automated engine detection while clearly showing every shipped safeguard.
  */
 export function FairPlaySafeguards() {
   return (
@@ -57,25 +56,19 @@ export function FairPlaySafeguards() {
           key={item.step}
           role="listitem"
           data-hue={item.hue}
-          className="hue-surface hue-surface--quiet rail-step-card border border-line"
+          className="rail-step-card border border-line bg-surface"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="hue-chip" aria-hidden="true">
-              <Icon name={item.icon} size={17} />
+          <div className="flex items-center justify-between gap-2 text-caption">
+            <span className="inline-flex items-center gap-2 font-mono font-semibold text-fg-muted">
+              <Icon name={item.icon} size={16} className="shrink-0 hue-ink" />
+              <span>{item.step}</span>
             </span>
-            <span className="font-mono text-overline font-semibold text-fg-muted">{item.step}</span>
+            <span className="font-mono text-overline font-semibold hue-ink">{item.chip}</span>
           </div>
 
           <div className="space-y-1.5">
             <h3 className="text-body font-semibold text-fg">{item.title}</h3>
             <p className="text-caption leading-relaxed text-fg-muted">{item.detail}</p>
-          </div>
-
-          <div className="mt-auto border-t border-line pt-2.5">
-            <span className="inline-flex items-center gap-1.5 font-mono text-overline font-semibold hue-ink">
-              <Icon name="check-circle" size={14} className="shrink-0" />
-              <span>{item.chip}</span>
-            </span>
           </div>
         </Card>
       ))}

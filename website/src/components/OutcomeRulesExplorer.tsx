@@ -3,7 +3,6 @@
 import { useState, type CSSProperties } from "react";
 import { FogBoard } from "./FogBoard";
 import { MagicCard } from "./magicui/magic-card";
-import { Badge } from "./ui/Badge";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { BlurCrossfade } from "./ui/BlurCrossfade";
 import { SETTLEMENT } from "@/lib/config";
@@ -98,15 +97,13 @@ export function OutcomeRulesExplorer() {
     <MagicCard
       data-hue={hue}
       data-interactive-workspace
-      className="hue-surface hue-surface--quiet relative overflow-hidden border border-line"
+      className="relative overflow-hidden border border-line bg-surface"
     >
       <div className="relative z-10 grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Badge tone={current.accentType === "win" ? "accent" : "neutral"} icon="scales" className="hue-badge">
-              {current.badge}
-            </Badge>
-            <span className="affect-status-chip hue-badge">{current.payoutLabel}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 text-caption">
+            <span className="font-semibold text-fg">{current.badge}</span>
+            <span className="font-mono font-semibold text-fg-win">{current.payoutLabel}</span>
           </div>
 
           <SegmentedControl

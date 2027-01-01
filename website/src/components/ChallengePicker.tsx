@@ -39,7 +39,7 @@ export function ChallengePicker({
               onClick={() => onSelect?.(i)}
               className="challenge-tab"
             >
-              <span className="challenge-tab-num" aria-hidden="true">0{i + 1}</span>
+              <span className="challenge-tab-num hidden sm:inline" aria-hidden="true">0{i + 1}</span>
               <span className="truncate">{puzzle.shortName}</span>
               {isSolved && (
                 <span aria-label="Solved" className="inline-flex shrink-0 text-fg-win">

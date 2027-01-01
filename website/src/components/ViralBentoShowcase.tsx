@@ -42,23 +42,18 @@ export function ViralBentoShowcase() {
       {/* Row 2: 1-Tap Viral Telegram Duel & 6-Tier Referral Share Studio */}
       <InstantDuelInvite />
 
-      {/* High-visibility referral program strip linking to dedicated /referrals page */}
-      <div
-        data-hue="sapphire"
-        className="hue-surface hue-surface--quiet mt-4 flex flex-col items-start gap-2.5 rounded-media border border-line px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
-      >
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="hue-chip shrink-0" aria-hidden="true">
-            <Icon name="share-network" size={16} />
-          </span>
+      {/* Quiet referral program strip linking to dedicated /referrals page */}
+      <div className="mt-4 flex flex-col items-start gap-2 rounded-card border border-line bg-surface px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Icon name="share-network" size={16} className="shrink-0 text-fg-win" />
           <p className="text-body-sm text-fg">
             <strong className="font-semibold">6-tier {SETTLEMENT.referralFeePercent}% referral pool</strong>
-            <span className="text-fg-muted"> · Invite friends to Telegram and share in decided match pots</span>
+            <span className="text-fg-muted"> · Share in decided match pots from invited friends</span>
           </p>
         </div>
         <Link
           href="/referrals"
-          className="link-inline inline-flex min-h-11 shrink-0 items-center gap-1.5 text-caption font-semibold hue-ink"
+          className="link-inline inline-flex min-h-11 shrink-0 items-center gap-1.5 text-caption font-semibold text-fg-win"
         >
           <span>Explore referral program</span>
           <Icon name="arrow-right" size={14} />

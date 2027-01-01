@@ -2,7 +2,6 @@
 
 import { useState, type CSSProperties } from "react";
 import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
 import { BlurCrossfade } from "@/components/ui/BlurCrossfade";
 import { FogBoard } from "@/components/FogBoard";
 import { ChessPieceIcon, type ChessPiece } from "@/components/ChessPieceIcon";
@@ -132,9 +131,9 @@ export function PieceMovementExplorer() {
     <Card data-interactive-workspace className="bento-canopy relative mb-6 overflow-hidden border border-line">
       <div className="relative z-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         <div className="min-w-0 space-y-4">
-          <div className="flex flex-nowrap items-center justify-between gap-2">
-            <Badge tone="accent" icon="strategy">Interactive 8×8 Board</Badge>
-            <span className="affect-status-chip truncate">{current.tag}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 text-caption">
+            <span className="font-semibold text-fg">Interactive 8×8 board</span>
+            <span className="font-mono text-caption text-fg-win">{current.tag}</span>
           </div>
 
           <div className="piece-demo-rail" role="group" aria-label="Select a chess piece or special rule">
@@ -146,7 +145,7 @@ export function PieceMovementExplorer() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelectedId(piece.id)}
-                  className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-pill border px-3 text-caption font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-control border px-3 text-caption font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     active
                       ? "border-mint-border bg-mint-tint text-fg-win"
                       : "border-line bg-inset text-fg-muted hover:text-fg"
@@ -160,15 +159,15 @@ export function PieceMovementExplorer() {
           </div>
 
           <BlurCrossfade contentKey={current.id}>
-            <div className="rounded-media border border-line bg-inset p-4 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="space-y-2 border-t border-line pt-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-title font-semibold text-fg">{current.label}</h3>
-                <span className="affect-status-chip affect-status-chip--active">
+                <span className="font-mono text-caption font-semibold text-fg-win">
                   {current.targets.length} legal {current.targets.length === 1 ? "square" : "squares"}
                 </span>
               </div>
               <p className="text-body-sm text-fg-muted">{current.summary}</p>
-              <p className="text-caption font-medium text-fg pt-1 border-t border-line">{current.tip}</p>
+              <p className="pt-1 text-caption font-medium text-fg">{current.tip}</p>
             </div>
           </BlurCrossfade>
         </div>

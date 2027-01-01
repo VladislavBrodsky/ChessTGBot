@@ -826,13 +826,6 @@
     width: 100%;
     max-width: 100%;
   }
-  @media (max-width: 639px) {
-    .match-chip-strip {
-      padding-inline-end: 1rem;
-      mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
-      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
-    }
-  }
   @media (min-width: 768px) {
     .home-landing-copy .hero-proof,
     .page-hero .hero-proof,

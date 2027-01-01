@@ -1,9 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import Image from "next/image";
 import { Icon, type IconName } from "@/icons";
-import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { resolveAttributedLaunchParam, trackPlayClick } from "@/lib/analytics";
 import { telegramLink, WEBSITE_CAMPAIGNS } from "@/lib/config";
 import { buttonClass } from "@/components/ui/button-styles";
@@ -16,7 +14,6 @@ export interface RoadmapTrack {
   stageName: string;
   levels: string;
   status: string;
-  statusType: "start" | "active" | "advanced" | "mastery";
   title: string;
   description: string;
   icon: IconName;
@@ -33,10 +30,9 @@ const ROADMAP_TRACKS: RoadmapTrack[] = [
     stageName: "Foundations",
     levels: "Levels 01–25",
     status: "Start Here",
-    statusType: "start",
     title: "Origins & Board Geometry",
     description:
-      "Master piece geometry, board vision, and the mathematical value of initiative. The bedrock every winning chess duel is built upon.",
+      "Master piece geometry, board vision, and the mathematical value of initiative — the bedrock every winning chess duel is built upon.",
     icon: "graduation-cap",
     progressPercent: 25,
     lessonsCount: 25,
@@ -49,7 +45,6 @@ const ROADMAP_TRACKS: RoadmapTrack[] = [
     stageName: "Openings",
     levels: "Levels 26–50",
     status: "Repertoire",
-    statusType: "active",
     title: "Opening Principles & Traps",
     description:
       "Fast-strike repertoires for White and Black. Control the center, activate minor pieces, and punish passive opponents before move 10.",
@@ -65,10 +60,9 @@ const ROADMAP_TRACKS: RoadmapTrack[] = [
     stageName: "Tactics",
     levels: "Levels 51–75",
     status: "Calculation",
-    statusType: "advanced",
     title: "Tactical Pattern Decapitation",
     description:
-      "Calculate forcing lines with absolute clarity: checks, captures, and threats. Exploit uncoordinated pieces and loose kings with laser precision.",
+      "Calculate forcing lines with clarity: checks, captures, and threats. Exploit uncoordinated pieces and loose kings with precision.",
     icon: "lightning",
     progressPercent: 75,
     lessonsCount: 25,
@@ -81,7 +75,6 @@ const ROADMAP_TRACKS: RoadmapTrack[] = [
     stageName: "Endgames",
     levels: "Levels 76–100",
     status: "Mastery",
-    statusType: "mastery",
     title: "Endgame Conversion & Technique",
     description:
       "Convert an extra passed pawn into a win. Learn Lucena, Philidor, and king opposition so fewer winning positions slip away.",
@@ -103,7 +96,7 @@ export function AcademyRoadmap() {
 
   return (
     <div className="roadmap">
-      {/* ── 1. Milestone stepper: selects which track card is highlighted ── */}
+      {/* 1. Milestone stepper: selects which track card is highlighted */}
       <div className="roadmap-stepper" data-interactive-workspace>
         <div className="roadmap-stepper-head">
           <strong className="shrink-0">100-Level Roadmap</strong>
@@ -130,7 +123,7 @@ export function AcademyRoadmap() {
         </div>
       </div>
 
-      {/* ── 2. Track cards ── */}
+      {/* 2. Clean minimalist track cards (no nested icon boxes or pill walls) */}
       <div className="roadmap-cards" data-hue="violet">
         {ROADMAP_TRACKS.map((track) => {
           const isSelected = selectedTrack === track.id;
@@ -138,41 +131,35 @@ export function AcademyRoadmap() {
             <article
               key={track.id}
               id={`roadmap-${track.id}`}
-              className={`roadmap-card relative overflow-hidden ${isSelected ? "hue-surface hue-surface--quiet" : "hidden md:flex"}`}
+              className={`roadmap-card relative overflow-hidden ${isSelected ? "" : "hidden md:flex"}`}
               data-selected={isSelected || undefined}
               aria-labelledby={`roadmap-${track.id}-title`}
             >
-              <div className="roadmap-card-meta relative z-10">
-                <span className="roadmap-step-number">{track.step}</span>
-                <span>{track.levels}</span>
-                <span className={`affect-status-chip ms-auto ${isSelected ? "hue-badge" : ""}`}>
+              <div className="flex items-center justify-between gap-2 border-b border-line pb-3 text-caption">
+                <span className="inline-flex items-center gap-2 font-mono text-fg-muted">
+                  <span className="font-semibold text-fg-win">{track.step}</span>
+                  <span>{track.levels}</span>
+                </span>
+                <span className={`font-mono text-overline uppercase ${isSelected ? "font-semibold hue-ink" : "text-fg-muted"}`}>
                   {track.status}
                 </span>
               </div>
-              <div className="roadmap-card-title relative z-10">
-                {isSelected ? (
-                  <span className="hue-chip" aria-hidden="true">
-                    <Icon name={track.icon} size={18} />
-                  </span>
-                ) : (
-                  <DuotoneIcon
-                    name={track.icon}
-                    tone="neutral"
-                    size="md"
-                  />
-                )}
-                <h3 id={`roadmap-${track.id}-title`}>{track.title}</h3>
+
+              <div className="flex items-center gap-2.5">
+                <Icon name={track.icon} size={18} className="shrink-0 hue-ink" />
+                <h3 id={`roadmap-${track.id}-title`} className="text-heading-sm font-semibold text-fg">
+                  {track.title}
+                </h3>
               </div>
-              <p className="relative z-10">{track.description}</p>
-              <div className="relative z-10">
-                <span className="roadmap-label">Core Repertoire</span>
-                <ul className="roadmap-concepts">
-                  {track.concepts.map((concept) => (
-                    <li key={concept}><Icon name="check" size={12} />{concept}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="roadmap-card-foot relative z-10">
+
+              <p className="text-body-sm text-fg-muted">{track.description}</p>
+
+              <p className="text-caption text-fg-muted">
+                <span className="font-medium text-fg">Topics: </span>
+                {track.concepts.join(" · ")}
+              </p>
+
+              <div className="roadmap-card-foot">
                 <div className="roadmap-depth">
                   <span>Milestone Depth</span>
                   <strong>{track.lessonsCount} Lv · {track.drillsCount} Drills</strong>
@@ -197,31 +184,19 @@ export function AcademyRoadmap() {
         })}
       </div>
 
-      {/* ── 3. Curriculum summary ── */}
+      {/* 3. Compact curriculum summary */}
       <div className="roadmap-summary">
-        <div className="flex items-center gap-4">
-          <span className="hidden sm:grid size-14 shrink-0 place-items-center rounded-media border border-mint-border bg-mint-tint">
-            <Image
-              src="/illustrations/arena-hub-3d.webp"
-              alt=""
-              width={48}
-              height={48}
-              sizes="48px"
-              className="size-11 object-contain"
-            />
-          </span>
-          <dl className="flex-1">
-            <div><dt>Total Levels</dt><dd>100 Levels</dd></div>
-            <div><dt>Puzzles &amp; Drills</dt><dd>275+ Tactical Drills</dd></div>
-            <div><dt>Practice Opponent</dt><dd>Free Coach · 3 Levels</dd></div>
-            <div><dt>Entry Cost</dt><dd>100% Free Practice</dd></div>
-          </dl>
-        </div>
+        <dl className="flex-1">
+          <div><dt>Total Levels</dt><dd>100 Levels</dd></div>
+          <div><dt>Puzzles &amp; Drills</dt><dd>275+ Drills</dd></div>
+          <div><dt>Practice Opponent</dt><dd>Free Coach · 3 Tiers</dd></div>
+          <div><dt>Entry Cost</dt><dd>100% Free</dd></div>
+        </dl>
         <a
           href={telegramLink(academyParam)}
           target="_blank"
           rel="noopener noreferrer"
-          className={buttonClass("primary", "", "md")}
+          className={buttonClass("primary", "w-full md:w-auto", "md")}
           onClick={() => trackPlayClick("academy_roadmap_summary", academyParam)}
         >
           <span>Open Academy in Telegram</span>

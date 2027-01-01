@@ -1,11 +1,9 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import type { IconName } from "@/icons";
+import { Icon, type IconName } from "@/icons";
 import { MATCH_RULES, SETTLEMENT, winnerReceives } from "@/lib/config";
-import { Badge } from "./ui/Badge";
 import { Card } from "./ui/Card";
-import { DuotoneIcon } from "./ui/DuotoneIcon";
 import { UsdtIcon } from "./UsdtIcon";
 
 const minutes = MATCH_RULES.clockMinutes;
@@ -147,9 +145,10 @@ export function MatchRules() {
     <Card data-interactive-workspace className="match-sheet">
       <div className="match-sheet-head">
         <div className="match-sheet-title">
-          <Badge tone="accent" icon="shield-check">
-            Match Rules Sheet
-          </Badge>
+          <span className="inline-flex items-center gap-2 text-body-sm font-semibold text-fg">
+            <Icon name="shield-check" size={16} className="text-fg-win" />
+            <span>Match rules</span>
+          </span>
           <span className="match-sheet-sub truncate">Tap to preview</span>
         </div>
         <div className="match-sim-toggle" role="group" aria-label="Preview match stake">
@@ -205,7 +204,7 @@ export function MatchRules() {
             >
             <dt className="relative z-10">
               <div className="match-rule-head">
-                <DuotoneIcon name={rule.icon} tone={rule.tone} size="sm" />
+                <Icon name={rule.icon} size={16} className={rule.tone === "accent" ? "text-fg-win" : "text-fg-muted"} />
                 <span>{rule.label}</span>
               </div>
               <span className="match-rule-num" aria-hidden="true">
