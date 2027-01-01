@@ -75,15 +75,15 @@ def canvas_version() -> str:
 
 
 def _clean_ui(value: object, limit: int) -> str:
-    """Convert legacy renderer markup into Studio-safe, terminal-period-free UI copy."""
-    text = re.sub(r"[*_`{}]", "", str(value or ""))
+    """Convert legacy renderer markup into Studio-safe, terminal-period-free UI copy (preserving underscores in @handles)."""
+    text = re.sub(r"[*`{}]", "", str(value or ""))
     text = re.sub(r"\s+", " ", text.replace("\\n", "\n")).strip()
     return text.rstrip(". ")[:limit].rstrip(". ")
 
 
 def _studio_title(value: object, limit: int) -> str:
-    """Keep `*accent*` markup and line breaks for Studio headlines while stripping legacy tokens, unbalanced `*`, and terminal periods."""
-    text = re.sub(r"[_`{}]", "", str(value or "")).replace("\\n", "\n")
+    """Keep `*accent*` markup, underscores, and line breaks for Studio headlines while stripping legacy tokens, unbalanced `*`, and terminal periods."""
+    text = re.sub(r"[`{}]", "", str(value or "")).replace("\\n", "\n")
     lines = [re.sub(r"[ \t]+", " ", line).strip().rstrip(". ") for line in text.splitlines()]
     joined = "\n".join(line for line in lines if line)[:limit].rstrip(". ")
     if joined.count("*") % 2 == 1:

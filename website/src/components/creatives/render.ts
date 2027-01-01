@@ -108,7 +108,7 @@ function drawTitle(ctx: CanvasRenderingContext2D, title: Title, x: number, y: nu
     let cursor = x;
     for (const group of groups) {
       const width = ctx.measureText(group.text).width;
-      if (group.accent && !ink) roundRect(ctx, cursor - size * 0.06, top - size * 0.02, width + size * 0.12, size * 0.86, size * 0.08, palette.mint);
+      if (group.accent && !ink) roundRect(ctx, cursor - size * 0.06, top + size * 0.01, width + size * 0.12, size * 0.84, size * 0.08, palette.mint);
       ctx.fillStyle = group.accent && ink ? palette.mint : fg;
       ctx.fillText(group.text, cursor, top);
       cursor += width + space;
@@ -304,13 +304,32 @@ async function renderClassic(f: Frame) {
 
   // Social presets place artwork in the right half of the canvas. Constrain the
   // supporting line to the copy column so it cannot disappear beneath that art.
+  const subtitleY = titleY + titleHeight + 22 * unit;
   const subtitleWidth = project.layers.length && !isWide ? safeWidth * 0.52 : titleWidth;
-  drawSubtitle(f, padX, titleY + titleHeight + 22 * unit, subtitleWidth);
+  const subtitleSize = drawSubtitle(f, padX, subtitleY, subtitleWidth);
 
-  // Draw artwork after text so selected objects remain tactile in the editor.
+  const actionY = h - padBottom - 118 * unit;
+  const proofY = isWide ? h * 0.58 : isStory ? h * 0.67 : Math.max(h * 0.62, subtitleY + subtitleSize + 44 * unit);
+
+  // On square/portrait classic layouts, keep default right-hand artwork clearly below
+  // the headline + subtitle band so multi-line titles never collide with 3D sculptures.
+  const savedLayers = f.project.layers;
+  if (!isWide && savedLayers.length === 1 && savedLayers[0].id === "art-1") {
+    const layer = savedLayers[0];
+    const minTop = subtitleY + subtitleSize + (isStory ? 34 : 18) * unit;
+    const maxBottom = actionY - 18 * unit;
+    const bandH = Math.max(180 * unit, maxBottom - minTop);
+    const maxArtPx = Math.min(layer.size * f.w, bandH * 1.06, f.w * 0.44);
+    const adjustedY = (minTop + Math.min(maxBottom, minTop + bandH) - maxArtPx * 0.02) / 2 / f.h;
+    const finalY = Math.max(layer.y, adjustedY);
+    f.project = {
+      ...f.project,
+      layers: [{ ...layer, y: Math.min(0.76, finalY), size: maxArtPx / f.w }],
+    };
+  }
   await drawLayers(f);
+  f.project = { ...f.project, layers: savedLayers };
 
-  const proofY = isWide ? h * 0.58 : isStory ? h * 0.67 : h * 0.61;
   const proofWidth = isWide ? safeWidth * 0.52 : safeWidth * 0.47;
   const proofStep = (isStory ? 58 : 52) * unit;
   for (let index = 0; index < 3; index++) {
@@ -334,7 +353,6 @@ async function renderClassic(f: Frame) {
     }
   }
 
-  const actionY = h - padBottom - 118 * unit;
   const actionWidth = isWide ? safeWidth * 0.58 : safeWidth;
   const actionHeight = await drawAction(f, padX, actionY, actionWidth, "bar");
   drawNote(f, padX, actionY + actionHeight + 19 * unit, actionWidth);

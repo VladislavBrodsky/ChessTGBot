@@ -797,8 +797,8 @@ VIRAL_HOOKS: Dict[str, Dict[str, str]] = {
     "product-academy-5-stages": {
         "title": "100 Tactical Chess Levels — First 10 Free in Telegram #Shorts",
         "eyebrow": "5-STAGE ACADEMY · MATE IN 3",
-        "headline": "100 TACTICAL",
-        "accent": "LEVELS FREE",
+        "headline": "100 TACTICAL LEVELS",
+        "accent": "FIRST 10 FREE",
         "narration_hook": "Can you solve a Master-stage mate in three? Spot the sequence that opens our five-stage Chess Academy.",
     },
     "product-friend-duel-1tap": {
@@ -967,11 +967,14 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
     turn_is_white = chess.Board(fen0).turn == chess.WHITE
     turn_label = "White to move" if turn_is_white else "Black to move"
     raw_claim = idea.get("claim", "")
-    claim = (
-        "Find the Trap"
-        if raw_claim in ("line_legal", "line_ends_in_mate")
-        else raw_claim.replace("_", " ").title()
-    )
+    is_guess_elo_preview = idea.get("kind") == "guess_elo"
+    is_trap_preview = idea.get("kind") == "trap"
+    if is_guess_elo_preview:
+        claim = "Judge the Move"
+    elif raw_claim in ("line_legal", "line_ends_in_mate"):
+        claim = "Find the Trap" if is_trap_preview else "Find the Winning Plan"
+    else:
+        claim = raw_claim.replace("_", " ").title()
     lesson = idea.get("lesson", "").rstrip(".")
     hook_meta = dict(VIRAL_HOOKS.get(idea_id) or {})
     idea_kind = idea.get("kind", "puzzle")
@@ -983,9 +986,13 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
 
     if not hook_meta:
         # Build a clean, distinct chess-literate label from the idea id (never leaking a raw slug)
-        _DROP_TOKENS = {"m1", "m2", "m3", "v2", "rich", "exact", "real", "clean", "classic", "full", "story", "history", "psych", "debate", "arena", "ugc", "2"}
+        _DROP_TOKENS = {"m1", "m2", "m3", "v2", "rich", "exact", "real", "clean", "classic", "full", "story", "history", "psych", "debate", "arena", "ugc", "2", "guess", "elo", "white", "black", "endgame", "scramble", "trap", "best", "punish", "stream", "5s", "6s", "7s", "8s"}
         _RENAME_TOKENS = {
             "viennna": "Vienna",
+            "traexler": "Traxler",
+            "queens": "Queen's",
+            "fools": "Fool's",
+            "scholars": "Scholar's",
             "qgd": "Queen's Gambit",
             "ruy": "Ruy Lopez",
             "morra": "Smith-Morra",
@@ -993,6 +1000,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             "bodens": "Boden's",
             "backrank": "Back-Rank",
             "hfile": "h-File",
+            "underpromo": "Underpromotion",
             "q": "Queen",
             "sac": "Sacrifice",
             "deflect": "Deflection",
@@ -1025,7 +1033,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
 
         if is_guess_elo:
             hook_meta = {
-                "title": f"Guess the Elo ({distinct_name}): {elo_choices}? #Shorts",
+                "title": f"Guess the Elo: {elo_choices}? {distinct_name} #Shorts",
                 "eyebrow": f"GUESS THE ELO · {elo_choices.upper()}",
                 "headline": f"{elo_choices.upper()}?",
                 "accent": "GUESS THE ELO",
@@ -1040,13 +1048,23 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
                 "narration_hook": f"Only {start_clock} seconds on the clock. {turn_label}. Every premove decides the game.",
             }
         elif idea_kind == "trap":
-            hook_meta = {
-                "title": f"Why Blitz Players Fall for the {distinct_name} #Shorts",
-                "eyebrow": f"BLITZ TRAP · {idea.get('level', 'intermediate').upper()}",
-                "headline": "PUNISH THIS",
-                "accent": "BLITZ MISTAKE",
-                "narration_hook": f"{turn_label}. Watch how one greedy move walks straight into a brutal trap.",
-            }
+            if idea.get("category") == "Chess Debate":
+                hook_meta = {
+                    "title": f"{theme_title}: Would You Play {distinct_name}? #Shorts",
+                    "eyebrow": f"CHESS DEBATE · {theme_title.upper()}",
+                    "headline": "WOULD YOU",
+                    "accent": "PLAY THIS LINE?",
+                    "narration_hook": f"{turn_label}. Is this practical brilliance or too risky in blitz? You decide.",
+                }
+            else:
+                trap_label = distinct_name if distinct_name.lower().endswith(("gambit", "trap", "mate", "defense")) else f"{distinct_name} Trap"
+                hook_meta = {
+                    "title": f"Why Blitz Players Fall for the {trap_label} #Shorts",
+                    "eyebrow": f"BLITZ TRAP · {idea.get('level', 'intermediate').upper()}",
+                    "headline": "PUNISH THIS",
+                    "accent": "BLITZ MISTAKE",
+                    "narration_hook": f"{turn_label}. Watch how one greedy move walks straight into a brutal trap.",
+                }
         elif raw_claim == "mate_in_1":
             hook_meta = {
                 "title": f"Spot This {distinct_name} Under Clock Pressure #Shorts",
@@ -1070,6 +1088,14 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
                 "headline": "FORCE CHECKMATE",
                 "accent": "IN THREE MOVES",
                 "narration_hook": f"{turn_label}. Calculate three moves deep and find the forced checkmate.",
+            }
+        elif distinct_name.lower() == theme_title.lower():
+            hook_meta = {
+                "title": f"The {theme_title} Every Blitz Player Needs #Shorts",
+                "eyebrow": f"{theme_title.upper()} · {idea.get('level', 'intermediate').upper()}",
+                "headline": "CRUSH THE KING",
+                "accent": theme_title.upper(),
+                "narration_hook": f"{turn_label}. Can you find the winning {theme_title.lower()} sequence?",
             }
         else:
             hook_meta = {
@@ -1735,6 +1761,57 @@ def _build_html_stage(
     max-width: 100%;
     font-size: 32px;
   }}
+  .landscape-hud {{
+    display: none;
+  }}
+  .stage.landscape .landscape-hud {{
+    display: flex;
+    grid-column: 2;
+    grid-row: 3;
+    flex-direction: column;
+    gap: 18px;
+    align-self: center;
+    width: 100%;
+    max-width: 820px;
+  }}
+  .hud-card {{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 26px 30px;
+    border-radius: 18px;
+    background: #0F0F0F;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }}
+  .hud-row {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }}
+  .hud-label {{
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #9AA3B2;
+  }}
+  .hud-value {{
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 24px;
+    font-weight: 700;
+    color: #D1FFCA;
+  }}
+  .hud-divider {{
+    height: 1px;
+    background: rgba(255, 255, 255, 0.10);
+  }}
+  .hud-takeaway {{
+    font-size: 24px;
+    line-height: 1.38;
+    font-weight: 500;
+    color: #E5E7EB;
+  }}
   .grain {{
     position: absolute;
     inset: 0;
@@ -2168,7 +2245,7 @@ def _build_html_stage(
         <div class="swatch black"></div>
         <div class="player-name" id="top-player">Black</div>
       </div>
-      <div class="clock-pill dim">02:51</div>
+      <div class="clock-pill dim" id="top-clock">02:51</div>
     </div>
     <div class="board-row">
       <div class="eval-wrap">
@@ -2209,6 +2286,16 @@ def _build_html_stage(
         <span class="action-pill">{cta_pill_text}</span>
       </div>
       <div class="compliance-note">Free &amp; USDT matches · 18+ where permitted · Telegram @chesshub_chat</div>
+    </div>
+  </div>
+  <div class="landscape-hud" id="landscape-hud" style="display:none">
+    <div class="hud-card">
+      <div class="hud-row">
+        <span class="hud-label" id="hud-turn-label">Position</span>
+        <span class="hud-value" id="hud-eval-label">EVAL 0.0</span>
+      </div>
+      <div class="hud-divider"></div>
+      <div class="hud-takeaway" id="hud-takeaway"></div>
     </div>
   </div>
   <div class="subtitles-wrap" id="sub-wrap">
@@ -2322,6 +2409,14 @@ window.__setTime = function(t) {{
     document.getElementById("subline").textContent = sc.sub;
     document.getElementById("top-player").textContent = sc.top_player;
     document.getElementById("bottom-player").textContent = sc.bottom_player;
+    const topClockEl = document.getElementById("top-clock");
+    if (topClockEl) topClockEl.textContent = sc.clock;
+    const hudTurn = document.getElementById("hud-turn-label");
+    const hudEval = document.getElementById("hud-eval-label");
+    const hudTake = document.getElementById("hud-takeaway");
+    if (hudTurn) hudTurn.textContent = sc.badge || "ANALYSIS";
+    if (hudEval) hudEval.textContent = "EVAL " + (sc.eval_label || "0.0");
+    if (hudTake) hudTake.textContent = sc.sub || "";
     const clockPillEl = document.getElementById("clock-pill");
     clockPillEl.textContent = sc.clock;
     clockPillEl.classList.toggle("low-time", Boolean(sc.low_time));
@@ -2355,7 +2450,7 @@ window.__setTime = function(t) {{
     const bCam = document.getElementById("cam-black");
     if (wRole && bCam) {{
       const won = (sc.kind === "mate" || sc.kind === "cta");
-      wRole.textContent = won ? "WINNER · +$500 PRIZE" : "White · Streaming";
+      wRole.textContent = won ? "WINNER · GG!" : "White · Streaming";
       wRole.style.color = won ? "#D1FFCA" : "#9AA3B2";
       bCam.style.opacity = won ? "0.48" : "1";
     }}
@@ -2487,8 +2582,13 @@ window.__setTime = function(t) {{
 
 window.__renderCover = function() {{
   window.__setTime(0.65);
-  const tacticSc = SCENES.find((s) => s.arrow && s.anim) || SCENES[1] || SCENES[0];
+  const hookSc = SCENES[0] || {{}};
+  const isGuess = String(hookSc.badge || "").toUpperCase().includes("GUESS THE ELO");
+  const isTrap = String(hookSc.badge || "").toUpperCase().includes("TRAP") || String(hookSc.badge || "").toUpperCase().includes("DEBATE");
+  const tacticSc = isGuess ? null : (SCENES.find((s) => s.arrow && s.anim) || SCENES[1] || SCENES[0]);
   const arrowEl = document.getElementById("tactic-arrow");
+  const ringEl = document.getElementById("impact-ring");
+  const stampEl = document.getElementById("move-stamp");
   if (tacticSc && tacticSc.arrow) {{
     arrowEl.setAttribute("x1", tacticSc.arrow.x1);
     arrowEl.setAttribute("y1", tacticSc.arrow.y1);
@@ -2497,9 +2597,10 @@ window.__renderCover = function() {{
     arrowEl.style.strokeDasharray = String(tacticSc.arrow.len || 0);
     arrowEl.style.strokeDashoffset = "0";
     arrowEl.style.display = "block";
+  }} else {{
+    arrowEl.style.display = "none";
   }}
-  if (tacticSc && tacticSc.anim) {{
-    const ringEl = document.getElementById("impact-ring");
+  if (tacticSc && tacticSc.anim && !isTrap) {{
     ringEl.setAttribute("cx", tacticSc.anim.to_x);
     ringEl.setAttribute("cy", tacticSc.anim.to_y);
     ringEl.setAttribute("r", "44");
@@ -2507,18 +2608,37 @@ window.__renderCover = function() {{
     ringEl.setAttribute("stroke-opacity", "0.9");
     ringEl.style.display = "block";
 
-    const stampEl = document.getElementById("move-stamp");
-    stampEl.textContent = "!!";
-    stampEl.className = "move-stamp brilliant";
+    stampEl.textContent = tacticSc.kind === "mate" ? "#" : "!";
+    stampEl.className = "move-stamp " + (tacticSc.kind === "mate" ? "mate" : "brilliant");
     stampEl.style.left = tacticSc.anim.badge_x + "px";
     stampEl.style.top = tacticSc.anim.badge_y + "px";
     stampEl.style.opacity = "1";
     stampEl.style.transform = "translate(-50%, -50%) scale(1.12)";
     stampEl.style.display = "flex";
+  }} else {{
+    ringEl.style.display = "none";
+    stampEl.style.display = "none";
   }}
-  const boardCard = document.querySelector(".board-card");
+  const boardCard = document.getElementById("board-card");
   if (boardCard) {{
     boardCard.style.boxShadow = "0 0 110px rgba(209, 255, 202, 0.16)";
+  }}
+  const isLand = document.getElementById("stage").classList.contains("landscape");
+  const hudEl = document.getElementById("landscape-hud");
+  if (hudEl && isLand) {{
+    hudEl.style.display = "flex";
+    const hudTurn = document.getElementById("hud-turn-label");
+    const hudEval = document.getElementById("hud-eval-label");
+    const hudTake = document.getElementById("hud-takeaway");
+    if (hudTurn) hudTurn.textContent = hookSc.move_badge || hookSc.badge || "ANALYSIS";
+    if (hudEval) hudEval.textContent = "EVAL " + (hookSc.eval_label || "0.0");
+    if (hudTake) {{
+      hudTake.textContent = isGuess
+        ? "Judge the position and lock in your Elo guess before the reveal"
+        : isTrap
+          ? "Spot the tactical punishment before watching the line"
+          : "Calculate the forcing continuation before the reveal";
+    }}
   }}
   document.getElementById("sub-wrap").style.display = "none";
   document.getElementById("move-strip").style.display = "none";

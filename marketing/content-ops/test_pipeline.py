@@ -158,6 +158,8 @@ class Creative(unittest.TestCase):
         self.assertTrue(any("banned claim" in i for i in renderer.check(figure)))
         unbalanced = renderer._studio_title("ONE *ACCENT", 140)
         self.assertNotIn("*", unbalanced)
+        self.assertEqual(renderer._clean_ui("Open @chess_matbot now.", 80), "Open @chess_matbot now")
+        self.assertEqual(renderer._studio_title("JOIN @chesshub_chat", 80), "JOIN @chesshub_chat")
 
     def test_exact_position_posts_never_receive_studio_art(self):
         post = {**self.post, "id": "2099-01-01-tg-board", "kind": "telegram", "category": "Tactics"}

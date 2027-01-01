@@ -605,9 +605,10 @@ class TestGrowthFunnelAttributionAndWeeklyMix(unittest.TestCase):
         # Diversity check across a 5-slot slate using fresh Wave 2A pool
         picked = []
         excluded = {i["id"] for i in idea_bank.IDEAS if i["id"] not in set(wave2a_ids)}
-        for _ in range(5):
-            nxt = shorts_renderer.next_unposted_idea_id(exclude_ids=excluded | set(picked), recent_ids=picked)
-            picked.append(nxt)
+        with tempfile.TemporaryDirectory() as td, mock.patch.object(shorts_renderer, "STATE_SHORTS", Path(td)):
+            for _ in range(5):
+                nxt = shorts_renderer.next_unposted_idea_id(exclude_ids=excluded | set(picked), recent_ids=picked)
+                picked.append(nxt)
         self.assertEqual(len(set(picked)), 5)
         buckets = {(ideas_by_id[p]["kind"], ideas_by_id[p]["category"]) for p in picked}
         self.assertGreaterEqual(len(buckets), 3, f"expected >=3 distinct buckets, got {buckets} for {picked}")

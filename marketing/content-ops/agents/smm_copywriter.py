@@ -87,7 +87,7 @@ class SmmCopywriterAgent:
                 "subhead": "Can you spot the tactical finish?",
                 "fen": fen,
                 "cta_label": "Solve in Mini App",
-                "footer": "Answer with reactions or in replies.",
+                "footer": "Answer with reactions or in replies",
             }
 
         if reveal_text:
@@ -204,7 +204,7 @@ class SmmCopywriterAgent:
                 "fen": clean_fen,
                 "moves": trap_moves,
                 "cta_label": "Learn in Academy",
-                "footer": "Study full lines in the Web3Chess Academy.",
+                "footer": "Study full lines in the Web3Chess Academy",
             },
         }
 
@@ -279,7 +279,7 @@ class SmmCopywriterAgent:
                     "List all direct captures",
                     "Calculate forcing threats",
                 ],
-                "footer": "Free structured lessons inside Web3Chess Academy.",
+                "footer": "Free structured lessons inside Web3Chess Academy",
             },
         }
 
@@ -429,10 +429,10 @@ class SmmCopywriterAgent:
                 "size": canvas_size,
                 "tag": "PvP Match Integrity",
                 "headline": "*FAIR PLAY RULES*",
-                "subhead": "95% of pot goes to the winner.",
+                "subhead": "95% of pot goes to the winner",
                 "stake": 5,
                 "cta_label": "Read Full Rules",
-                "footer": f"18+ only · You can lose your stake · web3chess.online/wagers",
+                "footer": "USDT matches · 18+ where permitted · You can lose your stake",
             },
         }
 
@@ -611,7 +611,7 @@ class SmmCopywriterAgent:
                 "subhead": "Find the forcing continuation",
                 "fen": fen,
                 "cta_label": "Solve in Academy",
-                "footer": "Answer in replies. Full analysis in Web3Chess Academy.",
+                "footer": "Answer in replies · Full analysis in Web3Chess Academy",
             },
             "reveal": {
                 "after_hours": 6,
@@ -841,7 +841,7 @@ class SmmCopywriterAgent:
                 "headline": "White to play\n*One decisive move*",
                 "subhead": "Can you spot the tactical finish?",
                 "cta_label": "Solve in Mini App",
-                "footer": "Answer with reactions or in replies.",
+                "footer": "Answer with reactions or in replies",
             }
         elif creative_spec:
             post["creative"] = {**creative_spec, "size": canvas_size}

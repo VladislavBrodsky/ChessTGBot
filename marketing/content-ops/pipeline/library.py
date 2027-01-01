@@ -184,6 +184,11 @@ def _reveal(p: Dict[str, Any]) -> str:
             "More verified puzzles, sorted by difficulty, in the free Web3Chess Academy.")
 
 
+def _title_pattern(value: str) -> str:
+    """Title-case chess pattern names without capitalizing possessive `'s` (e.g. `Morphy's Mate`)."""
+    return value.title().replace("'S ", "'s ").replace("'S", "'s")
+
+
 def puzzle_post(p: Dict[str, Any], variant: int) -> Dict[str, Any]:
     """The spec `draft_interactive_academy_drill` takes, plus creative overrides. `variant` rotates the wording."""
     hooks, nudges, contexts, closers = _hooks(p), _nudge(p), _context(p), _closers()
@@ -192,13 +197,13 @@ def puzzle_post(p: Dict[str, Any], variant: int) -> Dict[str, Any]:
     body = "\n".join([pick(contexts, "c"), pick(nudges, "n"), "", pick(closers, "x")])
     return {
         "fen": p["fen"], "solution": p["solution"], "claim": p["claim"],
-        "tactic_name": p.get("pattern").title() if p.get("pattern") else f"Mate in {n}",
+        "tactic_name": _title_pattern(p["pattern"]) if p.get("pattern") else f"Mate in {n}",
         "hook": pick(hooks, "h"), "body": body, "reveal_text": _reveal(p), "bank_id": p["id"], "quiz": quiz(p),
         "creative": {
             "tag": f"Puzzle · Mate in {n} · Rating {p['rating']}",
             "headline": f"White to play\n*Mate in {n}*",
             "subhead": "From a real online game",
-            "footer": "Answer in 6 hours. More puzzles in Web3Chess Academy.",
+            "footer": "Answer in 6 hours · More puzzles in Web3Chess Academy",
         },
     }
 

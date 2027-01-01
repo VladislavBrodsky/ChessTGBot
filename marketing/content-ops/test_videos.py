@@ -265,6 +265,14 @@ class TestDailyBatch(unittest.TestCase):
         self.assertIn("World Blitz", first["hook"])
         self.assertFalse(library._too_close(second["text"], [first["text"]]))
 
+    def test_shouting_youtube_title_is_calmed_and_passes_qa(self):
+        shouting = _report(_item(21, "HUGE BLUNDER!! INSANE MAGNUS GAME!! CRUSHING FINISH!!!", views=900_000, channel="GothamChess"))
+        ok_shout = lambda url: {"ok": True, "title": shouting["youtube"][0]["title"], "channel": "GothamChess", "checked_at": queue.iso(NOW)}
+        post = videos.draft(date(2099, 5, 12), "2099-05-12-tg-4", [], shouting, NOW, ok_shout)
+        self.assertIsNotNone(post)
+        qa_res = QaComplianceAgent().inspect_telegram_post(post)
+        self.assertTrue(qa_res["passed"], qa_res["issues"])
+
     def test_video_slot_falls_back_to_a_lesson_when_nothing_is_verifiable(self):
         day = date(2099, 5, 12)
         with tempfile.TemporaryDirectory() as directory, patch.object(queue, "QUEUE", Path(directory)), \

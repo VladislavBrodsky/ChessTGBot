@@ -465,11 +465,24 @@ def _event_label(title: str) -> tuple[str, str]:
 
 
 def _safe_title_line(title: str, hook: str) -> str:
+    from . import qa
     clean = re.sub(r"[\u2600-\u27BF\U0001F300-\U0001FAFF]+", "", str(title or ""))
+    clean = re.sub(r"!{2,}", "!", clean)
+    clean = re.sub(r"\?{2,}", "?", clean)
     clean = re.sub(r"\s+", " ", clean).strip(" |·-")
-    if not clean or len(clean) < 10 or SAFE_TITLE_BANNED.search(clean) or BLOCKED_TITLE.search(clean):
+    if not clean or len(clean) < 5 or SAFE_TITLE_BANNED.search(clean) or BLOCKED_TITLE.search(clean):
         return ""
     if clean.lower() == hook.lower():
+        return ""
+    # Normalize shouting ALL-CAPS words in third-party YouTube titles (preserving acronyms)
+    # so embedded titles never trip QA's shouting gate and abort the daily Telegram batch.
+    def _calm_caps(m: re.Match) -> str:
+        word = m.group(0)
+        return word if word in qa.ACRONYMS else word.capitalize()
+    caps = [w for w in re.findall(r"\b[A-Z][A-Z0-9]{3,}\b", clean) if w not in qa.ACRONYMS]
+    if len(caps) > 2:
+        clean = re.sub(r"\b[A-Z][A-Z0-9]{3,}\b", _calm_caps, clean)
+    if qa.tone(clean):
         return ""
     if len(clean) > 95:
         clean = clean[:92].rsplit(" ", 1)[0].rstrip(" ,;:-|") + "…"
@@ -496,8 +509,9 @@ def build_post(slot_id: str, video: Dict[str, Any], variant: int = 0) -> Dict[st
     published, captured = _utc(video.get("published_at")), _utc(video.get("captured_at"))
     age = _age_phrase((captured - published).total_seconds() / 3600) if published and captured else None
     game = GAME_NUMBER.search(title) if kind == "world_championship" else None
-    pair = _player_pair(title)
-    star = pair.split(" vs ")[0] if pair else None
+    is_group_broadcast = bool(re.search(r"\bday\s*\d+\b", title, re.I)) or len(re.findall(STAR, title)) >= 3
+    pair = None if is_group_broadcast else _player_pair(title)
+    star = (_player_pair(title) or "").split(" vs ")[0] or None
     event, event_the = _event_label(title)
     views_age = (f"{views_label(views)} views in {age}" if views >= 10_000 and age else
                  (f"{views_label(views)} views and counting" if views >= 10_000 else ""))
