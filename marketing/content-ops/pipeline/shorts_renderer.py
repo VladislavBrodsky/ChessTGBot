@@ -255,7 +255,7 @@ def _load_ugc_avatars() -> Dict[str, str]:
     return out
 
 
-def _board_pieces_payload(fen: str) -> List[Dict[str, Any]]:
+def _board_pieces_payload(fen: str, flip: bool = False) -> List[Dict[str, Any]]:
     """Extracts piece list [{key, sq, file, rank}] from a FEN string."""
     board = chess.Board(fen)
     out: List[Dict[str, Any]] = []
@@ -267,6 +267,9 @@ def _board_pieces_payload(fen: str) -> List[Dict[str, Any]]:
         key = f"{color_prefix}{piece.symbol().upper()}"
         file_idx = chess.square_file(sq)
         rank_idx = 7 - chess.square_rank(sq)
+        if flip:
+            file_idx = 7 - file_idx
+            rank_idx = 7 - rank_idx
         out.append({
             "key": key,
             "sq": chess.square_name(sq),
@@ -1592,9 +1595,12 @@ def build_ugc_500_match_script() -> Dict[str, Any]:
     }
 
 
-def _square_coords(sq_name: str, board_px: int = 776) -> Tuple[float, float]:
+def _square_coords(sq_name: str, board_px: int = 776, flip: bool = False) -> Tuple[float, float]:
     file_idx = ord(sq_name[0]) - ord("a")
     rank_idx = 8 - int(sq_name[1])
+    if flip:
+        file_idx = 7 - file_idx
+        rank_idx = 7 - rank_idx
     cell = board_px / 8.0
     return (file_idx + 0.5) * cell, (rank_idx + 0.5) * cell
 
@@ -1622,14 +1628,15 @@ def _build_html_stage(
     stage_w, stage_h = (1920, 1080) if is_landscape else (WIDTH, HEIGHT)
     board_px = 744 if is_landscape else 776
     cell = board_px / 8.0
+    flip = bool(scenes and chess.Board(scenes[0]["fen"]).turn == chess.BLACK)
 
     scenes_payload = []
     for idx, sc in enumerate(scenes):
         arrow = sc.get("arrow")
         arrow_coords = None
         if arrow and len(arrow) == 2:
-            x1, y1 = _square_coords(arrow[0], board_px)
-            x2, y2 = _square_coords(arrow[1], board_px)
+            x1, y1 = _square_coords(arrow[0], board_px, flip=flip)
+            x2, y2 = _square_coords(arrow[1], board_px, flip=flip)
             dx, dy = x2 - x1, y2 - y1
             dist = math.hypot(dx, dy) or 1.0
             arrow_coords = {
@@ -1647,6 +1654,9 @@ def _build_html_stage(
             f_rank = 8 - int(move_anim[0][1])
             t_file = ord(move_anim[1][0]) - ord("a")
             t_rank = 8 - int(move_anim[1][1])
+            if flip:
+                f_file, f_rank = 7 - f_file, 7 - f_rank
+                t_file, t_rank = 7 - t_file, 7 - t_rank
             anim_coords = {
                 "to_sq": move_anim[1],
                 "to_x": round((t_file + 0.5) * cell, 1),
@@ -1656,6 +1666,11 @@ def _build_html_stage(
                 "dx": (f_file - t_file) * cell,
                 "dy": (f_rank - t_rank) * cell,
             }
+
+        top_player = sc.get("top_player", "White" if flip else "Black")
+        bottom_player = sc.get("bottom_player", "Black" if flip else "White")
+        if flip and top_player == "You (Black)" and bottom_player == "Opponent":
+            top_player, bottom_player = bottom_player, top_player
 
         scenes_payload.append({
             "idx": idx,
@@ -1667,8 +1682,8 @@ def _build_html_stage(
             "headline": sc["headline"],
             "accent": sc["accent"],
             "sub": sc["sub"],
-            "top_player": sc.get("top_player", "Black"),
-            "bottom_player": sc.get("bottom_player", "White"),
+            "top_player": top_player,
+            "bottom_player": bottom_player,
             "clock": sc.get("clock", "02:45"),
             "eval_pct": sc["eval_pct"],
             "eval_label": sc["eval_label"],
@@ -1677,7 +1692,7 @@ def _build_html_stage(
             "check_sq": sc.get("check_sq"),
             "arrow": arrow_coords,
             "anim": anim_coords,
-            "pieces": _board_pieces_payload(sc["fen"]),
+            "pieces": _board_pieces_payload(sc["fen"], flip=flip),
         })
 
     return f"""<!DOCTYPE html>
@@ -2242,13 +2257,13 @@ def _build_html_stage(
   <div class="board-section" id="board-card">
     <div class="player-bar">
       <div class="player-info">
-        <div class="swatch black"></div>
-        <div class="player-name" id="top-player">Black</div>
+        <div class="swatch {'white' if flip else 'black'}"></div>
+        <div class="player-name" id="top-player">{'White' if flip else 'Black'}</div>
       </div>
       <div class="clock-pill dim" id="top-clock">02:51</div>
     </div>
     <div class="board-row">
-      <div class="eval-wrap">
+      <div class="eval-wrap" style="{'justify-content:flex-start;' if flip else ''}">
         <div class="eval-fill" id="eval-fill" style="height:50%"></div>
       </div>
       <div class="board-wrap">
@@ -2269,8 +2284,8 @@ def _build_html_stage(
     </div>
     <div class="player-bar">
       <div class="player-info">
-        <div class="swatch white"></div>
-        <div class="player-name" id="bottom-player">White</div>
+        <div class="swatch {'black' if flip else 'white'}"></div>
+        <div class="player-name" id="bottom-player">{'Black' if flip else 'White'}</div>
       </div>
       <div class="clock-pill" id="clock-pill">02:47</div>
     </div>
@@ -2309,24 +2324,27 @@ const SCENES = {json.dumps(scenes_payload)};
 const SUBS = {json.dumps(subtitles)};
 const TOTAL_DUR = {scenes[-1]["end"] if scenes else 1.0};
 const CELL = {cell};
+const FLIP = {"true" if flip else "false"};
 
 const sqGrid = document.getElementById("sq-grid");
 const sqEls = {{}};
 for (let r = 0; r < 8; r++) {{
   for (let f = 0; f < 8; f++) {{
-    const sqName = String.fromCharCode(97 + f) + String(8 - r);
+    const rankNum = FLIP ? (r + 1) : (8 - r);
+    const fileCode = FLIP ? (7 - f) : f;
+    const sqName = String.fromCharCode(97 + fileCode) + String(rankNum);
     const el = document.createElement("div");
     el.className = "sq " + (((r + f) % 2 === 1) ? "dark" : "light");
     if (f === 0) {{
       const cr = document.createElement("span");
       cr.className = "coord-rank";
-      cr.textContent = String(8 - r);
+      cr.textContent = String(rankNum);
       el.appendChild(cr);
     }}
     if (r === 7) {{
       const cf = document.createElement("span");
       cf.className = "coord-file";
-      cf.textContent = String.fromCharCode(97 + f);
+      cf.textContent = String.fromCharCode(97 + fileCode);
       el.appendChild(cf);
     }}
     sqGrid.appendChild(el);

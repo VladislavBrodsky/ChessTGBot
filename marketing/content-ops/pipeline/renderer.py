@@ -25,16 +25,16 @@ STUDIO_ICONS = {"target", "strategy", "book-open-text", "graduation-cap", "light
 SPEC_TEXT_FIELDS = ("headline", "subhead", "tag", "cta_label", "footer", "source", "reward_note", "tracker", "category", "score", "title", "blueprint", "command", "telemetry", "stat", "stat_label")
 
 STUDIO_CONTEXT = {
-    "Academy": ("academy", ["graduation-cap", "strategy", "book-open-text"]),
-    "Openings": ("academy", ["book-open-text", "strategy", "target"]),
-    "Chess Culture": ("clock", ["clock", "strategy", "users-three"]),
-    "Product": ("sculpture", ["telegram-logo", "strategy", "target"]),
-    "Engineering": ("fair-play", ["telegram-logo", "shield-check", "strategy"]),
+    "Academy": ("academy", ["graduation-cap", "target", "book-open-text"]),
+    "Openings": ("academy", ["book-open-text", "lightning", "target"]),
+    "Chess Culture": ("clock", ["clock", "lightning", "users-three"]),
+    "Product": ("sculpture", ["telegram-logo", "lightning", "target"]),
+    "Engineering": ("fair-play", ["telegram-logo", "shield-check", "lightning"]),
     "Match Rules": ("stakes", ["coins", "clock", "shield-check"]),
-    "Chess Debate": ("sculpture", ["users-three", "strategy", "target"]),
-    "Psychology": ("clock", ["clock", "strategy", "target"]),
-    "Tactical Matrix": ("academy", ["target", "strategy", "book-open-text"]),
-    "Player Spotlight": ("sculpture", ["trophy", "strategy", "users-three"]),
+    "Chess Debate": ("sculpture", ["users-three", "lightning", "target"]),
+    "Psychology": ("clock", ["clock", "lightning", "target"]),
+    "Tactical Matrix": ("academy", ["target", "lightning", "book-open-text"]),
+    "Player Spotlight": ("sculpture", ["trophy", "lightning", "users-three"]),
     "Leaderboard": ("sculpture", ["trophy", "users-three", "target"]),
 }
 

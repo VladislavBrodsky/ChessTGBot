@@ -328,6 +328,24 @@ class TestYouTubeAnalytics(unittest.TestCase):
         self.assertIn("telegram", desc.lower())
         self.assertIn("chess tactics", tags)
 
+    def test_black_to_move_video_flips_board_and_swatches(self):
+        script = shorts_renderer.build_script_from_idea("guess-elo-black-smother-m3")
+        scenes = []
+        t = 0.0
+        for s in script["scenes"]:
+            scenes.append({**s, "start": t, "end": t + 2.0, "duration": 2.0})
+            t += 2.0
+        html_str = shorts_renderer._build_html_stage(script, scenes, [], aspect="9:16")
+        self.assertIn("const FLIP = true;", html_str)
+        self.assertIn('id="top-player">White</div>', html_str)
+        self.assertIn('id="bottom-player">Black</div>', html_str)
+        self.assertIn('<div class="swatch white"></div>', html_str)
+        self.assertIn('<div class="swatch black"></div>', html_str)
+        white_script = shorts_renderer.build_script_from_idea("product-academy-5-stages")
+        w_scenes = [{**s, "start": i * 2.0, "end": (i + 1) * 2.0, "duration": 2.0} for i, s in enumerate(white_script["scenes"])]
+        w_html = shorts_renderer._build_html_stage(white_script, w_scenes, [], aspect="9:16")
+        self.assertIn("const FLIP = false;", w_html)
+
     def test_refresh_clears_stale_testing_expiry_when_omitted_by_google(self):
         with tempfile.TemporaryDirectory() as tmp:
             cache_file = Path(tmp) / "youtube_tokens.json"
