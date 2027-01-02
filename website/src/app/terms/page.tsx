@@ -62,27 +62,21 @@ export default function TermsPage() {
             </p>
             <div className="legal-summary">
               <div className="flex items-start gap-2.5 text-caption" data-hue="coral">
-                <span className="hue-chip shrink-0" aria-hidden="true">
-                  <Icon name="scales" size={16} />
-                </span>
+                <Icon name="scales" size={16} className="mt-0.5 shrink-0 hue-ink" />
                 <div>
                   <strong className="block text-fg">18+ Optional Stakes</strong>
                   <span className="text-fg-muted">Free Coach is open to all</span>
                 </div>
               </div>
               <div className="flex items-start gap-2.5 text-caption" data-hue="emerald">
-                <span className="hue-chip shrink-0" aria-hidden="true">
-                  <Icon name="trophy" size={16} />
-                </span>
+                <Icon name="trophy" size={16} className="mt-0.5 shrink-0 hue-ink" />
                 <div>
                   <strong className="block text-fg">{SETTLEMENT.winnerPercent}% Winner Pot</strong>
                   <span className="text-fg-muted">0% fee on drawn games</span>
                 </div>
               </div>
               <div className="flex items-start gap-2.5 text-caption" data-hue="emerald">
-                <span className="hue-chip shrink-0" aria-hidden="true">
-                  <Icon name="shield-check" size={16} />
-                </span>
+                <Icon name="shield-check" size={16} className="mt-0.5 shrink-0 hue-ink" />
                 <div>
                   <strong className="block text-fg">Own Moves Only</strong>
                   <span className="text-fg-muted">Zero engines or outside aid</span>

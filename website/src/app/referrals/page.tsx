@@ -140,9 +140,7 @@ export default function ReferralsPage() {
                 <ol className="divide-y divide-line">
                   {HOW_IT_WORKS_STEPS.map((item) => (
                     <li key={item.step} className="flex items-start gap-3 py-3.5" data-hue={item.hue}>
-                      <span className="hue-chip mt-0.5" aria-hidden="true">
-                        <Icon name={item.icon} size={16} />
-                      </span>
+                      <Icon name={item.icon} size={16} className="mt-1 shrink-0 hue-ink" />
                       <div className="min-w-0 space-y-1">
                         <strong className="block text-body-sm font-semibold text-fg">
                           <span className="me-1.5 font-mono text-overline text-fg-muted">{item.step}</span>
@@ -179,13 +177,11 @@ export default function ReferralsPage() {
         </section>
 
         <section id="rules" aria-labelledby="referral-rules-heading" className="space-y-4">
-          <Card data-hue="emerald" className="hue-surface hue-surface--quiet border border-line">
+          <Card className="border border-line bg-surface">
             <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
               <div className="space-y-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="hue-chip" aria-hidden="true">
-                    <Icon name="shield-check" size={17} />
-                  </span>
+                <div className="flex items-center gap-2">
+                  <Icon name="shield-check" size={17} className="shrink-0 text-fg-win" />
                   <h2 id="referral-rules-heading" className="text-heading-sm font-semibold text-fg">
                     Anti-collusion &amp; fair play protections
                   </h2>

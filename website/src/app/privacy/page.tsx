@@ -62,27 +62,21 @@ export default function PrivacyPage() {
             </p>
             <div className="legal-summary">
               <div className="flex items-start gap-2.5 text-caption" data-hue="emerald">
-                <span className="hue-chip shrink-0" aria-hidden="true">
-                  <Icon name="shield-check" size={16} />
-                </span>
+                <Icon name="shield-check" size={16} className="mt-0.5 shrink-0 hue-ink" />
                 <div>
                   <strong className="block text-fg">Zero Ad Trackers</strong>
                   <span className="text-fg-muted">No data brokers or ad pixels</span>
                 </div>
               </div>
               <div className="flex items-start gap-2.5 text-caption" data-hue="violet">
-                <span className="hue-chip shrink-0" aria-hidden="true">
-                  <Icon name="lock" size={16} />
-                </span>
+                <Icon name="lock" size={16} className="mt-0.5 shrink-0 hue-ink" />
                 <div>
                   <strong className="block text-fg">No Seed Phrases</strong>
                   <span className="text-fg-muted">Never requested by Web3Chess</span>
                 </div>
               </div>
               <div className="flex items-start gap-2.5 text-caption" data-hue="sapphire">
-                <span className="hue-chip shrink-0" aria-hidden="true">
-                  <Icon name="telegram-logo" size={16} />
-                </span>
+                <Icon name="telegram-logo" size={16} className="mt-0.5 shrink-0 hue-ink" />
                 <div>
                   <strong className="block text-fg">Telegram Auth</strong>
                   <span className="text-fg-muted">Signed login only, no passwords</span>
