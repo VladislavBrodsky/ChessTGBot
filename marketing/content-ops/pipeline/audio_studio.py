@@ -19,6 +19,7 @@ import logging
 import math
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 import wave
@@ -34,7 +35,131 @@ AUDIO_FADE = 1.5
 VOICE_LEAD = 0.18
 FRAME_TAIL = 0.40
 ELEVENLABS_BASE = "https://api.elevenlabs.io/v1"
-DEFAULT_ELEVENLABS_VOICE = "nPczCjzI2devNBz1zQrb"  # Brian
+DEFAULT_ELEVENLABS_VOICE = "nPczCjzI2devNBz1zQrb"  # Brian — warm deep documentary narrator
+DEFAULT_EDGE_VOICE = "en-US-ChristopherNeural"      # Authority / News / Novel broadcast narrator
+DEFAULT_EDGE_FALLBACK_VOICE = "en-US-BrianMultilingualNeural"
+DEFAULT_EDGE_RATE = "+0%"
+DEFAULT_EDGE_PITCH = "-3Hz"
+TTS_CACHE_VERSION = "vo-v3"
+
+# Spoken pronunciation fixes for chess terms, player names, openings, time controls, and brand handles.
+# Applied strictly to the TTS input text; DISPLAY_RESTORE maps phonetic spellings back for clean subtitles.
+_PRONUNCIATION_RULES: List[Tuple[str, str]] = [
+    # Brand & handles (longest first)
+    (r"(?i)web3chess\.online/academy", "Web Three Chess dot online slash academy"),
+    (r"(?i)web3chess\.online/wagers", "Web Three Chess dot online slash wagers"),
+    (r"(?i)web3chess\.online", "Web Three Chess dot online"),
+    (r"(?i)web3chess\s+dot\s+online", "Web Three Chess dot online"),
+    (r"(?i)\bweb3chess\b", "Web Three Chess"),
+    (r"(?i)@?chess_matbot\b", "chess underscore mat-bot"),
+    (r"(?i)\bchess\s+underscore\s+matbot\b", "chess underscore mat-bot"),
+    (r"(?i)@?chesshub_chat\b", "chess hub chat"),
+    # Time controls & formats
+    (r"\b(\d+)\+(\d+)\b", r"\1 plus \2"),
+    (r"\b60s\b", "sixty seconds"),
+    (r"\b3-min\b", "three minute"),
+    (r"\b5-min\b", "five minute"),
+    (r"\b10-min\b", "ten minute"),
+    # Chess acronyms & ratings
+    (r"(?i)\bElo\b", "Ee-loh"),
+    (r"\bFIDE\b", "FEE-day"),
+    (r"\bPvP\b", "P-V-P"),
+    (r"\bUSDT\b", "U-S-D-T"),
+    (r"\bGM\b", "Grandmaster"),
+    (r"\bIM\b", "International Master"),
+    # Classic chess terms frequently mispronounced by TTS
+    (r"(?i)\bzugzwang\b", "tsoog-tsvahng"),
+    (r"(?i)\bfianchetto\b", "fee-an-KET-oh"),
+    (r"(?i)\ben passant\b", "on pah-sahn"),
+    (r"(?i)\bzwischenzug\b", "TSVISH-en-tsoog"),
+    (r"(?i)\bluft\b", "looft"),
+    (r"(?i)\bdesperado\b", "des-per-AH-doh"),
+    (r"(?i)\bj'adoube\b", "zhah-DOOB"),
+    # Openings & grandmasters
+    (r"(?i)\bPhilidor('?s)?\b", r"FIL-ih-dor\1"),
+    (r"(?i)\bPetroff\b", "PET-rov"),
+    (r"(?i)\bAlapin\b", "AL-uh-pin"),
+    (r"(?i)\bCaro[- ]Kann\b", "KAR-oh KAHN"),
+    (r"(?i)\bSicilian\b", "sih-SIL-yun"),
+    (r"(?i)\bAlekhine('?s)?\b", r"AL-eh-kine\1"),
+    (r"(?i)\bCapablanca\b", "kah-pah-BLAHN-kah"),
+    (r"(?i)\bKasparov('?s)?\b", r"kas-PAR-ov\1"),
+    (r"(?i)\bCarlsen('?s)?\b", r"CARL-sen\1"),
+    (r"(?i)\bNakamura\b", "nah-kah-MOO-rah"),
+    (r"(?i)\bCaruana\b", "kah-roo-AH-nah"),
+    (r"(?i)\bFirouzja\b", "fih-ROOZ-yah"),
+    (r"(?i)\bGukesh\b", "goo-KESH"),
+    (r"(?i)\bPraggnanandhaa\b", "prahg-nah-NAHN-dah"),
+    (r"(?i)\bNepomniachtchi\b", "neh-pom-NEE-aht-chee"),
+    (r"(?i)\bSmyslov\b", "SMISS-lov"),
+    (r"(?i)\bMorphy('?s)?\b", r"MOR-fee\1"),
+    (r"(?i)\bTraxler\b", "TRAX-ler"),
+    (r"(?i)\bAnastasia('?s)?\b", r"an-uh-STAY-zhuh\1"),
+    (r"(?i)\bLucena\b", "loo-SAY-nuh"),
+    (r"(?i)\bStockfish\b", "Stock-fish"),
+    # Square coordinates: prevent "a2".."a8" being read as the article "uh two"
+    (r"\b([a-h])([1-8])\b", lambda m: f"{m.group(1).upper()}-{m.group(2)}"),
+]
+
+_DISPLAY_RESTORE: Dict[str, str] = {
+    "ee-loh": "Elo",
+    "fee-day": "FIDE",
+    "p-v-p": "PvP",
+    "u-s-d-t": "USDT",
+    "tsoog-tsvahng": "zugzwang",
+    "fee-an-ket-oh": "fianchetto",
+    "tsvish-en-tsoog": "zwischenzug",
+    "looft": "luft",
+    "des-per-ah-doh": "desperado",
+    "fil-ih-dor": "Philidor",
+    "pet-rov": "Petroff",
+    "al-uh-pin": "Alapin",
+    "al-eh-kine": "Alekhine",
+    "kah-pah-blahn-kah": "Capablanca",
+    "kas-par-ov": "Kasparov",
+    "carl-sen": "Carlsen",
+    "nah-kah-moo-rah": "Nakamura",
+    "kah-roo-ah-nah": "Caruana",
+    "fih-rooz-yah": "Firouzja",
+    "goo-kesh": "Gukesh",
+    "prahg-nah-nahn-dah": "Praggnanandhaa",
+    "neh-pom-nee-aht-chee": "Nepomniachtchi",
+    "smiss-lov": "Smyslov",
+    "mor-fee": "Morphy",
+    "trax-ler": "Traxler",
+    "an-uh-stay-zhuh": "Anastasia",
+    "loo-say-nuh": "Lucena",
+    "stock-fish": "Stockfish",
+    "mat-bot": "matbot",
+}
+
+
+def pronounce_for_tts(text: str) -> str:
+    """Applies chess, player, brand, and coordinate pronunciation rules for natural spoken narration."""
+    out = re.sub(r"\s+", " ", (text or "")).strip()
+    if not out:
+        return ""
+    for pattern, repl in _PRONUNCIATION_RULES:
+        out = re.sub(pattern, repl, out)
+    # Give slight breathing room after sentence-ending punctuation & chess commas
+    out = re.sub(r"\s*—\s*", ", ", out)
+    return re.sub(r"\s+", " ", out).strip()
+
+
+def _display_token(token: str) -> str:
+    """Maps phonetic TTS tokens back to crisp written spelling for burned-in subtitles."""
+    t = str(token or "")
+    # Square names like "E-4" -> "e4"
+    m_sq = re.fullmatch(r"([A-Ha-h])-([1-8])([.,!?;:]?)", t)
+    if m_sq:
+        return f"{m_sq.group(1).lower()}{m_sq.group(2)}{m_sq.group(3)}"
+    m_word = re.fullmatch(r"([A-Za-z-]+)([.,!?;:]?)", t)
+    if m_word:
+        stem, punct = m_word.groups()
+        restored = _DISPLAY_RESTORE.get(stem.lower())
+        if restored:
+            return f"{restored}{punct}"
+    return t
 
 
 def get_ffmpeg_bin() -> str:
@@ -72,16 +197,23 @@ def probe_duration(audio_path: Path) -> float:
     return 0.0
 
 
-def _synthesize_edge_tts(text: str, out_mp3: Path, voice: Optional[str] = None) -> List[Dict[str, Any]]:
+def _synthesize_edge_tts(
+    text: str,
+    out_mp3: Path,
+    voice: Optional[str] = None,
+    rate: Optional[str] = None,
+    pitch: Optional[str] = None,
+) -> List[Dict[str, Any]]:
     """Synthesizes neural speech via Microsoft Edge TTS and captures word boundary timestamps."""
     import edge_tts
 
-    selected_voice = voice or os.getenv("EDGE_TTS_VOICE", "en-US-AndrewMultilingualNeural")
-    rate = os.getenv("EDGE_TTS_RATE", "+6%")
+    selected_voice = voice or os.getenv("EDGE_TTS_VOICE", DEFAULT_EDGE_VOICE)
+    selected_rate = rate or os.getenv("EDGE_TTS_RATE", DEFAULT_EDGE_RATE)
+    selected_pitch = pitch or os.getenv("EDGE_TTS_PITCH", DEFAULT_EDGE_PITCH)
     words: List[Dict[str, Any]] = []
 
     async def _run() -> None:
-        comm = edge_tts.Communicate(text, selected_voice, rate=rate)
+        comm = edge_tts.Communicate(text, selected_voice, rate=selected_rate, pitch=selected_pitch)
         audio_chunks: List[bytes] = []
         async for chunk in comm.stream():
             ctype = chunk.get("type")
@@ -91,7 +223,7 @@ def _synthesize_edge_tts(text: str, out_mp3: Path, voice: Optional[str] = None) 
                 start_s = float(chunk["offset"]) / 10_000_000.0
                 dur_s = float(chunk["duration"]) / 10_000_000.0
                 words.append({
-                    "text": chunk["text"],
+                    "text": _display_token(chunk["text"]),
                     "start": round(start_s, 3),
                     "end": round(start_s + max(0.08, dur_s), 3),
                 })
@@ -110,12 +242,27 @@ def synthesize_tts(
     """Synthesizes studio narration to 48kHz stereo WAV. Returns (wav_path, provider_name, word_timings)."""
     if allow_offline_fallback is None:
         allow_offline_fallback = os.getenv("W3_ALLOW_MACOS_SAY", "0") == "1"
-    clean = re.sub(r"\s+", " ", text).strip()
+    spoken = pronounce_for_tts(text)
+    eleven_key = (os.getenv("ELEVENLABS_API_KEY") or "").strip()
+    openai_key = (os.getenv("OPENAI_API_KEY") or "").strip()
+    primary_voice = os.getenv("EDGE_TTS_VOICE", DEFAULT_EDGE_VOICE)
+    fallback_voice = os.getenv("EDGE_TTS_FALLBACK_VOICE", DEFAULT_EDGE_FALLBACK_VOICE)
+    edge_rate = os.getenv("EDGE_TTS_RATE", DEFAULT_EDGE_RATE)
+    edge_pitch = os.getenv("EDGE_TTS_PITCH", DEFAULT_EDGE_PITCH)
+
     if cache_dir:
         cache_dir.mkdir(parents=True, exist_ok=True)
-        digest = hashlib.sha1(clean.encode()).hexdigest()[:12]
-        cached = cache_dir / f"vo-v2-{digest}.wav"
-        words_file = cache_dir / f"vo-v2-{digest}.words.json"
+        cache_sig = "|".join([
+            TTS_CACHE_VERSION,
+            "eleven" if eleven_key else ("openai" if openai_key else "edge"),
+            os.getenv("ELEVENLABS_VOICE_ID", DEFAULT_ELEVENLABS_VOICE) if eleven_key else (
+                os.getenv("OPENAI_TTS_VOICE", "onyx") if openai_key else f"{primary_voice}:{edge_rate}:{edge_pitch}"
+            ),
+            spoken,
+        ])
+        digest = hashlib.sha1(cache_sig.encode()).hexdigest()[:14]
+        cached = cache_dir / f"{TTS_CACHE_VERSION}-{digest}.wav"
+        words_file = cache_dir / f"{TTS_CACHE_VERSION}-{digest}.words.json"
         if cached.exists() and cached.stat().st_size > 1000:
             saved_words = json.loads(words_file.read_text()) if words_file.exists() else []
             return cached, "cache", saved_words
@@ -124,8 +271,6 @@ def synthesize_tts(
         words_file = out_wav.with_suffix(".words.json")
 
     ffmpeg = get_ffmpeg_bin()
-    eleven_key = (os.getenv("ELEVENLABS_API_KEY") or "").strip()
-    openai_key = (os.getenv("OPENAI_API_KEY") or "").strip()
 
     if eleven_key:
         voice_id = (os.getenv("ELEVENLABS_VOICE_ID") or DEFAULT_ELEVENLABS_VOICE).strip()
@@ -133,9 +278,9 @@ def synthesize_tts(
             f"{ELEVENLABS_BASE}/text-to-speech/{voice_id}",
             headers={"xi-api-key": eleven_key, "Content-Type": "application/json"},
             json={
-                "text": clean,
+                "text": spoken,
                 "model_id": os.getenv("ELEVENLABS_MODEL_ID", "eleven_multilingual_v2"),
-                "voice_settings": {"stability": 0.45, "similarity_boost": 0.80, "style": 0.35},
+                "voice_settings": {"stability": 0.50, "similarity_boost": 0.82, "style": 0.30, "use_speaker_boost": True},
             },
             timeout=30,
         )
@@ -157,8 +302,9 @@ def synthesize_tts(
             json={
                 "model": "gpt-4o-mini-tts",
                 "voice": os.getenv("OPENAI_TTS_VOICE", "onyx"),
-                "input": clean,
-                "speed": 1.08,
+                "instructions": "Speak like a composed, authoritative chess broadcast narrator. Crisp diction, natural pauses before checkmate reveals, zero hype.",
+                "input": spoken,
+                "speed": 1.02,
             },
             timeout=30,
         )
@@ -173,15 +319,13 @@ def synthesize_tts(
             return cached, "openai", []
         logger.warning("OpenAI TTS failed (%s), falling back", resp.status_code)
 
-    # Neural Edge TTS (studio narrator + exact word boundaries, zero API key required)
+    # Neural Edge TTS (broadcast narrator + exact word boundaries, zero API key required)
     mp3_tmp = cached.with_suffix(".mp3")
-    primary_voice = os.getenv("EDGE_TTS_VOICE", "en-US-AndrewMultilingualNeural")
-    fallback_voice = os.getenv("EDGE_TTS_FALLBACK_VOICE", "en-GB-RyanNeural")
     last_edge_err: Optional[Exception] = None
     for attempt in range(1, 5):
         chosen_voice = primary_voice if attempt <= 2 else fallback_voice
         try:
-            words = _synthesize_edge_tts(clean, mp3_tmp, voice=chosen_voice)
+            words = _synthesize_edge_tts(spoken, mp3_tmp, voice=chosen_voice, rate=edge_rate, pitch=edge_pitch)
             if mp3_tmp.exists() and mp3_tmp.stat().st_size > 500:
                 subprocess.run(
                     [ffmpeg, "-y", "-i", str(mp3_tmp), "-ar", str(SAMPLE_RATE), "-ac", "2", str(cached)],
@@ -486,17 +630,24 @@ def master_audio_track(
         else:
             filter_parts.append(f"{''.join(delayed_labels)}amix=inputs={len(delayed_labels)}:normalize=0[vo_raw]")
 
-        # Vocal clarity EQ + compression, split for sidechain ducking + final mix
+        # Broadcast radio vocal chain: chest warmth, mud cut, crisp presence, gentle de-ess,
+        # smooth leveling compression, and peak limiter before EBU R128 loudness normalization.
         filter_parts.append(
-            "[vo_raw]highpass=f=85,equalizer=f=3200:t=q:w=1.2:g=3,acompressor=threshold=-18dB:ratio=3:attack=5:release=60,volume=1.35[vo_clean]"
+            "[vo_raw]highpass=f=75,"
+            "equalizer=f=185:t=q:w=1.1:g=2.2,"
+            "equalizer=f=380:t=q:w=1.5:g=-1.8,"
+            "equalizer=f=3000:t=q:w=1.2:g=2.0,"
+            "equalizer=f=6800:t=q:w=2.0:g=-2.5,"
+            "acompressor=threshold=-20dB:ratio=2.8:attack=8:release=90:makeup=1.5,"
+            "alimiter=limit=0.92,volume=1.25[vo_clean]"
         )
         filter_parts.append("[vo_clean]asplit=2[vo_sc][vo_mix]")
         fade_start = max(0.0, total_duration - AUDIO_FADE)
         filter_parts.append(
-            f"[0:a]atrim=0:{total_duration},volume=0.35,afade=t=out:st={fade_start:.2f}:d={AUDIO_FADE}[beat_trim]"
+            f"[0:a]atrim=0:{total_duration},lowpass=f=3200,volume=0.22,afade=t=out:st={fade_start:.2f}:d={AUDIO_FADE}[beat_trim]"
         )
         filter_parts.append(
-            "[beat_trim][vo_sc]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=220[beat_ducked]"
+            "[beat_trim][vo_sc]sidechaincompress=threshold=0.025:ratio=7:attack=12:release=260[beat_ducked]"
         )
         mix_inputs = ["[beat_ducked]", "[vo_mix]"]
         if sfx_files:
@@ -530,7 +681,10 @@ def master_audio_track(
         "-t", f"{total_duration:.3f}",
         str(out_m4a),
     ])
-    subprocess.run(cmd, check=True, capture_output=True)
+    try:
+        subprocess.run(cmd, check=True, capture_output=True)
+    finally:
+        shutil.rmtree(work_dir, ignore_errors=True)
 
     return {
         "audio_path": out_m4a,
