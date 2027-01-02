@@ -198,10 +198,11 @@ export function ChessChallenge({
             celebration={allSolved ? "mastery" : "default"}
           />
           <div className="challenge-board-heading">
-            <span className="truncate font-semibold text-fg">{puzzle.name}</span>
+            <span className="min-w-0 font-semibold text-fg">{puzzle.name}</span>
             <div className="flex shrink-0 items-center gap-2">
               <span className="whitespace-nowrap font-mono tabular-nums text-fg-muted">
-                {outcome === "playing" ? "Mate in 1" : "Checkmate"} · 0{index + 1}/03
+                <span className="hidden sm:inline">{outcome === "playing" ? "Mate in 1" : "Checkmate"} · </span>
+                0{index + 1}/03
               </span>
               <button
                 type="button"
@@ -218,7 +219,7 @@ export function ChessChallenge({
                     : "border-line bg-inset text-fg-muted hover:text-fg"
                 }`}
               >
-                <span>{soundEnabled ? "Sound on" : "Sound off"}</span>
+                <span>{soundEnabled ? "SFX on" : "SFX"}</span>
               </button>
             </div>
           </div>

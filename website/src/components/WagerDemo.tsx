@@ -31,8 +31,8 @@ export function WagerDemo() {
   return (
     <Card className="wager-example bento-canopy grid content-start gap-4 border border-line bg-surface" data-interactive-workspace>
       <div className="flex flex-nowrap items-baseline justify-between gap-2 border-b border-line pb-3">
-        <h3 className="text-heading-sm font-semibold tracking-tight">Match payout calculator</h3>
-        <span className="shrink-0 font-mono text-caption font-semibold text-fg-win tabular-nums">
+        <h3 className="text-body font-semibold tracking-tight whitespace-nowrap sm:text-heading-sm">Match payout calculator</h3>
+        <span className="shrink-0 font-mono text-caption font-semibold text-fg-win tabular-nums whitespace-nowrap">
           {SETTLEMENT.winnerPercent}/{SETTLEMENT.platformFeePercent}/{SETTLEMENT.referralFeePercent} split
         </span>
       </div>

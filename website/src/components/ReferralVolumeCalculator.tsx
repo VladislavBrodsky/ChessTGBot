@@ -160,7 +160,7 @@ export function ReferralVolumeCalculator() {
         <div className="ref-calc-output" role="status" aria-live="polite">
           <div>
             <p className="font-mono text-overline font-semibold uppercase text-fg-muted">
-              Illustrative {SETTLEMENT.referralFeePercent}% monthly pool share
+              {SETTLEMENT.referralFeePercent}% monthly pool share
             </p>
             <p className="poster mt-2 text-heading-xl text-fg-win tabular-nums">
               <RollingNumber value={totalPool} prefix="$" decimals={2} />
@@ -207,31 +207,31 @@ export function ReferralVolumeCalculator() {
             </div>
           </dl>
 
-          {/* Pace Mini-Cards */}
-          <dl className="grid grid-cols-3 gap-2">
-            <div className="ref-calc-pace-tile">
+          {/* Flat hairline-divided pace row (zero nested mini-boxes) */}
+          <dl className="grid grid-cols-3 divide-x divide-line border-y border-line py-3 text-center">
+            <div className="px-1">
               <dd className="font-mono text-body-sm font-bold text-fg tabular-nums">
                 <RollingNumber value={perMatch} prefix="$" decimals={2} />
               </dd>
-              <dt className="text-caption text-fg-muted">Per match</dt>
+              <dt className="mt-0.5 text-caption text-fg-muted">Match</dt>
             </div>
-            <div className="ref-calc-pace-tile">
+            <div className="px-1">
               <dd className="font-mono text-body-sm font-bold text-fg tabular-nums">
                 <RollingNumber value={perWeek} prefix="$" decimals={0} />
               </dd>
-              <dt className="text-caption text-fg-muted">Per week</dt>
+              <dt className="mt-0.5 text-caption text-fg-muted">Week</dt>
             </div>
-            <div className="ref-calc-pace-tile">
+            <div className="px-1">
               <dd className="font-mono text-body-sm font-bold text-fg-win tabular-nums">
                 <RollingNumber value={totalPool} prefix="$" decimals={0} />
               </dd>
-              <dt className="text-caption text-fg-muted">Per month</dt>
+              <dt className="mt-0.5 text-caption text-fg-muted">Month</dt>
             </div>
           </dl>
 
           <PlayButton
             size="lg"
-            label="Get your invite link in Telegram"
+            label="Get invite link"
             trackingLocation="referrals_calculator"
             className="mt-auto w-full"
           />
