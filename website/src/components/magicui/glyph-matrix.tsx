@@ -111,8 +111,8 @@ export function GlyphMatrix({
         const isAccent = Math.random() < accentRatio;
         accents[i] = isAccent ? 1 : 0;
         alphas[i] = isAccent
-          ? 0.1 + Math.random() * 0.22
-          : 0.035 + Math.random() * 0.15;
+          ? 0.26 + Math.random() * 0.34
+          : 0.08 + Math.random() * 0.22;
       }
       ctx.font = `${responsiveCell - 4}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
       ctx.textBaseline = "top";
@@ -180,8 +180,8 @@ export function GlyphMatrix({
             const isAccent = Math.random() < accentRatio * 1.25;
             accents[i] = isAccent ? 1 : 0;
             alphas[i] = isAccent
-              ? 0.13 + Math.random() * 0.25
-              : 0.04 + Math.random() * 0.16;
+              ? 0.28 + Math.random() * 0.36
+              : 0.09 + Math.random() * 0.22;
             paintCell(x, y, i, responsiveCell);
           }
         }
@@ -245,20 +245,12 @@ export function GlyphMatrix({
       ro.observe(canvas);
     };
 
-    // Defer canvas setup until first user interaction or post-hydration idle so FCP/LCP/TBT stay 0ms blocked.
-    window.addEventListener("pointermove", initNow, { passive: true, once: true });
-    window.addEventListener("pointerdown", initNow, { passive: true, once: true });
-    window.addEventListener("touchstart", initNow, { passive: true, once: true });
-    window.addEventListener("scroll", initNow, { passive: true, once: true });
-    window.addEventListener("keydown", initNow, { passive: true, once: true });
-
-    fallbackTimer = window.setTimeout(() => {
-      if (typeof window.requestIdleCallback === "function") {
-        idleId = window.requestIdleCallback(initNow, { timeout: 2000 });
-      } else {
-        initNow();
-      }
-    }, 5500);
+    // Start promptly after first paint so the matrix is immediately visible without blocking LCP.
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(initNow, { timeout: 250 });
+    } else {
+      fallbackTimer = window.setTimeout(initNow, 80);
+    }
 
     document.addEventListener("visibilitychange", syncActivity);
     motionQuery.addEventListener("change", syncActivity);
@@ -311,12 +303,12 @@ export function GlyphMatrixBackground() {
       <GlyphMatrix
         glyphs="01·•+*/\<>="
         cellSize={18}
-        mutationRate={0.02}
-        interval={180}
-        fadeBottom={0.45}
-        color={isLight ? "#78716c" : "#78756f"}
+        mutationRate={0.035}
+        interval={95}
+        fadeBottom={0.38}
+        color={isLight ? "#78716c" : "#8b928e"}
         accentColor={isLight ? "#0b6b46" : "#10b981"}
-        accentRatio={isLight ? 0.18 : 0.24}
+        accentRatio={isLight ? 0.2 : 0.26}
       />
     </div>
   );
