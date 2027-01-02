@@ -1146,7 +1146,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             "id": "countdown",
             "kind": "countdown",
             "countdown_from": 3,
-            "badge": "LOCK IN YOUR GUESS",
+            "badge": "LOCK IN YOUR GUESS · SUBSCRIBE",
             "headline": "3 SECONDS...",
             "accent": "COMMENT THE ELO",
             "sub": f"{elo_choices} Elo · Comment before the reveal",
@@ -1167,7 +1167,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             "id": "countdown",
             "kind": "countdown",
             "countdown_from": 3,
-            "badge": "PAUSE & COMMENT",
+            "badge": "PAUSE, SOLVE & SUBSCRIBE",
             "headline": "PAUSE & SOLVE",
             "accent": "DROP YOUR MOVE",
             "sub": f"{turn_label} · Comment move 1 before the reveal",
@@ -2297,10 +2297,10 @@ def _build_html_stage(
     </div>
     <div class="action-wrap" id="cta-banner">
       <div class="action-panel">
-        <span class="action-cta">Play in Web3Chess Bot</span>
+        <span class="action-cta">Play &amp; Train in Telegram</span>
         <span class="action-pill">{cta_pill_text}</span>
       </div>
-      <div class="compliance-note">Free &amp; USDT matches · 18+ where permitted · Telegram @chesshub_chat</div>
+      <div class="compliance-note">Search @chess_matbot on Telegram · Free &amp; USDT (18+ where permitted)</div>
     </div>
   </div>
   <div class="landscape-hud" id="landscape-hud" style="display:none">

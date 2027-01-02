@@ -536,6 +536,18 @@ class TestGrowthFunnelAttributionAndWeeklyMix(unittest.TestCase):
         self.assertTrue(vidiq_brain.is_chess_keyword("guess the elo"))
         self.assertTrue(vidiq_brain.is_chess_keyword("blitz chess tips for beginners"))
 
+    def test_shorts_persistent_footer_names_chess_matbot_and_countdown_subscribes(self):
+        from pipeline import shorts_renderer
+
+        script = shorts_renderer.build_script_from_idea("guess-elo-philidor-m3")
+        countdown = next(s for s in script["scenes"] if s["id"] == "countdown")
+        self.assertIn("SUBSCRIBE", countdown["badge"])
+
+        timed = [{**s, "start": i * 3.0, "end": (i + 1) * 3.0, "duration": 3.0} for i, s in enumerate(script["scenes"])]
+        html = shorts_renderer._build_html_stage(script, timed, [], cta_pill_text=script["cta_pill_text"])
+        self.assertIn("Search @chess_matbot on Telegram", html)
+        self.assertNotIn("@chesshub_chat", html)
+
     def test_wave2a_shorts_product_benefits_traps_guess_elo_and_comment_loop(self):
         from pipeline import idea_bank, qa, shorts_renderer
 
