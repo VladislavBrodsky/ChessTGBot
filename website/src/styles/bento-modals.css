@@ -1423,6 +1423,24 @@
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
     mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
   }
+  /* Compact ghost numeral for 4-card step grids (WalletRailsWalkthrough & FairPlaySafeguards) */
+  .journey-ghost-num--sm {
+    inset-block-start: -0.5rem;
+    inset-inline-end: 0.5rem;
+    font-size: 4rem;
+    opacity: 0.04;
+  }
+  /* Cashers-inspired spotlight column highlight in ComparisonMatrix */
+  .comparison-ours {
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--color-mint-border);
+    background: var(--color-mint-tint);
+  }
+  html[data-theme='dark'] .comparison-ours {
+    background: rgba(16, 185, 129, 0.065);
+    border-color: rgba(16, 185, 129, 0.22);
+  }
   @media (min-width: 1024px) {
     .closing-trust-row {
       justify-content: flex-start;

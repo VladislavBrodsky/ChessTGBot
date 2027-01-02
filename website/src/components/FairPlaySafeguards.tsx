@@ -56,9 +56,12 @@ export function FairPlaySafeguards() {
           key={item.step}
           role="listitem"
           data-hue={item.hue}
-          className="rail-step-card border border-line bg-surface"
+          className="rail-step-card hue-surface hue-surface--quiet relative overflow-hidden border border-line bg-surface"
         >
-          <div className="flex items-center justify-between gap-2 text-caption">
+          <span aria-hidden="true" className="journey-ghost-num journey-ghost-num--sm">
+            {item.step}
+          </span>
+          <div className="relative z-10 flex items-center justify-between gap-2 text-caption">
             <span className="inline-flex items-center gap-2 font-mono font-semibold text-fg-muted">
               <Icon name={item.icon} size={16} className="shrink-0 hue-ink" />
               <span>{item.step}</span>
@@ -66,7 +69,7 @@ export function FairPlaySafeguards() {
             <span className="font-mono text-overline font-semibold hue-ink">{item.chip}</span>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="relative z-10 space-y-1.5">
             <h3 className="text-body font-semibold text-fg">{item.title}</h3>
             <p className="text-caption leading-relaxed text-fg-muted">{item.detail}</p>
           </div>

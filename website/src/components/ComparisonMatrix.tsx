@@ -79,17 +79,20 @@ export function ComparisonMatrix() {
               <strong className="text-body-sm font-semibold text-fg">{row.feature}</strong>
             </div>
 
-            <div className="min-w-0 space-y-1">
-              <span className="comparison-col-label block">Web3Chess in Telegram</span>
-              <p className="inline-flex items-start gap-2 text-body-sm font-medium text-fg">
+            <div className="comparison-ours min-w-0 space-y-1">
+              <span className="comparison-col-label block md:hidden">Web3Chess in Telegram</span>
+              <p className="inline-flex items-start gap-2 text-body-sm font-semibold text-fg">
                 <Icon name="check-circle" size={16} className="mt-0.5 shrink-0 text-fg-win" />
                 <span>{row.web3chess}</span>
               </p>
             </div>
 
             <div className="min-w-0 space-y-1">
-              <span className="comparison-col-label block">Traditional Chess Apps</span>
-              <p className="text-caption text-fg-muted">{row.traditional}</p>
+              <span className="comparison-col-label block md:hidden">Traditional Chess Apps</span>
+              <p className="inline-flex items-start gap-2 text-caption text-fg-muted">
+                <Icon name="x" size={14} className="mt-0.5 shrink-0 text-fg-muted" />
+                <span>{row.traditional}</span>
+              </p>
             </div>
           </li>
         ))}
