@@ -328,6 +328,55 @@ html[data-desktop-nav='true'] .app-content--mobile { padding-inline-start: var(-
 .fx-ring-pulse { animation: fx-ring-pulse 1.8s ease-out infinite; }
 @keyframes fx-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
 .fx-shake { animation: fx-shake 280ms ease-in-out 1; }
+/* Magic UI-inspired lightweight CTA sheen (use only on non-Home flagship CTAs to preserve Home's motion budget). */
+.fx-cta-sheen { position: relative; overflow: hidden; }
+.fx-cta-sheen::after {
+  content: "";
+  position: absolute;
+  inset-block: -40%;
+  inset-inline-start: -35%;
+  width: 30%;
+  transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: fx-sheen-sweep 6.5s ease-in-out 1.2s infinite;
+}
+/* Magic UI-inspired subtle animated top highlight beam for flagship cards (transform/opacity only, GPU-cheap). */
+@keyframes fx-beam-travel {
+  0% { transform: translateX(-120%); opacity: 0; }
+  12%, 70% { opacity: 1; }
+  100% { transform: translateX(320%); opacity: 0; }
+}
+.fx-border-beam { position: relative; overflow: hidden; }
+.fx-border-beam::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 38%;
+  height: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--action-bg) 85%, #ffffff),
+    color-mix(in srgb, var(--text-gold) 75%, transparent),
+    transparent
+  );
+  animation: fx-beam-travel 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+[dir='rtl'] .fx-border-beam::after {
+  animation-direction: reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-cta-sheen::after,
+  .fx-border-beam::after { display: none; animation: none; }
+}
+:root[data-reduce-motion="true"] .fx-cta-sheen::after,
+:root[data-reduce-motion="true"] .fx-border-beam::after,
+:root.lite-fx .fx-cta-sheen::after,
+:root.lite-fx .fx-border-beam::after { display: none; animation: none; }
 /* Attention markers: a dot on a nav destination, a count on a tile. Static; the one pulse lives on the dot. */
 .ui-nav-dot { position: absolute; inset-block-start: -3px; inset-inline-end: -5px; width: 9px; height: 9px; border-radius: 999px; background: var(--action-bg); border: 2px solid var(--bg-surface); }
 .ui-nav-dot { animation: fx-ring-pulse 1.8s ease-out infinite; }
@@ -343,6 +392,13 @@ html[data-desktop-nav='true'] .app-content--mobile { padding-inline-start: var(-
   background-size: 40px 40px;
   -webkit-mask-image: radial-gradient(ellipse 72% 62% at 50% 46%, #000 18%, transparent 78%);
   mask-image: radial-gradient(ellipse 72% 62% at 50% 46%, #000 18%, transparent 78%);
+}
+.ui-backdrop__glyphs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 38%, #000 20%, transparent 82%);
+  mask-image: radial-gradient(ellipse 78% 72% at 50% 38%, #000 20%, transparent 82%);
 }
 .ui-backdrop__board {
   position: absolute; inset-block-end: -14%; inset-inline-end: -10%; width: min(52vw, 560px); aspect-ratio: 1; transform: rotate(-12deg);

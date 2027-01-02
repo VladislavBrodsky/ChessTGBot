@@ -98,7 +98,6 @@ export default function QrClient() {
           align="center"
           title={t('invite_title')}
           description={t('invite_description')}
-          backHref={`/${locale}/challenges`}
         />
 
         <Card variant="solid" className="p-4 sm:p-6 text-center space-y-4">

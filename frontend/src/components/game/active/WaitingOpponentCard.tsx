@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FaChessKnight, FaCopy, FaCheck, FaShareAlt } from 'react-icons/fa';
+import { GlyphMatrix } from '@/components/ui/GlyphMatrix';
 
 export interface WaitingOpponentCardProps {
   gameState: any;
@@ -43,6 +44,9 @@ export function WaitingOpponentCard({
   return (
     <div className="w-full max-w-md md:max-w-xl lg:max-w-2xl flex flex-col items-center gap-6 mx-auto px-1 animate-fade-in">
       <div className="w-full glass-panel p-6 rounded-3xl border border-brand-border-opacity-10 bg-brand-surface flex flex-col items-center text-center shadow-premium relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none opacity-80" aria-hidden="true">
+          <GlyphMatrix opacity={0.11} cellSize={22} mutationRate={0.04} interval={150} fadeBottom={0.7} />
+        </div>
         {/* Ambient corner backlights */}
         <div className="absolute top-0 right-0 w-24 h-24 bg-[radial-gradient(circle,rgba(255,255,255,0.08)_0%,transparent_70%)] rounded-full -mr-6 -mt-6 pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-24 h-24 bg-[radial-gradient(circle,rgba(59,130,246,0.15)_0%,transparent_70%)] rounded-full -ml-6 -mb-6 pointer-events-none" />

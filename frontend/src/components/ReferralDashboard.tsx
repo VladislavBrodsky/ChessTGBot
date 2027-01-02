@@ -391,7 +391,7 @@ export default function ReferralDashboard({ referralCode, botUsername, hideHeade
       )}
 
       {/* Card 1: Cohesive Syndicate Command, Connected Milestone Rail, Scoreboard & Share Dock */}
-      <div className="referral-command-card space-y-3.5 p-4">
+      <div className="referral-command-card fx-border-beam space-y-3.5 p-4">
         {/* Header & Value Perks */}
         <div className="space-y-2.5">
           <div className="flex items-start justify-between gap-3">
@@ -638,7 +638,7 @@ export default function ReferralDashboard({ referralCode, botUsername, hideHeade
               size="lg"
               onClick={shareInvite}
               leftIcon={<FaShareAlt size={16} />}
-              className="w-full text-base font-semibold"
+              className="fx-cta-sheen w-full text-base font-semibold"
             >
               {t('share_now')}
             </Button>
