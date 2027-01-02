@@ -89,7 +89,7 @@ export function WagerDemo() {
               })}
             </div>
           </div>
-          <div className="grid gap-1">
+          <div className="grid gap-1.5">
             <label htmlFor="custom-stake-input" className="text-caption font-semibold text-fg">Custom stake (USDT)</label>
             <div key={shakeCount} className={shakeCount > 0 && !example ? "input-error-shake" : ""}>
               <Input
@@ -102,6 +102,23 @@ export function WagerDemo() {
                 aria-describedby={!example ? "example-stake-help" : undefined}
                 className="tabular-nums"
               />
+            </div>
+            <div className="pt-1.5 space-y-1">
+              <input
+                type="range"
+                min={MATCH_RULES.minStakeUsdt}
+                max={500}
+                step={1}
+                value={Math.min(500, Math.max(MATCH_RULES.minStakeUsdt, Math.round(activeStake ?? MATCH_RULES.minStakeUsdt)))}
+                onChange={(event) => handleInputChange(event.target.value)}
+                aria-label="Adjust example stake in USDT"
+                className="ref-calc-slider"
+              />
+              <div className="flex justify-between font-mono text-overline text-fg-muted tabular-nums">
+                <span>${MATCH_RULES.minStakeUsdt}</span>
+                <span>$250</span>
+                <span>$500</span>
+              </div>
             </div>
             {!example && (
               <p id="example-stake-help" role="alert" className="text-caption text-fg-loss">
