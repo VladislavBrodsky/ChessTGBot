@@ -123,6 +123,7 @@ export default function AcademyPage() {
   const [showCompletedCat, setShowCompletedCat] = useState<Record<string, boolean>>({});
   const [activeStageId, setActiveStageId] = useState<number>(1);
   const [showAllLevels, setShowAllLevels] = useState<boolean>(false);
+  const [activeLessonCat, setActiveLessonCat] = useState<string>('fundamentals');
 
   const triggerConfetti = () => {
     setShowConfetti(true);
@@ -603,8 +604,8 @@ export default function AcademyPage() {
               )}
 
               {/* Responsive Level Cells Grid */}
-              <div className="p-4 relative z-10">
-                <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-2.5">
+              <div className="p-3 relative z-10">
+                <div className="tactics-grid">
                   {displayedPuzzles.map(puzzleInfo => {
                     const id = puzzleInfo.id;
                     const isCompleted = completedPuzzles.includes(id);
@@ -618,19 +619,19 @@ export default function AcademyPage() {
 
                     if (isCompleted) {
                       bgClass = "bg-emerald-500/15 border-emerald-500/40 text-emerald-400 font-bold hover:scale-105 shadow-[0_0_10px_rgba(16,185,129,0.1)]";
-                      statusMark = <FaCheckCircle className="absolute top-1.5 right-1.5 text-xs text-emerald-400" aria-hidden="true" />;
+                      statusMark = <FaCheckCircle className="absolute top-1 end-1 text-xs text-emerald-400" aria-hidden="true" />;
                     } else if (isActive) {
                       bgClass = "bg-amber-500/20 border-amber-400 text-brand-gold-ink font-extrabold z-10 scale-105 shadow-[0_0_16px_rgba(245,158,11,0.28)]";
-                      statusMark = <FaBolt className="absolute top-1.5 right-1.5 text-xs text-amber-400" aria-hidden="true" />;
+                      statusMark = <FaBolt className="absolute top-1 end-1 text-xs text-amber-400" aria-hidden="true" />;
                     } else if (isSequentialLocked) {
                       bgClass = "bg-brand-void/40 border-brand-border-opacity-10 text-brand-muted cursor-not-allowed";
-                      statusMark = <FaLock className="absolute bottom-1.5 right-1.5 text-xs text-brand-muted" aria-hidden="true" />;
+                      statusMark = <FaLock className="absolute bottom-1 end-1 text-xs text-brand-muted" aria-hidden="true" />;
                     } else if (isPremiumLocked) {
                       bgClass = "bg-purple-500/10 border-purple-500/30 text-purple-300 hover-shake";
-                      statusMark = <FaLock className="absolute bottom-1.5 right-1.5 text-xs text-purple-400" aria-hidden="true" />;
+                      statusMark = <FaLock className="absolute bottom-1 end-1 text-xs text-purple-400" aria-hidden="true" />;
                     } else if (isXpLocked) {
                       bgClass = "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:scale-105";
-                      statusMark = <FaBolt className="absolute bottom-1.5 right-1.5 text-xs text-emerald-400" aria-hidden="true" />;
+                      statusMark = <FaBolt className="absolute bottom-1 end-1 text-xs text-emerald-400" aria-hidden="true" />;
                     } else {
                       bgClass = "bg-brand-elevated border-brand-border text-brand-primary font-semibold hover:scale-105";
                     }
@@ -643,7 +644,7 @@ export default function AcademyPage() {
                           telegramHaptic('light');
                           setSelectedLevel({ id, info: puzzleInfo });
                         }}
-                        className={`min-h-[48px] w-full aspect-square relative rounded-2xl border flex items-center justify-center text-caption font-bold transition-all duration-200 cursor-pointer ${bgClass}`}
+                        className={`tactics-cell relative rounded-xl border flex items-center justify-center text-caption font-bold tabular-nums transition-all duration-200 cursor-pointer ${bgClass}`}
                         aria-label={`${t('level_prefix')} ${id}`}
                       >
                         <span>{id}</span>
@@ -690,64 +691,100 @@ export default function AcademyPage() {
               { id: 'mindset', label: t('category_mindset'), emoji: '🧘', slugs: ['psychological-chess','time-management','the-masters-mindset'] },
             ];
 
-            // Build slug -> lesson map
+            // Build slug -> lesson map and keep only categories with lessons
             const lessonBySlug = Object.fromEntries(lessonsList.map(l => [l.slug, l]));
-
-            return LESSON_CATEGORIES.map(cat => {
-              const catLessons = cat.slugs
-                .map(slug => lessonBySlug[slug])
-                .filter(Boolean);
-              if (catLessons.length === 0) return null;
-
+            const populatedCategories = LESSON_CATEGORIES.map(cat => {
+              const catLessons = cat.slugs.map(slug => lessonBySlug[slug]).filter(Boolean);
               const completedInCat = catLessons.filter(l => (completedLessons as string[]).includes(l.slug)).length;
-              const catProgress = Math.round((completedInCat / catLessons.length) * 100);
+              return { ...cat, catLessons, completedInCat };
+            }).filter(cat => cat.catLessons.length > 0);
 
-              const isExpanded = !!showCompletedCat[cat.id];
-              const visibleLessons = catLessons.filter(l => {
-                const isCompleted = (completedLessons as string[]).includes(l.slug);
-                return !isCompleted || isExpanded;
-              });
+            if (populatedCategories.length === 0) return null;
 
-              return (
-                <div key={cat.id} className="mb-8">
-                  {/* Category header */}
-                  <div className="flex items-center justify-between mb-3 px-1">
+            const activeCat =
+              populatedCategories.find(c => c.id === activeLessonCat) ||
+              populatedCategories.find(c => c.completedInCat < c.catLessons.length) ||
+              populatedCategories[0];
+
+            const { catLessons, completedInCat } = activeCat;
+            const catProgress = Math.round((completedInCat / catLessons.length) * 100);
+            const isExpanded = !!showCompletedCat[activeCat.id];
+            const visibleLessons = catLessons.filter(l => {
+              const isCompleted = (completedLessons as string[]).includes(l.slug);
+              return !isCompleted || isExpanded;
+            });
+
+            return (
+              <div className="space-y-3">
+                {/* Category Filter Tabs (keeps page compact instead of dumping all 8 tracks open) */}
+                <div
+                  className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1"
+                  role="tablist"
+                  aria-label={t('mastery_tracks')}
+                >
+                  {populatedCategories.map(cat => {
+                    const isSelected = cat.id === activeCat.id;
+                    const isDone = cat.completedInCat === cat.catLessons.length;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        onClick={() => {
+                          telegramHaptic('selection');
+                          setActiveLessonCat(cat.id);
+                        }}
+                        className={`ui-tap-target px-3 py-1.5 rounded-xl text-caption font-semibold transition-all flex items-center gap-1.5 shrink-0 border cursor-pointer ${
+                          isSelected
+                            ? 'bg-brand-elevated text-brand-primary border-brand-action shadow-sm'
+                            : 'bg-brand-surface border-brand-border text-brand-muted hover:text-brand-primary'
+                        }`}
+                      >
+                        <span>{cat.label}</span>
+                        <span className={`tabular-nums font-bold ${isDone ? 'text-brand-success' : 'text-brand-muted'}`}>
+                          {cat.completedInCat}/{cat.catLessons.length}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Selected Category Summary & Lessons */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between px-0.5">
+                    <h3 className="text-sm font-semibold text-brand-primary">{activeCat.label}</h3>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-semibold text-brand-primary">{cat.label}</h3>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-caption font-medium text-brand-muted tabular-nums">{completedInCat}/{catLessons.length}</span>
+                      <span className="text-caption font-medium text-brand-muted tabular-nums">
+                        {completedInCat}/{catLessons.length}
+                      </span>
                       {catProgress === 100 && <Badge variant="emerald">{tc('completed')}</Badge>}
                     </div>
                   </div>
-                  {/* Category progress bar */}
-                  <div className="w-full h-1 bg-brand-elevated rounded-full overflow-hidden mb-2" role="progressbar" aria-label={cat.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={catProgress}>
+                  <div className="w-full h-1.5 bg-brand-elevated rounded-full overflow-hidden" role="progressbar" aria-label={activeCat.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={catProgress}>
                     <div
                       className={`h-full rounded-full transition-all duration-700 ${catProgress === 100 ? 'bg-brand-action' : 'bg-brand-muted'}`}
                       style={{ width: `${catProgress}%` }}
                     />
                   </div>
 
-                  {/* Toggle Show Completed Button */}
                   {completedInCat > 0 && (
-                    <div className="flex justify-end mb-4 px-1">
+                    <div className="flex justify-end px-0.5">
                       <button type="button"
-                        onClick={() => setShowCompletedCat(prev => ({...prev, [cat.id]: !prev[cat.id]}))}
+                        onClick={() => setShowCompletedCat(prev => ({ ...prev, [activeCat.id]: !prev[activeCat.id] }))}
                         className="ui-tap-target text-caption font-semibold text-brand-muted hover:text-brand-primary transition-colors flex items-center gap-1"
                       >
                         {isExpanded ? (
-                          <><span>{t('hide_completed')}</span><FaChevronUp className="text-caption"/></>
+                          <><span>{t('hide_completed')}</span><FaChevronUp className="text-caption" /></>
                         ) : (
-                          <><span>{t('show_completed', { count: completedInCat })}</span><FaChevronDown className="text-caption"/></>
+                          <><span>{t('show_completed', { count: completedInCat })}</span><FaChevronDown className="text-caption" /></>
                         )}
                       </button>
                     </div>
                   )}
 
-                  {/* Lessons grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {visibleLessons.map((lesson, _idx) => {
-                      // Find global index for unlock logic
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    {visibleLessons.map((lesson) => {
                       const globalIndex = lessonsList.findIndex(l => l.slug === lesson.slug);
                       const isCompleted = (completedLessons as string[]).includes(lesson.slug);
                       const previousCompleted = globalIndex > 0 ? (completedLessons as string[]).includes(lessonsList[globalIndex - 1].slug) : true;
@@ -769,8 +806,8 @@ export default function AcademyPage() {
                     })}
                   </div>
                 </div>
-              );
-            });
+              </div>
+            );
           })()}
         </section>
 

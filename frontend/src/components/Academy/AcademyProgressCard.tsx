@@ -34,7 +34,7 @@ export default function AcademyProgressCard({
   const percentage = totalCount > 0 ? Math.round(completed / totalCount * 100) : 0;
   const fmt = (value: number) => value.toLocaleString(locale);
   const hasBadges = level != null || Boolean(playerTitle) || Boolean(isPremium);
-  return <Card variant="solid" className="ui-hero-card w-full p-4 space-y-3" aria-busy={loading || undefined}>
+  return <Card variant="solid" className="ui-hero-card w-full p-3.5 space-y-2.5" aria-busy={loading || undefined}>
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0 space-y-0.5">
         <h2 className="t-title-2 text-brand-primary">{t('academy_progress')}</h2>
