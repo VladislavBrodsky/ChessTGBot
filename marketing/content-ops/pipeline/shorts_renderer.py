@@ -2592,7 +2592,7 @@ window.__setTime = function(t) {{
     Object.entries(sqEls).forEach(([sqName, el]) => {{
       el.classList.remove("hl", "check");
       if (sc.highlight && sc.highlight.includes(sqName)) el.classList.add("hl");
-      if (sc.check_sq && sc.check_sq === sqName) el.classList.add("check");
+      if (sc.check_sq && sc.check_sq === sqName && !sc.anim) el.classList.add("check");
     }});
 
     renderPieces(sc);
@@ -2673,6 +2673,14 @@ window.__setTime = function(t) {{
     stampEl.style.display = "flex";
   }} else {{
     stampEl.style.display = "none";
+  }}
+
+  if (sc.check_sq && sqEls[sc.check_sq]) {{
+    if (!sc.anim || slideP >= 0.72) {{
+      sqEls[sc.check_sq].classList.add("check");
+    }} else {{
+      sqEls[sc.check_sq].classList.remove("check");
+    }}
   }}
 
   if (animatedPieceEl && sc.anim) {{

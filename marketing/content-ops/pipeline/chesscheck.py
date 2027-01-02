@@ -104,7 +104,8 @@ def evaluate_position_label(board, remaining_plies: int | None = None) -> tuple[
     if remaining_plies is not None and remaining_plies > 0:
         moves_to_mate = (remaining_plies + 1) // 2
         if moves_to_mate <= 5:
-            return (92, f"M{moves_to_mate}") if white_to_move else (8, f"-M{moves_to_mate}")
+            white_mates = white_to_move if (remaining_plies % 2 == 1) else (not white_to_move)
+            return (92, f"M{moves_to_mate}") if white_mates else (8, f"-M{moves_to_mate}")
     # Exact material balance fallback (honest relative to board pieces)
     white_mat = sum(_PIECE_VALUES.get(p.symbol().upper(), 0.0) for p in board.piece_map().values() if p.color == chess.WHITE)
     black_mat = sum(_PIECE_VALUES.get(p.symbol().upper(), 0.0) for p in board.piece_map().values() if p.color == chess.BLACK)

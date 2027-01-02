@@ -465,6 +465,17 @@ class TestYouTubeAnalytics(unittest.TestCase):
                 return int(mm) * 60 + int(ss)
             self.assertLessEqual(_sec(script["scenes"][-1]["clock"]), _sec(script["scenes"][-2]["clock"]))
 
+        # 7. Mate-in-N eval label credits the mating side using remaining_plies parity
+        import chess as _chess
+        from pipeline import chesscheck as _cc
+        anastasia_after_rxh7 = _chess.Board("4r2k/4N1pR/5p2/8/8/8/5Q2/7K b - - 0 1")
+        pct, lbl = _cc.evaluate_position_label(anastasia_after_rxh7, remaining_plies=2)
+        self.assertEqual(lbl, "M1")
+        self.assertGreater(pct, 80)
+
+        # 8. Red check square highlight waits until moving piece lands
+        self.assertIn("if (!sc.anim || slideP >= 0.72)", html_halo)
+
 
 if __name__ == "__main__":
     unittest.main()
