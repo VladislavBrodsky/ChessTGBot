@@ -17,7 +17,7 @@ export function MoveHistoryRail({
 
   return (
     <div className="w-full overflow-hidden px-1">
-      <div className="flex items-center space-x-2 text-caption font-semibold normal-case text-brand-muted tracking-normal mb-1.5 pl-1 w-full text-left">
+      <div className="flex items-center gap-2 text-caption font-semibold normal-case text-brand-muted tracking-normal mb-1.5 ps-1 w-full text-start">
         <span>{title}</span>
       </div>
       <div

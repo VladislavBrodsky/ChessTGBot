@@ -59,8 +59,23 @@ export default function LayoutWrapper({ children, className = "", contentStyle, 
         !isMainNavbarPage && !!activeGameId
     );
 
+    const isActiveGameOrBoard =
+        Boolean(urlGameId) ||
+        cleanPathname.includes('/lesson/') ||
+        cleanPathname.includes('/puzzle');
+
+    const showAtmosphere = !isActiveGameOrBoard && !showOnboarding;
+
     return (
         <div className={`app-shell relative min-h-[100dvh] w-full overflow-x-clip ${bgClass} text-brand-primary font-sans`}>
+            {showAtmosphere && (
+                <div className="app-atmosphere" aria-hidden="true">
+                    <div className="app-atmosphere__glow app-atmosphere__glow--a" />
+                    <div className="app-atmosphere__glow app-atmosphere__glow--b" />
+                    <div className="app-atmosphere__grid" />
+                    <div className="app-atmosphere__board" />
+                </div>
+            )}
             <div className={`app-content relative z-10 w-full flex flex-col items-center min-h-[100dvh] ${
                 isDesktopBrowser
                     ? 'app-content--desktop'

@@ -67,7 +67,7 @@ export default function AiDifficultyDrawer({ onClose, onSelect, isCreating, erro
                 telegramHaptic('selection');
                 setSelectedDifficulty(opt.id);
               }}
-              className={`ui-tap-target w-full text-left rounded-2xl p-4 border transition-all duration-200 flex items-start gap-3 bg-brand-surface ${
+              className={`ui-tap-target w-full text-start rounded-2xl p-4 border transition-all duration-200 flex items-start gap-3 bg-brand-surface ${
                 isSelected
                   ? opt.activeBg
                   : "border-brand-border hover:border-brand-border-opacity-20"

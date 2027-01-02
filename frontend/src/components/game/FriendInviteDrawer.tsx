@@ -60,7 +60,7 @@ export default function FriendInviteDrawer({
       <div className="space-y-4">
         {/* Match Overview pill */}
         <div className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-brand-elevated border border-brand-border">
-          <div className="flex items-center gap-2.5 text-left">
+          <div className="flex items-center gap-2.5 text-start">
             <span className="w-8 h-8 rounded-xl bg-brand-surface border border-brand-border flex items-center justify-center text-brand-primary">
               <FaClock size={13} />
             </span>

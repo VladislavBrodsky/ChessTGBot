@@ -34,7 +34,7 @@ export default function RakeInfoDrawer({ onClose }: RakeInfoDrawerProps) {
         <p className="text-caption font-bold text-brand-primary normal-case tracking-normal">
           {tg('where_rake_goes')}
         </p>
-        <ul className="list-disc pl-4 space-y-1.5 text-sm text-brand-muted">
+        <ul className="list-disc ps-4 space-y-1.5 text-sm text-brand-muted">
           <li>{tg('rake_li1')}</li>
           <li>{tg('rake_li2')}</li>
           <li>{tg('rake_li3')}</li>

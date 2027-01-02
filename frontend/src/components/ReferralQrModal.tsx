@@ -75,7 +75,7 @@ export function ReferralQrModal({
     >
       {feedback && <p role="status" className="t-caption text-brand-muted">{feedback}</p>}
       <div className="flex flex-col items-center space-y-4 py-2">
-        <div className="flex aspect-square w-full max-w-[244px] items-center justify-center rounded-2xl bg-white p-3 shadow-xl border border-white/20">
+        <div className="flex aspect-square w-full max-w-[244px] items-center justify-center rounded-2xl bg-white p-3 shadow-xl border border-brand-border">
           <QrCode value={inviteLink} alt={t('invite_qr_alt')} size={216} />
         </div>
 

@@ -213,7 +213,7 @@ export default function PlatinumUnboxingModal({
             </div>
 
             {/* Unlocked Perks List */}
-            <div className="rounded-2xl border border-brand-border bg-brand-elevated/80 p-3 text-left space-y-2.5">
+            <div className="rounded-2xl border border-brand-border bg-brand-elevated/80 p-3 text-start space-y-2.5">
               <div className="flex items-center gap-2.5 text-xs text-brand-primary">
                 <span className="w-6 h-6 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center shrink-0 text-cyan-400">
                   <FiBookOpen size={13} />

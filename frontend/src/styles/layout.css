@@ -31,6 +31,97 @@
 
 /* Obsidian Chess composition system. Page geometry is owned here, not per route. */
 .app-content { padding-top: calc(12px + var(--app-safe-top)); }
+
+/* ── Obsidian Arena Atmosphere (main pages only; hidden during live matches & puzzles) ──
+   Pure CSS layered ambient lighting + masked architectural dot/grid + subtle corner board
+   watermark. Zero JS overhead, zero continuous animation loops (preserves Home's motion
+   budget and iOS WKWebView battery life), full Dark / Light / Nebula token parity. */
+.app-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.app-atmosphere__glow {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.app-atmosphere__glow--a {
+  inset-block-start: -18%;
+  inset-inline-end: -16%;
+  width: min(88vw, 640px);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--action-bg) 16%, transparent) 0%,
+    color-mix(in srgb, var(--action-bg) 5%, transparent) 38%,
+    transparent 68%
+  );
+}
+.app-atmosphere__glow--b {
+  inset-block-start: 28%;
+  inset-inline-start: -24%;
+  width: min(82vw, 580px);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--badge-purple-ink) 10%, transparent) 0%,
+    color-mix(in srgb, var(--text-gold) 5%, transparent) 40%,
+    transparent 70%
+  );
+}
+.app-atmosphere__grid {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  height: min(62dvh, 520px);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--text-primary) 5.5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--text-primary) 5.5%, transparent) 1px, transparent 1px);
+  background-size: 36px 36px;
+  -webkit-mask-image: radial-gradient(ellipse 92% 76% at 50% 0%, #000 10%, transparent 82%);
+  mask-image: radial-gradient(ellipse 92% 76% at 50% 0%, #000 10%, transparent 82%);
+}
+.app-atmosphere__board {
+  position: absolute;
+  inset-block-end: -10%;
+  inset-inline-end: -14%;
+  width: min(64vw, 420px);
+  aspect-ratio: 1;
+  transform: rotate(-14deg);
+  background: conic-gradient(
+    color-mix(in srgb, var(--text-primary) 3.5%, transparent) 25%,
+    transparent 0 50%,
+    color-mix(in srgb, var(--text-primary) 3.5%, transparent) 0 75%,
+    transparent 0
+  ) 0 0 / 48px 48px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 12%, transparent 96%);
+  mask-image: radial-gradient(closest-side, #000 12%, transparent 96%);
+}
+[data-theme='light'] .app-atmosphere__glow--a {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--action-bg) 12%, transparent) 0%,
+    color-mix(in srgb, var(--action-bg) 3%, transparent) 42%,
+    transparent 70%
+  );
+}
+[data-theme='light'] .app-atmosphere__glow--b {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--badge-purple-ink) 7%, transparent) 0%,
+    color-mix(in srgb, var(--text-gold) 4%, transparent) 42%,
+    transparent 70%
+  );
+}
+[data-theme='light'] .app-atmosphere__grid {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--text-primary) 4.5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--text-primary) 4.5%, transparent) 1px, transparent 1px);
+}
 .app-content--mobile { padding-bottom: calc(var(--nav-height) + 24px + var(--app-safe-bottom)); }
 .app-content--desktop,
 html[data-desktop-nav='true'] .app-content--mobile { padding-inline-start: var(--sidebar-width); padding-bottom: 40px; }
@@ -127,13 +218,13 @@ html[data-desktop-nav='true'] .app-content--mobile { padding-inline-start: var(-
 .ui-stat--gold { border-color: color-mix(in srgb, var(--text-gold) 34%, var(--border-muted)); background: radial-gradient(120% 100% at 100% 0%, color-mix(in srgb, var(--text-gold) 16%, transparent), transparent 62%), linear-gradient(180deg, color-mix(in srgb, #fff 3%, var(--bg-surface)), var(--bg-surface)); }
 .ui-stat--danger { border-color: var(--color-rose-opacity-20); background: radial-gradient(120% 100% at 100% 0%, var(--color-rose-opacity-20), transparent 62%), linear-gradient(180deg, color-mix(in srgb, #fff 3%, var(--bg-surface)), var(--bg-surface)); }
 .ui-stat--info { border-color: color-mix(in srgb, #06b6d4 28%, var(--border-muted)); background: radial-gradient(120% 100% at 100% 0%, var(--color-cyan-opacity-10), transparent 62%), linear-gradient(180deg, color-mix(in srgb, #fff 3%, var(--bg-surface)), var(--bg-surface)); }
-.ui-hero-card { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--border-muted); border-radius: var(--radius-hero); background: linear-gradient(180deg, color-mix(in srgb, #fff 3.5%, var(--bg-surface)), var(--bg-surface) 60%); box-shadow: inset 0 1px 0 var(--border-highlight), var(--shadow-premium); }
-.ui-hero-card::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(90% 80% at 100% 0%, color-mix(in srgb, var(--action-bg) 20%, transparent), transparent 60%), radial-gradient(70% 60% at 0% 100%, color-mix(in srgb, var(--text-gold) 6%, transparent), transparent 60%); }
+.ui-hero-card { position: relative; isolation: isolate; overflow: hidden; border: 1px solid color-mix(in srgb, var(--text-primary) 11%, var(--border-muted)); border-radius: var(--radius-hero); background: linear-gradient(180deg, color-mix(in srgb, #fff 5%, var(--bg-surface)), color-mix(in srgb, var(--bg-surface) 94%, transparent) 62%); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 10%, transparent), var(--shadow-premium); }
+.ui-hero-card::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(95% 85% at 100% 0%, color-mix(in srgb, var(--action-bg) 26%, transparent), transparent 58%), radial-gradient(75% 65% at 0% 100%, color-mix(in srgb, var(--text-gold) 10%, transparent), transparent 62%); }
 /* Chess-board motif: a faint, masked checkerboard in the corner of every hero card. */
 .ui-hero-card::after { content: ""; position: absolute; z-index: -1; pointer-events: none; inset-block-end: -36%; inset-inline-end: -14%; width: 62%; aspect-ratio: 1; background: conic-gradient(color-mix(in srgb, var(--text-primary) 5%, transparent) 25%, transparent 0 50%, color-mix(in srgb, var(--text-primary) 5%, transparent) 0 75%, transparent 0) 0 0 / 36px 36px; -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent 100%); mask-image: radial-gradient(closest-side, #000 25%, transparent 100%); transform: rotate(-14deg); }
 .ui-hero-card--premium::before { background: radial-gradient(90% 80% at 100% 0%, var(--color-purple-opacity-20), transparent 62%), radial-gradient(70% 60% at 0% 100%, color-mix(in srgb, var(--action-bg) 6%, transparent), transparent 60%); }
 .ui-hero-card--gold::before { background: radial-gradient(90% 80% at 100% 0%, color-mix(in srgb, var(--text-gold) 22%, transparent), transparent 62%), radial-gradient(70% 60% at 0% 100%, color-mix(in srgb, var(--action-bg) 6%, transparent), transparent 60%); }
-.ui-list-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: var(--size-row-min); padding: 10px 12px; border: 1px solid var(--border-muted); border-radius: var(--radius-row); background: linear-gradient(180deg, color-mix(in srgb, #fff 2.5%, var(--bg-surface)), var(--bg-surface)); box-shadow: inset 0 1px 0 var(--border-highlight); transition: border-color 150ms, background-color 150ms, transform 120ms; }
+.ui-list-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: var(--size-row-min); padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--text-primary) 8%, var(--border-muted)); border-radius: var(--radius-row); background: linear-gradient(180deg, color-mix(in srgb, #fff 4%, var(--bg-surface)), color-mix(in srgb, var(--bg-surface) 92%, transparent)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 7%, transparent); transition: border-color 150ms, background-color 150ms, transform 120ms; }
 .ui-list-row--interactive:hover { border-color: var(--border-hover); background: var(--bg-elevated); }
 .ui-list-row--interactive:active { transform: scale(0.992); }
 .ui-icon-tile { flex: none; border: 1px solid var(--border-muted); background: linear-gradient(180deg, var(--bg-raised), var(--bg-elevated)); color: var(--text-muted); box-shadow: inset 0 1px 0 var(--border-highlight); }

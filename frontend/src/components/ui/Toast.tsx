@@ -61,7 +61,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
         type="button"
         onClick={() => onDismiss(toast.id)}
         aria-label={tc('dismiss_toast')}
-        className="ui-tap-target p-1 rounded-lg text-brand-muted hover:text-brand-primary hover:bg-white/[0.06] transition-colors cursor-pointer"
+        className="ui-tap-target p-1 rounded-lg text-brand-muted hover:text-brand-primary hover:bg-brand-elevated transition-colors cursor-pointer"
       >
         <FiX className="h-3.5 w-3.5" />
       </button>

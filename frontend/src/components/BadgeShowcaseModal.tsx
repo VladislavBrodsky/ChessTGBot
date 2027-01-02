@@ -76,7 +76,7 @@ export default function BadgeShowcaseModal({
           {tiers.length === 0 && xp > 0 && <p className="t-numeric-lg text-brand-gold">+{xp} XP</p>}
           {/* Tier Progress Steps */}
           {tiers.length > 0 && <>
-          <div className="w-full rounded-2xl border border-brand-border-opacity-10 bg-brand-void/50 p-3 space-y-2.5 text-left">
+          <div className="w-full rounded-2xl border border-brand-border-opacity-10 bg-brand-void/50 p-3 space-y-2.5 text-start">
             <div className="flex items-center justify-between text-caption font-semibold normal-case tracking-normal text-brand-muted">
               <span>{t('mastery_tiers')}</span>
               <span className="text-amber-400">+{xp} XP</span>

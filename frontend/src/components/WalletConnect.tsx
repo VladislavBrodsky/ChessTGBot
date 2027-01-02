@@ -122,7 +122,7 @@ export default function WalletConnect({ minimal = false, onTopUp }: WalletConnec
                 className="glass-panel p-1 h-full rounded-2xl border-emerald-500/10 bg-brand-surface flex items-center justify-between relative shadow-premium overflow-visible"
             >
                 {/* Custom styling wrapper for TonConnectButton */}
-                <div className="w-full flex items-center justify-between pl-2 pr-1 py-0.5 min-w-0">
+                <div className="w-full flex items-center justify-between ps-2 pe-1 py-0.5 min-w-0">
                     <div className="flex items-center gap-1.5 min-w-0">
                         <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${wallet ? 'bg-brand-primary text-brand-void' : 'bg-brand-bg-opacity-10 text-brand-muted'}`}>
                             <FaWallet size={10} />
@@ -149,7 +149,7 @@ export default function WalletConnect({ minimal = false, onTopUp }: WalletConnec
                 </div>
 
                 {wallet && (
-                    <div className="absolute top-0 right-0 w-2 h-2 bg-emerald-500 rounded-full animate-pulse mr-2 mt-2 pointer-events-none" />
+                    <div className="absolute top-0 end-0 w-2 h-2 bg-emerald-500 rounded-full animate-pulse me-2 mt-2 pointer-events-none" />
                 )}
             </motion.div>
         </div>

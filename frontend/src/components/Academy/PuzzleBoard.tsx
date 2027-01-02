@@ -429,7 +429,7 @@ export default function PuzzleBoard({
             <p className="text-sm font-semibold normal-case tracking-normal">{t('solved')}</p>
           </div>
           {!puzzleId && (dynamicSuccessExplanation ? (
-            <div className="text-sm font-medium text-brand-muted bg-brand-surface border border-brand-border-opacity-10 rounded-2xl p-4 shadow-xl max-w-full text-left leading-relaxed">
+            <div className="text-sm font-medium text-brand-muted bg-brand-surface border border-brand-border-opacity-10 rounded-2xl p-4 shadow-xl max-w-full text-start leading-relaxed">
               <span className="text-caption font-semibold normal-case text-green-400 mb-2 block tracking-normal">{t('explanation')}</span>
               <div dangerouslySetInnerHTML={{ __html: safeSuccessExplanation }} />
             </div>

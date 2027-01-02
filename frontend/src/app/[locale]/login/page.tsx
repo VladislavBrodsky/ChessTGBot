@@ -61,7 +61,7 @@ export default function LoginPage() {
           <section className="flex min-w-0 flex-col items-center justify-center gap-5 p-5 text-center sm:p-8" aria-labelledby="mobile-login-title">
             <h2 id="mobile-login-title" className="t-title-2">{t('play_on_mobile')}</h2>
             <p className="max-w-[280px] text-sm leading-relaxed text-brand-muted">{t('scan_qr')}</p>
-            <div className="flex aspect-square w-full max-w-[180px] items-center justify-center rounded-2xl bg-white p-3 shadow-lg border border-white/20">
+            <div className="flex aspect-square w-full max-w-[180px] items-center justify-center rounded-2xl bg-white p-3 shadow-lg border border-brand-border">
               <QrCode value={`https://t.me/${bot}`} alt={t('qr_alt')} size={156} />
             </div>
             <a href={`https://t.me/${bot}`} target="_blank" rel="noopener noreferrer" onClick={() => telegramHaptic('selection')} className="ui-action-link ui-action-link--primary w-full justify-center"><FaTelegramPlane aria-hidden="true" />{t('open_in_telegram')}</a>

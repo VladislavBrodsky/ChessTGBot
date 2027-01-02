@@ -851,7 +851,7 @@ export default function ActiveGame({ gameId }: ActiveGameProps) {
             <Link href={`/${locale}/home`}>
               <motion.button aria-label="Back" type="button"
                 whileTap={{ scale: 0.95 }}
-                className="ui-tap-target text-brand-muted hover:opacity-100 transition-opacity flex items-center cursor-pointer p-2 -ml-2"
+                className="ui-tap-target text-brand-muted hover:opacity-100 transition-opacity flex items-center cursor-pointer p-2 -ms-2"
               >
                 <FaArrowLeft size={16} />
               </motion.button>

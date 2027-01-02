@@ -56,7 +56,7 @@ export default function MysteryBoxCard({ tier, userXP, onUnbox, disabled }: Myst
                         >
                             {cfg.glyph}
                         </span>
-                        <div className="min-w-0 text-left">
+                        <div className="min-w-0 text-start">
                             <span className="block text-caption font-semibold normal-case tracking-normal truncate" style={{ color: `color-mix(in srgb, ${accent} 38%, var(--text-primary))` }}>{cfg.metal}</span>
                             <span className="block text-caption font-bold normal-case tracking-normal text-brand-muted truncate">{cfg.piece}</span>
                         </div>
@@ -87,7 +87,7 @@ export default function MysteryBoxCard({ tier, userXP, onUnbox, disabled }: Myst
                     <MysteryBoxArt tier={tier} />
                 </div>
 
-                <div className="text-left z-10 min-h-[45px]">
+                <div className="text-start z-10 min-h-[45px]">
                     <h3 className="text-sm font-semibold normal-case tracking-tight leading-tight text-brand-primary">{cfg.name}</h3>
                     <p className="text-caption text-brand-muted leading-snug mt-1 font-medium">{cfg.tagline}</p>
                     {/* Apex Drop Highlight for Viral FOMO */}

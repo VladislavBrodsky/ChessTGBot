@@ -103,7 +103,7 @@ export default function QrClient() {
         <Card variant="solid" className="p-4 sm:p-6 text-center space-y-4">
           {validCode ? (
             <>
-              <div className="mx-auto flex aspect-square w-full max-w-[244px] items-center justify-center rounded-2xl bg-white p-3 shadow-lg border border-white/20">
+              <div className="mx-auto flex aspect-square w-full max-w-[244px] items-center justify-center rounded-2xl bg-white p-3 shadow-lg border border-brand-border">
                 <QrCode value={inviteLink} alt={t('invite_qr_alt')} size={220} />
               </div>
               <p className="text-sm font-medium text-brand-muted">@{bot}</p>
