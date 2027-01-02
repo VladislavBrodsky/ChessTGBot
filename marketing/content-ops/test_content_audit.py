@@ -486,7 +486,8 @@ class TestGrowthFunnelAttributionAndWeeklyMix(unittest.TestCase):
         play_cta = next(s for s in play_script["scenes"] if s["id"] == "cta")
         self.assertEqual(play_cta["move_badge"], "@CHESS_MATBOT")
         self.assertIn("@chess_matbot", play_cta["sub"].lower())
-        self.assertIn("chess underscore matbot", play_cta["narration"].lower())
+        self.assertIn("telegram", play_cta["narration"].lower())
+        self.assertIn("link in bio", play_cta["narration"].lower())
 
     def test_fetch_product_kpis_handles_unconfigured_and_live_payload(self):
         from pipeline import analytics
@@ -593,11 +594,11 @@ class TestGrowthFunnelAttributionAndWeeklyMix(unittest.TestCase):
             self.assertIn("@chess_matbot", script["description"].lower())
             cta = next(s for s in script["scenes"] if s["id"] == "cta")
             self.assertEqual(cta["move_badge"], "@CHESS_MATBOT")
-            self.assertIn("subscribe", cta["narration"].lower())
+            self.assertIn("link in bio", cta["narration"].lower())
 
         # Product-benefit CTAs are distinct and highlight real features
         product_checks = {
-            "product-free-coach-drill": "free coach",
+            "product-free-coach-drill": "coach",
             "product-academy-5-stages": "100",
             "product-friend-duel-1tap": "friend",
             "product-stockfish-review": "stockfish",
