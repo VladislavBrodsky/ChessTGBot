@@ -25,12 +25,12 @@ export function Faq({
   compact?: boolean;
 }) {
   return (
-    <div>
+    <div className="faq-stack">
       {items.map((item) => (
         <details
           key={item.question}
           name={groupName}
-          className="faq-disclosure group border-b border-line py-2 last:border-0"
+          className="faq-disclosure group"
         >
           <summary
             data-analytics-category="faq"
@@ -46,7 +46,7 @@ export function Faq({
             )}
             <span
               aria-hidden="true"
-              className="faq-plus-icon grid size-8 shrink-0 place-items-center rounded-full border border-line bg-inset text-fg-muted group-open:rotate-45 group-open:border-mint-border group-open:bg-mint-tint group-open:text-fg-win"
+              className="faq-plus-icon grid size-8 shrink-0 place-items-center rounded-full border border-line bg-surface text-fg-muted transition-transform group-open:rotate-45 group-open:border-mint-border group-open:bg-mint-tint group-open:text-fg-win"
             >
               <Icon name="plus" size={compact ? 16 : 18} />
             </span>

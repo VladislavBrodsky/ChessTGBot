@@ -2,12 +2,11 @@
 
 import { useRef, useState } from "react";
 import { Card } from "./ui/Card";
-import { DuotoneIcon } from "./ui/DuotoneIcon";
 import { MetaLine } from "./ui/MetaLine";
 import { Button } from "./ui/Button";
 import { BlurCrossfade } from "./ui/BlurCrossfade";
 import { useGlideIndicator } from "./ui/useGlideIndicator";
-import { type IconName } from "@/icons";
+import { Icon, type IconName } from "@/icons";
 import { BOT_USERNAME, MATCH_RULES, SETTLEMENT } from "@/lib/config";
 
 interface JourneyStep {
@@ -107,10 +106,13 @@ export function PlayerJourneyStepper() {
 
         <div aria-live="polite" aria-atomic="true">
           <BlurCrossfade contentKey={current.id}>
-            <div className="grid gap-4 pt-2 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start">
-              <DuotoneIcon name={current.icon} tone="accent" size="lg" />
-              <div className="min-w-0 space-y-3">
+            <div className="relative overflow-hidden rounded-media border border-line bg-inset p-5 sm:p-6">
+              <span aria-hidden="true" className="journey-ghost-num">
+                {current.step}
+              </span>
+              <div className="relative z-10 min-w-0 space-y-3">
                 <div className="flex flex-wrap items-center gap-2 font-mono text-caption">
+                  <Icon name={current.icon} size={16} className="shrink-0 text-fg-win" />
                   <span className="font-semibold text-fg-win">Step {current.step} of {JOURNEY_STEPS.length}</span>
                   <span className="text-fg-muted">· {current.shortTitle}</span>
                 </div>

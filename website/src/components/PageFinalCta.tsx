@@ -37,6 +37,20 @@ export function PageFinalCta({
               <Icon name="arrow-right" size={18} />
             </ButtonLink>
           </div>
+          <div className="closing-trust-row">
+            <span className="inline-flex items-center gap-1.5">
+              <Icon name="check" size={14} className="shrink-0 text-fg-win" />
+              <span>Free Coach AI</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Icon name="check" size={14} className="shrink-0 text-fg-win" />
+              <span>0% Draw Fee</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Icon name="check" size={14} className="shrink-0 text-fg-win" />
+              <span>Instant Telegram Launch</span>
+            </span>
+          </div>
         </div>
       </div>
     </section>
