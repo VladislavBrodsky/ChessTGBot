@@ -9,6 +9,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Eyebrow } from "@/components/ui/Badge";
 import { AffiliateNetworkCard } from "@/components/home/AffiliateNetworkCard";
+import { ReferralVolumeCalculator } from "@/components/ReferralVolumeCalculator";
 import { InstantDuelInvite } from "@/components/home/InstantDuelInvite";
 import { Faq } from "@/components/Faq";
 import { RelatedGuides } from "@/components/RelatedGuides";
@@ -126,6 +127,8 @@ export default function ReferralsPage() {
               Select a tier and sample match pot to inspect how the {SETTLEMENT.referralFeePercent}% referral allocation splits across levels
             </p>
           </div>
+
+          <ReferralVolumeCalculator />
 
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
             <AffiliateNetworkCard />
