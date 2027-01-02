@@ -484,7 +484,7 @@ export default function ChallengesPage() {
                 <div className="min-w-0 flex-1">
                   <h2 id="level-heading" className="t-title-3 text-brand-primary header-balanced">{t('grandmaster_rising')}</h2>
                   <div className="text-caption font-medium text-brand-muted">
-                    {stats ? t('next_level', { xp: nextLevelXp }) : <Skeleton textRole="caption" width="16ch" />}
+                    {stats ? t('next_level', { xp: nextLevelXp.toLocaleString(locale) }) : <Skeleton textRole="caption" width="16ch" />}
                   </div>
                 </div>
                 <Badge variant="secondary" className="shrink-0 tabular-nums">{stats ? `${Math.round(progressPercentage)}%` : '—'}</Badge>

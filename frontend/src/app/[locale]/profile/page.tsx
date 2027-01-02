@@ -349,9 +349,11 @@ export default function ProfilePage() {
                     <div className="space-y-1 border-t border-brand-border pt-3">
                       <div className="flex items-center justify-between px-0.5">
                         <span className="t-label text-brand-primary">{t('rating_trend')}</span>
-                        <span className="text-caption font-medium tabular-nums text-brand-muted">
-                          {t('recent_games_count', { count: Math.min(stats.recent_games?.length ?? 0, 10) })}
-                        </span>
+                        {(stats.recent_games?.length ?? 0) > 0 && (
+                          <span className="text-caption font-medium tabular-nums text-brand-muted">
+                            {t('recent_games_count', { count: Math.min(stats.recent_games!.length, 10) })}
+                          </span>
+                        )}
                       </div>
                       <EloHistoryChart recentGames={stats.recent_games} currentElo={Number.isFinite(stats.elo) ? stats.elo : 0} />
                     </div>

@@ -38,7 +38,7 @@ export default function MysteryBoxCard({ tier, userXP, onUnbox, disabled }: Myst
             <div className="absolute inset-0 rounded-[22px] overflow-hidden pointer-events-none">
                 <div className="absolute inset-x-0 top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }} />
                 <div
-                    className="absolute -top-20 -right-20 text-[150px] font-serif leading-none opacity-[0.035]"
+                    className="absolute -top-20 -end-20 text-[150px] font-serif leading-none opacity-[0.035]"
                     style={{ color: accent }}
                     aria-hidden="true"
                 >

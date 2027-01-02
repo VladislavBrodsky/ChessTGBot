@@ -1,8 +1,8 @@
 :HL["/_next/static/css/4373ddba3d9abc4d.css","style"]
-:HL["/_next/static/css/88e0ae00b428bec0.css","style"]
+:HL["/_next/static/css/9a46c160428a835c.css","style"]
 5:[["children",{"s":"__PAGE__","h":160}]]
 4:[["children",{"s":{"n":"lessonId","t":"d","k":"tactics-101","s":[]},"h":96,"c":"$Q5"}]]
 3:[["children",{"s":"lesson","h":96,"c":"$Q4"}]]
 2:[["children",{"s":"academy","h":64,"c":"$Q3"}]]
 1:[["children",{"s":{"n":"locale","t":"d","k":"hi","s":["_not-found","_global-error"]},"h":32,"c":"$Q2"}]]
-0:{"b":"kr9TqmyAj7iGiyt69bFxN","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"myz_uW6hsOoyb3KZtG_RG","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
