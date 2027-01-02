@@ -111,8 +111,8 @@ export function GlyphMatrix({
         const isAccent = Math.random() < accentRatio;
         accents[i] = isAccent ? 1 : 0;
         alphas[i] = isAccent
-          ? 0.26 + Math.random() * 0.34
-          : 0.08 + Math.random() * 0.22;
+          ? 0.32 + Math.random() * 0.42
+          : 0.1 + Math.random() * 0.26;
       }
       ctx.font = `${responsiveCell - 4}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
       ctx.textBaseline = "top";
@@ -171,17 +171,17 @@ export function GlyphMatrix({
         if (total > 0 && w > 0) {
           // Incremental dirty-cell paint (~50x fewer fillText calls per frame than full redraw).
           const responsiveCell = w < 768 ? Math.max(cellSize, 24) : Math.max(cellSize, 18);
-          const mutations = Math.min(24, Math.max(4, Math.floor(total * mutationRate)));
+          const mutations = Math.min(36, Math.max(6, Math.floor(total * mutationRate)));
           for (let n = 0; n < mutations; n++) {
             const i = Math.floor(Math.random() * total);
             const x = i % cols;
             const y = Math.floor(i / cols);
             cells[i] = glyphs[Math.floor(Math.random() * glyphs.length)];
-            const isAccent = Math.random() < accentRatio * 1.25;
+            const isAccent = Math.random() < accentRatio * 1.3;
             accents[i] = isAccent ? 1 : 0;
             alphas[i] = isAccent
-              ? 0.28 + Math.random() * 0.36
-              : 0.09 + Math.random() * 0.22;
+              ? 0.34 + Math.random() * 0.44
+              : 0.11 + Math.random() * 0.26;
             paintCell(x, y, i, responsiveCell);
           }
         }
@@ -303,12 +303,12 @@ export function GlyphMatrixBackground() {
       <GlyphMatrix
         glyphs="01·•+*/\<>="
         cellSize={18}
-        mutationRate={0.035}
-        interval={95}
-        fadeBottom={0.38}
+        mutationRate={0.045}
+        interval={75}
+        fadeBottom={0.34}
         color={isLight ? "#78716c" : "#8b928e"}
         accentColor={isLight ? "#0b6b46" : "#10b981"}
-        accentRatio={isLight ? 0.2 : 0.26}
+        accentRatio={isLight ? 0.24 : 0.3}
       />
     </div>
   );

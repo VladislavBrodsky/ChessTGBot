@@ -35,12 +35,12 @@ body {
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
-  opacity: 0.78;
-  mask-image: radial-gradient(ellipse 95% 80% at 50% 22%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.58) 60%, rgba(0, 0, 0, 0.24) 100%);
-  -webkit-mask-image: radial-gradient(ellipse 95% 80% at 50% 22%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.58) 60%, rgba(0, 0, 0, 0.24) 100%);
+  opacity: 0.9;
+  mask-image: radial-gradient(ellipse 98% 85% at 50% 24%, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.68) 60%, rgba(0, 0, 0, 0.3) 100%);
+  -webkit-mask-image: radial-gradient(ellipse 98% 85% at 50% 24%, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.68) 60%, rgba(0, 0, 0, 0.3) 100%);
 }
 html[data-theme='light'] .site-glyph-backdrop {
-  opacity: 0.52;
+  opacity: 0.64;
 }
 
 :root {
