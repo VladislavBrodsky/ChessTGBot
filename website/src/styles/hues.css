@@ -79,34 +79,6 @@
     display: none;
   }
 
-  /* Icon chip: tinted rounded square that carries an icon in the hue's ink colour. */
-  .hue-chip {
-    display: inline-grid;
-    place-items: center;
-    flex: none;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 0.625rem;
-    border: 1px solid var(--hue-edge);
-    background: var(--hue-tint);
-    color: var(--hue-ink);
-  }
-
-  /* Small label badge in a hue (category chips, status tags). Keeps 12px minimum text. */
-  html[data-theme='dark'] .site-badge[data-tone].hue-badge,
-  .site-badge[data-tone].hue-badge,
-  .affect-status-chip.hue-badge,
-  .hue-badge {
-    border-color: var(--hue-edge);
-    background: var(--hue-tint);
-    color: var(--hue-ink);
-  }
-  html[data-theme='dark'] .site-badge[data-tone].hue-badge .site-badge-icon,
-  .site-badge[data-tone].hue-badge .site-badge-icon,
-  .hue-badge .site-badge-icon {
-    color: var(--hue-ink);
-  }
-
   /* Inline hue text and glowing status dot (no corner collision with top-right controls). */
   [data-hue] .hue-ink,
   [data-hue].hue-ink,
@@ -125,9 +97,7 @@
 
   /* Keep reduced-transparency and forced-colors users on plain borders. */
   @media (forced-colors: active) {
-    .hue-surface,
-    .hue-chip,
-    .hue-badge {
+    .hue-surface {
       background-image: none;
       border-color: CanvasText;
     }
