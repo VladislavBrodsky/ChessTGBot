@@ -31,7 +31,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
   ...props
 }, ref) => {
   
-  const baseClasses = 'ui-button inline-flex min-w-11 items-center justify-center gap-2 font-[650] leading-snug transition-colors duration-150 select-none disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+  const baseClasses = 'ui-button inline-flex min-w-11 items-center justify-center gap-2 font-[650] leading-snug transition-all duration-150 active:scale-[0.98] select-none disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
   
   // Mobile-friendly sizes (every size keeps a 44px minimum touch height)
   const sizeClasses = {

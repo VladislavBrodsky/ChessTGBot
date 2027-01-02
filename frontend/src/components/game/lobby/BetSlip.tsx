@@ -89,7 +89,7 @@ export function BetSlip(p: BetSlipProps) {
         </div>
       </div>
 
-      <button type="button" className="lobby-cta" data-state={state} onClick={p.onStart} disabled={p.isCreating || state === 'busy' || state === 'invalid'}>
+      <button type="button" className="lobby-cta fx-cta-sheen" data-state={state} onClick={p.onStart} disabled={p.isCreating || state === 'busy' || state === 'invalid'}>
         <span className="lobby-cta__icon"><FaChessKnight size={20} aria-hidden="true" /></span>
         <span className="lobby-cta__text">
           {state === 'busy'

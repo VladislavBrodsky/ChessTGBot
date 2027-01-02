@@ -116,8 +116,13 @@
 :root.lite-fx *,
 :root.lite-fx *::before,
 :root.lite-fx *::after {
-  animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
+}
+
+/* Keep finite one-shot route/section entrances smooth on lite-fx hardware
+   (zero continuous GPU loops — satisfies motion-budget.spec.ts). */
+:root.lite-fx .reveal-in {
+  animation: reveal-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
 }
 
 :root.lite-fx .premium-liquid-mesh-blob1,

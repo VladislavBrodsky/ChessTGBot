@@ -335,7 +335,19 @@ export default function AcademyPage() {
         {/* Header */}
         <PageHeader title={t('title')} description={t('subtitle')} icon={<FaGraduationCap />} tone="info" />
 
-        {/* Daily Challenge Section — primary playable action at top */}
+        {/* Academy Progress Card — status hero at top */}
+        <AcademyProgressCard
+          loading={!stats}
+          completedCount={(completedLessons as string[]).filter(slug => lessonsList.some((l: any) => l.slug === slug)).length}
+          totalCount={lessonsList.length}
+          totalXp={stats?.xp ?? 0}
+          streak={stats?.study_streak || 0}
+          level={stats?.level}
+          playerTitle={stats ? getPlayerTitle(stats.level) : undefined}
+          isPremium={stats?.is_premium}
+        />
+
+        {/* Daily Challenge Section — primary playable action */}
         {puzzlesList.length === 0 ? (
           <section className="w-full space-y-3" aria-labelledby="daily-challenge-empty-title">
             <SectionHeader id="daily-challenge-empty-title" title={t('daily_challenge')} />
@@ -409,7 +421,7 @@ export default function AcademyPage() {
             <Button
               variant="action"
               size="lg"
-              className="w-full relative overflow-hidden"
+              className="w-full relative overflow-hidden fx-cta-sheen"
               leftIcon={<FaPlay className="text-caption" />}
               onClick={() => {
                 if (dailyChallenge) {
@@ -455,9 +467,11 @@ export default function AcademyPage() {
                         {showAllLevels ? 'All 100 Levels' : `Stage ${activeStage.id}: ${activeStage.name} (${activeStage.label})`}
                       </h3>
                       <p className="text-caption text-brand-muted font-medium tabular-nums">
-                        {showAllLevels
-                          ? `${completedPuzzles.length} / ${puzzlesList.length} solved (${Math.round((completedPuzzles.length / puzzlesList.length) * 100)}%)`
-                          : `${stageCompletedCount} / ${stageTotalCount} solved (${stageProgressPct}%)`}
+                        {showAllLevels ? (
+                          <><bdi dir="ltr">{completedPuzzles.length} / {puzzlesList.length}</bdi> solved ({Math.round((completedPuzzles.length / puzzlesList.length) * 100)}%)</>
+                        ) : (
+                          <><bdi dir="ltr">{stageCompletedCount} / {stageTotalCount}</bdi> solved ({stageProgressPct}%)</>
+                        )}
                       </p>
                     </div>
                   </div>
@@ -757,18 +771,6 @@ export default function AcademyPage() {
             );
           })()}
         </section>
-
-        {/* Academy Progress Card — summary below playable core */}
-        <AcademyProgressCard
-          loading={!stats}
-          completedCount={(completedLessons as string[]).filter(slug => lessonsList.some((l: any) => l.slug === slug)).length}
-          totalCount={lessonsList.length}
-          totalXp={stats?.xp ?? 0}
-          streak={stats?.study_streak || 0}
-          level={stats?.level}
-          playerTitle={stats ? getPlayerTitle(stats.level) : undefined}
-          isPremium={stats?.is_premium}
-        />
 
         <nav className="grid grid-cols-2 gap-3" aria-label={t('title')}>
           <QuickTile href={`/${locale}/academy/achievements`} icon={<FaTrophy />} tone="gold" label={t('achievements')} />

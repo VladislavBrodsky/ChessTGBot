@@ -58,7 +58,7 @@ export default function AcademyProgressCard({
       </BadgeRow>
     )}
     <dl className="hero-metrics">
-      <div><dt className="t-caption text-brand-muted">{t('completed')}</dt><dd className="t-numeric text-brand-primary">{loading ? <Skeleton textRole="numeric" width="4ch" /> : <><bdi>{fmt(completed)}</bdi><span className="t-caption text-brand-muted">/{fmt(totalCount)}</span></>}</dd></div>
+      <div><dt className="t-caption text-brand-muted">{t('completed')}</dt><dd className="t-numeric text-brand-primary">{loading ? <Skeleton textRole="numeric" width="4ch" /> : <bdi dir="ltr">{fmt(completed)}<span className="t-caption text-brand-muted">/{fmt(totalCount)}</span></bdi>}</dd></div>
       <div><dt className="t-caption text-brand-muted">XP</dt><dd className="t-numeric text-brand-primary">{loading ? <Skeleton textRole="numeric" width="4ch" /> : <bdi>{fmt(totalXp)}</bdi>}</dd></div>
       <div><dt className="t-caption text-brand-muted">{ti('day_streak')}</dt><dd className="t-numeric text-brand-primary">{loading ? <Skeleton textRole="numeric" width="3ch" /> : <bdi>{fmt(streak)}</bdi>}</dd></div>
     </dl>

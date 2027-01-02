@@ -56,8 +56,8 @@
   aspect-ratio: 1;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--action-bg) 16%, transparent) 0%,
-    color-mix(in srgb, var(--action-bg) 5%, transparent) 38%,
+    color-mix(in srgb, var(--action-bg) 24%, transparent) 0%,
+    color-mix(in srgb, var(--action-bg) 8%, transparent) 38%,
     transparent 68%
   );
 }
@@ -68,8 +68,8 @@
   aspect-ratio: 1;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--badge-purple-ink) 10%, transparent) 0%,
-    color-mix(in srgb, var(--text-gold) 5%, transparent) 40%,
+    color-mix(in srgb, var(--badge-purple-ink) 15%, transparent) 0%,
+    color-mix(in srgb, var(--text-gold) 7%, transparent) 40%,
     transparent 70%
   );
 }
@@ -104,8 +104,8 @@
 [data-theme='light'] .app-atmosphere__glow--a {
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--action-bg) 12%, transparent) 0%,
-    color-mix(in srgb, var(--action-bg) 3%, transparent) 42%,
+    color-mix(in srgb, var(--action-bg) 17%, transparent) 0%,
+    color-mix(in srgb, var(--action-bg) 5%, transparent) 42%,
     transparent 70%
   );
 }
@@ -433,6 +433,7 @@ html[data-desktop-nav='true'] .app-content--mobile { padding-inline-start: var(-
   pointer-events: none;
   animation: fx-sheen-sweep 6.5s ease-in-out 1.2s infinite;
 }
+.fx-cta-sheen:disabled::after { display: none; animation: none; }
 /* Magic UI-inspired subtle animated top highlight beam for flagship cards (transform/opacity only, GPU-cheap). */
 @keyframes fx-beam-travel {
   0% { transform: translateX(-120%); opacity: 0; }

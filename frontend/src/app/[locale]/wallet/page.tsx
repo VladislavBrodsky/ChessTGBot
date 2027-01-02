@@ -100,7 +100,7 @@ export default function WalletPage() {
         {/* PRIMARY WALLET ACTIONS & TRANSPARENT FEE TERMS */}
         <div className="w-full space-y-2.5">
           <div className="grid w-full grid-cols-2 gap-2.5">
-            <Button variant="action" size="lg" leftIcon={<FaArrowDown />} onClick={() => setActiveModal('deposit')}>
+            <Button variant="action" size="lg" className="fx-cta-sheen" leftIcon={<FaArrowDown />} onClick={() => setActiveModal('deposit')}>
               {tw('deposit')}
             </Button>
             <Button

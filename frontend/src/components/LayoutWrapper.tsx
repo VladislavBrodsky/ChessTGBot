@@ -76,11 +76,15 @@ export default function LayoutWrapper({ children, className = "", contentStyle, 
                     <div className="app-atmosphere__board" />
                 </div>
             )}
-            <div className={`app-content relative z-10 w-full flex flex-col items-center min-h-[100dvh] ${
-                isDesktopBrowser
-                    ? 'app-content--desktop'
-                    : 'app-content--mobile'
-            } ${className}`} style={contentStyle}>
+            <div
+                key={cleanPathname}
+                className={`app-content relative z-10 w-full flex flex-col items-center min-h-[100dvh] ${
+                    isDesktopBrowser
+                        ? 'app-content--desktop'
+                        : 'app-content--mobile'
+                } ${!isActiveGameOrBoard ? 'reveal-in' : ''} ${className}`}
+                style={contentStyle}
+            >
                 {children}
             </div>
 
