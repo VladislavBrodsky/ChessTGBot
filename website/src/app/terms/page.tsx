@@ -8,7 +8,6 @@ import { MobileCta } from "@/components/MobileCta";
 import { SITE, SETTLEMENT, telegramLink, WEBSITE_CAMPAIGNS } from "@/lib/config";
 import { Icon, type IconName } from "@/icons";
 import { Card } from "@/components/ui/Card";
-import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 
 export const metadata: Metadata = {
   alternates: { canonical: `${SITE.url}/terms` },
@@ -101,8 +100,8 @@ export default function TermsPage() {
         {/* Content Card */}
         <Card className="legal-copy space-y-6 border border-line text-body text-fg-muted">
           <section id="eligibility" className="space-y-3">
-            <h2 className="flex items-center gap-2.5 text-heading-sm font-semibold text-fg">
-              <DuotoneIcon name="scales" tone="neutral" size="sm" />
+            <h2 className="flex items-center gap-2 text-heading-sm font-semibold text-fg">
+              <Icon name="scales" size={18} className="shrink-0 text-fg-muted" />
               <span>1. ELIGIBILITY &amp; AGE REQUIREMENTS</span>
             </h2>
             <p>
@@ -114,8 +113,8 @@ export default function TermsPage() {
           </section>
 
           <section id="fair-play" className="space-y-3">
-            <h2 className="flex items-center gap-2.5 text-heading-sm font-semibold text-fg">
-              <DuotoneIcon name="shield-check" tone="accent" size="sm" />
+            <h2 className="flex items-center gap-2 text-heading-sm font-semibold text-fg">
+              <Icon name="shield-check" size={18} className="shrink-0 text-fg-win" />
               <span>2. FAIR PLAY</span>
             </h2>
             <p>
@@ -129,8 +128,8 @@ export default function TermsPage() {
           </section>
 
           <section id="wagers" className="space-y-3">
-            <h2 className="flex items-center gap-2.5 text-heading-sm font-semibold text-fg">
-              <DuotoneIcon name="coins" tone="accent" size="sm" />
+            <h2 className="flex items-center gap-2 text-heading-sm font-semibold text-fg">
+              <Icon name="coins" size={18} className="shrink-0 text-fg-win" />
               <span>3. WAGERS &amp; SETTLEMENT RULES</span>
             </h2>
             <p>
@@ -146,8 +145,8 @@ export default function TermsPage() {
           </section>
 
           <section id="withdrawals" className="space-y-3">
-            <h2 className="flex items-center gap-2.5 text-heading-sm font-semibold text-fg">
-              <DuotoneIcon name="wallet" tone="neutral" size="sm" />
+            <h2 className="flex items-center gap-2 text-heading-sm font-semibold text-fg">
+              <Icon name="wallet" size={18} className="shrink-0 text-fg-muted" />
               <span>4. PLATFORM BALANCE &amp; WITHDRAWALS</span>
             </h2>
             <p>
@@ -161,8 +160,8 @@ export default function TermsPage() {
           </section>
 
           <section id="responsible" className="space-y-3">
-            <h2 className="flex items-center gap-2.5 text-heading-sm font-semibold text-fg">
-              <DuotoneIcon name="info" tone="neutral" size="sm" />
+            <h2 className="flex items-center gap-2 text-heading-sm font-semibold text-fg">
+              <Icon name="info" size={18} className="shrink-0 text-fg-muted" />
               <span>5. RESPONSIBLE GAMING SAFEGUARDS</span>
             </h2>
             <p>
@@ -174,8 +173,8 @@ export default function TermsPage() {
           </section>
 
           <section id="support" className="space-y-3 border-t border-line pt-6">
-            <h2 className="flex items-center gap-2.5 text-heading-sm font-semibold text-fg">
-              <DuotoneIcon name="chats-circle" tone="accent" size="sm" />
+            <h2 className="flex items-center gap-2 text-heading-sm font-semibold text-fg">
+              <Icon name="chats-circle" size={18} className="shrink-0 text-fg-win" />
               <span>6. SUPPORT, DISPUTES &amp; CONTACT</span>
             </h2>
             <p>

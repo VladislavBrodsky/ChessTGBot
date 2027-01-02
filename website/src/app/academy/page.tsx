@@ -12,7 +12,6 @@ import { AcademyPracticeTabs } from "@/components/AcademyPracticeTabs";
 import { Card } from "@/components/ui/Card";
 import { Eyebrow } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
-import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { PageFinalCta } from "@/components/PageFinalCta";
 import { Icon } from "@/icons";
 import { AcademyRoadmap } from "@/components/AcademyRoadmap";
@@ -140,8 +139,8 @@ export default async function AcademyPage() {
                 href="/blog/opening-mastery-tactics"
                 className="flex min-h-11 flex-col gap-3 py-4 transition-colors sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="flex items-start gap-3">
-                  <DuotoneIcon name="book-open-text" tone="accent" size="sm" />
+                <div className="flex items-start gap-2.5">
+                  <Icon name="book-open-text" size={17} className="mt-1 shrink-0 text-fg-win" />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <strong className="text-body font-medium text-fg">
@@ -166,8 +165,8 @@ export default async function AcademyPage() {
                 href="/blog/the-3-minute-blitz-blueprint-tactics-time-management"
                 className="flex min-h-11 flex-col gap-3 py-4 transition-colors sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="flex items-start gap-3">
-                  <DuotoneIcon name="clock" tone="neutral" size="sm" />
+                <div className="flex items-start gap-2.5">
+                  <Icon name="clock" size={17} className="mt-1 shrink-0 text-fg-muted" />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <strong className="text-body font-medium text-fg">

@@ -81,8 +81,8 @@ export function SettlementBreakdown() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <strong className="text-body-sm font-semibold text-fg">{item.name}</strong>
                         <span
-                          className={`affect-status-chip ${
-                            selected ? "affect-status-chip--active" : ""
+                          className={`font-mono text-overline font-semibold uppercase ${
+                            selected ? "text-fg-win" : "text-fg-muted"
                           }`}
                         >
                           {item.tag}

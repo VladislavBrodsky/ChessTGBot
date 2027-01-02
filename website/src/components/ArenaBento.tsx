@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { SnapRail } from "@/components/ui/SnapRail";
 import { Icon } from "@/icons";
 import { RollingNumber } from "@/components/ui/RollingNumber";
@@ -27,10 +26,7 @@ export function ArenaBento() {
       <Card variant="elevated" className="arena-card relative overflow-hidden sm:col-span-2">
         <div className="arena-card-copy relative z-10">
           <div className="arena-card-meta">
-            <div className="flex shrink-0 items-center gap-2">
-              <DuotoneIcon name="lightning" tone="accent" size="md" />
-              <Badge tone="accent">Real-time PvP Arena</Badge>
-            </div>
+            <Badge tone="accent" icon="lightning">Real-time PvP Arena</Badge>
             <span className="arena-card-status truncate">{SETTLEMENT.winnerPercent}% Winner Pot</span>
           </div>
           <h3 className="arena-card-title arena-card-title-lg">
@@ -48,7 +44,7 @@ export function ArenaBento() {
               <i className="size-2 rounded-full bg-win-fill" aria-hidden="true" />
               Example 3 min Blitz match
             </span>
-            <span className="affect-status-chip affect-status-chip--active">
+            <span className="inline-flex items-center gap-1.5 font-mono text-overline font-semibold uppercase text-fg-win">
               <UsdtIcon className="size-3.5 text-fg-win" />
               {EXAMPLE_STAKE} USDT Example
             </span>
@@ -83,11 +79,8 @@ export function ArenaBento() {
       <Card className="arena-card arena-vault-card lg:row-span-2">
         <div className="arena-card-copy">
           <div className="arena-card-meta">
-            <div className="flex shrink-0 items-center gap-2">
-              <DuotoneIcon name="gift" tone="accent" size="md" />
-              <Badge tone="accent">Free Mystery Box</Badge>
-            </div>
-            <span className="affect-status-chip shrink-0">1 per account</span>
+            <Badge tone="accent" icon="gift">Free Mystery Box</Badge>
+            <span className="arena-card-status shrink-0">1 per account</span>
           </div>
           <h3 className="arena-card-title">
             Play 3 games to earn a Mystery Box
@@ -126,10 +119,7 @@ export function ArenaBento() {
       <Card className="arena-card">
         <div className="arena-card-copy">
           <div className="arena-card-meta">
-            <div className="flex items-center gap-2.5">
-              <DuotoneIcon name="trophy" tone="neutral" size="md" />
-              <Badge tone="neutral">Global ELO</Badge>
-            </div>
+            <Badge tone="neutral" icon="trophy">Global ELO</Badge>
             <span className="arena-card-status">Season 1</span>
           </div>
           <h3 className="arena-card-title">Climb the Leaderboard</h3>
@@ -166,10 +156,7 @@ export function ArenaBento() {
       <Card className="arena-card">
         <div className="arena-card-copy">
           <div className="arena-card-meta">
-            <div className="flex items-center gap-2.5">
-              <DuotoneIcon name="users-three" tone="accent" size="md" />
-              <Badge tone="accent">Affiliate</Badge>
-            </div>
+            <Badge tone="accent" icon="users-three">Affiliate</Badge>
             <span className="arena-card-status">Passive</span>
           </div>
           <h3 className="arena-card-title">Earn {SETTLEMENT.referralFeePercent}% Match Rake</h3>
@@ -201,10 +188,7 @@ export function ArenaBento() {
       <Card className="arena-card">
         <div className="arena-card-copy">
           <div className="arena-card-meta">
-            <div className="flex items-center gap-2.5">
-              <DuotoneIcon name="graduation-cap" tone="neutral" size="md" />
-              <Badge tone="neutral">Academy</Badge>
-            </div>
+            <Badge tone="neutral" icon="graduation-cap">Academy</Badge>
             <span className="arena-card-status">100 Levels</span>
           </div>
           <h3 className="arena-card-title">100 Levels &amp; Free Coach</h3>
@@ -229,10 +213,7 @@ export function ArenaBento() {
       <Card className="arena-card arena-activity sm:col-span-2">
         <div className="arena-card-copy">
           <div className="arena-card-meta">
-            <div className="flex items-center gap-2.5">
-              <DuotoneIcon name="shield-check" tone="accent" size="md" />
-              <Badge tone="accent">Match Settlement</Badge>
-            </div>
+            <Badge tone="accent" icon="shield-check">Match Settlement</Badge>
             <span className="flex items-center gap-1.5 text-caption font-semibold text-fg">
               <i className="size-2 rounded-full bg-win-fill" aria-hidden="true" />
               Explained

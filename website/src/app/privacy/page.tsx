@@ -8,7 +8,6 @@ import { MobileCta } from "@/components/MobileCta";
 import { SITE, telegramLink, WEBSITE_CAMPAIGNS } from "@/lib/config";
 import { Icon, type IconName } from "@/icons";
 import { Card } from "@/components/ui/Card";
-import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 
 export const metadata: Metadata = {
   alternates: { canonical: `${SITE.url}/privacy` },
@@ -101,8 +100,8 @@ export default function PrivacyPage() {
         {/* Content Card */}
         <Card className="legal-copy space-y-6 border border-line text-body text-fg-muted">
           <section id="telegram-data" className="space-y-3">
-            <h2 className="flex items-center gap-2.5 text-heading-sm font-semibold text-fg">
-              <DuotoneIcon name="telegram-logo" tone="neutral" size="sm" />
+            <h2 className="flex items-center gap-2 text-heading-sm font-semibold text-fg">
+              <Icon name="telegram-logo" size={18} className="shrink-0 text-fg-muted" />
               <span>1. TELEGRAM DATA &amp; AUTHENTICATION</span>
             </h2>
             <p>
@@ -115,8 +114,8 @@ export default function PrivacyPage() {
           </section>
 
           <section id="wallet-records" className="space-y-3">
-            <h2 className="flex items-center gap-2.5 text-heading-sm font-semibold text-fg">
-              <DuotoneIcon name="wallet" tone="neutral" size="sm" />
+            <h2 className="flex items-center gap-2 text-heading-sm font-semibold text-fg">
+              <Icon name="wallet" size={18} className="shrink-0 text-fg-muted" />
               <span>2. WALLET ADDRESSES &amp; TRANSACTION RECORDS</span>
             </h2>
             <p>
@@ -129,8 +128,8 @@ export default function PrivacyPage() {
           </section>
 
           <section id="game-data" className="space-y-3">
-            <h2 className="flex items-center gap-2.5 text-heading-sm font-semibold text-fg">
-              <DuotoneIcon name="strategy" tone="neutral" size="sm" />
+            <h2 className="flex items-center gap-2 text-heading-sm font-semibold text-fg">
+              <Icon name="strategy" size={18} className="shrink-0 text-fg-muted" />
               <span>3. GAME DATA &amp; ABUSE PREVENTION</span>
             </h2>
             <p>
@@ -144,8 +143,8 @@ export default function PrivacyPage() {
           </section>
 
           <section id="storage-tracking" className="space-y-3">
-            <h2 className="flex items-center gap-2.5 text-heading-sm font-semibold text-fg">
-              <DuotoneIcon name="lock" tone="neutral" size="sm" />
+            <h2 className="flex items-center gap-2 text-heading-sm font-semibold text-fg">
+              <Icon name="lock" size={18} className="shrink-0 text-fg-muted" />
               <span>4. STORAGE &amp; THIRD-PARTY TRACKING</span>
             </h2>
             <p>
@@ -175,8 +174,8 @@ export default function PrivacyPage() {
           </section>
 
           <section id="support" className="space-y-3 border-t border-line pt-6">
-            <h2 className="flex items-center gap-2.5 text-heading-sm font-semibold text-fg">
-              <DuotoneIcon name="chats-circle" tone="accent" size="sm" />
+            <h2 className="flex items-center gap-2 text-heading-sm font-semibold text-fg">
+              <Icon name="chats-circle" size={18} className="shrink-0 text-fg-win" />
               <span>5. SUPPORT &amp; DATA REQUESTS</span>
             </h2>
             <p>

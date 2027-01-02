@@ -1,4 +1,3 @@
-import { DuotoneIcon } from "@/components/ui/DuotoneIcon";
 import { Eyebrow } from "@/components/ui/Badge";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
@@ -156,8 +155,8 @@ export default function WagersPage() {
                   body: "Every completed USDT payout publishes an immutable TON transaction hash you can verify independently on Tonviewer.",
                 },
               ].map((item) => (
-                <li key={item.title} className="flex items-start gap-3 py-3">
-                  <DuotoneIcon name={item.icon} tone="accent" size="sm" />
+                <li key={item.title} className="flex items-start gap-2.5 py-3">
+                  <Icon name={item.icon} size={17} className="mt-0.5 shrink-0 text-fg-win" />
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <strong className="block text-body-sm font-semibold text-fg">{item.title}</strong>
                     <p className="text-caption leading-snug text-fg-muted">{item.body}</p>
