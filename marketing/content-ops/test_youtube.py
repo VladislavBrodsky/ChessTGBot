@@ -350,16 +350,18 @@ class TestYouTubeAnalytics(unittest.TestCase):
         spoken = audio_studio.pronounce_for_tts(
             "Kasparov's zugzwang at 1800 Elo on a2 — try 3+2 blitz at @chess_matbot or web3chess.online/academy"
         )
-        self.assertIn("kas-PAR-ov", spoken)
-        self.assertIn("tsoog-tsvahng", spoken)
-        self.assertIn("Ee-loh", spoken)
-        self.assertIn("A-2", spoken)
+        # Preserve native spelling for multilingual neural voice (no hyphenated robotic hacks)
+        self.assertIn("Kasparov's", spoken)
+        self.assertIn("zugzwang", spoken)
+        self.assertIn("Elo", spoken)
+        self.assertIn("a2", spoken)
+        self.assertNotIn("H-4", audio_studio.pronounce_for_tts("Play Queen to h4"))
+        self.assertNotIn("underscore", spoken)
+        self.assertNotIn("slash", spoken)
         self.assertIn("3 plus 2", spoken)
-        self.assertIn("chess underscore mat-bot", spoken)
-        self.assertIn("Web Three Chess dot online slash academy", spoken)
-        self.assertEqual(audio_studio._display_token("Ee-loh,"), "Elo,")
-        self.assertEqual(audio_studio._display_token("A-2"), "a2")
-        self.assertEqual(audio_studio._display_token("tsoog-tsvahng"), "zugzwang")
+        self.assertIn("Web Three Chess", spoken)
+        self.assertEqual(audio_studio.DEFAULT_EDGE_VOICE, "en-US-AndrewMultilingualNeural")
+        self.assertEqual(audio_studio.DEFAULT_EDGE_PITCH, "+0Hz")
 
     def test_refresh_clears_stale_testing_expiry_when_omitted_by_google(self):
         with tempfile.TemporaryDirectory() as tmp:

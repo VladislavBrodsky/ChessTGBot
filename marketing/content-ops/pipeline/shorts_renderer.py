@@ -1242,6 +1242,21 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             elif not st["is_mate"]:
                 step_move_badge = f"{st['san']}!! · {elo_verdict}"
 
+        if is_guess_elo and is_last:
+            step_narration = f"{elo_verdict.title()}. {spoken_move}. {_clean_tts_prose(lesson)}."
+        elif is_last:
+            step_narration = f"{spoken_move}. {_clean_tts_prose(lesson)}."
+        elif is_reply:
+            step_narration = (
+                f"Only reply, {spoken_move}."
+                if st.get("only_legal")
+                else f"{mover_name} responds, {spoken_move}."
+            )
+        elif idx == 0:
+            step_narration = f"Start with {spoken_move}."
+        else:
+            step_narration = f"Then {spoken_move}."
+
         scenes.append({
             "id": f"step_{idx+1}",
             "kind": "mate" if st["is_mate"] else "move",
@@ -1261,15 +1276,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
             "eval_pct": eval_pct,
             "eval_label": eval_lbl,
             "move_badge": step_move_badge,
-            "narration": (
-                f"{elo_verdict.title()}. Play {spoken_move}. {_clean_tts_prose(lesson)}."
-                if (is_guess_elo and is_last)
-                else (
-                    f"Play {spoken_move}. {_clean_tts_prose(lesson)}."
-                    if is_last
-                    else (f"{mover_name} plays {spoken_move}." if is_reply else f"Play {spoken_move}.")
-                )
-            ),
+            "narration": step_narration,
             "min_duration": step_min_dur,
         })
 
@@ -1291,8 +1298,8 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         cta_sub = "Easy, Medium & Hard · @chess_matbot · web3chess.online/academy"
         cta_pill = "@chess_matbot · Free Coach ↗"
         cta_narration = (
-            "Subscribe for daily drills, and practice unlimited free games against Free Coach "
-            "in Easy, Medium, or Hard. Search chess underscore matbot on Telegram."
+            "Practice unlimited free games against our coach in Easy, Medium, or Hard. "
+            "Tap the link in bio to play free on Telegram."
         )
         seo_intent = "free_coach"
     elif product_cta == "academy_stages":
@@ -1302,8 +1309,8 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         cta_sub = "Levels 1-10 free, 11-29 via XP · web3chess.online/academy · @chess_matbot"
         cta_pill = "@chess_matbot · Academy ↗"
         cta_narration = (
-            "Subscribe for daily puzzles and climb one hundred Academy levels, with levels one through ten free. "
-            "Visit web3chess dot online slash academy or search chess underscore matbot on Telegram."
+            "Climb one hundred Academy levels, with the first ten completely free. "
+            "Play right inside Telegram — link in bio."
         )
         seo_intent = "academy_stages"
     elif product_cta == "friend_duel":
@@ -1313,8 +1320,8 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         cta_sub = "Zero install · Send a 1-tap challenge via @chess_matbot"
         cta_pill = "@chess_matbot · Duel ↗"
         cta_narration = (
-            "Subscribe for daily traps, and challenge any friend inside Telegram with one tap and zero install. "
-            "Search chess underscore matbot on Telegram."
+            "Challenge any friend inside Telegram with one tap and zero install. "
+            "Hit the link in bio to start."
         )
         seo_intent = "friend_duel"
     elif product_cta == "stockfish_review":
@@ -1324,8 +1331,8 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         cta_sub = "Stockfish post-game analysis · web3chess.online/academy · @chess_matbot"
         cta_pill = "@chess_matbot · Review ↗"
         cta_narration = (
-            "Subscribe for daily chess tactics and review every game with Stockfish analysis "
-            "inside Web3Chess Academy. Search chess underscore matbot on Telegram."
+            "Review every game with Stockfish analysis inside Web3Chess Academy. "
+            "Try it free on Telegram — link in bio."
         )
         seo_intent = "stockfish_review"
     elif is_time_scramble:
@@ -1335,8 +1342,8 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         cta_sub = "Search @chess_matbot on Telegram · Zero install"
         cta_pill = "@chess_matbot · Play ↗"
         cta_narration = (
-            "Subscribe for daily bullet drills. Think you are faster under sixty-second bullet pressure? "
-            "Search chess underscore matbot on Telegram and play live blitz with zero install."
+            "Think you're faster under sixty-second bullet pressure? "
+            "Play live on Telegram with zero install — link in bio."
         )
         seo_intent = "play"
     elif is_guess_elo:
@@ -1346,8 +1353,8 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         cta_sub = "Search @chess_matbot on Telegram · Free Coach & PvP"
         cta_pill = "@chess_matbot · Play ↗"
         cta_narration = (
-            "Subscribe for daily Guess the Elo. Did you guess the right rating? Prove your own Elo in live blitz "
-            "or Free Coach practice. Search chess underscore matbot on Telegram."
+            "Did you nail the rating? Prove your own Elo in live blitz on Telegram. "
+            "Tap the link in bio."
         )
         seo_intent = "guess_elo"
     elif is_academy_intent:
@@ -1357,8 +1364,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         cta_sub = "web3chess.online/academy · @chess_matbot"
         cta_pill = "@chess_matbot · Academy ↗"
         cta_narration = (
-            "Subscribe for daily chess traps and tactics. Master one hundred tactical levels, with levels one through ten completely free. "
-            "Visit web3chess dot online slash academy, or search chess underscore matbot on Telegram."
+            "Subscribe for daily tactics. Train one hundred levels free in Web3Chess Academy — link in bio."
         )
         seo_intent = "trap" if idea_kind == "trap" else "academy"
     else:
@@ -1368,8 +1374,8 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         cta_sub = "Search @chess_matbot on Telegram · Zero install"
         cta_pill = "@chess_matbot · Play ↗"
         cta_narration = (
-            "Subscribe for daily tactics. Think you would spot it in three-minute blitz? "
-            "Search chess underscore matbot on Telegram to play live games or train with Free Coach."
+            "Would you spot this in three-minute blitz? "
+            "Play live on Telegram or train free with our coach — link in bio."
         )
         seo_intent = "play"
     scenes.append({

@@ -36,101 +36,45 @@ VOICE_LEAD = 0.18
 FRAME_TAIL = 0.40
 ELEVENLABS_BASE = "https://api.elevenlabs.io/v1"
 DEFAULT_ELEVENLABS_VOICE = "nPczCjzI2devNBz1zQrb"  # Brian — warm deep documentary narrator
-DEFAULT_EDGE_VOICE = "en-US-ChristopherNeural"      # Authority / News / Novel broadcast narrator
+DEFAULT_EDGE_VOICE = "en-US-AndrewMultilingualNeural"  # Flagship warm, natural conversational narrator
 DEFAULT_EDGE_FALLBACK_VOICE = "en-US-BrianMultilingualNeural"
-DEFAULT_EDGE_RATE = "+0%"
-DEFAULT_EDGE_PITCH = "-3Hz"
-TTS_CACHE_VERSION = "vo-v3"
+DEFAULT_EDGE_RATE = "+3%"
+DEFAULT_EDGE_PITCH = "+0Hz"  # Zero pitch shift avoids metallic neural vocoder artifacts
+TTS_CACHE_VERSION = "vo-v4"
 
-# Spoken pronunciation fixes for chess terms, player names, openings, time controls, and brand handles.
-# Applied strictly to the TTS input text; DISPLAY_RESTORE maps phonetic spellings back for clean subtitles.
+# Light, natural spoken fixes for symbols, time controls, acronyms, and URLs.
+# Modern multilingual neural voices pronounce chess terms and grandmaster names natively —
+# avoid hyphenated pseudo-phonetics (e.g. "H-4", "Ee-loh", "tsoog-tsvahng") which cause robotic pauses.
 _PRONUNCIATION_RULES: List[Tuple[str, str]] = [
-    # Brand & handles (longest first)
-    (r"(?i)web3chess\.online/academy", "Web Three Chess dot online slash academy"),
-    (r"(?i)web3chess\.online/wagers", "Web Three Chess dot online slash wagers"),
+    # Brand & handles (longest first, never speak "underscore" or "slash")
+    (r"(?i)web3chess\.online/academy", "Web Three Chess"),
+    (r"(?i)web3chess\.online/wagers", "Web Three Chess"),
     (r"(?i)web3chess\.online", "Web Three Chess dot online"),
+    (r"(?i)web3chess\s+dot\s+online\s+slash\s+academy", "Web Three Chess"),
     (r"(?i)web3chess\s+dot\s+online", "Web Three Chess dot online"),
     (r"(?i)\bweb3chess\b", "Web Three Chess"),
-    (r"(?i)@?chess_matbot\b", "chess underscore mat-bot"),
-    (r"(?i)\bchess\s+underscore\s+matbot\b", "chess underscore mat-bot"),
-    (r"(?i)@?chesshub_chat\b", "chess hub chat"),
+    (r"(?i)@?chess_matbot\b", "Web Three Chess"),
+    (r"(?i)\bchess\s+underscore\s+matbot\b", "Web Three Chess"),
+    (r"(?i)@?chesshub_chat\b", "Chess Hub"),
     # Time controls & formats
     (r"\b(\d+)\+(\d+)\b", r"\1 plus \2"),
     (r"\b60s\b", "sixty seconds"),
     (r"\b3-min\b", "three minute"),
     (r"\b5-min\b", "five minute"),
     (r"\b10-min\b", "ten minute"),
-    # Chess acronyms & ratings
-    (r"(?i)\bElo\b", "Ee-loh"),
-    (r"\bFIDE\b", "FEE-day"),
-    (r"\bPvP\b", "P-V-P"),
-    (r"\bUSDT\b", "U-S-D-T"),
+    # Acronyms
+    (r"\bPvP\b", "P V P"),
+    (r"\bUSDT\b", "U S D T"),
     (r"\bGM\b", "Grandmaster"),
     (r"\bIM\b", "International Master"),
-    # Classic chess terms frequently mispronounced by TTS
-    (r"(?i)\bzugzwang\b", "tsoog-tsvahng"),
-    (r"(?i)\bfianchetto\b", "fee-an-KET-oh"),
-    (r"(?i)\ben passant\b", "on pah-sahn"),
-    (r"(?i)\bzwischenzug\b", "TSVISH-en-tsoog"),
-    (r"(?i)\bluft\b", "looft"),
-    (r"(?i)\bdesperado\b", "des-per-AH-doh"),
-    (r"(?i)\bj'adoube\b", "zhah-DOOB"),
-    # Openings & grandmasters
-    (r"(?i)\bPhilidor('?s)?\b", r"FIL-ih-dor\1"),
-    (r"(?i)\bPetroff\b", "PET-rov"),
-    (r"(?i)\bAlapin\b", "AL-uh-pin"),
-    (r"(?i)\bCaro[- ]Kann\b", "KAR-oh KAHN"),
-    (r"(?i)\bSicilian\b", "sih-SIL-yun"),
-    (r"(?i)\bAlekhine('?s)?\b", r"AL-eh-kine\1"),
-    (r"(?i)\bCapablanca\b", "kah-pah-BLAHN-kah"),
-    (r"(?i)\bKasparov('?s)?\b", r"kas-PAR-ov\1"),
-    (r"(?i)\bCarlsen('?s)?\b", r"CARL-sen\1"),
-    (r"(?i)\bNakamura\b", "nah-kah-MOO-rah"),
-    (r"(?i)\bCaruana\b", "kah-roo-AH-nah"),
-    (r"(?i)\bFirouzja\b", "fih-ROOZ-yah"),
-    (r"(?i)\bGukesh\b", "goo-KESH"),
-    (r"(?i)\bPraggnanandhaa\b", "prahg-nah-NAHN-dah"),
-    (r"(?i)\bNepomniachtchi\b", "neh-pom-NEE-aht-chee"),
-    (r"(?i)\bSmyslov\b", "SMISS-lov"),
-    (r"(?i)\bMorphy('?s)?\b", r"MOR-fee\1"),
-    (r"(?i)\bTraxler\b", "TRAX-ler"),
-    (r"(?i)\bAnastasia('?s)?\b", r"an-uh-STAY-zhuh\1"),
-    (r"(?i)\bLucena\b", "loo-SAY-nuh"),
-    (r"(?i)\bStockfish\b", "Stock-fish"),
-    # Square coordinates: prevent "a2".."a8" being read as the article "uh two"
-    (r"\b([a-h])([1-8])\b", lambda m: f"{m.group(1).upper()}-{m.group(2)}"),
+    # Remove literal punctuation/symbols that TTS reads awkwardly
+    (r"!!+", ""),
+    (r"\?\?+", ""),
+    (r"\s*/\s*", " or "),
 ]
 
 _DISPLAY_RESTORE: Dict[str, str] = {
-    "ee-loh": "Elo",
-    "fee-day": "FIDE",
-    "p-v-p": "PvP",
-    "u-s-d-t": "USDT",
-    "tsoog-tsvahng": "zugzwang",
-    "fee-an-ket-oh": "fianchetto",
-    "tsvish-en-tsoog": "zwischenzug",
-    "looft": "luft",
-    "des-per-ah-doh": "desperado",
-    "fil-ih-dor": "Philidor",
-    "pet-rov": "Petroff",
-    "al-uh-pin": "Alapin",
-    "al-eh-kine": "Alekhine",
-    "kah-pah-blahn-kah": "Capablanca",
-    "kas-par-ov": "Kasparov",
-    "carl-sen": "Carlsen",
-    "nah-kah-moo-rah": "Nakamura",
-    "kah-roo-ah-nah": "Caruana",
-    "fih-rooz-yah": "Firouzja",
-    "goo-kesh": "Gukesh",
-    "prahg-nah-nahn-dah": "Praggnanandhaa",
-    "neh-pom-nee-aht-chee": "Nepomniachtchi",
-    "smiss-lov": "Smyslov",
-    "mor-fee": "Morphy",
-    "trax-ler": "Traxler",
-    "an-uh-stay-zhuh": "Anastasia",
-    "loo-say-nuh": "Lucena",
-    "stock-fish": "Stockfish",
-    "mat-bot": "matbot",
+    "web3chess": "Web3Chess",
 }
 
 
@@ -213,7 +157,16 @@ def _synthesize_edge_tts(
     words: List[Dict[str, Any]] = []
 
     async def _run() -> None:
-        comm = edge_tts.Communicate(text, selected_voice, rate=selected_rate, pitch=selected_pitch)
+        try:
+            comm = edge_tts.Communicate(
+                text,
+                selected_voice,
+                rate=selected_rate,
+                pitch=selected_pitch,
+                boundary="WordBoundary",
+            )
+        except TypeError:
+            comm = edge_tts.Communicate(text, selected_voice, rate=selected_rate, pitch=selected_pitch)
         audio_chunks: List[bytes] = []
         async for chunk in comm.stream():
             ctype = chunk.get("type")
@@ -357,9 +310,9 @@ def synthesize_tts(
     voice = os.getenv("MACOS_TTS_VOICE", "Daniel (English (UK))")
     rate = os.getenv("MACOS_TTS_RATE", "182")
     try:
-        subprocess.run(["say", "-v", voice, "-r", rate, "-o", str(aiff_tmp), clean], check=True, capture_output=True)
+        subprocess.run(["say", "-v", voice, "-r", rate, "-o", str(aiff_tmp), spoken], check=True, capture_output=True)
     except subprocess.CalledProcessError:
-        subprocess.run(["say", "-r", rate, "-o", str(aiff_tmp), clean], check=True, capture_output=True)
+        subprocess.run(["say", "-r", rate, "-o", str(aiff_tmp), spoken], check=True, capture_output=True)
 
     subprocess.run(
         [ffmpeg, "-y", "-i", str(aiff_tmp), "-ar", str(SAMPLE_RATE), "-ac", "2", str(out_wav)],
@@ -619,10 +572,15 @@ def master_audio_track(
     if vo_files:
         delayed_labels = []
         filter_parts = []
-        for idx, (_, delay_ms, _) in enumerate(vo_files, start=1):
+        for idx, (_, delay_ms, dur_s) in enumerate(vo_files, start=1):
             d_int = int(round(delay_ms))
+            fade_out_st = max(0.02, dur_s - 0.025)
             lbl = f"v{idx}"
-            filter_parts.append(f"[{idx}:a]adelay={d_int}|{d_int},apad=whole_dur={total_duration}[{lbl}]")
+            filter_parts.append(
+                f"[{idx}:a]afade=t=in:st=0:d=0.012,"
+                f"afade=t=out:st={fade_out_st:.3f}:d=0.025,"
+                f"adelay={d_int}|{d_int},apad=whole_dur={total_duration}[{lbl}]"
+            )
             delayed_labels.append(f"[{lbl}]")
 
         if len(delayed_labels) == 1:
@@ -630,24 +588,23 @@ def master_audio_track(
         else:
             filter_parts.append(f"{''.join(delayed_labels)}amix=inputs={len(delayed_labels)}:normalize=0[vo_raw]")
 
-        # Broadcast radio vocal chain: chest warmth, mud cut, crisp presence, gentle de-ess,
-        # smooth leveling compression, and peak limiter before EBU R128 loudness normalization.
+        # Clean, transparent broadcast vocal chain: gentle warmth + presence, soft de-ess,
+        # no post-limiter volume boost (prevents clipping into amix).
         filter_parts.append(
-            "[vo_raw]highpass=f=75,"
-            "equalizer=f=185:t=q:w=1.1:g=2.2,"
-            "equalizer=f=380:t=q:w=1.5:g=-1.8,"
-            "equalizer=f=3000:t=q:w=1.2:g=2.0,"
-            "equalizer=f=6800:t=q:w=2.0:g=-2.5,"
-            "acompressor=threshold=-20dB:ratio=2.8:attack=8:release=90:makeup=1.5,"
-            "alimiter=limit=0.92,volume=1.25[vo_clean]"
+            "[vo_raw]highpass=f=80,"
+            "equalizer=f=200:t=q:w=1.2:g=1.0,"
+            "equalizer=f=400:t=q:w=1.6:g=-1.0,"
+            "equalizer=f=3200:t=q:w=1.2:g=1.2,"
+            "equalizer=f=6800:t=q:w=2.0:g=-1.8,"
+            "acompressor=threshold=-20dB:ratio=2.0:attack=15:release=140:makeup=1.0[vo_clean]"
         )
         filter_parts.append("[vo_clean]asplit=2[vo_sc][vo_mix]")
         fade_start = max(0.0, total_duration - AUDIO_FADE)
         filter_parts.append(
-            f"[0:a]atrim=0:{total_duration},lowpass=f=3200,volume=0.22,afade=t=out:st={fade_start:.2f}:d={AUDIO_FADE}[beat_trim]"
+            f"[0:a]atrim=0:{total_duration},lowpass=f=2400,volume=0.13,afade=t=out:st={fade_start:.2f}:d={AUDIO_FADE}[beat_trim]"
         )
         filter_parts.append(
-            "[beat_trim][vo_sc]sidechaincompress=threshold=0.025:ratio=7:attack=12:release=260[beat_ducked]"
+            "[beat_trim][vo_sc]sidechaincompress=threshold=0.03:ratio=4.5:attack=25:release=380[beat_ducked]"
         )
         mix_inputs = ["[beat_ducked]", "[vo_mix]"]
         if sfx_files:
@@ -655,7 +612,7 @@ def master_audio_track(
             for s_i, (_, s_delay_ms) in enumerate(sfx_files, start=sfx_start_idx):
                 sd_int = int(round(s_delay_ms))
                 slbl = f"s{s_i}"
-                filter_parts.append(f"[{s_i}:a]adelay={sd_int}|{sd_int},volume=0.65,apad=whole_dur={total_duration}[{slbl}]")
+                filter_parts.append(f"[{s_i}:a]adelay={sd_int}|{sd_int},volume=0.52,apad=whole_dur={total_duration}[{slbl}]")
                 sfx_labels.append(f"[{slbl}]")
             if len(sfx_labels) == 1:
                 filter_parts.append(f"{sfx_labels[0]}anull[sfx_mix]")
@@ -663,7 +620,8 @@ def master_audio_track(
                 filter_parts.append(f"{''.join(sfx_labels)}amix=inputs={len(sfx_labels)}:normalize=0[sfx_mix]")
             mix_inputs.append("[sfx_mix]")
         filter_parts.append(
-            f"{''.join(mix_inputs)}amix=inputs={len(mix_inputs)}:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[outa]"
+            f"{''.join(mix_inputs)}amix=inputs={len(mix_inputs)}:normalize=0,"
+            "alimiter=limit=0.95,loudnorm=I=-14:TP=-1.5:LRA=9[outa]"
         )
         filter_complex = ";".join(filter_parts)
     else:
