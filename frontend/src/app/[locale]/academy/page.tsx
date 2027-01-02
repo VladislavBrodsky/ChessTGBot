@@ -335,19 +335,7 @@ export default function AcademyPage() {
         {/* Header */}
         <PageHeader title={t('title')} description={t('subtitle')} icon={<FaGraduationCap />} tone="info" />
 
-        {/* Academy Progress Card — prominent hero with integrated level and rank badges */}
-        <AcademyProgressCard
-          loading={!stats}
-          completedCount={(completedLessons as string[]).filter(slug => lessonsList.some((l: any) => l.slug === slug)).length}
-          totalCount={lessonsList.length}
-          totalXp={stats?.xp ?? 0}
-          streak={stats?.study_streak || 0}
-          level={stats?.level}
-          playerTitle={stats ? getPlayerTitle(stats.level) : undefined}
-          isPremium={stats?.is_premium}
-        />
-
-        {/* Daily Challenge Section */}
+        {/* Daily Challenge Section — primary playable action at top */}
         {puzzlesList.length === 0 ? (
           <section className="w-full space-y-3" aria-labelledby="daily-challenge-empty-title">
             <SectionHeader id="daily-challenge-empty-title" title={t('daily_challenge')} />
@@ -418,96 +406,58 @@ export default function AcademyPage() {
               )}
             </div>
 
-            <div className="space-y-2.5">
-              <Button
-                variant="action"
-                size="lg"
-                className="w-full relative overflow-hidden"
-                leftIcon={<FaPlay className="text-caption" />}
-                onClick={() => {
-                  if (dailyChallenge) {
-                    telegramHaptic('selection');
-                    router.push(`/${locale}/academy/puzzle?mode=daily`);
-                    return;
-                  }
-                  if (!puzzlesList.length) return;
-                  if (nextPuzzle) {
-                    handlePuzzleClick(nextPuzzle.id, nextPuzzle);
-                  } else if (allSolved) {
-                    handlePuzzleClick(1, puzzlesList[0]);
-                  }
-                }}
-              >
-                <span className="relative z-10">
-                  {dailyChallenge
-                    ? t('start_puzzle')
-                    : allSolved
-                      ? t('review_level_1')
-                      : t('start_puzzle')}
-                </span>
-              </Button>
-              {dailyChallenge && nextPuzzle && (
-                <Button
-                  variant="secondary"
-                  size="md"
-                  className="w-full"
-                  onClick={() => handlePuzzleClick(nextPuzzle.id, nextPuzzle)}
-                >
-                  {t('continue_progression', { level: nextPuzzle.id })}
-                </Button>
-              )}
-            </div>
+            <Button
+              variant="action"
+              size="lg"
+              className="w-full relative overflow-hidden"
+              leftIcon={<FaPlay className="text-caption" />}
+              onClick={() => {
+                if (dailyChallenge) {
+                  telegramHaptic('selection');
+                  router.push(`/${locale}/academy/puzzle?mode=daily`);
+                  return;
+                }
+                if (!puzzlesList.length) return;
+                if (nextPuzzle) {
+                  handlePuzzleClick(nextPuzzle.id, nextPuzzle);
+                } else if (allSolved) {
+                  handlePuzzleClick(1, puzzlesList[0]);
+                }
+              }}
+            >
+              <span className="relative z-10">
+                {dailyChallenge
+                  ? t('start_puzzle')
+                  : allSolved
+                    ? t('review_level_1')
+                    : t('start_puzzle')}
+              </span>
+            </Button>
           </div>
           </Card>
         </motion.div>}
 
-
-        {/* Motivational Quote */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="w-full"
-        >
-          <Card
-            variant="solid"
-            interactive
-            aria-label={t('next_quote')}
-            onClick={() => setQuoteIdx((quoteIdx + 1) % CHESS_QUOTES.length)}
-            className="w-full text-center px-4 py-3 group"
-          >
-            <p className="text-sm font-medium text-brand-primary mb-1">“{t(CHESS_QUOTES[quoteIdx].key)}”</p>
-            <p className="text-caption font-medium text-brand-muted">— {CHESS_QUOTES[quoteIdx].author}</p>
-          </Card>
-        </motion.div>
-
-        {/* Hint of the Day */}
-        <DailyHintCard />
-
         {/* 100 Levels Tactics Grid with Stage Navigation */}
         {puzzlesList.length > 0 && (
           <section className="space-y-3" aria-labelledby="tactics-grid-title">
-            <SectionHeader id="tactics-grid-title" title={t('tactics_grid')} action={
-              <Badge variant="emerald" className="font-bold">
-                <bdi>{completedPuzzles.length} / {puzzlesList.length} ({Math.round((completedPuzzles.length / puzzlesList.length) * 100)}%)</bdi>
-              </Badge>
-            } />
+            <SectionHeader id="tactics-grid-title" title={t('tactics_grid')} />
 
             <Card variant="solid" className="w-full relative overflow-hidden rounded-2xl p-0">
               {/* Progress Header & Stage Progress Bar */}
               <div className="flex flex-col p-4 border-b border-brand-border relative z-10 gap-2">
                 <div className="flex flex-wrap justify-between items-center gap-2">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <span className="ui-icon-tile ui-icon-tile--gold size-8 rounded-lg shrink-0">
                       <FaBrain className="text-caption" aria-hidden="true" />
                     </span>
-                    <div className="text-left">
-                      <h3 className="text-sm font-bold text-brand-primary">
+                    <div className="text-start min-w-0">
+                      <h3 className="text-sm font-bold text-brand-primary truncate">
                         {showAllLevels ? 'All 100 Levels' : `Stage ${activeStage.id}: ${activeStage.name} (${activeStage.label})`}
                       </h3>
-                      <p className="text-caption text-brand-muted font-medium">
+                      <p className="text-caption text-brand-muted font-medium tabular-nums">
                         {showAllLevels
-                          ? `${completedPuzzles.length} of 100 Puzzles Solved`
-                          : `${stageCompletedCount} of ${stageTotalCount} Solved (${stageProgressPct}%)`}
+                          ? `${completedPuzzles.length} / ${puzzlesList.length} solved (${Math.round((completedPuzzles.length / puzzlesList.length) * 100)}%)`
+                          : `${stageCompletedCount} / ${stageTotalCount} solved (${stageProgressPct}%)`}
                       </p>
                     </div>
                   </div>
@@ -518,7 +468,7 @@ export default function AcademyPage() {
                       telegramHaptic('selection');
                       setShowAllLevels(!showAllLevels);
                     }}
-                    className={`ui-tap-target px-2.5 py-1.5 rounded-xl text-caption font-semibold transition-all border cursor-pointer ${
+                    className={`ui-tap-target px-2.5 py-1.5 rounded-xl text-caption font-semibold transition-all border cursor-pointer shrink-0 ${
                       showAllLevels
                         ? 'bg-brand-elevated text-brand-primary border-brand-action shadow-sm'
                         : 'bg-brand-surface border-brand-border text-brand-muted hover:text-brand-primary'
@@ -558,7 +508,7 @@ export default function AcademyPage() {
                     </div>
                   </div>
                   <Button
-                    variant="action"
+                    variant="secondary"
                     size="sm"
                     className="shrink-0 max-[360px]:w-full"
                     leftIcon={<FaPlay className="text-caption" />}
@@ -574,7 +524,7 @@ export default function AcademyPage() {
 
               {/* Interactive Stage Tabs */}
               {!showAllLevels && (
-                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none px-4 pt-3 pb-1 -mx-0">
+                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none px-4 pt-3 pb-1">
                   {TACTICS_STAGES.map((stage) => {
                     const isSelected = activeStageId === stage.id;
                     const stageSolved = puzzlesList.filter(p => p.id >= stage.start && p.id <= stage.end && p.is_solved).length;
@@ -594,7 +544,7 @@ export default function AcademyPage() {
                         }`}
                       >
                         <span>{stage.label}</span>
-                        <span className={`text-caption font-bold ${isFullySolved ? 'text-emerald-400' : 'text-brand-muted'}`}>
+                        <span className={`text-caption font-bold tabular-nums ${isFullySolved ? 'text-emerald-400' : 'text-brand-muted'}`}>
                           {isFullySolved ? '✓' : `${stageSolved}/20`}
                         </span>
                       </button>
@@ -619,19 +569,19 @@ export default function AcademyPage() {
 
                     if (isCompleted) {
                       bgClass = "bg-emerald-500/15 border-emerald-500/40 text-emerald-400 font-bold hover:scale-105 shadow-[0_0_10px_rgba(16,185,129,0.1)]";
-                      statusMark = <FaCheckCircle className="absolute top-1 end-1 text-xs text-emerald-400" aria-hidden="true" />;
+                      statusMark = <FaCheckCircle size={10} className="text-emerald-400 shrink-0" aria-hidden="true" />;
                     } else if (isActive) {
                       bgClass = "bg-amber-500/20 border-amber-400 text-brand-gold-ink font-extrabold z-10 scale-105 shadow-[0_0_16px_rgba(245,158,11,0.28)]";
-                      statusMark = <FaBolt className="absolute top-1 end-1 text-xs text-amber-400" aria-hidden="true" />;
+                      statusMark = <FaBolt size={10} className="text-amber-400 shrink-0" aria-hidden="true" />;
                     } else if (isSequentialLocked) {
                       bgClass = "bg-brand-void/40 border-brand-border-opacity-10 text-brand-muted cursor-not-allowed";
-                      statusMark = <FaLock className="absolute bottom-1 end-1 text-xs text-brand-muted" aria-hidden="true" />;
+                      statusMark = <FaLock size={9} className="text-brand-muted shrink-0" aria-hidden="true" />;
                     } else if (isPremiumLocked) {
                       bgClass = "bg-purple-500/10 border-purple-500/30 text-purple-300 hover-shake";
-                      statusMark = <FaLock className="absolute bottom-1 end-1 text-xs text-purple-400" aria-hidden="true" />;
+                      statusMark = <FaLock size={9} className="text-purple-400 shrink-0" aria-hidden="true" />;
                     } else if (isXpLocked) {
                       bgClass = "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:scale-105";
-                      statusMark = <FaBolt className="absolute bottom-1 end-1 text-xs text-emerald-400" aria-hidden="true" />;
+                      statusMark = <FaBolt size={10} className="text-emerald-400 shrink-0" aria-hidden="true" />;
                     } else {
                       bgClass = "bg-brand-elevated border-brand-border text-brand-primary font-semibold hover:scale-105";
                     }
@@ -644,7 +594,7 @@ export default function AcademyPage() {
                           telegramHaptic('light');
                           setSelectedLevel({ id, info: puzzleInfo });
                         }}
-                        className={`tactics-cell relative rounded-xl border flex items-center justify-center text-caption font-bold tabular-nums transition-all duration-200 cursor-pointer ${bgClass}`}
+                        className={`tactics-cell relative rounded-xl border flex flex-col items-center justify-center gap-0.5 text-caption font-bold leading-none tabular-nums transition-all duration-200 cursor-pointer ${bgClass}`}
                         aria-label={`${t('level_prefix')} ${id}`}
                       >
                         <span>{id}</span>
@@ -671,7 +621,7 @@ export default function AcademyPage() {
         )}
 
         {/* Mastery Tracks Grid */}
-        <section className="space-y-4" aria-labelledby="mastery-tracks-title">
+        <section className="space-y-3" aria-labelledby="mastery-tracks-title">
           <SectionHeader id="mastery-tracks-title" title={t('mastery_tracks')} />
 
           {lessonsList.length === 0 && (
@@ -715,7 +665,7 @@ export default function AcademyPage() {
             });
 
             return (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {/* Category Filter Tabs (keeps page compact instead of dumping all 8 tracks open) */}
                 <div
                   className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1"
@@ -750,66 +700,75 @@ export default function AcademyPage() {
                   })}
                 </div>
 
-                {/* Selected Category Summary & Lessons */}
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between px-0.5">
-                    <h3 className="text-sm font-semibold text-brand-primary">{activeCat.label}</h3>
-                    <div className="flex items-center gap-2">
-                      <span className="text-caption font-medium text-brand-muted tabular-nums">
-                        {completedInCat}/{catLessons.length}
-                      </span>
-                      {catProgress === 100 && <Badge variant="emerald">{tc('completed')}</Badge>}
-                    </div>
-                  </div>
-                  <div className="w-full h-1.5 bg-brand-elevated rounded-full overflow-hidden" role="progressbar" aria-label={activeCat.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={catProgress}>
+                {/* Progress bar + inline Show completed toggle (no duplicate heading) */}
+                <div className="flex items-center gap-3 px-0.5">
+                  <div
+                    className="flex-1 h-1.5 bg-brand-elevated rounded-full overflow-hidden"
+                    role="progressbar"
+                    aria-label={activeCat.label}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={catProgress}
+                  >
                     <div
                       className={`h-full rounded-full transition-all duration-700 ${catProgress === 100 ? 'bg-brand-action' : 'bg-brand-muted'}`}
                       style={{ width: `${catProgress}%` }}
                     />
                   </div>
-
+                  {catProgress === 100 && <Badge variant="emerald">{tc('completed')}</Badge>}
                   {completedInCat > 0 && (
-                    <div className="flex justify-end px-0.5">
-                      <button type="button"
-                        onClick={() => setShowCompletedCat(prev => ({ ...prev, [activeCat.id]: !prev[activeCat.id] }))}
-                        className="ui-tap-target text-caption font-semibold text-brand-muted hover:text-brand-primary transition-colors flex items-center gap-1"
-                      >
-                        {isExpanded ? (
-                          <><span>{t('hide_completed')}</span><FaChevronUp className="text-caption" /></>
-                        ) : (
-                          <><span>{t('show_completed', { count: completedInCat })}</span><FaChevronDown className="text-caption" /></>
-                        )}
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowCompletedCat(prev => ({ ...prev, [activeCat.id]: !prev[activeCat.id] }))}
+                      className="ui-tap-target text-caption font-semibold text-brand-muted hover:text-brand-primary transition-colors flex items-center gap-1 shrink-0 cursor-pointer"
+                    >
+                      {isExpanded ? (
+                        <><span>{t('hide_completed')}</span><FaChevronUp size={10} aria-hidden="true" /></>
+                      ) : (
+                        <><span>{t('show_completed', { count: completedInCat })}</span><FaChevronDown size={10} aria-hidden="true" /></>
+                      )}
+                    </button>
                   )}
+                </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                    {visibleLessons.map((lesson) => {
-                      const globalIndex = lessonsList.findIndex(l => l.slug === lesson.slug);
-                      const isCompleted = (completedLessons as string[]).includes(lesson.slug);
-                      const previousCompleted = globalIndex > 0 ? (completedLessons as string[]).includes(lessonsList[globalIndex - 1].slug) : true;
-                      const isUnlocked = isCompleted || globalIndex === 0 || globalIndex === 1 || previousCompleted || (unlockedLessons as string[]).includes(lesson.slug);
-                      return (
-                        <LessonCard
-                          key={lesson.slug}
-                          title={lesson.title}
-                          description={lesson.description}
-                          progress={isCompleted ? 100 : 0}
-                          locked={!isUnlocked}
-                          difficulty={lesson.difficulty}
-                          duration={`${lesson.xp_reward} XP`}
-                          onClick={() => {
-                            if (isUnlocked) router.push(`/${locale}/academy/lesson/${lesson.slug}`);
-                          }}
-                        />
-                      );
-                    })}
-                  </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {visibleLessons.map((lesson) => {
+                    const globalIndex = lessonsList.findIndex(l => l.slug === lesson.slug);
+                    const isCompleted = (completedLessons as string[]).includes(lesson.slug);
+                    const previousCompleted = globalIndex > 0 ? (completedLessons as string[]).includes(lessonsList[globalIndex - 1].slug) : true;
+                    const isUnlocked = isCompleted || globalIndex === 0 || globalIndex === 1 || previousCompleted || (unlockedLessons as string[]).includes(lesson.slug);
+                    return (
+                      <LessonCard
+                        key={lesson.slug}
+                        title={lesson.title}
+                        description={lesson.description}
+                        progress={isCompleted ? 100 : 0}
+                        locked={!isUnlocked}
+                        difficulty={lesson.difficulty}
+                        duration={`${lesson.xp_reward} XP`}
+                        onClick={() => {
+                          if (isUnlocked) router.push(`/${locale}/academy/lesson/${lesson.slug}`);
+                        }}
+                      />
+                    );
+                  })}
                 </div>
               </div>
             );
           })()}
         </section>
+
+        {/* Academy Progress Card — summary below playable core */}
+        <AcademyProgressCard
+          loading={!stats}
+          completedCount={(completedLessons as string[]).filter(slug => lessonsList.some((l: any) => l.slug === slug)).length}
+          totalCount={lessonsList.length}
+          totalXp={stats?.xp ?? 0}
+          streak={stats?.study_streak || 0}
+          level={stats?.level}
+          playerTitle={stats ? getPlayerTitle(stats.level) : undefined}
+          isPremium={stats?.is_premium}
+        />
 
         <nav className="grid grid-cols-2 gap-3" aria-label={t('title')}>
           <QuickTile href={`/${locale}/academy/achievements`} icon={<FaTrophy />} tone="gold" label={t('achievements')} />
@@ -840,6 +799,26 @@ export default function AcademyPage() {
             </Card>
           </section>
         )}
+
+        {/* Hint of the Day & Motivational Quote — quiet footer */}
+        <DailyHintCard />
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="w-full"
+        >
+          <Card
+            variant="solid"
+            interactive
+            aria-label={t('next_quote')}
+            onClick={() => setQuoteIdx((quoteIdx + 1) % CHESS_QUOTES.length)}
+            className="w-full text-center px-4 py-3 group"
+          >
+            <p className="text-sm font-medium text-brand-primary mb-1">“{t(CHESS_QUOTES[quoteIdx].key)}”</p>
+            <p className="text-caption font-medium text-brand-muted">— {CHESS_QUOTES[quoteIdx].author}</p>
+          </Card>
+        </motion.div>
 
       </main>
 
