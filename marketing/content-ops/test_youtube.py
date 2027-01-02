@@ -407,6 +407,64 @@ class TestYouTubeAnalytics(unittest.TestCase):
                             youtube_publisher.publish_entry_by_id("2099-05-10-yt-1", dry_run=False, due=False)
                         self.assertEqual(youtube_publisher.queue.load("2099-05-10-yt-1")["status"], expected_status)
 
+    def test_video_stage_castling_promotion_capture_knight_arrow_and_clock(self):
+        import re as _re
+        def _stamp(scenes):
+            t = 0.0
+            out = []
+            for sc in scenes:
+                d = float(sc.get("min_duration", 3.0))
+                c = dict(sc); c["start"] = round(t, 2); c["end"] = round(t + d, 2); c["duration"] = round(d, 2)
+                out.append(c); t += d
+            return out
+
+        def _payload(idea_id):
+            script = shorts_renderer.build_script_from_idea(idea_id)
+            scenes = _stamp(script["scenes"])
+            html = shorts_renderer._build_html_stage(script, scenes, [])
+            m = _re.search(r"const SCENES = (\[.*?\]);\n", html)
+            self.assertIsNotNone(m)
+            return script, scenes, json.loads(m.group(1)), html
+
+        # 1. Castling animates the rook for both O-O-O and O-O
+        _, _, p_halo, html_halo = _payload("halosar-trap")
+        step1_halo = next(s for s in p_halo if s["move_badge"].startswith("O-O-O"))
+        self.assertEqual(step1_halo["anim"]["rook_anim"]["to_sq"], "d1")
+        self.assertIn('sc.kind === "hook" || sc.kind === "move"', html_halo)
+
+        _, _, p_ugc, _ = _payload("ugc-300-trap-stream")
+        step1_ugc = next(s for s in p_ugc if s["move_badge"].startswith("O-O"))
+        self.assertEqual(step1_ugc["anim"]["rook_anim"]["to_sq"], "f1")
+
+        # 2. Promotion morphs from pawn key
+        _, _, p_promo, _ = _payload("endgame-knight-underpromo")
+        promo_sc = next(s for s in p_promo if s.get("anim") and s["anim"].get("promote_from_key"))
+        self.assertEqual(promo_sc["anim"]["promote_from_key"], "wP")
+
+        # 3. Captures persist victim piece for fade-out during slide
+        _, _, p_cap, _ = _payload("anastasia-mate")
+        cap_sc = next(s for s in p_cap if s.get("captured_piece"))
+        self.assertEqual(cap_sc["captured_piece"]["sq"], "h7")
+
+        # 4. Knight arrow uses L-shaped SVG path (2 line segments)
+        knight_arrow = shorts_renderer._build_arrow_payload("g1", "f3", 776, flip=False)
+        self.assertTrue(knight_arrow["is_knight"])
+        self.assertEqual(knight_arrow["d"].count(" L "), 2)
+
+        # 5. Morphy Opera splits Bxd7+ and Nxd7 so arrow always matches move_anim
+        morphy = shorts_renderer.build_morphy_opera_script()
+        for sc in morphy["scenes"]:
+            if sc.get("move_anim") and sc.get("arrow"):
+                self.assertEqual(sc["arrow"], sc["move_anim"], f"mismatch in {sc['id']}")
+
+        # 6. CTA clock never jumps upwards after final move
+        for iid in ("story-tal-smyslov-1959", "guess-elo-greek-gift"):
+            script = shorts_renderer.build_script_from_idea(iid)
+            def _sec(clk):
+                mm, ss = clk.split(":")
+                return int(mm) * 60 + int(ss)
+            self.assertLessEqual(_sec(script["scenes"][-1]["clock"]), _sec(script["scenes"][-2]["clock"]))
+
 
 if __name__ == "__main__":
     unittest.main()

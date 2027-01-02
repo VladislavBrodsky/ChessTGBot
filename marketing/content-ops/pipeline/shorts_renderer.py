@@ -324,24 +324,45 @@ def build_morphy_opera_script() -> Dict[str, Any]:
             "min_duration": 4.2,
         },
         {
-            "id": "pin",
+            "id": "bishop_sac",
             "kind": "move",
             "badge": "STEP 1 · REMOVE THE DEFENDER",
             "headline": "SACRIFICE THE BISHOP",
-            "accent": "PIN THE KNIGHT",
-            "sub": "14. Bxd7+ Nxd7 · Knight pinned to the King",
+            "accent": "14. Bxd7+",
+            "sub": "Check! Forces the Knight to recapture on d7",
             "top_player": "Duke of Brunswick",
             "bottom_player": "Paul Morphy",
             "clock": "02:41",
-            "fen": steps[1]["fen"],
+            "fen": steps[0]["fen"],
             "arrow": [steps[0]["from"], steps[0]["to"]],
+            "move_anim": [steps[0]["from"], steps[0]["to"]],
+            "highlight": [steps[0]["from"], steps[0]["to"]],
+            "check_sq": "e8",
+            "eval_pct": 84,
+            "eval_label": "M3",
+            "move_badge": "14. Bxd7+",
+            "narration": "First, Bishop takes d7, check!",
+            "min_duration": 2.4,
+        },
+        {
+            "id": "knight_recapture",
+            "kind": "move",
+            "badge": "FORCED REPLY",
+            "headline": "PIN THE KNIGHT",
+            "accent": "14...Nxd7",
+            "sub": "Knight pinned to the King on e8",
+            "top_player": "Duke of Brunswick",
+            "bottom_player": "Paul Morphy",
+            "clock": "02:40",
+            "fen": steps[1]["fen"],
+            "arrow": [steps[1]["from"], steps[1]["to"]],
             "move_anim": [steps[1]["from"], steps[1]["to"]],
             "highlight": [steps[1]["from"], steps[1]["to"]],
             "eval_pct": 86,
             "eval_label": "M2",
-            "move_badge": "14. Bxd7+  Nxd7",
-            "narration": "First, Bishop takes d7 check, forcing the Knight to recapture and stay pinned to the King.",
-            "min_duration": 4.5,
+            "move_badge": "14...Nxd7",
+            "narration": "Black is forced to recapture with the Knight, keeping it pinned to the King.",
+            "min_duration": 2.6,
         },
         {
             "id": "queen_sac",
@@ -1185,6 +1206,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         })
 
     is_forced_puzzle = raw_claim.startswith("mate_")
+    last_step_clock = "02:32"
     for idx, st in enumerate(steps):
         is_last = idx == len(steps) - 1
         is_reply = (idx % 2 == 1) and not is_last
@@ -1207,6 +1229,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         else:
             step_clock = f"02:{max(5, 48 - idx * 3):02d}"
             step_min_dur = (5.2 if is_story else 4.2) if is_last else ((2.6 if is_story else 2.0) if is_reply else (3.8 if is_story else 3.2))
+        last_step_clock = step_clock
 
         step_badge = "CHECKMATE" if st["is_mate"] else (reply_badge if is_reply else f"MOVE {move_num}")
         step_headline = "CHECKMATE" if st["is_mate"] else (reply_headline if is_reply else "THE WINNING MOVE")
@@ -1358,7 +1381,7 @@ def build_script_from_idea(idea_id: Optional[str] = None) -> Dict[str, Any]:
         "sub": cta_sub,
         "top_player": "Opponent",
         "bottom_player": "Web3Chess Academy" if (is_academy_intent or product_cta in ("free_coach", "academy_stages", "stockfish_review")) else "Web3Chess",
-        "clock": "00:01" if is_time_scramble else "02:32",
+        "clock": "00:01" if is_time_scramble else last_step_clock,
         "low_time": is_time_scramble,
         "fen": last_st["fen"],
         "arrow": [last_st["from"], last_st["to"]],
@@ -1605,6 +1628,61 @@ def _square_coords(sq_name: str, board_px: int = 776, flip: bool = False) -> Tup
     return (file_idx + 0.5) * cell, (rank_idx + 0.5) * cell
 
 
+def _build_arrow_payload(from_sq: str, to_sq: str, board_px: int, flip: bool = False) -> Dict[str, Any]:
+    """Builds SVG path data for an arrow (L-shaped for knight moves, straight otherwise)."""
+    x1, y1 = _square_coords(from_sq, board_px, flip=flip)
+    x2, y2 = _square_coords(to_sq, board_px, flip=flip)
+    df = abs(ord(to_sq[0]) - ord(from_sq[0]))
+    dr = abs(int(to_sq[1]) - int(from_sq[1]))
+    if sorted((df, dr)) == [1, 2]:
+        # L-shaped knight path: travel along the 2-square axis first, then turn 90 degrees.
+        if abs(x2 - x1) > abs(y2 - y1):
+            cx, cy = x2, y1
+        else:
+            cx, cy = x1, y2
+        d1x, d1y = cx - x1, cy - y1
+        l1 = math.hypot(d1x, d1y) or 1.0
+        sx, sy = x1 + (d1x / l1) * 14, y1 + (d1y / l1) * 14
+        d2x, d2y = x2 - cx, y2 - cy
+        l2 = math.hypot(d2x, d2y) or 1.0
+        ex, ey = x2 - (d2x / l2) * 18, y2 - (d2y / l2) * 18
+        total_len = max(10.0, (l1 - 14.0) + (l2 - 18.0))
+        return {
+            "d": f"M {sx:.1f} {sy:.1f} L {cx:.1f} {cy:.1f} L {ex:.1f} {ey:.1f}",
+            "len": round(total_len, 1),
+            "is_knight": True,
+        }
+    dx, dy = x2 - x1, y2 - y1
+    dist = math.hypot(dx, dy) or 1.0
+    sx, sy = x1 + (dx / dist) * 14, y1 + (dy / dist) * 14
+    ex, ey = x2 - (dx / dist) * 18, y2 - (dy / dist) * 18
+    return {
+        "d": f"M {sx:.1f} {sy:.1f} L {ex:.1f} {ey:.1f}",
+        "len": round(max(10.0, dist - 32.0), 1),
+        "is_knight": False,
+    }
+
+
+def _find_move_between_fens(prev_fen: str, from_name: str, to_name: str, next_fen: str) -> Tuple[Optional[chess.Board], Optional[chess.Move]]:
+    """Finds the legal chess.Move matching from->to between two FENs (handles promotions accurately)."""
+    try:
+        prev_board = chess.Board(prev_fen)
+        next_board = chess.Board(next_fen)
+        f_sq = chess.parse_square(from_name)
+        t_sq = chess.parse_square(to_name)
+    except Exception:
+        return None, None
+    next_piece = next_board.piece_at(t_sq)
+    for mv in prev_board.legal_moves:
+        if mv.from_square == f_sq and mv.to_square == t_sq:
+            if mv.promotion is not None and next_piece is not None:
+                if mv.promotion == next_piece.piece_type:
+                    return prev_board, mv
+            elif mv.promotion is None:
+                return prev_board, mv
+    return None, None
+
+
 def _build_html_stage(
     script: Dict[str, Any],
     scenes: List[Dict[str, Any]],
@@ -1631,24 +1709,16 @@ def _build_html_stage(
     flip = bool(scenes and chess.Board(scenes[0]["fen"]).turn == chess.BLACK)
 
     scenes_payload = []
+    prev_fen: Optional[str] = None
     for idx, sc in enumerate(scenes):
         arrow = sc.get("arrow")
         arrow_coords = None
         if arrow and len(arrow) == 2:
-            x1, y1 = _square_coords(arrow[0], board_px, flip=flip)
-            x2, y2 = _square_coords(arrow[1], board_px, flip=flip)
-            dx, dy = x2 - x1, y2 - y1
-            dist = math.hypot(dx, dy) or 1.0
-            arrow_coords = {
-                "x1": round(x1 + (dx / dist) * 14, 1),
-                "y1": round(y1 + (dy / dist) * 14, 1),
-                "x2": round(x2 - (dx / dist) * 18, 1),
-                "y2": round(y2 - (dy / dist) * 18, 1),
-                "len": round(max(10.0, dist - 32.0), 1),
-            }
+            arrow_coords = _build_arrow_payload(arrow[0], arrow[1], board_px, flip=flip)
 
         move_anim = sc.get("move_anim")
         anim_coords = None
+        captured_piece = None
         if move_anim and len(move_anim) == 2:
             f_file = ord(move_anim[0][0]) - ord("a")
             f_rank = 8 - int(move_anim[0][1])
@@ -1666,6 +1736,49 @@ def _build_html_stage(
                 "dx": (f_file - t_file) * cell,
                 "dy": (f_rank - t_rank) * cell,
             }
+            if prev_fen:
+                prev_board, mv = _find_move_between_fens(prev_fen, move_anim[0], move_anim[1], sc["fen"])
+                if prev_board and mv:
+                    if prev_board.is_castling(mv):
+                        rank_char = move_anim[0][1]
+                        if chess.square_file(mv.to_square) > chess.square_file(mv.from_square):
+                            r_from_name, r_to_name = f"h{rank_char}", f"f{rank_char}"
+                        else:
+                            r_from_name, r_to_name = f"a{rank_char}", f"d{rank_char}"
+                        rf_file = ord(r_from_name[0]) - ord("a")
+                        rf_rank = 8 - int(r_from_name[1])
+                        rt_file = ord(r_to_name[0]) - ord("a")
+                        rt_rank = 8 - int(r_to_name[1])
+                        if flip:
+                            rf_file, rf_rank = 7 - rf_file, 7 - rf_rank
+                            rt_file, rt_rank = 7 - rt_file, 7 - rt_rank
+                        anim_coords["rook_anim"] = {
+                            "to_sq": r_to_name,
+                            "dx": (rf_file - rt_file) * cell,
+                            "dy": (rf_rank - rt_rank) * cell,
+                        }
+                    if mv.promotion is not None:
+                        moving_p = prev_board.piece_at(mv.from_square)
+                        if moving_p is not None:
+                            anim_coords["promote_from_key"] = ("w" if moving_p.color == chess.WHITE else "b") + "P"
+                    if prev_board.is_capture(mv):
+                        cap_sq = (
+                            chess.square(chess.square_file(mv.to_square), chess.square_rank(mv.from_square))
+                            if prev_board.is_en_passant(mv)
+                            else mv.to_square
+                        )
+                        cap_p = prev_board.piece_at(cap_sq)
+                        if cap_p is not None:
+                            c_file = chess.square_file(cap_sq)
+                            c_rank = 7 - chess.square_rank(cap_sq)
+                            if flip:
+                                c_file, c_rank = 7 - c_file, 7 - c_rank
+                            captured_piece = {
+                                "key": ("w" if cap_p.color == chess.WHITE else "b") + cap_p.symbol().upper(),
+                                "sq": chess.square_name(cap_sq),
+                                "file": c_file,
+                                "rank": c_rank,
+                            }
 
         top_player = sc.get("top_player", "White" if flip else "Black")
         bottom_player = sc.get("bottom_player", "Black" if flip else "White")
@@ -1692,8 +1805,10 @@ def _build_html_stage(
             "check_sq": sc.get("check_sq"),
             "arrow": arrow_coords,
             "anim": anim_coords,
+            "captured_piece": captured_piece,
             "pieces": _board_pieces_payload(sc["fen"], flip=flip),
         })
+        prev_fen = sc["fen"]
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -2276,8 +2391,8 @@ def _build_html_stage(
             </marker>
           </defs>
           <circle id="impact-ring" cx="0" cy="0" r="10" fill="none" stroke="#D1FFCA" stroke-width="5" style="display:none" />
-          <line id="tactic-arrow" x1="0" y1="0" x2="0" y2="0" stroke="#D1FFCA" stroke-width="11"
-                stroke-linecap="round" stroke-opacity="0.92" marker-end="url(#arrowHead)" style="display:none" />
+          <path id="tactic-arrow" d="" fill="none" stroke="#D1FFCA" stroke-width="11"
+                stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.92" marker-end="url(#arrowHead)" style="display:none" />
         </svg>
         <div class="move-stamp" id="move-stamp"></div>
       </div>
@@ -2362,6 +2477,11 @@ SCENES.forEach(() => {{
 let lastSceneIdx = -1;
 let prevEvalPct = 50;
 let animatedPieceEl = null;
+let animatedRookEl = null;
+let capturedPieceEl = null;
+let promoteFromHtml = "";
+let promotedToHtml = "";
+let currentPiecePromoState = "";
 
 function easeOutCubic(x) {{
   return 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
@@ -2371,14 +2491,39 @@ function renderPieces(sc) {{
   const layer = document.getElementById("pieces-layer");
   layer.innerHTML = "";
   animatedPieceEl = null;
+  animatedRookEl = null;
+  capturedPieceEl = null;
+  promoteFromHtml = "";
+  promotedToHtml = "";
+  currentPiecePromoState = "";
+  if (sc.captured_piece) {{
+    const capDiv = document.createElement("div");
+    capDiv.className = "piece";
+    capDiv.style.left = (sc.captured_piece.file * CELL) + "px";
+    capDiv.style.top = (sc.captured_piece.rank * CELL) + "px";
+    capDiv.innerHTML = PIECE_SVGS[sc.captured_piece.key] || "";
+    capturedPieceEl = capDiv;
+    layer.appendChild(capDiv);
+  }}
   sc.pieces.forEach((p) => {{
     const div = document.createElement("div");
     div.className = "piece";
     div.style.left = (p.file * CELL) + "px";
     div.style.top = (p.rank * CELL) + "px";
-    div.innerHTML = PIECE_SVGS[p.key] || "";
-    if (sc.anim && sc.anim.to_sq === p.sq) {{
+    const isMovingTarget = sc.anim && sc.anim.to_sq === p.sq;
+    if (isMovingTarget && sc.anim.promote_from_key) {{
+      promoteFromHtml = PIECE_SVGS[sc.anim.promote_from_key] || "";
+      promotedToHtml = PIECE_SVGS[p.key] || "";
+      currentPiecePromoState = "pawn";
+      div.innerHTML = promoteFromHtml;
+    }} else {{
+      div.innerHTML = PIECE_SVGS[p.key] || "";
+    }}
+    if (isMovingTarget) {{
       animatedPieceEl = div;
+    }}
+    if (sc.anim && sc.anim.rook_anim && sc.anim.rook_anim.to_sq === p.sq) {{
+      animatedRookEl = div;
     }}
     layer.appendChild(div);
   }});
@@ -2454,10 +2599,7 @@ window.__setTime = function(t) {{
 
     const arrowEl = document.getElementById("tactic-arrow");
     if (sc.arrow) {{
-      arrowEl.setAttribute("x1", sc.arrow.x1);
-      arrowEl.setAttribute("y1", sc.arrow.y1);
-      arrowEl.setAttribute("x2", sc.arrow.x2);
-      arrowEl.setAttribute("y2", sc.arrow.y2);
+      arrowEl.setAttribute("d", sc.arrow.d || "");
       arrowEl.style.strokeDasharray = String(sc.arrow.len || 0);
       arrowEl.style.display = "block";
     }} else {{
@@ -2482,11 +2624,13 @@ window.__setTime = function(t) {{
     const rem = Math.max(1, (sc.countdown_from || 3) - Math.floor(localT));
     document.getElementById("clock-pill").textContent = "00:0" + rem;
     document.getElementById("move-pill").textContent = "GUESS NOW · " + rem + "s";
-  }} else {{
+  }} else if (sc.kind === "hook" || sc.kind === "move") {{
     const baseSec = parseClock(sc.clock);
     if (baseSec !== null) {{
       document.getElementById("clock-pill").textContent = fmtClock(baseSec - Math.floor(localT));
     }}
+  }} else {{
+    document.getElementById("clock-pill").textContent = sc.clock;
   }}
 
   const arrowEl = document.getElementById("tactic-arrow");
@@ -2535,6 +2679,30 @@ window.__setTime = function(t) {{
     const tx = sc.anim.dx * (1 - slideP);
     const ty = sc.anim.dy * (1 - slideP);
     animatedPieceEl.style.transform = `translate(${{tx.toFixed(1)}}px, ${{ty.toFixed(1)}}px)`;
+    if (promoteFromHtml && promotedToHtml) {{
+      const wantState = slideP >= 0.72 ? "promo" : "pawn";
+      if (wantState !== currentPiecePromoState) {{
+        currentPiecePromoState = wantState;
+        animatedPieceEl.innerHTML = wantState === "promo" ? promotedToHtml : promoteFromHtml;
+      }}
+    }}
+  }}
+  if (animatedRookEl && sc.anim && sc.anim.rook_anim) {{
+    const rtx = sc.anim.rook_anim.dx * (1 - slideP);
+    const rty = sc.anim.rook_anim.dy * (1 - slideP);
+    animatedRookEl.style.transform = `translate(${{rtx.toFixed(1)}}px, ${{rty.toFixed(1)}}px)`;
+  }}
+  if (capturedPieceEl) {{
+    if (slideP >= 0.85) {{
+      capturedPieceEl.style.opacity = "0";
+      capturedPieceEl.style.display = "none";
+    }} else if (slideP >= 0.62) {{
+      capturedPieceEl.style.display = "block";
+      capturedPieceEl.style.opacity = String(Math.max(0, 1 - (slideP - 0.62) / 0.23).toFixed(3));
+    }} else {{
+      capturedPieceEl.style.display = "block";
+      capturedPieceEl.style.opacity = "1";
+    }}
   }}
   const boardCard = document.getElementById("board-card");
   if (boardCard && sc.anim && (sc.kind === "mate" || (sc.move_badge && sc.move_badge.includes("!")))) {{
@@ -2608,10 +2776,7 @@ window.__renderCover = function() {{
   const ringEl = document.getElementById("impact-ring");
   const stampEl = document.getElementById("move-stamp");
   if (tacticSc && tacticSc.arrow) {{
-    arrowEl.setAttribute("x1", tacticSc.arrow.x1);
-    arrowEl.setAttribute("y1", tacticSc.arrow.y1);
-    arrowEl.setAttribute("x2", tacticSc.arrow.x2);
-    arrowEl.setAttribute("y2", tacticSc.arrow.y2);
+    arrowEl.setAttribute("d", tacticSc.arrow.d || "");
     arrowEl.style.strokeDasharray = String(tacticSc.arrow.len || 0);
     arrowEl.style.strokeDashoffset = "0";
     arrowEl.style.display = "block";
